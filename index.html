@@ -698,6 +698,6 @@ $('#pStop').onclick=()=>{au.pause();P.on=false;$('#player').classList.remove('on
 })();
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()}))}</script>
 </body>
 </html>
