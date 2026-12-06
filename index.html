@@ -141,9 +141,9 @@ section.card{margin-bottom:16px}
 .tf .lbl{font-size:12px;color:var(--gold);font-weight:700;margin-top:8px;display:block}
 .load{padding:30px;text-align:center;color:var(--mute)}
 .hlist{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.hrow{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:56px;align-items:center}
+.hrow{cursor:pointer;display:grid;grid-template-columns:2.6em minmax(0,1fr) 48px;gap:4px 10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:56px;align-items:center}
 .hrow:hover{background:var(--soft)}.hrow .hn{grid-row:span 2;width:2.4em;height:2.4em;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--lap);font-size:13px}
-.hrow .ht{font-family:Amiri,serif;font-size:18px;line-height:1.6}.hrow .hg{font-size:12px;color:var(--gold)}
+.hrow .ht{font-family:Amiri,serif;font-size:18px;line-height:1.6}.hrow .hplay{grid-row:span 2;grid-column:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:var(--soft);font-size:20px}.hrow .hplay.on{background:var(--gold)}.hrow .hg{grid-column:2}.hrow .hg{font-size:12px;color:var(--gold)}
 .hc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0000000d}
 .hc h3{font-size:16px;color:var(--lap);margin:0 0 8px}
 .htx{font-family:Amiri,"Amiri Quran",serif;font-size:20px;line-height:2}
@@ -507,7 +507,7 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
   else if(!(v==='hadith'&&q)){const c=v==='hadith'?(S.sub||S.root):S.root;if(c){const ds=desc(c);ids=new Set(HD.h.filter(h=>h[4]&&h[4].some(x=>ds.has(x))).map(h=>h[0]))}}
   list=[];HD.h.forEach((h,i)=>{if(ids&&!ids.has(h[0]))return;if(q&&!HN[i].includes(q))return;list.push(i)});
   if(!more)S.n=0;const part=list.slice(S.n,S.n+100);
-  const html=part.map((i,k)=>{const h=HD.h[i];return `<button class="hrow" data-h="${esc(h[0])}"><span class="hn">${ar(S.n+k+1)}</span><span class="ht">${hlite(h[1],S.q)}</span><span class="hg">${esc(h[3].split(/[\n.،]/)[0])}</span></button>`}).join('');
+  const html=part.map((i,k)=>{const h=HD.h[i];return `<div class="hrow" role="button" tabindex="0" data-h="${esc(h[0])}"><span class="hn">${ar(S.n+k+1)}</span><span class="ht">${hlite(h[1],S.q)}</span><button class="hplay" data-say="${esc(h[0])}" aria-label="استمع للحديث">🔊</button><span class="hg">${esc(h[3].split(/[\n.،]/)[0])}</span></div>`}).join('');
   if(!more)O.innerHTML=`<p class="mute">${fmt(list.length)} حديث${q?' فيها "'+esc(S.q.trim())+'"':''}${q&&v==='hadith'?' في كل المواضيع':''}. دوس على أي حديث تفتحه بشرحه.</p><div class="hlist"></div>`;
   const HL=O.querySelector('.hlist');
   O.querySelector('.hmore')?.remove();HL.insertAdjacentHTML('beforeend',html);S.n+=part.length;
@@ -522,6 +522,7 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
     if(b=t.closest('[data-c]')){S.root=b.dataset.c||null;S.sub=null;if(v==='hadith')S.q='';hView(v)}
     else if(b=t.closest('[data-s]')){S.sub=S.sub===b.dataset.s?null:b.dataset.s;hView(v)}
     else if(t.closest('.hmore'))hList(v,true);
+    else if(b=t.closest('[data-say]')){const h=HD.h[HD.byId[b.dataset.say]];if(b.classList.contains('on')){SY&&SY.cancel();b.classList.remove('on');b.textContent='🔊'}else{$$('.hplay.on').forEach(x=>{x.classList.remove('on');x.textContent='🔊'});speak(h[2],()=>{b.classList.remove('on');b.textContent='🔊'});b.classList.add('on');b.textContent='⏹'}}
     else if(b=t.closest('[data-h]'))openHadith(b.dataset.h);else if(b=t.closest('[data-q40]')){const x=HQ40.find(y=>y[0]==b.dataset.q40);if(x)speak(x[1])}}});
 const hlite=(t,q)=>{q=normA((q||'').trim());if(!q)return esc(t);const n=[],src=[];for(let i=0;i<t.length;i++){const c=normA(t[i]);if(c){n.push(c);src.push(i)}}const j=n.join('').indexOf(q);if(j<0)return esc(t);const a=src[j],b=src[j+q.length-1]+1;let e=b;while(e<t.length&&!normA(t[e]))e++;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,e))+'</mark>'+esc(t.slice(e))};
 const HCH={};let curH=null;
@@ -542,11 +543,11 @@ function loadVoices(){if(!SY)return;VO=SY.getVoices().filter(v=>/^ar/i.test(v.la
   sel.innerHTML=VO.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google |\(.*?\)|- .*$/g,'').trim()||v.name)} ${MALE.test(v.name)?'(رجل)':''}</option>`).join('');sel.value=def.name}
 if(SY){loadVoices();SY.onvoiceschanged=loadVoices}
 $('#hVoice').onchange=e=>store.set('voice',e.target.value);
-function speak(text){if(!SY){toast('المتصفح ده مش بيدعم القراءة بالصوت');return}SY.cancel();
-  const v=VO.find(x=>x.name===$('#hVoice').value)||VO[0];if(!v){toast('مفيش صوت عربي متثبّت على الجهاز');return}
+function speak(text,done){if(!SY){toast('المتصفح ده مش بيدعم القراءة بالصوت');done&&done();return}SY.cancel();if(!VO.length)loadVoices();
+  const v=VO.find(x=>x.name===$('#hVoice').value)||VO[0];if(!v){toast('مفيش صوت عربي على الموبايل. حمّله من الإعدادات ← تحويل النص إلى كلام');done&&done();return}
   const parts=text.replace(/\s+/g,' ').match(/[^.!؟?،:؛]{1,180}[.!؟?،:؛]?/g)||[text];
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang;u.rate=.82;u.pitch=MALE.test(v.name)?.8:.6;
-    if(i===parts.length-1)u.onend=()=>{$('#hStop').hidden=true};SY.speak(u)});$('#hStop').hidden=false}
+    if(i===parts.length-1)u.onend=()=>{$('#hStop').hidden=true;done&&done()};SY.speak(u)});$('#hStop').hidden=false}
 $('#hSpk').onclick=()=>curH&&speak(curH[2]);
 $('#hSpkS').onclick=()=>{if(curSharh)speak(curSharh);else toast('الشرح لسه بيحمّل')};
 $('#hStop').onclick=()=>{SY&&SY.cancel();$('#hStop').hidden=true};
