@@ -301,7 +301,7 @@ section.card{margin-bottom:16px}
 <div class="sheet" id="hsheet" role="dialog" aria-modal="true" aria-label="شرح الحديث">
   <div class="shtop"><div class="row" style="justify-content:space-between"><button class="xbtn" id="hClose" aria-label="إغلاق">✕</button><b id="hTitle" style="margin-inline-end:auto;color:var(--lap)"></b></div></div>
   <div class="shbody" id="hBody" style="white-space:normal"></div>
-  <div class="shact"><button id="hCopy">نسخ الحديث</button></div>
+  <div class="shact"><button id="hSpk">🔊 استمع للحديث</button><button id="hSpkS">🔊 استمع للشرح</button><button id="hStop" hidden>⏹ إيقاف</button><select id="hVoice" aria-label="الصوت" style="flex:none;width:190px;min-height:44px"></select><button id="hCopy">نسخ الحديث</button></div>
 </div>
 <div class="sheet" id="dlg" role="dialog" aria-modal="true" aria-label="صورة الآية">
   <div class="shtop"><b>صورة الآية</b> <span class="mute">اضغط مطولاً على الصورة واحفظها، أو استخدم الأزرار.</span></div>
@@ -439,7 +439,7 @@ async function tafText(kind,g){const s=FL[g][0],a=FL[g][1]-1;let d;try{d=await t
   return t.replace(/\n{3,}/g,'\n\n')}
 async function fillSheet(){const b=$('#shBody');b.textContent='جاري تحميل التفسير…';b.scrollTop=0;b.textContent=await tafText(shKind,curG)}
 $('#shKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;shKind=b.dataset.k;store.set('shKind',shKind);$$('#shKind button').forEach(x=>x.classList.toggle('on',x===b));fillSheet()};
-const closeSheets=()=>{$('#veil').classList.remove('on');$$('.sheet').forEach(x=>x.classList.remove('on'))};
+const closeSheets=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('#veil').classList.remove('on');$$('.sheet').forEach(x=>x.classList.remove('on'))};
 let pending=null;
 const closeUI=fn=>{closeSheets();const st=history.state||{};if(st.sheet||st.dlg){try{if(fn)history.replaceState({...st,sheet:0,dlg:0},'');else history.back()}catch(e){}}fn&&fn()};
 $('#veil').onclick=()=>closeUI();addEventListener('keydown',e=>{if(e.key==='Escape')closeUI()});
@@ -482,7 +482,7 @@ async function hView(v){const V=$('#v-'+v),O=V.querySelector('.hout');
 async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[v],q=normA(S.q.trim());let list;
   if(v==='qudsi'&&S.root==='q40'){if(!HQ40)HQ40=await fetch('data/h/qudsi40.json').then(r=>r.json());
     const L=HQ40.filter(x=>!q||normA(x[1]).includes(q));
-    O.innerHTML=`<p class="mute">${fmt(L.length)} حديث. المصدر: مجموعة «الأربعون القدسية»، والنص بيذكر في آخره مين رواه. المجموعة دي مفيهاش شرح في المصدر.</p>`+L.map(x=>`<div class="hc"><h3>الحديث ${ar(x[0])}</h3><div class="htx">${esc(x[1])}</div></div>`).join('');return}
+    O.innerHTML=`<p class="mute">${fmt(L.length)} حديث. المصدر: مجموعة «الأربعون القدسية»، والنص بيذكر في آخره مين رواه. المجموعة دي مفيهاش شرح في المصدر.</p>`+L.map(x=>`<div class="hc"><h3>الحديث ${ar(x[0])}</h3><div class="htx">${esc(x[1])}</div><div class="hmeta"><button class="chip" data-q40="${x[0]}">🔊 استمع</button></div></div>`).join('');return}
   let ids=null;
   if(v==='qudsi')ids=new Set(HD.qd);
   else if(!(v==='hadith'&&q)){const c=v==='hadith'?(S.sub||S.root):S.root;if(c){const ds=desc(c);ids=new Set(HD.h.filter(h=>h[4]&&h[4].some(x=>ds.has(x))).map(h=>h[0]))}}
@@ -503,17 +503,35 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
     if(b=t.closest('[data-c]')){S.root=b.dataset.c||null;S.sub=null;if(v==='hadith')S.q='';hView(v)}
     else if(b=t.closest('[data-s]')){S.sub=S.sub===b.dataset.s?null:b.dataset.s;hView(v)}
     else if(t.closest('.hmore'))hList(v,true);
-    else if(b=t.closest('[data-h]'))openHadith(b.dataset.h)}});
+    else if(b=t.closest('[data-h]'))openHadith(b.dataset.h);else if(b=t.closest('[data-q40]')){const x=HQ40.find(y=>y[0]==b.dataset.q40);if(x)speak(x[1])}}});
 const hlite=(t,q)=>{q=normA((q||'').trim());if(!q)return esc(t);const n=[],src=[];for(let i=0;i<t.length;i++){const c=normA(t[i]);if(c){n.push(c);src.push(i)}}const j=n.join('').indexOf(q);if(j<0)return esc(t);const a=src[j],b=src[j+q.length-1]+1;let e=b;while(e<t.length&&!normA(t[e]))e++;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,e))+'</mark>'+esc(t.slice(e))};
 const HCH={};let curH=null;
-async function openHadith(id){const i=HD.byId[id],h=HD.h[i];curH=h;$('#hTitle').textContent=h[1];$('#hBody').innerHTML='<p class="load">جاري تحميل الشرح…</p>';
+async function openHadith(id){const i=HD.byId[id],h=HD.h[i];curH=h;curSharh='';if(window.speechSynthesis)speechSynthesis.cancel();$('#hStop').hidden=true;$('#hTitle').textContent=h[1];$('#hBody').innerHTML='<p class="load">جاري تحميل الشرح…</p>';
   history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#veil').classList.add('on');$('#hsheet').classList.add('on');
-  const k=Math.floor(i/100);try{if(!HCH[k])HCH[k]=fetch(`data/h/d/${k}.json`).then(r=>r.json());const d=(await HCH[k])[id];
+  const k=Math.floor(i/100);try{if(!HCH[k])HCH[k]=fetch(`data/h/d/${k}.json`).then(r=>r.json());const d=(await HCH[k])[id];curSharh=(d[0]||'').trim();
   const sec=(t,x)=>x&&x.trim()&&!/^[.…\s]+$/.test(x)?`<span class="hsec">${t}</span><div style="white-space:pre-line;line-height:1.95">${esc(x.trim())}</div>`:'';
   $('#hBody').innerHTML=`<div class="htx">${esc(h[2])}</div><div class="hmeta"><span class="grade">الدرجة: ${esc(h[3])}</span></div>`+sec('الشرح',d[0])+sec('معاني الكلمات',d[1])+sec('من فوائد الحديث',d[2])+sec('التخريج',d[3])+sec('المراجع',d[4])+
    `<div class="src">المصدر: موسوعة الأحاديث النبوية <a href="${/^https:\/\//.test(d[5]||'')?esc(d[5]):'https://hadeethenc.com/ar'}" target="_blank" rel="noopener">HadeethEnc.com</a>، الإصدار ${esc(HD.version)}. النص والشرح منقولين من غير تعديل.</div>`;$('#hBody').scrollTop=0}
   catch(e){$('#hBody').innerHTML='<p class="load">مقدرتش أحمّل الشرح، اتأكد من النت.</p>'}}
 $('#hClose').onclick=()=>closeUI();
+/* ===== hadith voice ===== */
+const SY=window.speechSynthesis;let VO=[],curSharh='';
+const MALE=/(hamed|shakir|maged|majed|naayf|fahed|omar|taim|hamdan|saleh|moaz|rami|bassel|ali|male|ar-xa-x-arc|ar-xa-x-ard|arc-|ard-)/i;
+function loadVoices(){if(!SY)return;VO=SY.getVoices().filter(v=>/^ar/i.test(v.lang));const sel=$('#hVoice');
+  if(!VO.length){sel.innerHTML='<option>مفيش صوت عربي على الجهاز</option>';return}
+  const sv=store.get('voice',null);let def=VO.find(v=>v.name===sv)||VO.find(v=>MALE.test(v.name)&&/natural|online|neural|enhanced|premium/i.test(v.name))||VO.find(v=>MALE.test(v.name))||VO[0];
+  sel.innerHTML=VO.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google |\(.*?\)|- .*$/g,'').trim()||v.name)} ${MALE.test(v.name)?'(رجل)':''}</option>`).join('');sel.value=def.name}
+if(SY){loadVoices();SY.onvoiceschanged=loadVoices}
+$('#hVoice').onchange=e=>store.set('voice',e.target.value);
+function speak(text){if(!SY){toast('المتصفح ده مش بيدعم القراءة بالصوت');return}SY.cancel();
+  const v=VO.find(x=>x.name===$('#hVoice').value)||VO[0];if(!v){toast('مفيش صوت عربي متثبّت على الجهاز');return}
+  const parts=text.replace(/\s+/g,' ').match(/[^.!؟?،:؛]{1,180}[.!؟?،:؛]?/g)||[text];
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang;u.rate=.82;u.pitch=MALE.test(v.name)?.8:.6;
+    if(i===parts.length-1)u.onend=()=>{$('#hStop').hidden=true};SY.speak(u)});$('#hStop').hidden=false}
+$('#hSpk').onclick=()=>curH&&speak(curH[2]);
+$('#hSpkS').onclick=()=>{if(curSharh)speak(curSharh);else toast('الشرح لسه بيحمّل')};
+$('#hStop').onclick=()=>{SY&&SY.cancel();$('#hStop').hidden=true};
+
 $('#hCopy').onclick=async()=>{if(!curH)return;try{await navigator.clipboard.writeText(curH[2]+'\n['+curH[3]+' — موسوعة الأحاديث النبوية HadeethEnc.com]');toast('اتنسخ الحديث')}catch(e){toast('النسخ مش متاح هنا')}};$('#shClose').onclick=()=>closeUI();$('#skinClose').onclick=()=>closeUI();
 let dl=null;
 $('#imgSave').onclick=async()=>{if(!imgBlob)return;const name=`ayah-${FL[curG][0]+1}-${FL[curG][1]}.png`;
