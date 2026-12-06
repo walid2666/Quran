@@ -7,7 +7,7 @@
 <title>القرآن الكريم</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@700&family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@700&family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: هادئ ووقور، مساحات واسعة وتفاصيل دقيقة
    IDEA: صفحة مصحف مذهّبة: إطار رفيع، فواصل آيات مزخرفة، ترويسة سورة
@@ -140,6 +140,14 @@ section.card{margin-bottom:16px}
 .tf .tx{white-space:pre-line;font-size:16.5px;line-height:1.95;margin-top:6px}
 .tf .lbl{font-size:12px;color:var(--gold);font-weight:700;margin-top:8px;display:block}
 .load{padding:30px;text-align:center;color:var(--mute)}
+.hc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0000000d}
+.hc h3{font-size:16px;color:var(--lap);margin:0 0 8px}
+.htx{font-family:Amiri,"Amiri Quran",serif;font-size:20px;line-height:2}
+.hmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grade{font-size:13px;border-radius:999px;padding:3px 12px;background:var(--soft);color:var(--lap);border:1px solid var(--line);white-space:pre-line}
+.hsec{font-size:14px;color:var(--gold);font-weight:700;margin:16px 0 4px;display:block}
+.src{font-size:13px;color:var(--mute);margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.src a{color:var(--lap)}
 .dlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media(max-width:600px){.qtext{--qs:24px}.brand{font-size:22px}.brand small{display:none}.iconb{min-width:40px;padding:0 8px;font-size:13px}nav a{padding:8px 12px;font-size:14px}.bar{grid-template-columns:6em minmax(0,1fr) 3.8em}.shead .sname{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -154,7 +162,7 @@ section.card{margin-bottom:16px}
     <button class="iconb" id="night" aria-label="اختار الألوان">🎨 الألوان</button>
   </div>
   <nav id="nav">
-    <a href="#mushaf">المصحف</a><a href="#tafsir">التفسير</a><a href="#search">البحث</a><a href="#stats">الإحصائيات</a><a href="#listen">التلاوة</a>
+    <a href="#mushaf">المصحف</a><a href="#tafsir">التفسير</a><a href="#search">البحث</a><a href="#stats">الإحصائيات</a><a href="#listen">التلاوة</a><a href="#hadith">الحديث</a><a href="#qudsi">القدسية</a><a href="#akhira">الساعة والقيامة</a>
   </nav>
 </header>
 <main>
@@ -239,6 +247,28 @@ section.card{margin-bottom:16px}
     <p class="mute">المصدر: النص العثماني من موسوعة القرآن الكريم (quranenc)، وبيانات الجذور من مدونة القرآن العربية (Quranic Arabic Corpus). عدد الكلمات محسوب بالمسافات، والحروف بعد حذف التشكيل؛ الأرقام ممكن تختلف شوية عن كتب العدّ حسب طريقة الحساب.</p>
   </section>
 
+  <section class="view" id="v-hadith">
+    <h1>الأحاديث النبوية</h1>
+    <p class="mute">أحاديث صحيحة وحسنة مع شرح ميسّر وفوائد ومعاني الكلمات، من موسوعة الأحاديث النبوية (HadeethEnc). اختار موضوع أو ابحث بأي كلمة.</p>
+    <div class="card"><form class="row hform"><input type="search" class="hq" placeholder="ابحث في الأحاديث… مثلاً: الصدقة" style="flex:1 1 240px" autocomplete="off"><button class="btn" type="submit">ابحث</button></form>
+    <div class="chips hroots"></div><div class="chips hsubs"></div></div>
+    <div class="hout"></div>
+  </section>
+  <section class="view" id="v-qudsi">
+    <h1>الأحاديث القدسية</h1>
+    <p class="mute">الحديث القدسي هو اللي بيرويه النبي ﷺ عن ربه عز وجل. فيه مجموعتين: الأحاديث اللي الموسوعة نصّت إنها قدسية ومعاها شرحها، والأربعون القدسية.</p>
+    <div class="card"><form class="row hform"><input type="search" class="hq" placeholder="ابحث في الأحاديث القدسية" style="flex:1 1 240px" autocomplete="off"><button class="btn" type="submit">ابحث</button></form>
+    <div class="chips hroots"></div></div>
+    <div class="hout"></div>
+  </section>
+  <section class="view" id="v-akhira">
+    <h1>أشراط الساعة واليوم الآخر</h1>
+    <p class="mute">أحاديث علامات الساعة، وحياة القبر، ويوم القيامة، والجنة والنار، كلها بشرحها.</p>
+    <div class="card"><form class="row hform"><input type="search" class="hq" placeholder="ابحث… مثلاً: الدجال" style="flex:1 1 240px" autocomplete="off"><button class="btn" type="submit">ابحث</button></form>
+    <div class="chips hroots"></div></div>
+    <div class="hout"></div>
+  </section>
+
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختار الشيخ والسورة، والتلاوة هتمشي آية آية وكل آية بتتلوّن وهي بتتقري. اضغط على أي آية تبدأ منها.</p>
@@ -263,6 +293,11 @@ section.card{margin-bottom:16px}
   <div class="shact">
     <select class="recSel" aria-label="اختار القارئ" style="flex:none;width:200px;min-height:44px"></select><button id="aListen">▶ استمع</button><button id="aMark">🔖 احفظ مكاني</button><button id="aCopy">نسخ الآية</button><button id="aShare">شارك كصورة</button><button id="aOpen">افتح في المصحف</button>
   </div>
+</div>
+<div class="sheet" id="hsheet" role="dialog" aria-modal="true" aria-label="شرح الحديث">
+  <div class="shtop"><div class="row" style="justify-content:space-between"><button class="xbtn" id="hClose" aria-label="إغلاق">✕</button><b id="hTitle" style="margin-inline-end:auto;color:var(--lap)"></b></div></div>
+  <div class="shbody" id="hBody" style="white-space:normal"></div>
+  <div class="shact"><button id="hCopy">نسخ الحديث</button></div>
 </div>
 <div class="sheet" id="dlg" role="dialog" aria-modal="true" aria-label="صورة الآية">
   <div class="shtop"><b>صورة الآية</b> <span class="mute">اضغط مطولاً على الصورة واحفظها، أو استخدم الأزرار.</span></div>
@@ -317,10 +352,10 @@ $('#night').onclick=()=>{history.pushState({...(history.state||{}),sheet:1,dlg:0
 let fs=store.get('fs',28);const applyFs=()=>document.documentElement.style.setProperty('--qs',fs+'px');
 $('#fontP').onclick=()=>{fs=Math.min(44,fs+2);store.set('fs',fs);applyFs()};$('#fontM').onclick=()=>{fs=Math.max(18,fs-2);store.set('fs',fs);applyFs()};
 /* routing */
-const views=['mushaf','tafsir','search','stats','listen'];
+const views=['mushaf','tafsir','search','stats','listen','hadith','qudsi','akhira'];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'mushaf';
-  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(a11y[v])a11y[v]();}
-const a11y={stats:()=>drawStats(),listen:()=>renderListen()};
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(a11y[v])a11y[v]();const al=document.querySelector('#nav a[aria-current]');if(al)al.scrollIntoView({inline:'center',block:'nearest'});}
+const a11y={stats:()=>drawStats(),listen:()=>renderListen(),hadith:()=>hView('hadith'),qudsi:()=>hView('qudsi'),akhira:()=>hView('akhira')};
 addEventListener('hashchange',route);
 /* ayah span html */
 const JL=/^[اء]?[وف]?[بت]?(الله|لله)م?$/;
@@ -424,7 +459,53 @@ $('#aShare').onclick=async()=>{const g=curG;history.replaceState({...(history.st
   lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));
   x.fillStyle='#1e5b43';x.font='34px "Readex Pro",sans-serif';x.fillText(ref(g),W/2,H-120);
   c.toBlob(b=>{imgBlob=b;const u=URL.createObjectURL(b);$('#dlgBody').innerHTML=`<img alt="صورة الآية" src="${u}">`},'image/png')};
-$('#imgClose').onclick=()=>closeUI();$('#shClose').onclick=()=>closeUI();$('#skinClose').onclick=()=>closeUI();
+$('#imgClose').onclick=()=>closeUI();
+/* ===== hadith ===== */
+let HD=null,HQ40=null,HN=null;const HS={hadith:{root:null,sub:null,q:'',n:0},qudsi:{root:'qd',q:'',n:0},akhira:{root:'84',q:'',n:0}};
+const AKH=[['84','أشراط الساعة'],['83','القبر والبرزخ'],['85','يوم القيامة والآخرة'],['324','صفات الجنة والنار'],['63','كل أحاديث اليوم الآخر']];
+async function hLoad(){if(HD)return HD;const r=await fetch('data/h/index.json');if(!r.ok)throw 0;HD=await r.json();
+  HD.byId={};HD.h.forEach((h,i)=>HD.byId[h[0]]=i);HD.cat={};HD.kids={};HD.cats.forEach(c=>{HD.cat[c[0]]=c;if(c[3]){(HD.kids[c[3]]=HD.kids[c[3]]||[]).push(c[0])}});
+  HN=HD.h.map(h=>normA(h[1]+' '+h[2]));return HD}
+function desc(id){const out=new Set([id]);const st=[id];while(st.length){const x=st.pop();(HD.kids[x]||[]).forEach(k=>{if(!out.has(k)){out.add(k);st.push(k)}})}return out}
+async function hView(v){const V=$('#v-'+v),O=V.querySelector('.hout');
+  try{await hLoad()}catch(e){O.innerHTML='<p class="load">الأحاديث محتاجة نت علشان تتحمّل أول مرة. افتح التطبيق من الرابط وجرّب تاني.</p>';return}
+  const S=HS[v],R=V.querySelector('.hroots');
+  if(v==='hadith'){R.innerHTML=`<button class="chip ${!S.root?'on':''}" data-c="">كل المواضيع</button>`+HD.cats.filter(c=>!c[3]).map(c=>`<button class="chip ${S.root===c[0]?'on':''}" data-c="${esc(c[0])}">${esc(c[1])} <small>${fmt(c[2])}</small></button>`).join('');
+    const sb=V.querySelector('.hsubs');sb.innerHTML=S.root?(HD.kids[S.root]||[]).map(k=>HD.cat[k]).map(c=>`<button class="chip ${S.sub===c[0]?'on':''}" data-s="${esc(c[0])}">${esc(c[1])} <small>${fmt(c[2])}</small></button>`).join(''):''}
+  else if(v==='qudsi'){R.innerHTML=`<button class="chip ${S.root==='qd'?'on':''}" data-c="qd">بشرح الموسوعة (${fmt(HD.qd.length)})</button><button class="chip ${S.root==='q40'?'on':''}" data-c="q40">الأربعون القدسية (٤٠)</button>`}
+  else R.innerHTML=AKH.map(([c,l])=>`<button class="chip ${S.root===c?'on':''}" data-c="${c}">${l} <small>${fmt(HD.cat[c]?HD.cat[c][2]:0)}</small></button>`).join('');
+  V.querySelector('.hq').value=S.q;hList(v)}
+async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[v],q=normA(S.q.trim());let list;
+  if(v==='qudsi'&&S.root==='q40'){if(!HQ40)HQ40=await fetch('data/h/qudsi40.json').then(r=>r.json());
+    const L=HQ40.filter(x=>!q||normA(x[1]).includes(q));
+    O.innerHTML=`<p class="mute">${fmt(L.length)} حديث. المصدر: مجموعة «الأربعون القدسية»، والنص بيذكر في آخره مين رواه. المجموعة دي مفيهاش شرح في المصدر.</p>`+L.map(x=>`<div class="hc"><h3>الحديث ${ar(x[0])}</h3><div class="htx">${esc(x[1])}</div></div>`).join('');return}
+  let ids=null;
+  if(v==='qudsi')ids=new Set(HD.qd);
+  else{const c=v==='hadith'?(S.sub||S.root):S.root;if(c){const ds=desc(c);ids=new Set(HD.h.filter(h=>h[4]&&h[4].some(x=>ds.has(x))).map(h=>h[0]))}}
+  list=[];HD.h.forEach((h,i)=>{if(ids&&!ids.has(h[0]))return;if(q&&!HN[i].includes(q))return;list.push(i)});
+  if(!more)S.n=0;const part=list.slice(S.n,S.n+40);
+  const html=part.map(i=>{const h=HD.h[i];return `<div class="hc"><h3>${esc(h[1])}</h3><div class="htx">${esc(h[2])}</div><div class="hmeta"><span class="grade">${esc(h[3])}</span><button class="chip" data-h="${esc(h[0])}">📖 الشرح والفوائد</button></div></div>`}).join('');
+  if(!more)O.innerHTML=`<p class="mute">${fmt(list.length)} حديث${q?' فيها "'+esc(S.q.trim())+'"':''}</p>`;
+  O.querySelector('.hmore')?.remove();O.insertAdjacentHTML('beforeend',html);S.n+=part.length;
+  if(S.n<list.length)O.insertAdjacentHTML('beforeend',`<button class="btn ghost hmore" style="width:100%">اعرض كمان (فاضل ${fmt(list.length-S.n)})</button>`);
+  if(!list.length)O.insertAdjacentHTML('beforeend','<p class="load">مفيش نتايج. جرّب كلمة تانية.</p>')}
+['hadith','qudsi','akhira'].forEach(v=>{const V=$('#v-'+v),S=HS[v];
+  V.querySelector('.hform').onsubmit=e=>{e.preventDefault();S.q=V.querySelector('.hq').value;hList(v)};
+  V.onclick=async e=>{const t=e.target;let b;
+    if(b=t.closest('[data-c]')){S.root=b.dataset.c||null;S.sub=null;hView(v)}
+    else if(b=t.closest('[data-s]')){S.sub=S.sub===b.dataset.s?null:b.dataset.s;hView(v)}
+    else if(t.closest('.hmore'))hList(v,true);
+    else if(b=t.closest('[data-h]'))openHadith(b.dataset.h)}});
+const HCH={};let curH=null;
+async function openHadith(id){const i=HD.byId[id],h=HD.h[i];curH=h;$('#hTitle').textContent=h[1];$('#hBody').innerHTML='<p class="load">جاري تحميل الشرح…</p>';
+  history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#veil').classList.add('on');$('#hsheet').classList.add('on');
+  const k=Math.floor(i/100);try{if(!HCH[k])HCH[k]=fetch(`data/h/d/${k}.json`).then(r=>r.json());const d=(await HCH[k])[id];
+  const sec=(t,x)=>x&&x.trim()&&!/^[.…\s]+$/.test(x)?`<span class="hsec">${t}</span><div style="white-space:pre-line;line-height:1.95">${esc(x.trim())}</div>`:'';
+  $('#hBody').innerHTML=`<div class="htx">${esc(h[2])}</div><div class="hmeta"><span class="grade">الدرجة: ${esc(h[3])}</span></div>`+sec('الشرح',d[0])+sec('معاني الكلمات',d[1])+sec('من فوائد الحديث',d[2])+sec('التخريج',d[3])+sec('المراجع',d[4])+
+   `<div class="src">المصدر: موسوعة الأحاديث النبوية <a href="${/^https:\/\//.test(d[5]||'')?esc(d[5]):'https://hadeethenc.com/ar'}" target="_blank" rel="noopener">HadeethEnc.com</a>، الإصدار ${esc(HD.version)}. النص والشرح منقولين من غير تعديل.</div>`;$('#hBody').scrollTop=0}
+  catch(e){$('#hBody').innerHTML='<p class="load">مقدرتش أحمّل الشرح، اتأكد من النت.</p>'}}
+$('#hClose').onclick=()=>closeUI();
+$('#hCopy').onclick=async()=>{if(!curH)return;try{await navigator.clipboard.writeText(curH[2]+'\n['+curH[3]+' — موسوعة الأحاديث النبوية HadeethEnc.com]');toast('اتنسخ الحديث')}catch(e){toast('النسخ مش متاح هنا')}};$('#shClose').onclick=()=>closeUI();$('#skinClose').onclick=()=>closeUI();
 let dl=null;
 $('#imgSave').onclick=async()=>{if(!imgBlob)return;const name=`ayah-${FL[curG][0]+1}-${FL[curG][1]}.png`;
   if(dl){try{await dl.save({filename:name,data:imgBlob});return}catch(e){}}
