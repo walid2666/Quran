@@ -389,8 +389,14 @@ let curG=0,shKind=store.get('shKind','m');
 async function openSheet(g){curG=g;if(!(history.state&&history.state.sheet))history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#shRef').textContent=ref(g);$('#shAyah').textContent=FL[g][2];
   $$('#shKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===shKind));
   $('#veil').classList.add('on');$('#sheet').classList.add('on');await fillSheet()}
-async function tafText(kind,g){const d=await load(kind==='m'?'muyassar':'saadi');let t=d[g];
-  if(!t&&kind==='s'){let k=g;while(k>0&&!d[k]&&FL[k][1]>1)k--;t=d[k]?`(تفسير هذه الآية جاي مع الآيات من آية ${ar(FL[k][1])})\n\n`+d[k]:'لا يوجد تفسير منفصل لهذه الآية.'}
+const TC={};
+function tafArr(kind,s){const big='d-'+(kind==='m'?'muyassar':'saadi');
+  if(document.getElementById(big))return load(kind==='m'?'muyassar':'saadi').then(d=>d.slice(ST[s],ST[s]+Q.s[s][2].length));
+  const key=kind+s;if(!TC[key])TC[key]=fetch(`data/t/${kind}/${s+1}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete TC[key];throw e});return TC[key]}
+const prefetch=(kind,s)=>{if(s>=0&&s<114&&!document.getElementById('d-muyassar'))tafArr(kind,s).catch(()=>{})};
+async function tafText(kind,g){const s=FL[g][0],a=FL[g][1]-1;let d;try{d=await tafArr(kind,s)}catch(e){return 'مقدرتش أحمّل التفسير، اتأكد من النت وجرّب تاني.'}
+  prefetch(kind,s+1);prefetch(kind==='m'?'s':'m',s);let t=d[a];
+  if(!t&&kind==='s'){let k=a;while(k>0&&!d[k])k--;t=d[k]?`(تفسير هذه الآية جاي مع الآيات من آية ${ar(k+1)})\n\n`+d[k]:'لا يوجد تفسير منفصل لهذه الآية.'}
   return t.replace(/\n{3,}/g,'\n\n')}
 async function fillSheet(){const b=$('#shBody');b.textContent='جاري تحميل التفسير…';b.scrollTop=0;b.textContent=await tafText(shKind,curG)}
 $('#shKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;shKind=b.dataset.k;store.set('shKind',shKind);$$('#shKind button').forEach(x=>x.classList.toggle('on',x===b));fillSheet()};
@@ -524,11 +530,13 @@ document.addEventListener('change',e=>{if(!e.target.classList.contains('recSel')
 $('#recs').onclick=e=>{const b=e.target.closest('.rec');if(!b)return;rec=b.dataset.r;store.set('rec',rec);renderRecs();if(P.on)playG(P.g,P.bas)};
 $('#lStyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.s;store.set('style',style);renderRecs();if(P.on)playG(P.g,P.bas)};
 let lRendered=-1;
-function renderListen(){renderRecs();const s=+$('#lSurah').value;if(lRendered===s)return;lRendered=s;const a=ST[s];$('#lText').innerHTML=rangeHtml(a,a+Q.s[s][2].length);markCur()}
+function renderListen(){renderRecs();lLabel();const s=+$('#lSurah').value;if(lRendered===s)return;lRendered=s;const a=ST[s];$('#lText').innerHTML=rangeHtml(a,a+Q.s[s][2].length);markCur()}
 $('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);renderListen()};
-$('#lPlay').onclick=()=>playFrom(ST[+$('#lSurah').value]);
+const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-1);return lg>=0&&FL[lg]&&FL[lg][0]===s&&FL[lg][1]>1?lg:-1};
+const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ كمّل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
+$('#lPlay').onclick=()=>{const r=resumeG();if(r>=0)playG(r,false);else playFrom(ST[+$('#lSurah').value])};
 function playFrom(g,single){P.single=!!single;const a=FL[g][1],s=FL[g][0];playG(g,a===1&&s!==0&&s!==8&&!single)}
-function playG(g,bas){P.g=g;P.bas=bas;P.on=true;$('#aerr').style.display='none';au.src=url(g,bas);au.playbackRate=P.spd;
+function playG(g,bas){P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';au.src=url(g,bas);au.playbackRate=P.spd;
   au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});$('#player').classList.add('on');updP();markCur()}
 function updP(){$('#pNow').textContent=P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=RECS.find(x=>x.id===rec).n+(style==='j'?' (مجوّد)':' (مرتّل)');$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
 function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on)return;$$(`.ay[data-g="${P.g}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
@@ -537,7 +545,7 @@ au.onended=()=>{if(P.bas)return playG(P.g,false);if(P.rep)return playG(P.g,false
 au.onplay=au.onpause=updP;
 au.onerror=()=>{if(P.on)audioFail()};
 function audioFail(){const e=$('#aerr');e.style.display='block';e.innerHTML=`الصوت مش راضي يشتغل هنا (ممكن النت، أو الصفحة مفتوحة جوه Claude ودي بتمنع الصوت من مواقع بره). افتح نسخة التطبيق اللي على جهازك، أو <a href="${esc(au.src)}" target="_blank" rel="noopener">اسمع الآية دي في صفحة جديدة</a>.`}
-$('#pPlay').onclick=()=>{if(au.paused){au.play().catch(()=>audioFail())}else au.pause()};
+$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&au.src!==url(P.g,P.bas))playG(P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
 $('#pNext').onclick=()=>{const n=P.g+1;if(n<6236)playG(n,false)};$('#pPrev').onclick=()=>{if(P.g>0)playG(P.g-1,false)};
 $('#pRep').onclick=()=>{P.rep=!P.rep;updP();toast(P.rep?'تكرار الآية شغال':'التكرار اتلغى')};
 $('#pSpd').onclick=()=>{P.spd=P.spd===1?1.25:P.spd===1.25?.75:1;au.playbackRate=P.spd;$('#pSpd').textContent=ar(P.spd)+'×'};
