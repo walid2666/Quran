@@ -108,6 +108,7 @@ mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 1px;box-shad
 .res .meta button{background:none;border:0;color:var(--lap);text-decoration:underline;padding:6px;min-height:36px}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:10px;margin:14px 0}
 .big div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.gocards>div{cursor:pointer;transition:transform .15s,border-color .15s}.gocards>div:hover,.gocards>div:active{border-color:var(--gold);transform:translateY(-2px)}
 .big b{display:block;font-size:clamp(24px,4vw,32px);color:var(--lap);line-height:1.2}
 .big span{font-size:13px;color:var(--mute)}
 .bars{display:grid;gap:5px}
@@ -594,8 +595,8 @@ async function doSearch(){const raw=$('#q').value.trim();if(!raw)return;if(!IDX)
     if(k>1)hits.forEach(h=>h.c=Math.max(1,Math.round(h.ws.length/k)));}
   const occ=hits.reduce((s,h)=>s+(h.c||h.ws.length),0),bys={};hits.forEach(h=>{const s=FL[h.g][0];bys[s]=(bys[s]||0)+(h.c||h.ws.length)});
   lastRes=hits;const top=Object.entries(bys).sort((a,b)=>b[1]-a[1]),mx=top.length?top[0][1]:1;
-  let h=`<div class="big"><div><b>${fmt(occ)}</b><span>مرة ظهرت</span></div><div><b>${fmt(hits.length)}</b><span>آية</span></div><div><b>${fmt(top.length)}</b><span>سورة</span></div></div>${extra}`;
-  if(hits.length){h+=`<section class="card"><h3>التوزيع على السور</h3><p class="mute">اضغط على سورة علشان تشوف نتايجها بس.</p><div class="bars" id="byS">${top.slice(0,12).map(([s,c])=>barRow(SN[s],c,mx,`data-fs="${s}"`)).join('')}</div>${top.length>12?`<details><summary class="mute" style="padding:8px 0;cursor:pointer">باقي السور (${fmt(top.length-12)})</summary><div class="bars">${top.slice(12).map(([s,c])=>barRow(SN[s],c,mx,`data-fs="${s}"`)).join('')}</div></details>`:''}</section><div id="sList"></div>`}
+  let h=`<div class="big gocards"><div data-go="sList" role="button" tabindex="0"><b>${fmt(occ)}</b><span>مرة ظهرت ‹ اعرضها</span></div><div data-go="sList" role="button" tabindex="0"><b>${fmt(hits.length)}</b><span>آية ‹ اعرض الآيات</span></div><div data-go="sDist" role="button" tabindex="0"><b>${fmt(top.length)}</b><span>سورة ‹ اعرض السور</span></div></div>${extra}`;
+  if(hits.length){h+=`<section class="card" id="sDist"><h3>التوزيع على السور</h3><p class="mute">اضغط على سورة علشان تشوف نتايجها بس.</p><div class="bars" id="byS">${top.slice(0,12).map(([s,c])=>barRow(SN[s],c,mx,`data-fs="${s}"`)).join('')}</div>${top.length>12?`<details><summary class="mute" style="padding:8px 0;cursor:pointer">باقي السور (${fmt(top.length-12)})</summary><div class="bars">${top.slice(12).map(([s,c])=>barRow(SN[s],c,mx,`data-fs="${s}"`)).join('')}</div></details>`:''}</section><div id="sList"></div>`}
   else h+='<p class="load">مالقيتش نتايج. جرّب كلمة تانية أو شيل علامة "الكلمة كاملة".</p>';
   $('#sOut').innerHTML=h;shown=0;renderHits()}
 const barRow=(l,v,mx,attr='')=>`<div class="bar" ${attr} style="${attr?'cursor:pointer':''}"><span class="w">${esc(l)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><em>${fmt(v)}</em></div>`;
@@ -606,6 +607,7 @@ function renderHits(more){const L=$('#sList');if(!L)return;const list=sFilterS<0
     return `<div class="res"><div class="meta"><span class="ref">${esc(ref(h.g))}</span><button data-open="${h.g}">افتح في المصحف</button><button data-taf="${h.g}">التفسير</button></div><div class="qtext">${ayHtml(h.g,hl)}</div></div>`}).join(''));
   $('#moreB')?.remove();if(shown<list.length)L.insertAdjacentHTML('beforeend',`<button class="btn ghost" id="moreB" style="width:100%;margin-top:10px">اعرض كمان (فاضل ${fmt(list.length-shown)})</button>`)}
 $('#sOut').onclick=e=>{const t=e.target;let b;
+  if(b=t.closest('[data-go]')){const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b=t.closest('[data-fs]')){sFilterS=+b.dataset.fs;renderHits();$('#sList').scrollIntoView({behavior:'smooth'})}
   else if(t.closest('#clrF')){sFilterS=-1;renderHits()}
   else if(t.closest('#moreB'))renderHits(true);
@@ -698,6 +700,6 @@ $('#pStop').onclick=()=>{au.pause();P.on=false;$('#player').classList.remove('on
 })();
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()}))}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{})});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})}</script>
 </body>
 </html>
