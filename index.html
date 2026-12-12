@@ -393,6 +393,14 @@ html,body{max-width:100%;overflow-x:clip}
 #locDlg input,#locDlg select{width:100%;min-height:46px;font-size:16px}
 #locDlg .lrow{display:flex;gap:8px;margin-top:14px}#locDlg .lrow .btn{flex:1}
 .adsel optgroup{font-weight:700}
+
+input[type=time],input[type=number],input[type=date]{min-height:44px;font-size:16px}
+.player.on.mini{display:none!important}
+#pMini{position:fixed;z-index:31;inset-inline-start:10px;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 10px);display:flex;gap:6px;align-items:center;background:linear-gradient(135deg,var(--hd1),var(--hd2,var(--hd1)));border:1.5px solid var(--gold);border-radius:999px;padding:5px;box-shadow:0 6px 18px #0005;max-width:calc(100% - 20px)}
+#pMini[hidden]{display:none}
+#pMini button{border:0;border-radius:999px;min-height:40px;color:var(--hink);background:#ffffff18;padding:0 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+#pmPlay{background:var(--gold)!important;color:#1b1b1b!important;width:40px;padding:0!important;font-size:17px!important}
+.pbar .ptl span{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 </style>
 </head>
 <body>
@@ -549,7 +557,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
     <div id="mapOut"></div>
   </section>
   <section class="view" id="v-prophets">
-    <h1>📜 قصص الأنبياء</h1>
+    <h1><svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg> قصص الأنبياء</h1>
     <div class="seg" id="prSeg"><button data-k="p" class="on">الأنبياء</button><button data-k="s">قصص وأمم</button></div>
     <div id="prOut" style="margin-top:12px"></div>
   </section>
@@ -1300,7 +1308,7 @@ function msView(){const d=todayK(),o=ACT[d]||{r:0,l:0,p:[]},days=Object.keys(ACT
   const mins=s=>ar(Math.round(s/60));const bars=[...Array(30).keys()].map(i=>d-29+i).map(k=>{const x=ACT[k];return x?Math.round(((x.r||0)+(x.l||0))/60):0}),mx=Math.max(5,...bars);
   const notes=store.get('notes',[]).length,favs=Object.keys(FV).length,ts=Object.values(TS.days).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0);
   $('#msOut').innerHTML=`<div class="stgrid"><div class="stc"><b>🔥 ${ar(streak())}</b><span>أيام متتالية</span></div><div class="stc"><b>${mins(o.r)}</b><span>دقيقة قراءة اليوم</span></div><div class="stc"><b>${mins(o.l)}</b><span>دقيقة استماع اليوم</span></div><div class="stc"><b>${ar(o.p.length)}</b><span>صفحة اليوم</span></div></div>
-  <h3 style="margin-top:16px">آخر ٣٠ يومًا (بالدقائق)</h3><svg viewBox="0 0 300 110" class="mssvg" role="img" aria-label="رسم بياني">${bars.map((v,i)=>`<rect x="${300-(i+1)*10+1}" y="${100-v/mx*90}" width="8" height="${Math.max(v?2:0,v/mx*90)}" rx="2" fill="${i===29?'var(--gold)':'var(--lap)'}"><title>${v}</title></rect>`).join('')}<line x1="0" y1="100.5" x2="300" y2="100.5" stroke="var(--line)"/></svg>
+  <h3 style="margin-top:16px">آخر ٣٠ يومًا (بالدقائق)</h3>${bars.some(v=>v)?"":`<p class="mute" style="text-align:center">ستظهر هنا دقائق قراءتك واستماعك يومًا بيوم بعد أن تبدأ.</p>`}<svg viewBox="0 0 300 110" class="mssvg" role="img" aria-label="رسم بياني">${bars.map((v,i)=>`<rect x="${300-(i+1)*10+1}" y="${100-v/mx*90}" width="8" height="${Math.max(v?2:0,v/mx*90)}" rx="2" fill="${i===29?'var(--gold)':'var(--lap)'}"><title>${v}</title></rect>`).join('')}<line x1="0" y1="100.5" x2="300" y2="100.5" stroke="var(--line)"/></svg>
   <div class="stgrid" style="margin-top:12px"><div class="stc"><b>${mins(tot)}</b><span>إجمالي دقائق القراءة</span></div><div class="stc"><b>${mins(totL)}</b><span>إجمالي دقائق الاستماع</span></div><div class="stc"><b>${ar(totP)}</b><span>صفحات قرأتها</span></div><div class="stc"><b>${ar(days.length)}</b><span>يوم فتحت فيه المصحف</span></div><div class="stc"><b>${ar(favs)}</b><span>آية في المفضلة</span></div><div class="stc"><b>${ar(notes)}</b><span>خاطرة تدبر</span></div><div class="stc"><b>${ar(ts)}</b><span>تسبيحة</span></div>${KH?`<div class="stc"><b>${ar(Math.round(KH.done.length/KH.days*100))}٪</b><span>من الختمة</span></div>`:''}</div>
   <p class="mute" style="margin-top:12px">تُحسب تلقائيًا: الوقت الذي يكون فيه المصحف مفتوحًا أمامك، والوقت الذي تعمل فيه التلاوة. 🔒 محفوظة على جهازك فقط.</p>`}
 /* ---------- resume listening + media session + sleep timer ---------- */
@@ -1513,7 +1521,7 @@ const CRED=[
 ['التلاوات','everyayah.com. حقوق التلاوات محفوظة للقرّاء، ويعرضها التطبيق مجانًا دون إعلانات.'],
 ['تزامن التلاوة مع الكلمات','مشروع quran-align (cpfair، رخصة MIT) ومشروع quran-app (REHMANMAZHAR، CC BY 4.0).'],
 ['الأذان','مجموعة adhan-mp3 (Kiwifu). حقوق التسجيلات محفوظة لأصحابها.'],
-['الدول والمدن','قاعدة بيانات Countries States Cities (dr5hn) برخصة Open Database License (ODbL).'],
+['الدول والمدن والأحياء','الدول والمحافظات والمدن من قاعدة Countries States Cities (dr5hn) برخصة ODbL، وأحياء مصر وقراها من مشروع egypt-geo-navigator (رخصة MIT) المبني على GeoNames، وأحياء الدول الأخرى من GeoNames (رخصة CC BY 4.0).'],
 ['الأذكار','مشروع Islamic-Pro-azkar-API (رخصة MIT).'],
 ['قصص الأنبياء','النص الأصلي: «قصص الأنبياء» لابن كثير، و«الفصول في سيرة الرسول ﷺ»، عن مكتبة OpenITI. القصص المبسطة والعِظات مكتوبة خصيصًا للتطبيق، وكل آية فيها مُراجَعة على المصحف.'],
 ['التجويد الملون','مشروع quran-tajweed (cpfair، رخصة CC BY 4.0)، مبني على نص Tanzil.net العثماني، وقد طوبق حرفًا بحرف مع نص المصحف في التطبيق.'],
@@ -1743,7 +1751,7 @@ function qbCard(){if(!PR.loc)return `<div class="qbig"><h2>🧭 القبلة</h2
   const q=qibla(PR.loc[1],PR.loc[2]);
   return `<div class="qbig" id="qbCard"><h2>🧭 اتجاه القبلة</h2><div class="mute">📍 ${esc(PR.loc[0])}</div><div class="compass" id="cmp"><div class="cmpN">ش</div><div class="qarrow" id="qArr" style="transform:rotate(${q}deg)">🕋<i></i></div></div><div class="qdeg">${ar(Math.round(q))}°</div><p class="mute" style="margin:0 0 8px">من الشمال باتجاه عقارب الساعة</p><div class="locbar"><button class="btn" id="cmpBtn">🧭 تشغيل البوصلة</button><button class="btn ghost" data-loc="gps">📍 موقعي</button><button class="btn ghost" data-loc="pick">🗺️ تغيير المكان</button></div><p class="mute" id="cmpHint" style="font-size:13px;margin:6px 0 0">ضع الهاتف بشكل مستوٍ، وبعد تشغيل البوصلة استدر حتى يشير السهم إلى الأعلى.</p></div>`}
 function qbBind(root){root.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>b.dataset.loc==='gps'?locGPS():locPick());const c=root.querySelector('#cmpBtn');if(c)c.onclick=startCompass}
-function qbView(){const p=$('#ptOut');if(p)p.innerHTML='';const O=$('#qbOut');O.innerHTML=qbCard()+'<p class="mute" style="margin-top:12px;text-align:center">مواقيت الصلاة والأذان في تبويب <a href="#prayer">🕌 الصلاة</a>.</p>';qbBind(O)}
+function qbView(){const p=$('#ptOut');if(p)p.innerHTML='';const O=$('#qbOut');O.innerHTML=qbCard()+'<div style="text-align:center;margin-top:14px"><a class="btn ghost" href="#prayer" style="display:inline-flex;min-height:46px;align-items:center;text-decoration:none">🕌 مواقيت الصلاة والأذان</a></div>';qbBind(O)}
 views.push('qibla');Object.assign(a11y,{qibla:()=>qbView(),prayer:()=>ptView()});
 const _ptView=ptView;
 ptView=function(){const qb=$('#qbOut');if(qb)qb.innerHTML='';_ptView();const O=$('#ptOut');if(!O)return;
@@ -1765,22 +1773,66 @@ function locSet(label,lat,lng,cc){PR.loc=[label,+(+lat).toFixed(4),+(+lng).toFix
 function locGPS(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح على هذا الجهاز');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>locSet('موقعي الحالي',p.coords.latitude,p.coords.longitude),()=>{toast('تعذّر تحديد الموقع، فاختر الدولة والمدينة');locPick()},{timeout:15000,enableHighAccuracy:true})}
 let GEOI=null;const GEOC={};
 async function geoJ(p){const r=await fetch('data/geo/'+p+'.json');if(!r.ok)throw 0;return r.json()}
-async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="locDlg" role="dialog" aria-modal="true" aria-label="اختيار المكان"><div class="lbox"><h3>🗺️ اختر مكانك</h3><label for="lcQ">الدولة</label><input id="lcQ" type="search" placeholder="ابحث عن الدولة…" autocomplete="off"><select id="lcC" size="1"></select><label for="lcS">المحافظة / المنطقة</label><select id="lcS"></select><label for="lcT">المدينة / الحي</label><input id="lcTQ" type="search" placeholder="ابحث عن المدينة أو الحي…" autocomplete="off"><select id="lcT"></select><p class="mute" id="lcInfo" style="font-size:13px"></p><div class="lrow"><button class="btn" id="lcOk">✓ اعتماد هذا المكان</button><button class="btn ghost" id="lcX">إلغاء</button></div></div></div>');d=$('#locDlg');
-    d.onclick=e=>{if(e.target===d)d.classList.remove('on')};$('#lcX').onclick=()=>d.classList.remove('on');
+async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="locDlg" role="dialog" aria-modal="true" aria-label="اختيار المكان"><div class="lbox"><h3>🗺️ اختر مكانك</h3><label for="lcC">١. الدولة</label><input id="lcQ" type="search" placeholder="ابحث عن الدولة…" autocomplete="off"><select id="lcC"></select><label for="lcS">٢. المحافظة</label><select id="lcS"></select><label for="lcT">٣. المدينة</label><input id="lcTQ" type="search" placeholder="ابحث عن المدينة…" autocomplete="off"><select id="lcT"></select><label for="lcD">٤. الحي أو القرية</label><input id="lcDQ" type="search" placeholder="ابحث عن الحي أو القرية…" autocomplete="off"><select id="lcD"></select><p class="mute" id="lcInfo" style="font-size:13px"></p><div class="lrow"><button class="btn" id="lcOk">✓ اعتماد هذا المكان</button><button class="btn ghost" id="lcX">إلغاء</button></div></div></div>');d=$('#locDlg');
+    const lcClose=()=>{if(!d.classList.contains('on'))return;d.classList.remove('on');if(history.state&&history.state.ld)history.back()};d._close=lcClose;d.onclick=e=>{if(e.target===d)lcClose()};$('#lcX').onclick=lcClose;addEventListener('popstate',e=>{if(d.classList.contains('on')&&!(e.state&&e.state.ld))d.classList.remove('on')});
+    const pl=()=>PR.place||[];
     const fillC=()=>{const q=normA($('#lcQ').value.trim());const L=GEOI.filter(c=>!q||normA(c[1]).includes(q)||c[0].toLowerCase()===q.toLowerCase());const v0=$('#lcC').value,cur=/^[A-Z]{2}$/.test(v0)?v0:(PR.cc||'EG');$('#lcC').innerHTML=L.map(c=>`<option value="${c[0]}" ${c[0]===cur?'selected':''}>${c[2]} ${esc(c[1])}</option>`).join('');if(L.length&&!L.some(c=>c[0]===cur))$('#lcC').value=L[0][0];loadC()};
-    const loadC=async()=>{const cc=$('#lcC').value;if(!cc)return;$('#lcS').innerHTML='<option>جارٍ التحميل…</option>';$('#lcT').innerHTML='';try{GEOC[cc]=GEOC[cc]||await geoJ(cc)}catch(e){$('#lcS').innerHTML='<option>تعذّر التحميل، تحقّق من الاتصال</option>';return}
-      const S=GEOC[cc];$('#lcS').innerHTML=S.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('');const pc=PR.place&&PR.place[0]===cc?PR.place[1]:0;$('#lcS').value=Math.min(pc,S.length-1);fillT()};
-    const fillT=()=>{const cc=$('#lcC').value,S=GEOC[cc];if(!S)return;const x=S[+$('#lcS').value];const q=normA($('#lcTQ').value.trim());const L=x[3].map((c,i)=>[c,i]).filter(([c])=>!q||normA(c[0]).includes(q));
-      $('#lcT').innerHTML=`<option value="-1">— ${esc(x[0])} (المحافظة كلها) —</option>`+L.map(([c,i])=>`<option value="${i}">${esc(c[0])}</option>`).join('');const pt=PR.place&&PR.place[0]===cc&&PR.place[1]===+$('#lcS').value?PR.place[2]:-1;if(L.some(([c,i])=>i===pt))$('#lcT').value=pt;else if(q&&L.length)$('#lcT').value=L[0][1];info()};
-    const info=()=>{const cc=$('#lcC').value,S=GEOC[cc];if(!S)return;const x=S[+$('#lcS').value],ti=+$('#lcT').value,c=ti>=0?x[3][ti]:x;$('#lcInfo').textContent=`الإحداثيات: ${c[1]}، ${c[2]} · اتجاه القبلة ${Math.round(qibla(c[1],c[2]))}°`};
-    $('#lcQ').oninput=fillC;$('#lcC').onchange=()=>{$('#lcTQ').value='';loadC()};$('#lcS').onchange=()=>{$('#lcTQ').value='';fillT()};$('#lcTQ').oninput=fillT;$('#lcT').onchange=info;
-    $('#lcOk').onclick=()=>{const cc=$('#lcC').value,S=GEOC[cc];if(!S)return;const si=+$('#lcS').value,x=S[si],ti=+$('#lcT').value,c=ti>=0?x[3][ti]:null;const cn=(GEOI.find(k=>k[0]===cc)||[])[1]||'';
-      const label=c?`${c[0]}، ${x[0]}، ${cn}`:(x[0]===cn?cn:`${x[0]}، ${cn}`);PR.place=[cc,si,ti];d.classList.remove('on');locSet(label,(c||x)[1],(c||x)[2],cc);toast('📍 '+label)};
+    const loadC=async()=>{const cc=$('#lcC').value;if(!cc)return;$('#lcS').innerHTML='<option>جارٍ التحميل…</option>';$('#lcT').innerHTML='';$('#lcD').innerHTML='';try{GEOC[cc]=GEOC[cc]||await geoJ(cc)}catch(e){$('#lcS').innerHTML='<option>تعذّر التحميل، تحقّق من الاتصال</option>';return}
+      const S=GEOC[cc];$('#lcS').innerHTML=S.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('');$('#lcS').value=pl()[0]===cc?Math.min(pl()[1],S.length-1):0;fillT()};
+    const st=()=>GEOC[$('#lcC').value]?.[+$('#lcS').value];
+    const fillT=()=>{const x=st();if(!x)return;const q=normA($('#lcTQ').value.trim());const L=x[3].map((c,i)=>[c,i]).filter(([c])=>!q||normA(c[0]).includes(q));
+      $('#lcT').innerHTML=(x[3].length?'':`<option value="-1">${esc(x[0])}</option>`)+L.map(([c,i])=>`<option value="${i}">${esc(c[0])}${c[3]&&c[3].length?' ('+ar(c[3].length)+')':''}</option>`).join('');
+      const P=pl(),cc=$('#lcC').value;const pt=P[0]===cc&&P[1]===+$('#lcS').value?P[2]:null;if(pt!=null&&L.some(([c,i])=>i===pt))$('#lcT').value=pt;$('#lcDQ').value='';fillD()};
+    const city=()=>{const x=st();if(!x)return null;const ti=+$('#lcT').value;return ti>=0?x[3][ti]:null};
+    const fillD=()=>{const c=city();const D=(c&&c[3])||[];const q=normA($('#lcDQ').value.trim());const L=D.map((v,i)=>[v,i]).filter(([v])=>!q||normA(v[0]).includes(q));
+      $('#lcD').innerHTML=`<option value="-1">— ${c?'وسط '+esc(c[0]):'المركز'}${D.length?'':' (لا توجد أحياء مسجّلة لهذه المدينة)'} —</option>`+L.map(([v,i])=>`<option value="${i}">${esc(v[0])}</option>`).join('');$('#lcD').disabled=!D.length;$('#lcDQ').hidden=!D.length;
+      const P=pl(),cc=$('#lcC').value;if(!q&&P[0]===cc&&P[1]===+$('#lcS').value&&P[2]===+$('#lcT').value&&P[3]!=null&&L.some(([v,i])=>i===P[3]))$('#lcD').value=P[3];else if(q&&L.length)$('#lcD').value=L[0][1];info()};
+    const pick=()=>{const x=st(),c=city(),di=+$('#lcD').value,dd=c&&c[3]&&di>=0?c[3][di]:null;return {x,c,dd,p:dd||c||x}};
+    const info=()=>{const {p}=pick();if(!p)return;$('#lcInfo').textContent=`الإحداثيات: ${p[1]}، ${p[2]} · اتجاه القبلة ${Math.round(qibla(p[1],p[2]))}°`};
+    $('#lcQ').oninput=fillC;$('#lcC').onchange=()=>{$('#lcTQ').value='';loadC()};$('#lcS').onchange=()=>{$('#lcTQ').value='';fillT()};$('#lcTQ').oninput=fillT;$('#lcT').onchange=()=>{$('#lcDQ').value='';fillD()};$('#lcDQ').oninput=fillD;$('#lcD').onchange=info;
+    $('#lcOk').onclick=()=>{const cc=$('#lcC').value;const {x,c,dd,p}=pick();if(!p)return;const cn=(GEOI.find(k=>k[0]===cc)||[])[1]||'';
+      const parts=[dd&&dd[0],c&&c[0],x[0]!==(c&&c[0])?x[0]:null,cn].filter(Boolean);const label=parts.filter((v,i)=>parts.indexOf(v)===i).join('، ');
+      PR.place=[cc,+$('#lcS').value,c?+$('#lcT').value:-1,dd?+$('#lcD').value:null];d._close();locSet(label,p[1],p[2],cc);toast('📍 '+label)};
     d._fillC=fillC}
-  d.classList.add('on');if(!GEOI){$('#lcC').innerHTML='<option>جارٍ التحميل…</option>';try{GEOI=await geoJ('index')}catch(e){toast('يحتاج اختيار المكان إلى اتصال بالإنترنت أول مرة');d.classList.remove('on');return}}d._fillC()}
+  if(!d.classList.contains('on'))history.pushState({...(history.state||{}),ld:1},'');d.classList.add('on');if(!GEOI){$('#lcC').innerHTML='<option>جارٍ التحميل…</option>';try{GEOI=await geoJ('index')}catch(e){toast('يحتاج اختيار المكان إلى اتصال بالإنترنت أول مرة');d._close();return}}d._fillC()}
 XF.qibla=['🧭','القبلة','اتجاه الكعبة من مكانك بالبوصلة'];
 XF.prophets[0]='<svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg>';
-HELP.push(['🧭 القبلة','افتح «القبلة» من الرئيسية أو من أعلى تبويب «الصلاة». حدّد موقعك بزر «📍 استخدم موقعي»، أو اختر الدولة ثم المحافظة ثم المدينة أو الحي. ثم اضغط «تشغيل البوصلة» واستدر حتى تصبح الكعبة في الأعلى.'],['🔊 صوت الأذان','في تبويب «الصلاة» ← إعدادات المواقيت: اختر صوت الأذان من قائمة مرتبة بحسب البلد (الحرم المكي، والحرم المدني، ومصر، وغيرها)، واختر أذان الفجر بصيغته الخاصة «الصلاة خير من النوم». وعند اختيار مكانك يُقترح أذان بلدك تلقائيًا.']);
+HELP.push(['🧭 القبلة','افتح «القبلة» من الرئيسية أو من أعلى تبويب «الصلاة». حدّد موقعك بزر «📍 استخدم موقعي»، أو اختر الدولة ثم المحافظة ثم المدينة ثم الحي أو القرية. ثم اضغط «تشغيل البوصلة» واستدر حتى تصبح الكعبة في الأعلى.'],['🔊 صوت الأذان','في تبويب «الصلاة» ← إعدادات المواقيت: اختر صوت الأذان من قائمة مرتبة بحسب البلد (الحرم المكي، والحرم المدني، ومصر، وغيرها)، واختر أذان الفجر بصيغته الخاصة «الصلاة خير من النوم». وعند اختيار مكانك يُقترح أذان بلدك تلقائيًا.']);
+
+
+/* ===== Back inside the six books (book → section) and the tour ===== */
+document.addEventListener('click',e=>{if(!e.target.closest('#kOut'))return;const bk=e.target.closest('#kBack');const st=history.state||{};
+  if(bk&&(st.kb!=null)){e.stopPropagation();e.preventDefault();history.back();return}
+  if(e.target.closest('[data-kb],[data-ks]'))setTimeout(()=>{const s2=history.state||{};if(s2.kb!==KS.book||s2.ks!==KS.sec)history.pushState({...s2,kb:KS.book,ks:KS.sec},'')},0)},true);
+addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.state||{},b=st.kb??null,sc=st.ks??null;if(KS.book!==b||KS.sec!==sc){KS.book=b;KS.sec=sc;KS.q='';KS.n=40;kutubView()}});
+{const _tw=tourShow,_te=tourEnd;let tb=false;const tOn=()=>{const o=$('#tourO');return !!(o&&o.classList.contains('on'))};
+ tourShow=function(...a){const r=_tw.apply(this,a);if(tOn()&&!(history.state&&history.state.tour))history.pushState({...(history.state||{}),tour:1},'');return r};
+ tourEnd=function(...a){const r=_te.apply(this,a);if(!tb&&history.state&&history.state.tour)history.back();return r};
+ addEventListener('popstate',e=>{if(tOn()&&!(e.state&&e.state.tour)){tb=true;try{tourEnd()}finally{tb=false}}})}
+/* ===== one-time tips never block navigation ===== */
+(()=>{const kill=()=>{const t=$('#ctip');if(t){t.remove();$$('.pulse').forEach(x=>x.classList.remove('pulse'))}};addEventListener('hashchange',kill);addEventListener('popstate',kill);new MutationObserver(()=>{const t=$('#ctip');if(t&&!t._tm)t._tm=setTimeout(kill,15000)}).observe(document.body,{childList:true})})();
+/* ===== player: Back closes «more», then collapses the bar to a mini pill ===== */
+(()=>{const pl=$('#player');if(!pl)return;let busy=false;
+  document.body.insertAdjacentHTML('beforeend','<div id="pMini" hidden><button id="pmPlay" aria-label="تشغيل أو إيقاف">⏸</button><button id="pmOpen" aria-label="إظهار شريط التشغيل"><span id="pmT"></span> ▴</button></div>');
+  const mini=$('#pMini');
+  const sync=()=>{const on=pl.classList.contains('on'),m=pl.classList.contains('mini');mini.hidden=!(on&&m);$('#pmPlay').textContent=au.paused?'▶':'⏸';$('#pmT').textContent='🎧 '+($('#pNow')?$('#pNow').textContent:'')};
+  const guard=f=>{busy=true;f();setTimeout(()=>busy=false,0)};
+  new MutationObserver(()=>{const st=history.state||{},on=pl.classList.contains('on'),m=pl.classList.contains('mini'),more=pl.classList.contains('more');
+    if(!busy){
+      if(on&&!m&&!st.pl&&!st.pm)history.pushState({...st,pl:1},'');
+      else if(more&&!st.pm)history.pushState({...(history.state||{}),pm:1},'');
+      else if(!more&&st.pm)history.back();
+      else if((!on||m)&&st.pl&&!st.pm)history.back();}
+    sync()}).observe(pl,{attributes:true,attributeFilter:['class']});
+  addEventListener('popstate',e=>{const st=e.state||{};
+    if(pl.classList.contains('more')&&!st.pm){guard(()=>pl.classList.remove('more'));return}
+    if(pl.classList.contains('on')&&!pl.classList.contains('mini')&&!st.pl)guard(()=>pl.classList.add('mini'))});
+  $('#pmOpen').onclick=()=>pl.classList.remove('mini');
+  $('#pmPlay').onclick=()=>{$('#pPlay').click();setTimeout(sync,50)};
+  au.addEventListener('play',sync);au.addEventListener('pause',sync);
+  document.addEventListener('pointerdown',e=>{if(pl.classList.contains('more')&&!e.target.closest('#player'))pl.classList.remove('more')},true);
+  $('#pStop')&&$('#pStop').addEventListener('click',()=>pl.classList.remove('mini','more'));
+  const shorten=()=>{const r=$('#pRec');if(r&&/^الشيخ /.test(r.textContent))r.textContent=r.textContent.replace(/^الشيخ /,'')};new MutationObserver(()=>{shorten();sync()}).observe(pl,{childList:true,characterData:true,subtree:true});shorten()})();
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
