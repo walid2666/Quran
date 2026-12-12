@@ -571,6 +571,25 @@ html.fsr body{padding-bottom:0!important}html.fsr #rPage{margin-top:8px}
 .kdst{border-radius:18px;padding:12px 14px;margin:10px 0;background:var(--paper);border:1px solid var(--line)}
 .kdst h3{margin:0 0 6px;font-size:20px}.kdst p{font-size:17px;line-height:1.9;margin:6px 0}.kdst .ib{background:var(--soft);border-radius:12px;padding:8px 10px;font-weight:700}
 
+.mpbar{position:sticky;top:var(--hh,60px);z-index:7;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;background:var(--bg);margin:0 -10px 6px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.mpbar::-webkit-scrollbar{display:none}.mpbar>*{flex:none}.mpbar .btn{min-height:40px;padding:6px 12px;white-space:nowrap}.mpbar select{min-height:40px;max-width:150px}
+html.fsr .mpbar{display:none!important}
+.mpw{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--gold),0 0 0 8px var(--paper),0 0 0 9px var(--gold);margin:12px 8px 16px;padding:10px 8px 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mphd{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:700;padding:0 4px 6px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mpl{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;color:var(--ink);direction:rtl}
+.mpl.c{justify-content:center;gap:.25em}
+.mpw .mpa{display:inline;padding:0 .02em;margin:0;border-radius:4px;color:inherit;font:inherit;filter:none;cursor:pointer}
+.mpw .mpa.cur,.mpw .mpa.flash{background:var(--hl)}.mpw .mjl{color:var(--red)}
+.mpsh{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:10px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);margin:2px 0}
+.mpsh span{font-family:"QPCSurah","Amiri",serif}
+.mpb{text-align:center;color:var(--ink);font-family:"QPCBSML"}
+.mpft{text-align:center;color:var(--mute);font-size:13px;font-weight:700;padding-top:6px;border-top:1px solid var(--line);margin-top:6px}
+.mpnav{display:flex;justify-content:space-between;gap:8px;margin:0 8px 14px}.mpnav .btn{min-height:46px}
+.rcbig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.rcbig .btn{min-height:56px;font-size:16px;justify-content:center}
+.rcbig .btn.recon{background:#c0392b;border-color:#c0392b;color:#fff;animation:rcp 1.2s infinite}@keyframes rcp{50%{opacity:.7}}
+.rcw{font-family:"Amiri Quran","Amiri",serif;font-size:22px;line-height:2.1}.rcw .ok{color:#2e8b57}.rcw .miss{color:#c0392b;text-decoration:underline wavy}
+.rclist{display:grid;gap:6px;margin-top:8px}.rclist div{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper)}.rclist audio{flex:1;min-width:0;height:36px}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -629,14 +648,14 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <div class="seg" id="idxMode"><button data-m="s" class="on">السور</button><button data-m="j">الأجزاء</button><button data-m="p">الصفحات</button></div>
         <input type="search" id="sFilter" placeholder="ابحث عن سورة بالاسم أو الرقم" style="flex:1 1 220px">
       </div>
-      <div class="grid" id="idx"></div>
+      <a class="btn" href="#mp" id="mpLink" style="text-decoration:none;display:flex;justify-content:center;margin:10px 0;min-height:48px;align-items:center">📄 اقرأ بصفحات مصحف المدينة (٦٠٤ صفحات)</a><div class="grid" id="idx"></div>
     </div>
     <div id="reader" hidden>
       <div class="rbar">
         <button class="btn ghost" id="back">→ الفهرس</button>
         <span id="rTitle" style="font-weight:700;color:var(--lap)"></span>
         <span class="mute" id="rInfo"></span>
-        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button><button class="btn ghost" id="rbTop" title="ضع الفاصل عند آخر موضع قرأته">🎀 فاصل</button>
+        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="mpFromR">📄 صفحات</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button><button class="btn ghost" id="rbTop" title="ضع الفاصل عند آخر موضع قرأته">🎀 فاصل</button>
       </div>
       <div id="thStrip" hidden></div><div id="thList" hidden></div><div class="page" id="rPage"></div>
       <button id="rbBtn" hidden aria-label="وقفت هنا"><span class="ribbon"></span>فاصل: وقفت هنا</button><div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
@@ -777,6 +796,8 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-khatm"><h1>🎉 ختم القرآن</h1><div id="kmOut"></div></section>
   <section class="view" id="v-ruqya"><h1>🛡️ الرقية الشرعية</h1><div id="ruOut"></div></section>
   <section class="view" id="v-kids"><h1>🧒 ركن الأطفال</h1><div id="kdOut"></div></section>
+  <section class="view" id="v-mp"><div id="mpOut"></div></section>
+  <section class="view" id="v-rec"><h1>🎙️ سجّل تلاوتك وقارنها</h1><div id="rcOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1731,7 +1752,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['rmd','khatm','kids','hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
+['القرآن','sm',['mp','rmd','khatm','kids','hifz','rec','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','ruqya','check','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
@@ -2768,6 +2789,94 @@ HELP.push(['🎉 ختم القرآن','عند إتمام ختمتك في «خت�
 HELP.push(['🛡️ الرقية الشرعية','الآيات والأدعية الثابتة في الرقية مع مصدر كل منها ودرجته، وأحكام العين والحسد، وتنبيهات من الشعوذة.']);
 HELP.push(['🧒 ركن الأطفال','قصار السور بخط كبير، يقرأ الشيخ الحصري كل آية ثم يسكت ليردّدها الطفل، مع اختيار عدد مرات التكرار ونجمة لكل سورة محفوظة، وقصص الأنبياء بأسلوب سهل.']);
 HELP.push(['📖 القراءة مع التلاوة','اضغط «▶ استمع» في المصحف ثم اضغط على الصفحة للشاشة الكاملة، فتتحرك الصفحة وحدها مع صوت الشيخ ولا تنطفئ الشاشة.']);
+
+
+/* ===== 604-page Madina mushaf ===== */
+var MPC={},MPF={},MPP=store.get('mpP',1)||1,MPI=null;
+function mpFont(p){if(MPF[p])return MPF[p];const f=new FontFace('qp'+p,`url(fonts/qpc1/p${pad(p)}.woff2)`);MPF[p]=f.load().then(x=>{document.fonts.add(x);return x}).catch(e=>{delete MPF[p];throw e});return MPF[p]}
+{const add=(n,u)=>{const f=new FontFace(n,`url(${u})`);f.load().then(x=>document.fonts.add(x)).catch(()=>{})};var mpAux=()=>{if(mpAux.d)return;mpAux.d=1;add('QPCBSML','fonts/qpc1/QPC1BSML.ttf');add('QPCSurah','fonts/qpc1/Surahs.ttf')}}
+function mpData(p){return MPC[p]||(MPC[p]=fetch('data/mp/'+p+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete MPC[p];throw e}))}
+function mpGo(p,mode){p=Math.max(1,Math.min(604,p|0));if(location.hash!=='#mp/'+p){if(mode==='replace')history.replaceState(history.state,'','#mp/'+p);else location.hash='#mp/'+p}if(mode==='replace')mpView()}
+async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(\d+)/);const p=m?Math.max(1,Math.min(604,+m[1])):MPP;MPP=p;store.set('mpP',p);mpAux();
+  const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1;
+  if(!$('#mpW')){O.innerHTML=`<div class="mpbar"><a class="btn ghost" href="#mushaf" style="text-decoration:none">→ الفهرس</a><select id="mpSel" aria-label="اذهب إلى صفحة"></select><select id="mpSur" aria-label="اذهب إلى سورة"><option value="">السورة…</option>${SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${esc(n)}</option>`).join('')}</select><button class="btn ghost" id="mpPlay">▶ استمع</button><button class="btn ghost" id="mpRb">🎀 فاصل</button><button class="btn ghost" id="mpRd">📜 عرض متصل</button></div>
+    <div class="mpw" id="mpW"></div><div class="mpnav"><button class="btn ghost" id="mpN">→ التالية</button><button class="btn ghost" id="mpPv">السابقة ←</button></div>`;
+    $('#mpSel').innerHTML=Array.from({length:604},(_,i)=>`<option value="${i+1}">صفحة ${ar(i+1)}</option>`).join('');
+    $('#mpSel').onchange=e=>mpGo(+e.target.value);$('#mpSur').onchange=e=>{if(e.target.value==='')return;mpGo(PGof[ST[+e.target.value]]+1);e.target.value=''};
+    $('#mpN').onclick=()=>mpGo(MPP+1);$('#mpPv').onclick=()=>mpGo(MPP-1);
+    $('#mpPlay').onclick=()=>{const g=Q.pg[MPP-1]-1;if(P.on){try{pauseP()}catch(e){}}playFrom(g)};
+    $('#mpRb').onclick=()=>{const g=MPI!=null?MPI:Q.pg[MPP-1]-1;RBN={g,t:Date.now()};store.set('rbn',RBN);toast('🎀 وُضع الفاصل عند '+rbWhere(g))};
+    $('#mpRd').onclick=()=>{const g=Q.pg[MPP-1]-1;location.hash='#mushaf';setTimeout(()=>openAt(g),60)};
+    const W=$('#mpW');let x0=null,y0=0,t0=0;
+    W.addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+    W.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<700)mpGo(MPP+(dx>0?1:-1))},{passive:true});
+    let fsT=null;W.addEventListener('click',e=>{if(lpFired)return;if(e.detail>=2){clearTimeout(fsT);fsT=null;return}clearTimeout(fsT);const a=e.target.closest('.mpa');fsT=setTimeout(()=>{fsT=null;if(a)MPI=+a.dataset.g;fsOn(!document.documentElement.classList.contains('fsr'))},300)})}
+  $('#mpSel').value=p;const W=$('#mpW');W.dataset.p=p;
+  if(!W.innerHTML)W.innerHTML='<p class="load">جاري تحميل الصفحة…</p>';
+  let L;try{[L]=await Promise.all([mpData(p),mpFont(p)])}catch(e){W.innerHTML=netErr;return}if(MPP!==p)return;
+  [p+1,p-1].forEach(q=>{if(q>=1&&q<=604){mpData(q).catch(()=>{});mpFont(q).catch(()=>{})}});
+  const ctr=p<=2;
+  W.innerHTML=`<div class="mphd"><span>${esc('سورة '+sn)}</span><span>الجزء ${ar(jz)}</span></div><div id="mpL" style="font-family:qp${p}">${L.map(l=>l[0]==='h'?`<div class="mpsh"><span>${esc('سورة '+SN[l[1]-1])}</span></div>`:l[0]==='b'?`<div class="mpb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:`<div class="mpl${ctr?' c':''}">${l.map(w=>`<span class="ay mpa${w[2]?' mjl':''}" data-g="${w[0]}">${esc(w[1])}</span>`).join('')}</div>`).join('')}</div><div class="mpft">${ar(p)}</div>`;
+  mpFit();markCur();rbMarkMp();scrollTo(0,0)}
+function mpFit(){const L=$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
+  const ls=[...L.querySelectorAll('.mpl')];let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});
+  fs=Math.min(44,fs*W*0.97/mx);L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(fs*1.9).toFixed(1)+'px'});
+  L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"Amiri",serif'});
+  L.querySelectorAll('.mpb').forEach(b=>{b.style.height=(fs*1.9).toFixed(1)+'px';b.style.fontSize=(fs*1.05).toFixed(1)+'px';b.style.fontFamily='"Amiri Quran","Amiri",serif';b.style.lineHeight=(fs*1.9).toFixed(1)+'px'})}
+function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
+addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit()});
+{const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP)mpGo(pg,'replace')}}
+{const b=$('#mpFromR');if(b)b.onclick=()=>{const g=firstVisible();mpGo(g!=null?PGof[g]+1:1)}}
+views.push('mp');Object.assign(a11y,{mp:()=>mpView()});
+FEATS.push(['📄','مصحف المدينة','٦٠٤ صفحات كالمصحف المطبوع تمامًا','mp']);
+HELP.push(['📄 مصحف المدينة بالصفحات','المصحف بصفحاته الـ٦٠٤ وسطوره كما في مصحف المدينة المطبوع، بخط مجمع الملك فهد. اسحب يمينًا ويسارًا لتقليب الصفحات، واضغط على الصفحة للشاشة الكاملة، واضغط مطولًا على أي آية لتفسيرها.']);
+CRED.push(['مصحف المدينة بالصفحات','خطوط مصحف المدينة (QPC V1) من مجمع الملك فهد لطباعة المصحف الشريف، وبيانات السطور من مشروع mushaf-layout (رخصة ISC) المأخوذة من Quran.com.']);
+
+
+/* ===== record & compare ===== */
+var RC={s:store.get('rcS',113),a:1,b:0,recs:[],mr:null,sh:null,on:false};
+function rcRange(){const n=Q.s[RC.s-1][2].length;RC.a=Math.max(1,Math.min(n,RC.a));RC.b=RC.b?Math.max(RC.a,Math.min(n,RC.b)):n;return [ST[RC.s-1]+RC.a-1,ST[RC.s-1]+RC.b-1]}
+function rcShStop(){if(RC.sh){RC.sh.pause();RC.sh.onended=null;RC.sh=null}const b=$('#rcSh');if(b)b.textContent='▶ استمع للشيخ'}
+function rcSheikh(){if(RC.sh){rcShStop();return}const [a,b]=rcRange();$$('audio').forEach(x=>{if(!x.paused)x.pause()});let g=a;RC.sh=new Audio();$('#rcSh').textContent='⏹ إيقاف الشيخ';
+  const nx=()=>{if(!RC.sh)return;if(g>b){rcShStop();return}RC.sh.src=url(g);$$('#rcTxt [data-g]').forEach(x=>x.classList.toggle('cur',+x.dataset.g===g));g++;RC.sh.play().catch(()=>{rcShStop();toast('يحتاج صوت الشيخ إلى اتصال بالإنترنت')})};RC.sh.onended=nx;nx()}
+async function rcRecord(){const btn=$('#rcRec');if(RC.mr&&RC.mr.state==='recording'){RC.mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)return toast('التسجيل غير متاح في هذا المتصفح');
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات المتصفح')}
+  rcShStop();const ch=[];RC.mr=new MediaRecorder(st);RC.mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};const t0=Date.now();
+  RC.mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const bl=new Blob(ch,{type:RC.mr.mimeType||'audio/webm'});const [a,b]=rcRange();RC.recs.unshift({u:URL.createObjectURL(bl),t:new Date(),d:Math.round((Date.now()-t0)/1000),lab:SN[RC.s-1]+' '+ar(RC.a)+'–'+ar(RC.b),ext:(bl.type.includes('mp4')?'m4a':bl.type.includes('ogg')?'ogg':'webm')});RC.recs=RC.recs.slice(0,8);btn.classList.remove('recon');btn.textContent='🎙️ سجّل صوتك';rcList();toast('حُفظ التسجيل، استمع إليه وقارنه بالشيخ')};
+  RC.mr.start();btn.classList.add('recon');btn.textContent='⏹ إنهاء التسجيل'}
+function rcList(){const L=$('#rcList');if(!L)return;L.innerHTML=RC.recs.length?RC.recs.map((r,i)=>`<div><b style="font-size:13px">${esc(r.lab)}<br><small class="mute">${ar(r.d)} ث</small></b><audio controls src="${r.u}"></audio><a class="chip" href="${r.u}" download="تلاوتي-${i+1}.${r.ext}" aria-label="حفظ التسجيل">💾</a></div>`).join(''):'<p class="mute" style="margin:0">لا توجد تسجيلات بعد. التسجيلات تبقى على جهازك فقط وتُمسح عند إغلاق التطبيق، فاحفظ ما تريد بزر 💾.</p>'}
+function rcCheck(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('التحقق من الكلمات غير متاح في هذا المتصفح، جرّب Chrome');
+  rcShStop();const b=$('#rcChk');if(RC.sr){RC.sr.stop();return}const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;let fin='';RC.sr=r;b.classList.add('recon');b.textContent='⏹ انتهيت';
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=' '+e.results[i][0].transcript;else it+=' '+e.results[i][0].transcript}rcMark(fin+' '+it)};
+  r.onerror=e=>{toast(e.error==='not-allowed'?'اسمح للتطبيق باستخدام الميكروفون':'توقف التعرف على الصوت')};
+  r.onend=()=>{RC.sr=null;b.classList.remove('recon');b.textContent='✅ سمّع وتحقق من الكلمات';rcMark(fin,true)};try{r.start()}catch(e){RC.sr=null}}
+function rcMark(said,done){const sw=normA(said).replace(/[^ء-ي ]/g,' ').split(/\s+/).filter(Boolean);const ws=[...$$('#rcTxt .w')];const ex=ws.map(w=>normA(w.dataset.t).replace(/[^ء-ي]/g,'').replace(/^ٱ/,'ا'));
+  const n=ex.length,m=sw.length,D=Array.from({length:n+1},()=>new Int16Array(m+1));const eq=(x,y)=>x===y||(x.length>3&&y.length>3&&(x.includes(y)||y.includes(x)));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=eq(ex[i-1],sw[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+  const ok=new Set();for(let i=n,j=m;i>0&&j>0;){if(eq(ex[i-1],sw[j-1])&&D[i][j]===D[i-1][j-1]+1){ok.add(i-1);i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
+  let last=-1;ok.forEach(i=>last=Math.max(last,i));ws.forEach((w,i)=>{w.classList.toggle('ok',ok.has(i));w.classList.toggle('miss',!ok.has(i)&&(done||i<last))});
+  if(done&&n){const pc=Math.round(ok.size/n*100);$('#rcRes').innerHTML=`<div class="card" style="margin-top:8px"><b>النتيجة: ${ar(pc)}٪ من الكلمات</b><p class="mute" style="margin:4px 0 0;font-size:13px">الكلمات الحمراء لم يلتقطها التعرف على الصوت. التعرف الآلي تقريبي وقد يخطئ في بعض الكلمات القرآنية، ولا يحكم على التجويد، فاجعله عونًا لا حكمًا نهائيًا.</p></div>`}}
+function recView(){const O=$('#rcOut');const n=Q.s[RC.s-1][2].length;rcRange();const [ga,gb]=rcRange();
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">اختر المقطع الذي تحفظه، واستمع إلى الشيخ، ثم سجّل صوتك واستمع إليه لتقارن، أو سمّع ليتحقق التطبيق من الكلمات.</p>
+  <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><label>السورة <select id="rcSu">${SN.map((x,i)=>`<option value="${i+1}" ${i+1===RC.s?'selected':''}>${ar(i+1)}. ${esc(x)}</option>`).join('')}</select></label>
+  <label>من آية <input type="number" id="rcA" min="1" max="${n}" value="${RC.a}" style="width:70px"></label><label>إلى <input type="number" id="rcB" min="1" max="${n}" value="${RC.b}" style="width:70px"></label></div>
+  <div class="rcbig"><button class="btn ghost" id="rcSh">▶ استمع للشيخ</button><button class="btn" id="rcRec">🎙️ سجّل صوتك</button></div>
+  <button class="btn ghost" id="rcChk" style="width:100%;min-height:50px;justify-content:center">✅ سمّع وتحقق من الكلمات</button>
+  <p class="mute" style="font-size:12.5px;margin:6px 0 0">التحقق من الكلمات يستخدم خدمة التعرف على الصوت في متصفحك (قد تُرسل الصوت إلى Google لتحويله إلى نص). التسجيل العادي يبقى على جهازك.</p>
+  <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="rcHide" ${store.get('rcHide',0)?'checked':''}> أخفِ النص أثناء التسميع</label></div>
+  <div class="card rcw" id="rcTxt" style="${store.get('rcHide',0)?'filter:blur(7px)':''}">${Array.from({length:gb-ga+1},(_,k)=>{const g=ga+k;return `<span data-g="${g}" class="ay">${FL[g][2].split(' ').map(w=>`<span class="w" data-t="${esc(w)}">${esc(w)}</span>`).join(' ')} <span style="color:var(--gold)">﴿${ar(FL[g][1])}﴾</span></span> `}).join('')}</div><div id="rcRes"></div>
+  <h3 style="margin:12px 0 4px">تسجيلاتك</h3><div class="rclist" id="rcList"></div>`;
+  rcList();
+  $('#rcSu').onchange=e=>{RC.s=+e.target.value;RC.a=1;RC.b=0;store.set('rcS',RC.s);recView()};
+  $('#rcA').onchange=e=>{RC.a=+e.target.value||1;if(RC.b&&RC.b<RC.a)RC.b=RC.a;recView()};$('#rcB').onchange=e=>{RC.b=+e.target.value||0;recView()};
+  $('#rcSh').onclick=rcSheikh;$('#rcRec').onclick=rcRecord;$('#rcChk').onclick=()=>{$('#rcTxt').style.filter='';rcCheck()};
+  $('#rcHide').onchange=e=>{store.set('rcHide',e.target.checked?1:0);$('#rcTxt').style.filter=e.target.checked?'blur(7px)':''}}
+addEventListener('hashchange',()=>{if(location.hash!=='#rec'){rcShStop();if(RC.mr&&RC.mr.state==='recording')RC.mr.stop();if(RC.sr)RC.sr.stop()}});
+{const _hv=hzView;hzView=function(){_hv();const O=$('#hzOut');if(O&&!O.querySelector('#hzRecL'))O.insertAdjacentHTML('beforeend','<a class="btn ghost" id="hzRecL" href="#rec" style="text-decoration:none;display:flex;justify-content:center;margin-top:12px;min-height:48px;align-items:center">🎙️ سجّل تلاوتك وقارنها بالشيخ</a>')}}
+views.push('rec');Object.assign(a11y,{rec:()=>recView()});
+FEATS.push(['🎙️','سجّل تلاوتك','سجّل صوتك وقارنه بالشيخ، وتحقق من الكلمات','rec']);
+HELP.push(['🎙️ سجّل تلاوتك','اختر السورة والآيات، واستمع إلى الشيخ، ثم سجّل صوتك واستمع إليه لتقارن. وزر «سمّع وتحقق من الكلمات» يلوّن الكلمات التي قرأتها بالأخضر والتي فاتتك بالأحمر. ويمكنك إخفاء النص لتسمّع من حفظك.']);
 
 
 /* ===== i18n (English UI) ===== */
