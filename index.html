@@ -336,6 +336,11 @@ html,body{max-width:100%;overflow-x:clip}
 :root[data-skin^=night] .tj13{color:#6f7bff}:root[data-skin^=night] .tj11{color:#6f8cff}:root[data-skin^=night] .tj9{color:#8fa8ff}
 #tjBtn[aria-pressed=true]{background:var(--lap);color:var(--paper)}
 .tjleg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font-size:14px;margin:8px 0 0}.tjleg span{display:flex;gap:6px;align-items:center}.tjleg i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+
+@keyframes flipN{from{transform:translateX(-38%) rotateY(-14deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes flipP{from{transform:translateX(38%) rotateY(14deg);opacity:.2}to{transform:none;opacity:1}}
+#rPage.fN{animation:flipN .32s ease-out}#rPage.fP{animation:flipP .32s ease-out}
+#reader{perspective:1200px;touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -1540,6 +1545,17 @@ const _showR=showReader;let RS=null;showReader=function(...a){RS=a;if(TJON&&!TJD
 $('#tjBtn').setAttribute('aria-pressed',TJON);$('#tjBtn').onclick=()=>tjSet(!TJON);
 $('#setTj').checked=TJON;$('#setTj').onchange=e=>tjSet(e.target.checked);$('#tjLeg').innerHTML=tjLegend();
 if(TJON)tjLoad();
+
+
+/* ===== page flipping: swipe in the reader (RTL: swipe right = next) ===== */
+(()=>{let x0=null,y0=0,t0=0;const pg=$('#rPage');
+  const go=dir=>{const b=$(dir>0?'#rNext':'#rPrev');if(!b||b.hidden||!b.onclick)return;b.click();requestAnimationFrame(()=>{const p=$('#rPage');p.classList.remove('fN','fP');void p.offsetWidth;p.classList.add(dir>0?'fN':'fP')});if(navigator.vibrate)navigator.vibrate(8)};
+  $('#reader').addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  $('#reader').addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&Date.now()-t0<700&&!document.querySelector('.sheet.on,#sheet.on'))go(dx>0?1:-1)},{passive:true});
+  addEventListener('keydown',e=>{if($('#reader').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1)});
+})();
+HELP.push(['📄 تقليب الصفحات','اختار «الصفحات» من فوق فهرس المصحف وافتح أي صفحة (من ١ لـ ٦٠٤)، وبعدين اسحب بصباعك يمين علشان الصفحة اللي بعدها، أو شمال علشان اللي قبلها. ده شغال كمان في السور والأجزاء.'],['🎨 التجويد الملون','دوس «🎨 تجويد» فوق الصفحة وانت بتقرأ، وكل حكم هيظهر بلونه. شرح الألوان في ⚙️ الإعدادات ← «التجويد الملون».']);
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حصلت مشكلة في تحميل المصحف. جرّب تفتح الصفحة تاني.';return}
