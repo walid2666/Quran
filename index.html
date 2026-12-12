@@ -492,6 +492,30 @@ html[data-skin^="night"] .exbox{background:#3a2430;color:#f6d4e0;border-color:#6
 .tsr{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
 .tsturn{text-align:center;font-size:20px;color:var(--lap);font-weight:700;margin:4px 0 10px}
 
+.tl{position:relative;padding-inline-start:22px;margin-top:10px}
+.tl:before{content:"";position:absolute;inset-inline-start:8px;top:0;bottom:0;width:3px;background:var(--line);border-radius:2px}
+.tle{position:relative;margin:0 0 12px}
+.tle:before{content:"";position:absolute;inset-inline-start:-19px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid var(--paper)}
+.tle .card{margin:0}.tle .yr{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--lap);border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.tle h3{margin:0 0 4px;font-size:16.5px;color:var(--lap)}.tle p{margin:4px 0;line-height:1.85}
+.tlp{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+.tlh{background:var(--soft);border-radius:12px;padding:8px 12px;margin:10px 0 6px;font-weight:700;color:var(--lap);text-align:center}
+.whd{border-inline-start:3px solid var(--gold);background:var(--paper);border-radius:10px;padding:8px 12px;margin:8px 0;font-family:"Amiri",serif;line-height:1.9}
+.whd mark{background:#f6e3a6;color:inherit;border-radius:4px;padding:0 2px}.whd small{display:block;font-family:inherit;color:var(--mute);font-size:12.5px;margin-top:2px}
+.ckr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--paper)}
+.ckr.ok{border-color:#7cc59a;background:#eef8f1}.ckr.bad{border-color:#e39a9a;background:#fbeeee}.ckr.warn{border-color:#e0b85a;background:#fff7e3}
+html[data-skin^="night"] .ckr.ok,html[data-skin^="night"] .ckr.bad,html[data-skin^="night"] .ckr.warn{background:var(--paper)}
+.ckr b{display:block;margin-bottom:4px}.ckr q{display:block;font-family:"Amiri",serif;line-height:1.9;quotes:none;margin:4px 0}
+.pmw{background:#cfe3ef;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:pan-y}
+.pmw svg{display:block;width:100%;height:auto}
+.pmw .land{fill:#efe6cf;stroke:#b9a77a;stroke-width:.8}
+.pmw .rt{fill:none;stroke:var(--red,#b03030);stroke-width:2.4;stroke-dasharray:6 4;stroke-linecap:round}
+.pmw .pt{fill:#fff;stroke:#7a5b14;stroke-width:1.6}.pmw .pt.on{fill:var(--gold);stroke:#5a3d00;stroke-width:2}
+.pmw text{font-family:Tajawal,system-ui,sans-serif;font-weight:700;fill:#3a2b10;paint-order:stroke;stroke:#fffaf0;stroke-width:3px}
+.pmw text.sea{fill:#3d6c8a;font-weight:500;font-size:.8em;stroke:none}
+.pms{display:grid;gap:6px;margin:10px 0}.pms button{display:flex;gap:10px;align-items:flex-start;text-align:start;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;min-height:48px}
+.pms button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}.pms .epn{flex:none}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -691,6 +715,9 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-tarawih"><h1>🌙 استعد لتراويح الليلة</h1><div id="trOut"></div></section>
   <section class="view" id="v-family"><h1>👨‍👩‍👧 ختمة العائلة</h1><div id="fmOut"></div></section>
   <section class="view" id="v-tasmee"><h1>🎙️ تسميع العائلة</h1><div id="tsmOut"></div></section>
+  <section class="view" id="v-sira"><h1>🧭 القرآن والسيرة: خط زمني</h1><div id="siOut"></div></section>
+  <section class="view" id="v-check"><h1>🔍 فاحص الرسائل</h1><div id="ckOut"></div></section>
+  <section class="view" id="v-pmap"><h1>🗺️ خريطة رحلات الأنبياء</h1><div id="pmOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1645,8 +1672,8 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['hifz','tarawih','family','tasmee','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','qada','salah','kawn','tasbih','duas','names','hijri']],
+['القرآن','sm',['hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
+['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','check','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -2365,6 +2392,144 @@ setTimeout(schedRf,3500);
 CRED.push(['كود QR','مكتبة qrcode-generator (Kazuhiko Arase، رخصة MIT).'],['حالة الجو','خدمة Open-Meteo، تُستخدم عند الضغط على زر حالة الجو فقط.']);
 
 {const c=$('#rfCb');if(c){c.checked=!!store.get('rfOn',1);c.onchange=()=>{store.set('rfOn',c.checked?1:0);schedRf()}}}
+
+/* ===== batch 6d ===== */
+/* --- revelation & seerah timeline --- */
+const SIRA=[
+['m','قبل الهجرة بـ١٣ سنة (٦١٠م)','بدء الوحي في غار حراء','كان النبي ﷺ يتعبّد في غار حراء، فجاءه جبريل عليه السلام وهو في الأربعين من عمره، فقال: اقرأ. فكانت أول آيات نزلت من القرآن صدرَ سورة العلق.',[[96,1,5]],'رواه البخاري ومسلم من حديث عائشة رضي الله عنها.'],
+['m','بعد فترة الوحي','«يا أيها المدثر»','فتر الوحي مدة، ثم رأى النبي ﷺ جبريل بين السماء والأرض، فرجع إلى أهله يقول: زمّلوني، فنزل صدر سورة المدثر يأمره بالإنذار.',[[74,1,5]],'رواه البخاري ومسلم من حديث جابر رضي الله عنه.'],
+['m','بعد فتور الوحي','نزول سورة الضحى','أبطأ جبريل عن النبي ﷺ، فقال بعض المشركين: ما نرى صاحبك إلا قلاه، فنزلت سورة الضحى تطمئنه.',[[93,1,5]],'رواه البخاري ومسلم من حديث جندب بن سفيان رضي الله عنه.'],
+['m','السنة الثالثة من البعثة','الجهر بالدعوة','لما نزل قوله تعالى: «وأنذر عشيرتك الأقربين» صعد النبي ﷺ على الصفا ونادى بطون قريش، فقال أبو لهب: تبًّا لك، ألهذا جمعتنا؟ فنزلت سورة المسد.',[[26,214,214],[111,1,5]],'رواه البخاري ومسلم من حديث ابن عباس رضي الله عنهما.'],
+['m','في مكة','عبس وتولّى','جاء عبد الله بن أم مكتوم الأعمى يسأل النبي ﷺ وهو مشغول بدعوة بعض كبراء قريش، فأعرض عنه، فنزلت سورة عبس.',[[80,1,10]],'رواه الترمذي عن عائشة رضي الله عنها، وصححه الألباني.'],
+['m','في مكة','انشقاق القمر','سأل أهل مكة النبي ﷺ آية، فانشق القمر فرقتين حتى رأوا حراءً بينهما، فنزل صدر سورة القمر.',[[54,1,2]],'رواه البخاري ومسلم من حديث أنس وابن مسعود رضي الله عنهما.'],
+['m','بعد رحلة الطائف','استماع الجن للقرآن','انطلق النبي ﷺ في طائفة من أصحابه، فصلى بهم الفجر بنخلة، فاستمع نفر من الجن إلى قراءته فآمنوا، فأنزل الله سورة الجن.',[[72,1,2],[46,29,31]],'رواه البخاري ومسلم من حديث ابن عباس رضي الله عنهما.'],
+['m','قبل الهجرة بنحو سنة','الإسراء والمعراج','أُسري بالنبي ﷺ من المسجد الحرام إلى المسجد الأقصى، ثم عُرج به إلى السماوات، وفُرضت الصلوات الخمس.',[[17,1,1],[53,13,18]],'حديث الإسراء رواه البخاري ومسلم من حديث أنس ومالك بن صعصعة رضي الله عنهما.'],
+['h','السنة الأولى للهجرة (٦٢٢م)','الهجرة إلى المدينة','خرج النبي ﷺ مع أبي بكر رضي الله عنه، فاختبآ في غار ثور، وقال لصاحبه: «ما ظنك باثنين الله ثالثهما؟».',[[9,40,40]],'رواه البخاري ومسلم من حديث أبي بكر رضي الله عنه.'],
+['h','السنة الثانية للهجرة','تحويل القبلة','صلى المسلمون نحو بيت المقدس ستة عشر شهرًا أو سبعة عشر، ثم نزل الأمر بالتوجه إلى الكعبة.',[[2,144,144]],'رواه البخاري ومسلم من حديث البراء رضي الله عنه.'],
+['h','السنة الثانية للهجرة','فرض صيام رمضان','فُرض صيام شهر رمضان في السنة الثانية من الهجرة.',[[2,183,185]],'التاريخ عند أهل السير.'],
+['h','رمضان، السنة الثانية للهجرة','غزوة بدر','استغاث النبي ﷺ ربه يوم بدر، فأمده الله بالملائكة، ونصر المسلمين على قلتهم.',[[8,9,12]],'رواه مسلم من حديث عمر رضي الله عنه.'],
+['h','شوال، السنة الثالثة للهجرة','غزوة أحد','شُجّ النبي ﷺ يوم أحد وكُسرت رباعيته، فقال: كيف يفلح قوم شجّوا نبيهم؟ فنزل قوله تعالى: «ليس لك من الأمر شيء».',[[3,121,122],[3,128,128]],'رواه البخاري ومسلم.'],
+['h','السنة الرابعة للهجرة','إجلاء بني النضير','نقض يهود بني النضير العهد، فأجلاهم النبي ﷺ عن المدينة، ونزلت فيهم سورة الحشر، وكان ابن عباس يسميها «سورة بني النضير».',[[59,1,2]],'رواه البخاري ومسلم من حديث ابن عباس رضي الله عنهما.'],
+['h','السنة الخامسة للهجرة','غزوة الأحزاب (الخندق)','تحزّبت القبائل على المدينة، فحفر المسلمون الخندق، وقالت عائشة في قوله تعالى: «إذ جاءوكم من فوقكم ومن أسفل منكم»: كان ذلك يوم الخندق.',[[33,9,11]],'رواه البخاري ومسلم.'],
+['h','السنة الخامسة أو السادسة للهجرة','حادثة الإفك','افترى المنافقون على أم المؤمنين عائشة رضي الله عنها، فأنزل الله براءتها في سورة النور.',[[24,11,12]],'رواه البخاري ومسلم من حديث عائشة رضي الله عنها.'],
+['h','ذو القعدة، السنة السادسة للهجرة','صلح الحديبية','صالح النبي ﷺ قريشًا عند الحديبية، فلما انصرف نزلت سورة الفتح، فقال: «لقد أُنزلت عليّ الليلة سورة لهي أحب إليّ مما طلعت عليه الشمس».',[[48,1,3]],'رواه البخاري من حديث عمر رضي الله عنه.'],
+['h','رمضان، السنة الثامنة للهجرة','فتح مكة','دخل النبي ﷺ مكة فاتحًا، وجعل يطعن الأصنام حول الكعبة ويقول: «جاء الحق وزهق الباطل».',[[17,81,81]],'رواه البخاري ومسلم من حديث ابن مسعود رضي الله عنه.'],
+['h','شوال، السنة الثامنة للهجرة','غزوة حنين','أعجبت المسلمين كثرتهم فلم تغن عنهم شيئًا، ثم أنزل الله سكينته ونصرهم.',[[9,25,26]],'القصة في الصحيحين من حديث البراء رضي الله عنه.'],
+['h','رجب، السنة التاسعة للهجرة','غزوة تبوك','خرج النبي ﷺ في الحر الشديد، وتخلف كعب بن مالك وصاحباه، فتاب الله عليهم بعد خمسين ليلة.',[[9,38,39],[9,117,118]],'رواه البخاري ومسلم من حديث كعب بن مالك رضي الله عنه.'],
+['h','ذو الحجة، السنة العاشرة للهجرة','حجة الوداع','نزل قوله تعالى: «اليوم أكملت لكم دينكم» والنبي ﷺ واقف بعرفة يوم الجمعة.',[[5,3,3]],'رواه البخاري ومسلم من حديث عمر رضي الله عنه.'],
+['h','قبيل الوفاة','سورة النصر وآخر ما نزل','فهم ابن عباس من سورة النصر أنها أجلُ رسول الله ﷺ أعلمه الله به. وقال ابن عباس: آخر آية نزلت على النبي ﷺ آية الربا.',[[110,1,3],[2,278,281]],'رواه البخاري من حديث ابن عباس رضي الله عنهما.'],
+['h','ربيع الأول، السنة الحادية عشرة للهجرة','وفاة النبي ﷺ','توفي النبي ﷺ في المدينة وهو ابن ثلاث وستين سنة، وقد بلّغ الرسالة وأدى الأمانة.',[[3,144,144]],'رواه البخاري ومسلم.']];
+function siraView(){const O=$('#siOut');let ph='';
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">أبرز أحداث السيرة مرتبةً زمنيًا، ومع كل حدث ما نزل فيه من القرآن، بالاعتماد على الأحاديث الصحيحة. اضغط «الآيات» لقراءتها.</p>
+  <div class="tl">${SIRA.map((e,i)=>{const hd=e[0]!==ph?`<div class="tlh" style="margin-inline-start:-22px">${e[0]==='m'?'🕋 العهد المكي':'🕌 العهد المدني'}</div>`:'';ph=e[0];
+    return hd+`<div class="tle"><div class="card"><span class="yr">${esc(e[1])}</span><h3 dir="rtl">${esc(e[2])}</h3><p dir="rtl">${esc(e[3])}</p>
+    <div class="chips">${e[4].map(([sn,a,b])=>`<button class="chip" data-sip="${i}">📖 ${esc(SN[sn-1])} ${ar(a)}${b>a?'–'+ar(b):''}</button>`).join('')}</div><div class="sipx" id="sip${i}"></div><span class="tlp" dir="rtl">${esc(e[5])}</span></div></div>`}).join('')}</div>`;
+  O.querySelectorAll('[data-sip]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sip,X=$('#sip'+i);if(X.innerHTML){X.innerHTML='';return}X.innerHTML=SIRA[i][4].map(([sn,a,bb])=>passHtml(ST[sn-1]+a-1,ST[sn-1]+bb-1)).join('')})}
+/* --- word journey into the two Sahihs --- */
+const HWC={};const hwGet=li=>{const b=li%64;return HWC[b]||(HWC[b]=fetch('data/x/hw/'+b+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete HWC[b];throw e}))};
+{const _rw=renderWord;renderWord=function(){_rw();const O=$('#wOut');if(!O||!WS.li)return;const li=WS.li,box=document.createElement('div');box.id='wHd';box.innerHTML='<h3 style="margin-top:16px">🕌 الكلمة في الصحيحين</h3><p class="load">جاري التحميل…</p>';
+  const old=$('#wHd');if(old)old.remove();const anchor=O.querySelector('h3');if(anchor)O.insertBefore(box,anchor);else O.appendChild(box);
+  hwGet(li).then(B=>{if(WS.li!==li)return;const x=B[li];if(!x){box.innerHTML='<h3 style="margin-top:16px">🕌 الكلمة في الصحيحين</h3><p class="mute">لم نجد هذه الكلمة بصيغها القرآنية في صحيحي البخاري ومسلم.</p>';return}
+    box.innerHTML=`<h3 style="margin-top:16px">🕌 الكلمة في الصحيحين <span class="mute">(${ar(x[0])} حديثًا)</span></h3>`+x[1].map((e,k)=>{const w=e[3].split(' ');if(w[e[4]])w[e[4]]='\u0001'+w[e[4]]+'\u0002';
+      return `<div class="whd">${esc(w.join(' ')).replace('\u0001','<mark>').replace('\u0002','</mark>')}<small>${e[0]==='bukhari'?'صحيح البخاري':'صحيح مسلم'} · <button class="chip" data-hwf="${k}" style="min-height:32px">اقرأ الحديث كاملًا</button></small><div class="hwfx"></div></div>`}).join('')+'<p class="mute" style="font-size:12.5px">بُحث عن صيغ الكلمة كما وردت في القرآن داخل نصوص الصحيحين، وقد تأتي الكلمة بمعنى آخر في سياق الحديث.</p>';
+    box.querySelectorAll('[data-hwf]').forEach(b=>b.onclick=async()=>{const e=x[1][+b.dataset.hwf],X=b.closest('.whd').querySelector('.hwfx');if(X.innerHTML){X.innerHTML='';return}X.innerHTML='<p class="load">…</p>';try{const L=await kLoad(e[0],e[1]),h=L[e[2]];X.innerHTML=`<p style="font-family:inherit;line-height:1.9;margin:6px 0 0">${esc(h[1])}</p>`}catch(err){X.innerHTML=netErr}})}).catch(()=>{box.innerHTML='<h3 style="margin-top:16px">🕌 الكلمة في الصحيحين</h3>'+netErr})}}
+/* --- forwarded-message checker --- */
+const FAKE=[
+['اطلبوا العلم ولو بالصين','باطل لا يصح عن النبي ﷺ، حكم عليه الأئمة بالضعف الشديد والبطلان، ومنهم الألباني في «السلسلة الضعيفة».','وفي فضل طلب العلم حديث صحيح: «من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة». رواه مسلم.'],
+['حب الوطن من الايمان','موضوع، ليس من كلام النبي ﷺ، نص على ذلك الصغاني والألباني وغيرهما.',''],
+['النظافه من الايمان','لا أصل له بهذا اللفظ.','والصحيح: «الطُّهور شطر الإيمان». رواه مسلم.'],
+['اختلاف امتي رحمه','لا أصل له، قال السبكي والألباني: ليس له إسناد صحيح ولا ضعيف ولا موضوع.',''],
+['الجنه تحت اقدام الامهات','بهذا اللفظ ضعيف جدًا أو موضوع.','والثابت قوله ﷺ لمن أراد الجهاد وله أم: «فالزمها، فإن الجنة عند رجليها». رواه النسائي، وقال الألباني: حسن صحيح.'],
+['الدين المعامله','ليس حديثًا عن النبي ﷺ، وإنما هي عبارة مشهورة على الألسنة.','والدين عقيدة وعبادة ومعاملة وخُلُق معًا.'],
+['تفاءلوا بالخير تجدوه','لا أصل له في كتب الحديث.','والثابت أن النبي ﷺ كان يعجبه الفأل الحسن. رواه البخاري ومسلم.'],
+['حرمت عليه النار','إن كانت الرسالة تَعِد من «أخبر الناس بدخول شهر كذا» بتحريم النار عليه، فهو كذب موضوع لا أصل له.',''],
+['انا مدينه العلم وعلي بابها','ضعيف جدًا، وحكم عليه جماعة من الأئمة بالوضع.',''],
+['اعمل لدنياك كانك تعيش ابدا','ليس حديثًا مرفوعًا إلى النبي ﷺ، ولا أصل له بهذا اللفظ.',''],
+['خير الاسماء ما حمد وعبد','لا أصل له.','والصحيح: «إن أحب أسمائكم إلى الله: عبد الله وعبد الرحمن». رواه مسلم.'],
+['الساكت عن الحق شيطان اخرس','ليس حديثًا، بل هو من كلام بعض السلف.',''],
+['صوموا تصحوا','ضعيف لا يصح عن النبي ﷺ.',''],
+['المعده بيت الداء','ليس حديثًا، وإنما يُنسب إلى بعض الأطباء القدامى.',''],
+['نحن قوم لا ناكل حتى نجوع','لا أصل له عن النبي ﷺ.',''],
+['ادبني ربي فاحسن تاديبي','ضعيف لا يصح.',''],
+['خير الامور اوسطها','ليس حديثًا صحيحًا مرفوعًا إلى النبي ﷺ.','']];
+const CHAIN=['انشرها','انشروها','ارسلها','ارسلها الي','لا تجعلها تقف عندك','لا توقفها عندك','امانه في رقبتك','امانه في عنقك','ستسمع خبرا','خبرا سارا','ان لم ترسلها','اذا لم ترسلها','حلفتك بالله','لعشره اشخاص','ل10','الي 10'];
+const ckN=t=>t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function fnv(s){let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+const CKS='صلي الله عليه وسلم قال رسول عن حدثنا اخبرنا حدثني'.split(' ');
+var HE=null,HSH=null,HSI=null;
+async function ckLoadHE(){if(!HE){const j=await (await fetch('data/h/index.json')).json();HE=j.h.map(x=>[x[0],ckN(x[1]),x[1],x[3]])}return HE}
+async function ckLoadBooks(prog){if(HSH)return;const parts=await Promise.all([...Array(32).keys()].map(i=>fetch('data/x/hsh/'+i+'.json').then(r=>{if(!r.ok)throw 0;if(prog)prog();return r.json()})));HSH={};parts.forEach(p=>Object.assign(HSH,p));HSI=await (await fetch('data/x/hsh/ids.json')).json()}
+function ckShingles(n){const w=n.replace(/[0-9]/g,' ').replace(/\s+/g,' ').trim().split(' '),out=[];for(let k=0;k+3<w.length;k++){const g=w.slice(k,k+4);if(g.filter(t=>CKS.includes(t)).length>=2)continue;const h=fnv(g.join(' '));if(h%4===0)out.push(h.toString(16))}return out}
+const KBN=['صحيح البخاري','صحيح مسلم','سنن أبي داود','جامع الترمذي','سنن النسائي','سنن ابن ماجه'];
+function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.split(/\n+|(?<=[.!؟?])\s+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if(ckN(x).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
+function checkView(){const O=$('#ckOut');O.innerHTML=`<p class="mute" style="margin:0 0 8px">الصق الرسالة التي وصلتك، وسيبحث التطبيق عن الأحاديث التي فيها في المصادر الموجودة فيه، ويُنبّهك إلى الأحاديث المكذوبة المشهورة وإلى رسائل «انشرها ولك أجر».</p>
+  <textarea id="ckT" dir="rtl" rows="7" placeholder="الصق الرسالة هنا…" style="width:100%"></textarea>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="ckGo">🔍 افحص الرسالة</button><button class="btn ghost" id="ckPaste">📋 لصق</button></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;line-height:1.6"><input type="checkbox" id="ckDeep" style="flex:none;width:20px;height:20px;margin-top:3px" ${store.get('ckDeep',0)?'checked':''}><span>ابحث أيضًا في الكتب الستة (تحميل نحو ٥ ميجابايت مرة واحدة)</span></label>
+  <div id="ckRes"></div>
+  <p class="mute" style="font-size:12.5px;margin-top:12px">📌 يبحث الفاحص في: موسوعة الأحاديث النبوية (HadeethEnc)، والكتب الستة عند تفعيلها، وقائمة بأشهر الأحاديث المكذوبة. وعدم العثور على الحديث لا يعني أنه مكذوب، فقد يكون بلفظ آخر أو في كتاب آخر، فاسأل أهل العلم أو ابحث في موسوعة <a href="https://dorar.net/hadith" target="_blank" rel="noopener">الدرر السنية</a>. ولا يُرسَل نص الرسالة إلى أي جهة.</p>`;
+  if(store.get('uil','ar')==='en')$('#ckT').placeholder='Paste the message here…';
+  $('#ckDeep').onchange=e=>store.set('ckDeep',e.target.checked?1:0);
+  $('#ckPaste').onclick=async()=>{try{$('#ckT').value=await navigator.clipboard.readText()}catch(e){toast('اضغط مطولًا داخل المربع واختر «لصق»')}};
+  $('#ckGo').onclick=ckRun}
+async function ckRun(){const t=$('#ckT').value.trim(),R=$('#ckRes');if(ckN(t).length<8)return toast('الصق نص الرسالة أولًا');R.innerHTML='<p class="load">جارٍ الفحص…</p>';const N=ckN(t),out=[];
+  FAKE.forEach(f=>{if(N.includes(f[0]))out.push(`<div class="ckr bad"><b>⛔ حديث لا يصح</b><q data-noi18n>«${esc(f[0])}»</q><span>${esc(f[1])}</span>${f[2]?`<p style="margin:6px 0 0">${esc(f[2])}</p>`:''}</div>`)});
+  if(CHAIN.some(c=>N.includes(ckN(c))))out.push(`<div class="ckr warn"><b>⚠️ رسالة من نوع «انشرها ولك أجر»</b><span>ربطُ الثواب أو المصيبة بإرسال الرسالة إلى عدد من الناس، أو جعلها «أمانة في رقبتك»، لا أصل له في الشرع. انشر الخير إن تحققت من صحته، ولا تُلزم نفسك بما لم يلزمك الله به.</span></div>`);
+  let he=null;try{he=await ckLoadHE()}catch(e){}
+  if(store.get('ckDeep',0)){try{let n=0;await ckLoadBooks(()=>{n++;R.innerHTML=`<p class="load">جارٍ تحميل فهرس الكتب الستة… ${ar(Math.round(n/32*100))}٪</p>`})}catch(e){out.push('<div class="ckr warn"><b>تعذّر تحميل فهرس الكتب الستة</b><span>تحقق من الإنترنت، والفحص في الموسوعة يعمل.</span></div>')}}
+  const segs=ckSegs(t);let found=0;
+  for(const sg of segs){const n=ckN(sg),w=n.split(' ');if(w.length<5)continue;if(FAKE.some(f=>n.includes(f[0])))continue;
+    let hit=null;
+    if(he){const parts=[];for(let k=0;k+4<=w.length;k+=2)parts.push(w.slice(k,k+5).join(' '));let best=null,bs=0;for(const h of he){let sc=0;for(const p of parts)if(h[1].includes(p))sc++;if(sc>bs){bs=sc;best=h}}
+      if(best&&bs>=Math.max(1,Math.ceil(parts.length*.3)))hit=`<div class="ckr ok"><b>✅ وجدناه في موسوعة الأحاديث النبوية: ${esc(best[3]||'')}</b><q data-noi18n>${esc(best[2])}</q><a class="chip" href="#hadith" data-heq="${esc(best[2].slice(0,40))}">افتحه مع شرحه</a></div>`}
+    if(!hit&&HSH){const sh=ckShingles(n),cnt={};sh.forEach(h=>(HSH[h]||[]).forEach(id=>cnt[id]=(cnt[id]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+      if(top&&top[1]>=Math.max(2,Math.ceil(sh.length*.4))){const x=HSI[+top[0]];let txt='';try{const L=await kLoad(['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah'][x[0]],x[1]);txt=L[x[2]][1]}catch(e){}
+        hit=`<div class="ckr ok"><b>✅ وجدناه في ${KBN[x[0]]}${x[3]?' · '+esc(x[3])+' (الألباني)':' · صحيح'}</b>${txt?`<q data-noi18n>${esc(txt.length>600?txt.slice(0,600)+'…':txt)}</q>`:''}</div>`}}
+    if(hit){found++;out.push(hit)}else out.push(`<div class="ckr"><b>❔ لم نجده في المصادر المتاحة في التطبيق</b><q data-noi18n>${esc(sg.length>220?sg.slice(0,220)+'…':sg)}</q><span class="mute" style="font-size:13px">لا يعني هذا أنه مكذوب. تحقق منه قبل نشره.</span></div>`)}
+  if(!out.length)out.push('<div class="ckr"><b>لم نجد في الرسالة أحاديث أو عبارات تحتاج إلى تنبيه.</b></div>');
+  R.innerHTML=`<h3 style="margin:14px 0 4px">النتيجة</h3>`+out.join('');
+  R.querySelectorAll('[data-heq]').forEach(a=>a.onclick=()=>{setTimeout(()=>{const i=$('#v-hadith .hq');if(i){i.value=a.dataset.heq;i.dispatchEvent(new Event('input'))}},500)})}
+/* --- prophets journeys map --- */
+const PLC={mecca:['مكة',39.83,21.42],madina:['المدينة',39.61,24.47],quds:['القدس',35.23,31.78],khalil:['الخليل',35.10,31.53],babil:['بابل',44.42,32.54],harran:['حرّان',39.03,36.86],misr:['مصر',31.25,30.05],madyan:['مدين',34.95,28.40],tur:['طور سيناء',33.97,28.54],tih:['أرض التيه (سيناء)',33.8,29.6],ninawa:['نينوى',43.15,36.36],hijr:['الحِجر',37.95,26.79],ahqaf:['الأحقاف',49.0,17.0],sadum:['قرى قوم لوط',35.45,31.10],taif:['الطائف',40.41,21.27],lahm:['بيت لحم',35.20,31.70],nasira:['الناصرة',35.30,32.70],tabuk:['تبوك',36.57,28.38],badr:['بدر',38.77,23.78],khaybar:['خيبر',39.29,25.70],hawran:['حوران',36.1,32.75],balbak:['بعلبك',36.2,34.0]};
+const PJ=[
+['إبراهيم عليه السلام',[['babil','دعا قومه إلى التوحيد وكسر أصنامهم، ونجاه الله من النار (على قول ابن كثير إن ذلك كان ببابل في العراق).'],['harran','هاجر ومعه لوط إلى حرّان.'],['khalil','ثم إلى أرض الشام، فاستقر في فلسطين.'],['misr','نزل مصر، ووُهبت له هاجر.'],['khalil','عاد إلى الشام.'],['mecca','أسكن هاجر وإسماعيل بوادٍ غير ذي زرع، ثم رفع مع إسماعيل قواعد البيت.']]],
+['لوط عليه السلام',[['harran','هاجر مع عمه إبراهيم.'],['sadum','أُرسل إلى أهل سدوم قرب البحر الميت، فأهلكهم الله لما كذّبوه.']]],
+['يعقوب ويوسف عليهما السلام',[['khalil','كان يعقوب ببادية فلسطين، ومنها ذهب إخوة يوسف به وألقوه في الجب.'],['misr','بيع يوسف في مصر، ثم صار على خزائنها، ولحق به أبواه وإخوته.']]],
+['موسى عليه السلام',[['misr','وُلد في مصر ونشأ في قصر فرعون.'],['madyan','خرج خائفًا إلى مدين، فتزوج ابنة الرجل الصالح ورعى الغنم سنين.'],['tur','كلّمه الله عند جانب الطور.'],['misr','عاد إلى فرعون بالرسالة والآيات.'],['tih','عبر البحر ببني إسرائيل، فتاهوا في الأرض أربعين سنة.']]],
+['هود عليه السلام',[['ahqaf','أُرسل إلى عاد بالأحقاف في جنوب جزيرة العرب (الموضع تقريبي).']]],
+['صالح عليه السلام',[['hijr','أُرسل إلى ثمود أصحاب الحِجر في شمال غرب الجزيرة.']]],
+['شعيب عليه السلام',[['madyan','أُرسل إلى أهل مدين وأصحاب الأيكة.']]],
+['يونس عليه السلام',[['ninawa','أُرسل إلى أهل نينوى في العراق، فآمنوا بعد أن خرج مغاضبًا.']]],
+['أيوب عليه السلام',[['hawran','كان بأرض حوران من الشام على ما ذكره ابن كثير.']]],
+['إلياس عليه السلام',[['balbak','أُرسل إلى أهل بعلبك الذين عبدوا «بعلًا» على ما ذكره ابن كثير.']]],
+['داود وسليمان وزكريا ويحيى عليهم السلام',[['quds','كانت دعوتهم وملكهم في بيت المقدس وما حوله.']]],
+['عيسى عليه السلام',[['lahm','وُلد في بيت لحم.'],['nasira','نشأ في الناصرة.'],['quds','دعا بني إسرائيل، ثم رفعه الله إليه.']]],
+['محمد ﷺ',[['mecca','وُلد في مكة، وبُعث فيها، ودعا قومه ثلاث عشرة سنة.'],['taif','خرج إلى الطائف يدعو ثقيفًا فردّوه.'],['quds','أُسري به إلى المسجد الأقصى.'],['madina','هاجر إلى المدينة.'],['badr','نصره الله يوم بدر.'],['khaybar','فتح خيبر.'],['mecca','فتح مكة.'],['tabuk','خرج إلى تبوك في آخر غزواته.'],['madina','توفي في المدينة ﷺ.']]]];
+var PMD=null,PMS=0;
+async function pmapView(){const O=$('#pmOut');if(!PMD){O.innerHTML='<p class="load">جاري التحميل…</p>';try{PMD=await getX('mapme')}catch(e){O.innerHTML=netErr;return}}
+  const [L0,L1,B0,B1]=PMD.b,W=PMD.w,H=PMD.h,pj=(lo,la)=>[(lo-L0)/(L1-L0)*W,(B1-la)/(B1-B0)*H];
+  const J=PJ[PMS],ids=J[1].map(x=>x[0]),uniq=[...new Set(ids)];
+  const pts=ids.map(k=>pj(PLC[k][1],PLC[k][2]));
+  let route='';for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];if(x0===x1&&y0===y1)continue;const mx=(x0+x1)/2-(y1-y0)*.15,my=(y0+y1)/2+(x1-x0)*.15;route+=`M${x0.toFixed(0)} ${y0.toFixed(0)}Q${mx.toFixed(0)} ${my.toFixed(0)} ${x1.toFixed(0)} ${y1.toFixed(0)}`}
+  const sea=[['البحر المتوسط',29,34],['البحر الأحمر',37.2,22.5],['الخليج العربي',51,27.2],['بحر العرب',58,14.5]].map(([n,lo,la])=>{const [x,y]=pj(lo,la);return `<text class="sea" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+  let vw=Math.max(x1-x0+160,240),vh=Math.max(y1-y0+120,vw*.9);vw=Math.max(vw,vh/1.1);const cx=(x0+x1)/2,cy=(y0+y1)/2;let vx=Math.min(Math.max(cx-vw/2,0),W-vw),vy=Math.min(Math.max(cy-vh/2,0),H-vh);if(vw>W){vx=0;vw=W}if(vh>H){vy=0;vh=H}
+  const fs=(vw/22).toFixed(1),rr=(vw/60).toFixed(1),sw=(vw/260).toFixed(2);
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">اختر نبيًّا لترى أماكن دعوته وتنقلاته على الخريطة. المواضع المعروفة مؤكدة، وما اختلف فيه المؤرخون أو لم يُعرف موضعه بدقة نذكره على أنه تقريبي أو على قول ابن كثير.</p>
+  <div class="chips" style="margin-bottom:8px">${PJ.map((p,i)=>`<button class="chip ${i===PMS?'on':''}" data-pm="${i}">${esc(p[0].replace(/ عليه(ما|م)? السلام/,''))}</button>`).join('')}</div>
+  <div class="pmw"><svg viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="${esc(J[0])}" style="font-size:${fs}px"><path class="land" d="${PMD.d}" style="stroke-width:${sw}"/>${sea}<path class="rt" d="${route}" style="stroke-width:${(vw/150).toFixed(1)};stroke-dasharray:${(vw/60).toFixed(1)} ${(vw/90).toFixed(1)}"/>
+   ${uniq.map(k=>{const [x,y]=pj(PLC[k][1],PLC[k][2]);return `<circle class="pt on" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr}" style="stroke-width:${sw*2}"/><text x="${(x-rr*1.6).toFixed(0)}" y="${(y+fs*.35).toFixed(0)}" text-anchor="start" direction="rtl" style="stroke-width:${fs/4}px">${esc(PLC[k][0])}</text>`}).join('')}</svg></div>
+  <h3 dir="rtl" style="margin:12px 0 4px">${esc(J[0])}</h3><div class="pms" dir="rtl">${J[1].map((x,i)=>`<button><span class="epn">${ar(i+1)}</span><span><b>${esc(PLC[x[0]][0])}:</b> ${esc(x[1])}</span></button>`).join('')}</div>
+  <p class="mute" style="font-size:12.5px">الخريطة من بيانات Natural Earth (ملك عام) عن طريق مشروع world-atlas. والقصص الكاملة في تبويب «الأنبياء».</p>`;
+  O.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{PMS=+b.dataset.pm;pmapView()})}
+views.push('sira','check','pmap');Object.assign(a11y,{sira:()=>siraView(),check:()=>checkView(),pmap:()=>pmapView()});
+FEATS.push(['🧭','القرآن والسيرة','خط زمني يربط نزول الآيات بأحداث السيرة','sira'],['🔍','فاحص الرسائل','هل الحديث الذي وصلك صحيح؟','check'],['🗺️','رحلات الأنبياء','أماكن دعوة الأنبياء وتنقلاتهم على الخريطة','pmap']);
+HELP.push(['🧭 القرآن والسيرة','خط زمني بأبرز أحداث السيرة من بدء الوحي إلى الوفاة، ومع كل حدث الآيات التي نزلت فيه ومصدرها من الأحاديث الصحيحة.']);
+HELP.push(['🔍 فاحص الرسائل','الصق رسالة وصلتك على واتساب أو غيره، وسيبحث التطبيق عن أحاديثها في موسوعة الأحاديث وفي الكتب الستة إن فعّلت ذلك، وينبّهك إلى الأحاديث المكذوبة المشهورة ورسائل «انشرها ولك أجر». يعمل دون إنترنت بعد التحميل الأول، ولا يُرسل نص الرسالة إلى أي جهة.']);
+HELP.push(['🗺️ رحلات الأنبياء','خريطة تبيّن أماكن دعوة كل نبي وتنقلاته، مثل هجرة إبراهيم ورحلة موسى إلى مدين والطور، وهجرة النبي ﷺ وغزواته.']);
+HELP.push(['🕌 الكلمة في الصحيحين','في «رحلة الكلمة» تجد أيضًا عدد مرات ورود الكلمة في صحيحي البخاري ومسلم، مع أمثلة منها يمكنك فتحها كاملة.']);
+CRED.push(['الخريطة','بيانات Natural Earth (ملك عام) عن طريق مشروع world-atlas (رخصة ISC).']);
+
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
