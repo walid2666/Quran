@@ -447,6 +447,26 @@ html.bigui .qtext,html.bigui #rPage{line-height:2.3}
 .sgsec{color:var(--lap);font-weight:700;margin:14px 0 4px;font-size:15px}
 .sgd .prtabs{margin:8px 0 12px}
 
+.plog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.plog button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink);cursor:pointer;padding:6px 2px}
+.plog button b{font-size:13px}.plog button i{font-style:normal;font-size:20px}
+.plog button.s1{background:#e6f4ea;border-color:#7cc59a}.plog button.s2{background:#fff4dc;border-color:#e0b85a}
+.pweek{display:grid;grid-template-columns:auto repeat(7,1fr);gap:3px;font-size:12px;align-items:center;text-align:center}
+.pweek span{height:18px;border-radius:5px;background:var(--soft)}.pweek span.s1{background:#5cae7d}.pweek span.s2{background:#e0b85a}.pweek span.x{background:repeating-linear-gradient(45deg,#f3c6d3 0 4px,#fbe6ec 4px 8px)}
+.pweek b{font-weight:600;color:var(--mute)}
+.xtimes{display:grid;gap:6px}.xtimes div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
+.adjg{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center}
+.adjg button{min-width:44px;min-height:40px}
+.exbox{background:#fbe6ec;border:1px solid #f0b6c8;border-radius:14px;padding:10px 12px;margin:8px 0;color:#6b2440}
+html[data-skin^="night"] .exbox{background:#3a2430;color:#f6d4e0;border-color:#6b3a50}
+.tday{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0}
+.tday h3{margin:0 0 8px;font-size:15px;color:var(--lap)}
+.tday .chips{display:flex;flex-wrap:wrap;gap:6px}
+.tday .chip.ok{background:#e6f4ea;color:#1c6b3a;border-color:#7cc59a}
+.qd{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qd b{font-size:16px}.qd .cnt{min-width:64px;text-align:center}
+.qd button{min-width:46px;min-height:44px}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -640,6 +660,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-qibla"><h1>🧭 اتجاه القبلة</h1><div id="qbOut"></div></section>
   <section class="view" id="v-hifz"><h1>🎯 اختبار الحفظ والمراجعة</h1><div id="hzOut"></div></section>
   <section class="view" id="v-signs"><h1>🕰️ علامات الساعة</h1><div id="sgOut"></div></section>
+  <section class="view" id="v-qada"><h1>🧮 قضاء الصلوات الفائتة</h1><div id="qdOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -676,7 +697,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p><h3 class="seth">١٤. التذكيرات</h3><label class="row" style="gap:8px"><input type="checkbox" id="remK"> 📖 ذكّرني بسورة الكهف يوم الجمعة</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="remM"> 🌌 ذكّرني بسورة الملك قبل النوم</label></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i><svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg></i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -1232,7 +1253,7 @@ const ACT=store.get('act',{});const actSave=()=>store.set('act',ACT);
 function actAdd(k,v){const d=todayK();const o=ACT[d]=ACT[d]||{r:0,l:0,p:[],t:0};o[k]=(o[k]||0)+v;actSave()}
 function actPage(p){const d=todayK();const o=ACT[d]=ACT[d]||{r:0,l:0,p:[],t:0};if(!o.p.includes(p)){o.p.push(p);actSave()}}
 setInterval(()=>{if(document.hidden)return;if($('#v-mushaf').classList.contains('on')&&!$('#reader').hidden){actAdd('r',15);const g=firstVisible();if(g!=null)actPage(PGof[g])}if(P.on&&!au.paused)actAdd('l',15)},15000);
-function streak(){let s=0,d=todayK();if(!ACT[d])d--;while(ACT[d]){s++;d--}return s}
+function streak(){let s=0,d=todayK();if(!ACT[d])d--;while(ACT[d]||exDay(d)){if(ACT[d])s++;d--}return s}
 /* ---------- favorites ---------- */
 let FV=store.get('favs',{});const FCOL=[['#d4a017','ذهبي'],['#2e8b57','أخضر'],['#c0392b','أحمر'],['#2f6db5','أزرق'],['#8e44ad','بنفسجي']];
 const favSave=()=>{store.set('favs',FV);$$('.ay[data-g]').forEach(e=>{const f=FV[e.dataset.g];e.style.boxShadow=f?`inset 0 -3px 0 ${f.c}`:''})};
@@ -1266,12 +1287,12 @@ const azAu=new Audio();azAu.preload='none';
 async function azView(){const O=$('#azOut');if(!AZ){O.innerHTML='<p class="load">جاري التحميل…</p>';try{AZ=await getX('azkar')}catch(e){O.innerHTML=netErr;return}}renderAz()}
 function renderAz(){const O=$('#azOut'),c=AZ.c[azSel],dk='az'+todayK()+'_'+azSel,done=store.get(dk,{});const fe=[0,1,2,25,26,34,35];
   const q=normA(azQ);const cats=AZ.c.map((x,i)=>[x,i]).filter(([x])=>!q||normA(x[0]).includes(q)||x[1].some(y=>normA(y[0]).includes(q)));
-  const tot=c[1].length,fin=c[1].filter((y,k)=>(done[k]||0)>=y[1]).length;
+  const tot=c[1].length,fin=c[1].filter((y,k)=>(done[k]||0)>=y[1]).length;const fk='azF'+todayK()+'_'+azSel;if(tot&&fin===tot&&!store.get(fk,0)){store.set(fk,1);setTimeout(()=>toast('✓ أتممت «'+c[0]+'» اليوم، تقبّل الله منك'),50)}
   O.innerHTML=`<div class="chips">${fe.map(i=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(AZ.c[i][0])}</button>`).join('')}</div>
   <details class="card" style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;color:var(--lap)">📚 كل أبواب حصن المسلم (${ar(AZ.c.length)})</summary><input type="search" id="azQ" placeholder="ابحث في الأذكار…" value="${esc(azQ)}" style="width:100%;margin:10px 0"><div class="chips">${cats.map(([x,i])=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(x[0])}</button>`).join('')}</div></details>
   <h2 style="margin:12px 0 4px">${esc(c[0])}</h2><div class="prog"><i style="width:${tot?fin/tot*100:0}%"></i></div><p class="mute">${ar(fin)} من ${ar(tot)} · اضغط على الذكر للعدّ</p>
   ${c[1].map((y,k)=>{const n=done[k]||0,ok=n>=y[1];return `<div class="azk ${ok?'ok':''}" data-k="${k}"><div class="azt">${esc(y[0])}</div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="cnt">${ok?'✓ تمّ':ar(Math.max(0,y[1]-n))+' / '+ar(y[1])}</span>${y[2]?`<button class="chip" data-aa="${esc(y[2])}">🔊 استمع</button>`:''}</div></div>`}).join('')}
-  <div class="row"><button class="btn ghost" id="azReset">↺ ابدأ من جديد</button></div><p class="mute" style="margin-top:14px">المصدر: ${esc(AZ.src)}. الصوت من نفس المشروع.</p>`;
+  <div class="row" style="gap:8px">${fin<tot?'<button class="btn" id="azAll">✓ قرأتها كلها</button>':'<span class="cnt">✓ أتممت هذه الأذكار اليوم</span>'}<button class="btn ghost" id="azReset">↺ ابدأ من جديد</button></div><p class="mute" style="margin-top:14px">المصدر: ${esc(AZ.src)}. الصوت من نفس المشروع.</p>`;
   const iq=$('#azQ');if(iq){iq.oninput=()=>{azQ=iq.value;const pos=iq.selectionStart;renderAz();const n=$('#azQ');n.closest('details').open=true;n.focus();n.setSelectionRange(pos,pos)};if(azQ)iq.closest('details').open=true}}
 $('#azOut').onclick=e=>{let b;if(b=e.target.closest('[data-az]')){azSel=+b.dataset.az;renderAz();$('#azOut h2').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b=e.target.closest('[data-aa]')){azAu.src=AZURL+b.dataset.aa;azAu.play().catch(()=>toast('الصوت يحتاج إلى الإنترنت'));return}
@@ -1294,10 +1315,10 @@ function prayTimes(date,lat,lng,meth,asrF){const m=PMETH[meth]||PMETH.egypt,jd0=
 const PN={f:'الفجر',s:'الشروق',d:'الظهر',a:'العصر',m:'المغرب',i:'العشاء'};
 const ADH=[['مكة — علي أحمد ملا','Ali_Ibn_Ahmad_Mala_HQ.mp3'],['المدينة المنورة','Adhan_Al_Haram_Al_Madani_-_Al_Madinah_1_(أذان_الحرم_المدني_-_المدينة_المنورة).mp3'],['الشيخ محمد رفعت','Muhammad_Refaat_-_Cairo_(محمد_رفعت_-_القاهرة).mp3'],['الشيخ الحصري','Mahmoud_Khalil_Al_Hussary_-_Cairo_(محمود_خليل_الحصري_-_القاهرة).mp3'],['الشيخ المنشاوي','Mohamed_Siddiq_El-Minshawi_-_Egypt_1_(محمد_صديق_المنشاوي_-_مصر).mp3'],['الشيخ عبد الباسط','Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3'],['الشيخ محمود علي البنا','Mahmoud_Ali_Al_Banna_-_Cairo_(محمود_علي_البنا_-_القاهرة).mp3'],['مشاري العفاسي','Mishary_Rashid_Alafasy_1_-_Kuwait_(مشاري_راشد_العفاسي_-_الكويت).mp3']];
 const ADURL=f=>'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/'+encodeURIComponent(f);
-let PR=store.get('pray',{meth:'egypt',asr:1,loc:null,adh:0,on:{f:1,d:1,a:1,m:1,i:1},night:0});const prSave=()=>store.set('pray',PR);
+let PR=store.get('pray',{meth:'egypt',asr:1,loc:null,adh:0,on:{f:1,d:1,a:1,m:1,i:1},night:0});const prSave=()=>store.set('pray',PR);window.PRX={get PR(){return PR},prSave:()=>prSave(),tt:o=>todayTimes(o),PN,get fmtT(){return fmtT},sched:()=>schedAdhan(),view:()=>ptView()};
 const fmtT=d=>d.toLocaleTimeString(WD_LOC(),{hour:'numeric',minute:'2-digit'});
 const adAu=new Audio();adAu.preload='none';
-function todayTimes(off){if(!PR.loc)return null;const d=new Date();d.setDate(d.getDate()+(off||0));return prayTimes(d,PR.loc[1],PR.loc[2],PR.meth,PR.asr)}
+function todayTimes(off){if(!PR.loc)return null;const d=new Date();d.setDate(d.getDate()+(off||0));return prAdj(prayTimes(d,PR.loc[1],PR.loc[2],PR.meth,PR.asr))}
 function nextPrayer(){const t=todayTimes(0);if(!t)return null;const now=Date.now();for(const k of ['f','d','a','m','i'])if(t[k]>now)return [k,t[k]];const t2=todayTimes(1);return ['f',t2.f]}
 function qibla(lat,lng){const k=[21.4225*D2R,39.8262*D2R],a=lat*D2R,dl=k[1]-lng*D2R;return ((Math.atan2(Math.sin(dl),Math.cos(a)*Math.tan(k[0])-Math.sin(a)*Math.cos(dl))*R2D)+360)%360}
 let prTick=0,heading=null;
@@ -1321,7 +1342,7 @@ function ptView(){clearInterval(prTick);const O=$('#ptOut');let hj='';try{hj=new
   $('#ptNight').onchange=e=>{PR.night=e.target.checked?1:0;prSave();nightAuto()};
   O.querySelectorAll('[data-bell]').forEach(b=>b.onclick=()=>{const k=b.dataset.bell;PR.on[k]=PR.on[k]?0:1;prSave();ptView();schedAdhan()});
   $('#cmpBtn').onclick=startCompass;
-  const cd=()=>{const e=$('#ptCd');if(!e||!nx){clearInterval(prTick);return}let s=Math.max(0,Math.round((nx[1]-Date.now())/1000));if(s===0){ptView();return}const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;e.textContent=`${ar(String(h).padStart(2,'0'))}:${ar(String(m).padStart(2,'0'))}:${ar(String(s).padStart(2,'0'))}`};cd();prTick=setInterval(cd,1000)}
+  const cd=()=>{const e=$('#ptCd');if(!e||!nx){clearInterval(prTick);return}let s=Math.max(0,Math.round((nx[1]-Date.now())/1000));if(s===0){ptView();return}const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;e.textContent=`${ar(String(h).padStart(2,'0'))}:${ar(String(m).padStart(2,'0'))}:${ar(String(s).padStart(2,'0'))}`};cd();prTick=setInterval(cd,1000);try{prExtra()}catch(e){console.error(e)}}
 function bindLoc(){const g=$('#ptGeo');if(g)g.onclick=()=>{if(!navigator.geolocation)return toast('تحديد الموقع غير متاح');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{PR.loc=['موقعي الحالي',+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)];prSave();ptView();schedAdhan()},()=>toast('تعذّر تحديد الموقع، اختر مدينتك من القائمة'),{timeout:15000})};
   const c=$('#ptCity');if(c)c.onchange=()=>{if(c.value==='')return;const x=CITIES[+c.value];PR.loc=[x[0],x[1],x[2]];prSave();ptView();schedAdhan()}}
 function startCompass(){const h=e=>{let a=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(a==null)return;heading=a;const q=qibla(PR.loc[1],PR.loc[2]);const el=$('#qArr');if(el)el.style.transform=`rotate(${q-a}deg)`;const c=$('#cmp');if(c)c.style.setProperty('--n',(-a)+'deg');const hint=$('#cmpHint');if(hint){const diff=Math.abs(((q-a)%360+540)%360-180);hint.textContent=diff<6?'✅ أنت متّجه إلى القبلة':'استدر حتى تصبح الكعبة في الأعلى'}};
@@ -1329,7 +1350,7 @@ function startCompass(){const h=e=>{let a=e.webkitCompassHeading!=null?e.webkitC
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>r==='granted'?go():toast('يجب السماح باستخدام البوصلة')).catch(()=>toast('البوصلة غير متاحة'));else if(window.DeviceOrientationEvent)go();else toast('لا توجد بوصلة في هذا الجهاز')}
 let adhT=[];
 function schedAdhan(){adhT.forEach(clearTimeout);adhT=[];const t=todayTimes(0);if(!t)return;const now=Date.now();
-  ['f','d','a','m','i'].forEach(k=>{const ms=t[k]-now;if(PR.on[k]&&ms>0&&ms<864e5)adhT.push(setTimeout(()=>fireAdhan(k),ms))});
+  ['f','d','a','m','i'].forEach(k=>{if(exOn()&&PR.exMute!==0)return;const ms=t[k]-now;if(PR.on[k]&&ms>0&&ms<864e5)adhT.push(setTimeout(()=>fireAdhan(k),ms));const pm=(PR.pre||0)*6e4;if(PR.on[k]&&pm&&ms-pm>0&&ms<864e5)adhT.push(setTimeout(()=>preAlert(k),ms-pm))});
   const mid=new Date();mid.setHours(24,0,30,0);adhT.push(setTimeout(schedAdhan,mid-now))}
 function fireAdhan(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
   adAu.src=ADURL(ADH[PR.adh][1]);adAu.play().catch(()=>{});nightAuto()}
@@ -1344,7 +1365,7 @@ function khView(){const O=$('#khOut');if(!KH){O.innerHTML=`<div class="card"><h2
   <div class="row" style="margin-top:10px"><label class="mute">أو عدد أيام آخر: <input type="number" id="khN" min="1" max="365" style="width:100px"></label><label class="mute">وقت التذكير: <input type="time" id="khT" value="20:00"></label></div><button class="btn" id="khGo" style="margin-top:12px">🚀 ابدأ الختمة</button></div>`;
     let dd=30;$('#khD').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;dd=+b.dataset.d;$$('#khD button').forEach(x=>x.classList.toggle('on',x===b));$('#khN').value=''};
     $('#khGo').onclick=()=>{const n=+$('#khN').value||dd;KH={days:Math.max(1,Math.min(365,n)),start:todayK(),done:[],time:$('#khT').value||'20:00'};store.set('khatma',KH);khView();schedKh()};return}
-  const per=Math.ceil(604/KH.days),cur=Math.min(KH.days-1,todayK()-KH.start),pages=KH.done.length*per,pct=Math.min(100,Math.round(KH.done.length/KH.days*100));
+  const per=Math.ceil(604/KH.days),cur=Math.min(KH.days-1,Math.max(0,todayK()-KH.start-exCnt(KH.start))),pages=KH.done.length*per,pct=Math.min(100,Math.round(KH.done.length/KH.days*100));
   const next=[...Array(KH.days).keys()].find(i=>!KH.done.includes(i));const [a,b]=khPart(next==null?KH.days-1:next);const behind=Math.max(0,cur+1-KH.done.length);
   O.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ختمة في ${ar(KH.days)} يوم</h2><span class="cnt">${ar(pct)}٪</span></div><div class="prog" style="margin:10px 0"><i style="width:${pct}%"></i></div>
   <p>اليوم ${ar(cur+1)} من ${ar(KH.days)} · ${ar(per)} صفحة كل يوم ${behind>1?`<br><b style="color:var(--red)">متأخر ${ar(behind-1)} ${behind-1===1?'ورد':'أوراد'}، لا بأس، أكمل 🤍</b>`:''}</p>
@@ -1355,7 +1376,7 @@ function khView(){const O=$('#khOut');if(!KH){O.innerHTML=`<div class="card"><h2
   $('.khgrid').onclick=e=>{const b=e.target.closest('[data-kd]');if(!b)return;const i=+b.dataset.kd;KH.done=KH.done.includes(i)?KH.done.filter(x=>x!==i):[...KH.done,i];store.set('khatma',KH);khView()};
   $('#khNew').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='هل أنت متأكد؟ ستُحذف الختمة الحالية';return}KH=null;store.set('khatma',null);khView()}}
 let khTO=0;function schedKh(){clearTimeout(khTO);if(!KH)return;const [h,m]=(KH.time||'20:00').split(':').map(Number),t=new Date();t.setHours(h,m,0,0);if(t<Date.now())t.setDate(t.getDate()+1);
-  khTO=setTimeout(()=>{const cur=todayK()-KH.start;if(KH.done.length<=cur){toast('📖 هل تذكر وردك اليوم؟');try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification('وردك من القرآن',{body:'بقي ورد اليوم، افتح التطبيق وأكمله 🤍',tag:'khatma'}))}catch(e){}}schedKh()},t-Date.now())}
+  khTO=setTimeout(()=>{if(exOn())return schedKh();const cur=todayK()-KH.start-exCnt(KH.start);if(KH.done.length<=cur){toast('📖 هل تذكر وردك اليوم؟');try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification('وردك من القرآن',{body:'بقي ورد اليوم، افتح التطبيق وأكمله 🤍',tag:'khatma'}))}catch(e){}}schedKh()},t-Date.now())}
 /* ---------- my stats ---------- */
 function msView(){const d=todayK(),o=ACT[d]||{r:0,l:0,p:[]},days=Object.keys(ACT).map(Number),tot=days.reduce((a,k)=>a+(ACT[k].r||0),0),totL=days.reduce((a,k)=>a+(ACT[k].l||0),0),totP=days.reduce((a,k)=>a+(ACT[k].p||[]).length,0);
   const mins=s=>ar(Math.round(s/60));const bars=[...Array(30).keys()].map(i=>d-29+i).map(k=>{const x=ACT[k];return x?Math.round(((x.r||0)+(x.l||0))/60):0}),mx=Math.max(5,...bars);
@@ -1595,7 +1616,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
 ['القرآن','sm',['hifz','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','tasbih','duas','names','hijri']],
+['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','qada','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -2015,6 +2036,108 @@ views.push('signs');Object.assign(a11y,{signs:()=>signsView()});
 FEATS.push(['🕰️','علامات الساعة','الصغرى والكبرى، مع الآيات والأحاديث الصحيحة','signs']);
 HELP.push(['🕰️ علامات الساعة','قائمة بالعلامات الصغرى والكبرى. اضغط على أي علامة لتقرأ شرحها في تبويب «شرح العلامة»، ثم انتقل إلى تبويب «الآيات والأحاديث» لترى الآيات بنصها من المصحف والأحاديث الصحيحة مع مصدر كل حديث ودرجته. اقتصرنا على ما صحّ، ولا يصح تنزيل العلامات على أحداثٍ معاصرة بعينها.']);
 
+
+/* ===== batch 6a: prayer log, qada, excuse mode, extra times, reminders ===== */
+var EXC;function exS(){return EXC||(EXC=store.get('exc',{on:0,since:0,d:[]}))}function excSave(){store.set('exc',EXC)}
+function exOn(){return !!exS().on}
+function exDay(d){exS();return EXC.d.includes(d)||(EXC.on&&d>=EXC.since&&d<=todayK())}
+function exSince(){const n=todayK()-exS().since+1;return n===1?'منذ اليوم':n===2?'منذ يومين':n<=10?'منذ '+ar(n)+' أيام':'منذ '+ar(n)+' يومًا'}
+function exCnt(from){let n=0;for(let d=from;d<=todayK();d++)if(exDay(d))n++;return n}
+function exToggle(v){exS();if(v){EXC.on=1;EXC.since=todayK()}else if(EXC.on){for(let d=EXC.since;d<=todayK();d++)if(!EXC.d.includes(d))EXC.d.push(d);EXC.d=EXC.d.filter(d=>d>todayK()-400);EXC.on=0}excSave();if(window.PRX)PRX.sched();try{schedKh()}catch(e){}}
+function prAdj(T){try{const a=(window.PRX&&PRX.PR.adj)||{};for(const k in a)if(a[k]&&T[k])T[k]=new Date(+T[k]+a[k]*6e4)}catch(e){}return T}
+function notif(t,b,tag){try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification(t,{body:b||'',icon:'icon-192.png',tag:tag||'q'}):new Notification(t,{body:b||''}))}catch(e){}}
+function preAlert(k){const m=PRX.PR.pre;const t='بعد '+ar(m)+' دقائق يحين أذان '+PRX.PN[k];toast('⏰ '+t);notif('⏰ '+t,PRX.PR.loc?PRX.PR.loc[0]:'','pre')}
+var PLOG;function plS(){return PLOG||(PLOG=store.get('plog',{}))}function plogSave(){store.set('plog',PLOG)}
+var PK=['f','d','a','m','i'];
+function plogDay(d){return plS()[d]||{}}
+function plogCount(d){const o=plogDay(d);return PK.filter(k=>o[k]).length}
+function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR,PN=PRX.PN,fmtT=PRX.fmtT,d0=todayK(),o=plogDay(d0);
+  const t=PRX.tt(0),t1=PRX.tt(1);
+  const night=t1.f-t.m,third=new Date(+t1.f-night/3),mid=new Date(+t.m+night/2),dS=new Date(+t.s+15*6e4),dE=new Date(+t.d-10*6e4);
+  const ic=['○','✓','⏱'];
+  const week=[...Array(7).keys()].map(i=>d0-6+i);
+  const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return `<span class="${exDay(d)?'x':v?'s'+v:''}"></span>`}).join('');
+  const dn=d=>d===d0?'اليوم':ar(new Date(d*864e5).getUTCDate());
+  const box=document.createElement('div');box.id='prX';
+  box.innerHTML=`<h2 style="margin-top:18px">📝 سجل صلواتي اليوم</h2><div class="card">
+  ${exOn()?`<div class="exbox">🌸 وضع العذر مفعّل ${exSince()}. لا تجب الصلاة في هذه الأيام ولا تُقضى، ولا تُحسب الأيام تقصيرًا في السلسلة ولا في الختمة.<br><small>قالت عائشة رضي الله عنها: «كان يصيبنا ذلك، فنؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة». رواه مسلم.</small></div>`
+   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها: ✓ في وقتها، ثم ⏱ إن صلّيتها بعد خروج وقتها.</p><div class="plog">${PK.map(k=>`<button data-pl="${k}" class="s${o[k]||0}"><i>${ic[o[k]||0]}</i><b>${PN[k]}</b></button>`).join('')}</div>`}
+  <div class="pweek"><b></b>${week.map(d=>`<b>${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">آخر ٧ أيام: ${ar(week.reduce((a,d)=>a+plogCount(d),0))} صلاة مسجّلة. 🔒 محفوظ على جهازك فقط.</p>
+  <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="exCb" ${exOn()?'checked':''}> 🌸 وضع العذر (الحيض أو النفاس)</label>
+  <p class="mute" style="font-size:13px;margin:2px 0 0">يوقف تسجيل الصلوات وأذان التطبيق، ويحفظ سلسلة القراءة والختمة دون أن تُحسب الأيام تقصيرًا. ويبقى الذكر والدعاء والاستماع متاحًا.</p>
+  <a class="btn ghost" href="#qada" style="margin-top:10px">🧮 حاسبة الصلوات الفائتة (القضاء)</a></div>
+  <h2 style="margin-top:18px">🌙 أوقات أخرى</h2><div class="card xtimes">
+  <div><span>☀️ وقت الضحى</span><b>${fmtT(dS)} – ${fmtT(dE)}</b></div>
+  <div><span>🌓 منتصف الليل</span><b>${fmtT(mid)}</b></div>
+  <div><span>✨ الثلث الأخير من الليل</span><b>${fmtT(third)}</b></div>
+  <p class="mute" style="font-size:13px;margin:6px 0 0">يبدأ الضحى بارتفاع الشمس بعد الشروق بنحو ربع ساعة، وينتهي قبيل الظهر. والليل من المغرب إلى الفجر. قال النبي ﷺ: «ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له». متفق عليه.</p></div>
+  <h2 style="margin-top:18px">⏱️ ضبط المواقيت والتنبيه</h2><div class="card">
+  <p class="mute" style="margin:0 0 8px">إن اختلف توقيت مسجدك عن المحسوب، فأضف أو أنقص دقائق لكل صلاة.</p>
+  <div class="adjg">${PK.map(k=>{const v=(PR.adj||{})[k]||0;return `<b>${PN[k]}</b><button class="btn ghost" data-adj="${k}" data-v="-1">−</button><span class="cnt">${v>0?'+':''}${ar(v)} د</span><button class="btn ghost" data-adj="${k}" data-v="1">+</button>`}).join('')}</div>
+  <label style="display:block;margin-top:12px">تنبيه قبل الأذان<select id="prPre">${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${m===(PR.pre||0)?'selected':''}>${m?'قبل '+ar(m)+' دقيقة':'بدون تنبيه'}</option>`).join('')}</select></label></div>`;
+  const old=$('#prX');if(old)old.remove();
+  const tip=[...O.children].reverse().find(e=>e.tagName==='P'&&e.textContent.includes('⚠️'));if(tip)O.insertBefore(box,tip);else O.appendChild(box);
+  box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl,x=PLOG[d0]=PLOG[d0]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
+  $('#exCb').onchange=e=>{exToggle(e.target.checked);prExtra();toast(e.target.checked?'فُعّل وضع العذر':'أُلغي وضع العذر')};
+  box.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const k=b.dataset.adj;PR.adj=PR.adj||{};PR.adj[k]=Math.max(-30,Math.min(30,(PR.adj[k]||0)+ +b.dataset.v));PRX.prSave();PRX.sched();const y=scrollY;PRX.view();scrollTo(0,y)});
+  $('#prPre').onchange=e=>{PR.pre=+e.target.value;PRX.prSave();PRX.sched();toast(PR.pre?'سيصلك تنبيه قبل الأذان بـ'+ar(PR.pre)+' دقيقة':'أُلغي التنبيه قبل الأذان')}}
+/* qada */
+var QD;let QDl=0;
+function qadaView(){if(!QDl){QD=store.get('qada',null);QDl=1}const O=$('#qdOut');const PN=window.PRX?PRX.PN:{f:'الفجر',d:'الظهر',a:'العصر',m:'المغرب',i:'العشاء'};
+  const calc=`<div class="card"><h3 style="margin:0 0 8px">احسب عدد الصلوات الفائتة</h3><p class="mute" style="margin:0 0 8px">أدخل المدة التي فاتتك فيها الصلوات تقريبًا، وسيُحسب عدد كل صلاة.</p>
+   <div class="pf"><label>السنوات<input type="number" id="qdY" min="0" max="80" value="0"></label><label>الأشهر<input type="number" id="qdM" min="0" max="11" value="0"></label><label>الأيام<input type="number" id="qdD" min="0" max="31" value="0"></label>
+   <label>أيام العذر في الشهر (للمرأة، تُستثنى)<input type="number" id="qdE" min="0" max="15" value="0"></label></div>
+   <button class="btn" id="qdGo" style="margin-top:10px">🧮 احسب وابدأ المتابعة</button></div>`;
+  if(!QD){O.innerHTML=calc+qdNote();$('#qdGo').onclick=qdCalc;return}
+  const tot=PK.reduce((a,k)=>a+QD[k],0),done=QD.start-tot;const pct=QD.start?Math.round(done/QD.start*100):100;
+  const per=QD.per||1,daysLeft=Math.ceil(Math.max(...PK.map(k=>QD[k]))/per);
+  O.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">المتبقي: ${fmt(tot)} صلاة</h3><span class="cnt">${ar(pct)}٪</span></div><div class="prog" style="margin:10px 0"><i style="width:${pct}%"></i></div>
+   ${PK.map(k=>`<div class="qd"><b>${PN[k]}</b><button class="btn ghost" data-qd="${k}" data-v="1" aria-label="زِد">+</button><span class="cnt">${fmt(QD[k])}</span><button class="btn" data-qd="${k}" data-v="-1">✓ قضيت</button></div>`).join('')}
+   <label style="display:block;margin-top:12px">خطتي: أقضي مع كل صلاة<select id="qdPer">${[1,2,3,5].map(n=>`<option value="${n}" ${n===per?'selected':''}>${ar(n)} ${n===1?'صلاة':'صلوات'}</option>`).join('')}</select></label>
+   <p>${tot?`بهذه الخطة تنتهي بإذن الله خلال نحو <b>${fmt(daysLeft)}</b> يوم.`:'🎉 ما شاء الله، أتممت قضاء ما عليك. تقبّل الله منك.'}</p>
+   <div class="row"><button class="btn ghost" id="qdNew">↺ حساب جديد</button></div></div>`+qdNote();
+  O.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const k=b.dataset.qd,v=+b.dataset.v;QD[k]=Math.max(0,QD[k]+v);if(v>0)QD.start+=1;store.set('qada',QD);qadaView();if(v<0)toast('تقبّل الله منك 🤍')});
+  $('#qdPer').onchange=e=>{QD.per=+e.target.value;store.set('qada',QD);qadaView()};
+  $('#qdNew').onclick=()=>{if(!confirm('هل تريد حذف المتابعة الحالية والبدء بحساب جديد؟'))return;QD=null;store.set('qada',null);qadaView()}}
+function qdCalc(){const y=+$('#qdY').value||0,m=+$('#qdM').value||0,d=+$('#qdD').value||0,e=Math.min(15,+$('#qdE').value||0);
+  const months=y*12+m;let days=Math.round(months*30.44)+d;days-=Math.round(months*e);days=Math.max(0,days);
+  if(!days)return toast('أدخل المدة أولًا');QD={f:days,d:days,a:days,m:days,i:days,start:days*5,per:1};store.set('qada',QD);qadaView();toast('حُسبت '+fmt(days*5)+' صلاة')}
+function qdNote(){return `<p class="mute" style="font-size:13px;margin-top:12px">📌 قال النبي ﷺ: «من نسي صلاة فليصلّ إذا ذكرها، لا كفارة لها إلا ذلك». رواه البخاري ومسلم. وجمهور العلماء على وجوب قضاء الفوائت، والأولى المبادرة بها مع التوبة والإكثار من النوافل. والحائض والنفساء لا تقضيان الصلاة. وهذه الحاسبة تقديرية للمساعدة على المتابعة فقط، والمرجع في التفاصيل أهل العلم. 🔒 البيانات على جهازك فقط.</p>`}
+/* Kahf on Friday, Mulk before sleep */
+var REM=Object.assign({kahf:1,mulk:1},store.get('rem',{}));
+function isKahfTime(){const n=new Date(),w=n.getDay();if(w===5){const t=window.PRX&&PRX.PR.loc?PRX.tt(0):null;return !t||n<t.m}if(w===4){const t=window.PRX&&PRX.PR.loc?PRX.tt(0):null;return t?n>=t.m:n.getHours()>=18}return false}
+function kahfKey(){const n=new Date();let d=todayK();if(n.getDay()===4)d+=1;return d}
+function isMulkTime(){const n=new Date(),t=window.PRX&&PRX.PR.loc?PRX.tt(0):null;return t?(n>=t.i||n<t.f):(n.getHours()>=20||n.getHours()<4)}
+function mulkKey(){const n=new Date(),t=window.PRX&&PRX.PR.loc?PRX.tt(0):null;let d=todayK();if(t?n<t.f:n.getHours()<4)d-=1;return d}
+let remTO=[];function schedRem(){remTO.forEach(clearTimeout);remTO=[];const now=new Date();
+  if(REM.kahf){const f=new Date(now);f.setDate(f.getDate()+((5-f.getDay()+7)%7));f.setHours(9,0,0,0);if(f>now&&f-now<864e5*7)remTO.push(setTimeout(()=>{if(store.get('kahfD',0)!==kahfKey()){toast('📖 اليوم الجمعة، لا تنس سورة الكهف');notif('📖 سورة الكهف','اليوم الجمعة، اقرأ سورة الكهف','kahf')}},f-now))}
+  if(REM.mulk){const t=window.PRX&&PRX.PR.loc?PRX.tt(0):null;const m=t?new Date(+t.i+60*6e4):new Date(now.getFullYear(),now.getMonth(),now.getDate(),21,30);if(m>now)remTO.push(setTimeout(()=>{if(store.get('mulkD',0)!==mulkKey()){toast('🌌 قبل النوم: سورة الملك');notif('🌌 سورة الملك','اقرأها قبل النوم','mulk')}},m-now))}
+  const mid=new Date(now);mid.setHours(24,1,0,0);remTO.push(setTimeout(schedRem,mid-now))}
+/* «اليوم» card on home */
+function todayCard(){const H=$('#homeTop');if(!H)return;let c=$('#tdCard');if(!c){c=document.createElement('div');c.id='tdCard';c.className='tday';H.after(c)}
+  const d=todayK(),n=plogCount(d),az=k=>store.get('azF'+d+'_'+k,0),ch=[];
+  ch.push(exOn()?`<a class="chip" href="#prayer">🌸 وضع العذر</a>`:`<a class="chip ${n===5?'ok':''}" href="#prayer">🕌 الصلوات ${ar(n)}/${ar(5)}</a>`);
+  ch.push(`<button class="chip ${az(0)?'ok':''}" data-tdz="0">${az(0)?'✓ ':''}☀️ أذكار الصباح والمساء</button>`);
+  if(isMulkTime()||new Date().getHours()>=19)ch.push(`<button class="chip ${az(1)?'ok':''}" data-tdz="1">${az(1)?'✓ ':''}🌙 أذكار النوم</button>`);
+  if(isKahfTime()){const ok=store.get('kahfD',0)===kahfKey();ch.push(`<button class="chip ${ok?'ok':''}" data-tds="17">${ok?'✓ ':''}📖 سورة الكهف</button>`+(ok?'':`<button class="chip" data-tdk="kahf">✓ قرأتها</button>`))}
+  if(isMulkTime()){const ok=store.get('mulkD',0)===mulkKey();ch.push(`<button class="chip ${ok?'ok':''}" data-tds="66">${ok?'✓ ':''}🌌 سورة الملك</button>`+(ok?'':`<button class="chip" data-tdk="mulk">✓ قرأتها</button>`))}
+  if(typeof KH!=='undefined'&&KH){const nx=[...Array(KH.days).keys()].find(i=>!KH.done.includes(i));if(nx!=null)ch.push(`<a class="chip" href="#khatma">📅 ورد الختمة</a>`)}
+  const k=isKahfTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين». رواه الحاكم والبيهقي، وصححه الألباني في صحيح الجامع (٦٤٧٠).</p>':isMulkTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«كان النبي ﷺ لا ينام حتى يقرأ تنزيل السجدة وتبارك». رواه الترمذي عن جابر، وصححه الألباني.</p>':'';
+  c.innerHTML=`<h3>📅 يومك</h3><div class="chips">${ch.join('')}</div>${k}`;
+  c.querySelectorAll('[data-tdz]').forEach(b=>b.onclick=()=>{azSel=+b.dataset.tdz;location.hash='#adhkar'});
+  c.querySelectorAll('[data-tds]').forEach(b=>b.onclick=()=>{location.hash='#mushaf';setTimeout(()=>openSurah(+b.dataset.tds),60)});
+  c.querySelectorAll('[data-tdk]').forEach(b=>b.onclick=()=>{const k=b.dataset.tdk;store.set(k+'D',k==='kahf'?kahfKey():mulkKey());todayCard();toast('تقبّل الله منك 🤍')})}
+{const _mv=moreView;moreView=function(){_mv();try{todayCard()}catch(e){console.error(e)}};Object.assign(a11y,{more:moreView})}
+$('#azOut').addEventListener('click',e=>{if(!e.target.closest('#azAll'))return;e.stopPropagation();const c=AZ.c[azSel],dk='az'+todayK()+'_'+azSel,done={};c[1].forEach((y,k)=>done[k]=y[1]);store.set(dk,done);renderAz()},true);
+views.push('qada');Object.assign(a11y,{qada:()=>qadaView()});
+FEATS.push(['🧮','قضاء الصلوات','حاسبة الفوائت ومتابعة قضائها','qada']);
+HELP.push(['📝 سجل الصلوات ووضع العذر','في تبويب «الصلاة» سجّل كل صلاة بعد أدائها، وتابع آخر ٧ أيام. وفيه «وضع العذر» للحائض والنفساء: يوقف الأذان والتسجيل، ويحفظ سلسلة القراءة والختمة. ومن هناك تفتح «حاسبة الصلوات الفائتة».']);
+HELP.push(['🌙 أوقات أخرى وضبط المواقيت','في تبويب «الصلاة» تجد وقت الضحى ومنتصف الليل والثلث الأخير من الليل، ويمكنك إضافة دقائق أو إنقاصها لكل صلاة لتطابق مسجدك، واختيار تنبيه قبل الأذان.']);
+HELP.push(['📅 يومك','في الصفحة الرئيسية بطاقة «يومك»: الصلوات المسجّلة، وأذكار الصباح والمساء والنوم، وسورة الكهف يوم الجمعة، وسورة الملك قبل النوم، وورد الختمة.']);
+setTimeout(schedRem,2500);
+
+{const k=$('#remK'),m=$('#remM');if(k){k.checked=!!REM.kahf;m.checked=!!REM.mulk;k.onchange=()=>{REM.kahf=k.checked?1:0;store.set('rem',REM);schedRem()};m.onchange=()=>{REM.mulk=m.checked?1:0;store.set('rem',REM);schedRem()}}}
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
