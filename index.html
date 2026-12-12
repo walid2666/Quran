@@ -425,6 +425,27 @@ html.bigui .qtext,html.bigui #rPage{line-height:2.3}
 
 #shKind,#tKind{flex-wrap:wrap}
 .ep{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px clamp(10px,3vw,18px);margin:12px 0}.ep h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;color:var(--lap);font-family:"Amiri",serif;font-size:1.2em}.epn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:15px;font-family:"Readex Pro",sans-serif}.eps{margin:0 0 8px;color:var(--mute);font-size:15px}.epp{font-family:"Amiri",serif;line-height:2;font-size:18px;text-align:justify;margin:0 0 10px}.epp .iq{font-family:"Amiri Quran",serif;color:var(--lap)}.ep .pass{margin:8px 0 12px}.epall summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:36px}
+
+.sgi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 12px;font-family:"Amiri",serif;font-size:17px;line-height:1.9}
+.sgi p{margin:0 0 8px}.sgi p:last-child{margin:0}.sgi .warn{color:#9b2c2c;font-weight:700}
+.sgseg{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:5px;margin:12px 0}
+.sgseg button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.sgseg button.on{background:var(--paper);color:var(--lap);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.sgl{display:grid;gap:8px}
+.sgr{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;color:inherit;cursor:pointer;min-height:56px}
+.sgr .epn{margin-top:2px;flex:none}.sgr b{display:block;color:var(--lap);font-size:16px}.sgr .sgs{display:block;color:var(--mute);font-size:13.5px;line-height:1.6;margin-top:2px}
+.sgr.top{border-color:var(--gold)}
+.sgd h2{font-family:"Amiri",serif;color:var(--lap);margin:4px 0 8px;font-size:1.45em;line-height:1.5}
+.sgsum{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;color:var(--ink);font-size:15.5px;line-height:1.8}
+.sgtx{font-family:"Amiri",serif;line-height:2;text-align:justify}
+.sgtx p{margin:0 0 12px}
+.sgh{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0}
+.sgh q{display:block;font-family:"Amiri",serif;font-size:1.06em;line-height:2;quotes:none}
+.sgh .src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.sgg{display:inline-block;padding:2px 10px;border-radius:99px;background:#e6f4ea;color:#1c6b3a;font-weight:700;font-size:12.5px}
+.sgnav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}.sgnav .btn{flex:1;min-height:48px}
+.sgsec{color:var(--lap);font-weight:700;margin:14px 0 4px;font-size:15px}
+.sgd .prtabs{margin:8px 0 12px}
 </style>
 </head>
 <body>
@@ -613,6 +634,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-quiz"><h1>🧠 المسابقة اليومية</h1><div id="qzOut"></div></section>
   <section class="view" id="v-qibla"><h1>🧭 اتجاه القبلة</h1><div id="qbOut"></div></section>
   <section class="view" id="v-hifz"><h1>🎯 اختبار الحفظ والمراجعة</h1><div id="hzOut"></div></section>
+  <section class="view" id="v-signs"><h1>🕰️ علامات الساعة</h1><div id="sgOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1568,7 +1590,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
 ['القرآن','sm',['hifz','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','tasbih','duas','names','hijri']],
+['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -1948,6 +1970,45 @@ async function txOne(slug,s,a){const k=slug+'/'+s+'/'+a;if(TXC[k])return TXC[k];
     if(a<Q.s[s-1][2].length)txOne(slug,s,a+1).catch(()=>{});
     return (t||'لا يوجد تفسير منفصل لهذه الآية في هذا الكتاب.').replace(/\n{3,}/g,'\n\n')}catch(e){return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى. (هذه التفاسير المطوّلة تُحمَّل من الإنترنت عند الطلب)'}}}
 CRED.splice(CRED.findIndex(x=>/السعدي/.test(x[0]+x[1]))+1,0,['تفاسير ابن كثير والطبري والقرطبي','نصوص تراثية لمؤلفين من القرون الأولى (في الملك العام)، بنسختها الرقمية من مشروع tafsir_api (spa5k، رخصة MIT). تُعرض كما هي دون تعديل.']);
+
+
+/* ===== signs of the Hour ===== */
+let SGD=null,SGG=store.get('sgG',0),SGS=null,SGT='s';
+function sgAll(){const L=[];(SGD.top||[]).forEach(e=>L.push(e));SGD.g.forEach(g=>g.i.forEach(e=>L.push(e)));return L}
+async function signsView(){const O=$('#sgOut');
+  if(!SGD){O.innerHTML='<p class="load">جاري التحميل…</p>';try{SGD=await getX('signs')}catch(e){O.innerHTML=netErr;return}}
+  if(SGS!==null)return sgDetail();
+  const g=SGD.g[SGG]||SGD.g[0],off=(SGD.top||[]).length+SGD.g.slice(0,SGG).reduce((a,x)=>a+x.i.length,0);
+  const row=(e,k,n,cls)=>`<button class="sgr ${cls||''}" data-sg="${k}"><span class="epn">${n}</span><div><b>${esc(e.t)}</b><span class="sgs">${esc(e.s)}</span></div></button>`;
+  O.innerHTML=`<div class="sgi">${SGD.intro.map((p,i)=>`<p${i===SGD.intro.length-1?' class="warn"':''}>${esc(p)}</p>`).join('')}</div>
+  <div class="sgl">${(SGD.top||[]).map((e,k)=>row(e,k,'؟','top')).join('')}</div>
+  <div class="sgseg" role="tablist">${SGD.g.map((x,i)=>`<button data-sgg="${i}" class="${i===SGG?'on':''}">${esc(x.t)} (${ar(x.i.length)})</button>`).join('')}</div>
+  ${g.n.length?`<div class="sgi" style="font-size:15.5px">${g.n.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
+  <div class="sgl">${g.i.map((e,k)=>row(e,off+k,ar(k+1))).join('')}</div>`;
+  O.querySelectorAll('[data-sgg]').forEach(b=>b.onclick=()=>{SGG=+b.dataset.sgg;store.set('sgG',SGG);signsView()});
+  O.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{SGS=+b.dataset.sg;SGT='s';history.pushState({...(history.state||{}),sg:1},'');sgDetail();scrollTo(0,0)})}
+function sgDetail(){const O=$('#sgOut'),L=sgAll(),e=L[SGS];if(!e){SGS=null;return signsView()}
+  let gi=-1,gk=SGS-(SGD.top||[]).length;if(gk>=0){gi=0;while(gi<SGD.g.length&&gk>=SGD.g[gi].i.length){gk-=SGD.g[gi].i.length;gi++}}
+  const lbl=gi<0?'مقدمة':`${SGD.g[gi].t} · ${ar(gk+1)} من ${ar(SGD.g[gi].i.length)}`;
+  const fs=store.get('stFs',19);
+  const hz=e.h.map(h=>`<div class="sgh"><q>${esc(h[0])}</q><div class="src"><span>${esc(h[1])}</span><span class="sgg">${esc(h[2])}</span></div></div>`).join('');
+  const ay=e.a.map(([a,b])=>passHtml(a,b)).join('');
+  const body=SGT==='s'?`<div class="sgsum">${esc(e.s)}</div><div class="sgtx" style="font-size:${fs}px">${e.p.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`
+    :`<div class="sgsum">${esc(e.s)}</div>${e.a.length?`<div class="sgsec">📖 الآيات (${ar(e.a.length)})</div>${ay}`:'<p class="mute">لم تُذكر هذه العلامة في آيةٍ صريحة، وثبتت بالأحاديث الصحيحة.</p>'}${e.h.length?`<div class="sgsec">📜 الأحاديث (${ar(e.h.length)})</div>${hz}`:''}`;
+  O.innerHTML=`<div class="sgd"><p class="mute" style="margin:0">${esc(lbl)}</p><h2>${esc(e.t)}</h2>
+  <div class="seg prtabs"><button data-t="s" class="${SGT==='s'?'on':''}">📖 شرح العلامة</button><button data-t="a" class="${SGT==='a'?'on':''}">📜 الآيات والأحاديث</button></div>
+  ${body}
+  <div class="row" style="margin-top:8px;gap:6px"><button class="chip" id="sgSz">🔠 حجم الخط</button></div>
+  <div class="sgnav">${SGS>0?'<button class="btn ghost" id="sgPrev">▶ السابقة</button>':'<span></span>'}<button class="btn ghost" id="sgList">☰ القائمة</button>${SGS<L.length-1?'<button class="btn ghost" id="sgNext">التالية ◀</button>':'<span></span>'}</div></div>`;
+  O.querySelectorAll('.prtabs [data-t]').forEach(b=>b.onclick=()=>{SGT=b.dataset.t;sgDetail()});
+  $('#sgSz').onclick=()=>{const v=[17,19,22,25];store.set('stFs',v[(v.indexOf(store.get('stFs',19))+1)%v.length]);sgDetail()};
+  const go=d=>{SGS+=d;SGT='s';sgDetail();scrollTo(0,0)};
+  const p=$('#sgPrev');if(p)p.onclick=()=>go(-1);const n=$('#sgNext');if(n)n.onclick=()=>go(1);
+  $('#sgList').onclick=()=>{if(history.state&&history.state.sg)history.back();else{SGS=null;signsView()}}}
+addEventListener('popstate',e=>{if(SGS!==null&&!(e.state&&e.state.sg)&&location.hash==='#signs'){SGS=null;signsView()}});
+views.push('signs');Object.assign(a11y,{signs:()=>signsView()});
+FEATS.push(['🕰️','علامات الساعة','الصغرى والكبرى، مع الآيات والأحاديث الصحيحة','signs']);
+HELP.push(['🕰️ علامات الساعة','قائمة بالعلامات الصغرى والكبرى. اضغط على أي علامة لتقرأ شرحها في تبويب «شرح العلامة»، ثم انتقل إلى تبويب «الآيات والأحاديث» لترى الآيات بنصها من المصحف والأحاديث الصحيحة مع مصدر كل حديث ودرجته. اقتصرنا على ما صحّ، ولا يصح تنزيل العلامات على أحداثٍ معاصرة بعينها.']);
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
