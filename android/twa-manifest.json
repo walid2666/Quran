@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#F4ECDA",
   "enableNotifications": true,
-  "startUrl": "/Quran/",
+  "startUrl": "/Quran/?twa=1",
   "iconUrl": "https://walid2666.github.io/Quran/icon-512.png",
   "maskableIconUrl": "https://walid2666.github.io/Quran/icon-maskable.png",
   "splashScreenFadeOutDuration": 300,

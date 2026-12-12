@@ -589,6 +589,9 @@ html.fsr .mpbar{display:none!important}
 .rcbig .btn.recon{background:#c0392b;border-color:#c0392b;color:#fff;animation:rcp 1.2s infinite}@keyframes rcp{50%{opacity:.7}}
 .rcw{font-family:"Amiri Quran","Amiri",serif;font-size:22px;line-height:2.1}.rcw .ok{color:#2e8b57}.rcw .miss{color:#c0392b;text-decoration:underline wavy}
 .rclist{display:grid;gap:6px;margin-top:8px}.rclist div{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper)}.rclist audio{flex:1;min-width:0;height:36px}
+.twaC{border:1px solid var(--gold,#c9a54a);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--paper)}
+.twaC b{display:block;font-size:16px;margin-bottom:4px}.twaC p{margin:4px 0 10px;font-size:14px;color:var(--mute);line-height:1.7}
+.twaC .btn{min-height:48px;width:100%;font-size:16px}.twaC.ok{border-color:#2e8b57}.twaC .st{font-size:13px;margin-top:8px}
 
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
@@ -2878,6 +2881,23 @@ views.push('rec');Object.assign(a11y,{rec:()=>recView()});
 FEATS.push(['🎙️','سجّل تلاوتك','سجّل صوتك وقارنه بالشيخ، وتحقق من الكلمات','rec']);
 HELP.push(['🎙️ سجّل تلاوتك','اختر السورة والآيات، واستمع إلى الشيخ، ثم سجّل صوتك واستمع إليه لتقارن. وزر «سمّع وتحقق من الكلمات» يلوّن الكلمات التي قرأتها بالأخضر والتي فاتتك بالأحمر. ويمكنك إخفاء النص لتسمّع من حفظك.']);
 
+/* --- Android app bridge: native adhan + widget --- */
+var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
+function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
+  return {la:PR.loc[1],lo:PR.loc[2],lb:PR.loc[0],fa:m[1],ia:typeof m[2]==='string'?0:m[2],im:typeof m[2]==='string'?+m[2]:0,as:PR.asr||1,
+    adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(PR.adR||''),fj:ADURL(PR.adF||PR.adR||'')}}
+function twaB64(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أولًا');return}const d=twaB64(o);store.set('twaS',d);
+  location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=io.github.walid2666.quran;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
+function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
+{const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
+  const done=!!store.get('twaS',''),dirty=twaDirty();
+  O.insertAdjacentHTML('afterbegin',`<div class="twaC ${done&&!dirty?'ok':''}" id="twaCard"><b>🔔 الأذان والتطبيق مغلق</b>
+  <p>${done&&!dirty?'الأذان مفعّل في التطبيق، وسيُرفع في وقته حتى لو كان التطبيق مغلقًا. وأضف «ودجت القرآن الكريم» إلى الشاشة الرئيسية لترى الصلاة القادمة وآية اليوم.':(done?'غيّرت إعدادات الصلاة، فاضغط الزر لتحديث الأذان في التطبيق.':'اضغط الزر مرة واحدة ليُرفع الأذان في وقته حتى لو كان التطبيق مغلقًا، ثم اسمح بالإشعارات والمنبّهات إن طُلب منك.')}</p>
+  <button class="btn" id="twaBtn">${done&&!dirty?'🔄 تحديث إعدادات الأذان':'🔔 فعّل الأذان والتطبيق مغلق'}</button></div>`);
+  $('#twaBtn').onclick=twaSync}}
+/* the native app raises the adhan itself once synced: don't play it twice while open */
+{const _sa=schedAdhan;schedAdhan=function(){_sa();if(TWA&&store.get('twaS','')){adhT.forEach(clearTimeout);adhT=[]}}}
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
