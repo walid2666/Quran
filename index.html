@@ -446,6 +446,11 @@ html.bigui .qtext,html.bigui #rPage{line-height:2.3}
 .sgnav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}.sgnav .btn{flex:1;min-height:48px}
 .sgsec{color:var(--lap);font-weight:700;margin:14px 0 4px;font-size:15px}
 .sgd .prtabs{margin:8px 0 12px}
+
+html[dir=ltr] body{text-align:left}
+html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
+html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
+html[dir=ltr] .qtext,html[dir=ltr] .page{text-align:justify}
 </style>
 </head>
 <body>
@@ -671,7 +676,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i><svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg></i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -692,7 +697,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const AD='٠١٢٣٤٥٦٧٨٩', WD=localStorage.getItem('qa_dg')==='"w"', ar=n=>WD?String(n):String(n).replace(/\d/g,d=>AD[d]), fmt=n=>Number(n).toLocaleString(WD?'en-US':'ar-EG');
+const AD='٠١٢٣٤٥٦٧٨٩', WD=localStorage.getItem('qa_dg')==='"w"'||localStorage.getItem('qa_uil')==='"en"', ar=n=>WD?String(n):String(n).replace(/\d/g,d=>AD[d]), fmt=n=>Number(n).toLocaleString(WD?'en-US':'ar-EG');
 const store={get(k,d){try{const v=localStorage.getItem('qa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qa_'+k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
 const cache={};
@@ -1146,7 +1151,7 @@ async function tdView(){const O=$('#tdOut'),d=new Date(Date.now()+tdOff*864e5),n
   $('#tdShare').onclick=()=>{curG=g;cardD=i;openCard()};
   $('#tdSave').onclick=()=>{const t=$('#tdNote').value.trim();let L=store.get('notes',[]).filter(x=>x.day!==n);if(t)L.push({day:n,g,t});store.set('notes',L);toast(t?'حُفظت في المفكرة':'حُذفت');tdView()};
   O.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='هل أنت متأكد؟ اضغط مرة أخرى';return}store.set('notes',store.get('notes',[]).filter(x=>x.day!==+b.dataset.nd));tdView()})}
-function WD_LOC(){return WD_W()?'ar-EG-u-nu-latn':'ar-EG'}function WD_W(){return localStorage.getItem('qa_dg')==='"w"'}
+function WD_LOC(){return WD_W()?'ar-EG-u-nu-latn':'ar-EG'}function WD_W(){return localStorage.getItem('qa_dg')==='"w"'||localStorage.getItem('qa_uil')==='"en"'}
 /* ===== share card with splash designs ===== */
 let cardD=store.get('cardD',-1);
 function wrapLines(x,text,maxW){const ws=text.split(' '),L=[];let ln='';for(const w of ws){const t=ln?ln+' '+w:w;if(x.measureText(t).width>maxW&&ln){L.push(ln);ln=w}else ln=t}L.push(ln);return L}
@@ -2010,6 +2015,68 @@ views.push('signs');Object.assign(a11y,{signs:()=>signsView()});
 FEATS.push(['🕰️','علامات الساعة','الصغرى والكبرى، مع الآيات والأحاديث الصحيحة','signs']);
 HELP.push(['🕰️ علامات الساعة','قائمة بالعلامات الصغرى والكبرى. اضغط على أي علامة لتقرأ شرحها في تبويب «شرح العلامة»، ثم انتقل إلى تبويب «الآيات والأحاديث» لترى الآيات بنصها من المصحف والأحاديث الصحيحة مع مصدر كل حديث ودرجته. اقتصرنا على ما صحّ، ولا يصح تنزيل العلامات على أحداثٍ معاصرة بعينها.']);
 
+
+/* ===== i18n (English UI) ===== */
+const UIL=store.get('uil','ar'),EN=UIL==='en';
+let I18={},I18P=[],SNE=null,SNEN=[];
+const I18SKIP='script,style,textarea,[data-noi18n],.qtext,.pass,.sgtx';
+const QMARK=/[ۖ-ࣰٰۭ-ࣲ]/;
+function i18Load(j){I18=j.d||{};SNEN=j.s||[];I18P=[];
+  for(const k in I18){if(k.indexOf('#')<0)continue;
+    const parts=k.split('#'),q=[];for(let j=0;j<parts.length-1;j++){const L=parts[j].slice(-1),R=parts[j+1].charAt(0);q.push(/[«"(:“]/.test(L)||/[»")”]/.test(R))}const lit=parts.reduce((a,b)=>b.trim().length>a.length?b.trim():a,'');
+    if(lit.replace(/[^ء-ي]/g,'').length<2)continue;
+    const re=new RegExp('^'+parts.map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$');
+    I18P.push({r:re,l:lit,e:I18[k],n:lit.length,q})}
+  I18P.sort((a,b)=>b.n-a.n)}
+function snMap(){if(SNE||!SN.length||!SNEN.length)return SNE||{};SNE={};SN.forEach((n,i)=>{if(n){SNE[n]=SNEN[i];SNE['سورة '+n]='Surah '+SNEN[i]}});return SNE}
+const i18d=t=>t.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+const HASAR=t=>/[ء-ي]/.test(t);
+function i18T(k){const x=/^([\d٠-٩]{1,2}:[\d٠-٩]{2})\s*([صم])$/.exec(k);return x?i18d(x[1])+(x[2]==='ص'?' AM':' PM'):null}
+function i18Cap(c){const t=c.trim();if(!t)return c;const m=snMap();const v=m[t]||I18[t]||i18T(t)||i18Tok(t);return v!=null?c.replace(t,v):i18d(c)}
+function i18Tok(k){if(!HASAR(k)||k.length>60)return null;const T=k.replace(/،/g,' ، ').split(/\s+/).filter(Boolean),o=[];const m=snMap();
+  for(let i=0;i<T.length;i++){const t=T[i];if(t==='،'){o.push(',');continue}if(!HASAR(t)){o.push(i18d(t));continue}
+    const two=i+1<T.length?t+' '+T[i+1]:null;if(two&&(I18[two]||m[two])){o.push(I18[two]||m[two]);i++;continue}
+    const v=I18[t]||m[t];if(v==null)return null;o.push(v)}
+  return o.join(' ').replace(/ ,/g,',')}
+function trS(t,pe){if(!t)return null;const k=t.replace(/\s+/g,' ').trim();
+  if(!k||!HASAR(k)||QMARK.test(k))return null;
+  const m=snMap();
+  if(pe&&pe.closest&&pe.closest('.sname')&&m[k])return m[k];
+  let v=I18[k];if(v!==undefined)return v;
+  if(m[k])return m[k];
+  let x=/^([\d٠-٩]+)\. (.+)$/.exec(k);if(x&&m[x[2]])return i18d(x[1])+'. '+m[x[2]];
+  if(v=i18T(k))return v;
+  x=/^([^؀-ۿ\w«"(]+)\s*(.+)$/.exec(k);if(x&&HASAR(x[2])){const r=trS(x[2]);if(r!=null)return x[1]+' '+r}
+  if(k.indexOf(' · ')>0){const P=k.split(' · ');let ok=0;const R=P.map(p=>{if(!HASAR(p))return i18d(p);const r=trS(p);if(r!=null){ok++;return r}return p});if(ok)return R.join(' · ')}
+  x=/^(.+) \(([^()]+)\)$/.exec(k);if(x){const a=trS(x[1]),b=trS(x[2]);if(a!=null&&b!=null)return a+' ('+b+')'}
+  if(k.length>900)return null;
+  for(const p of I18P){if(k.indexOf(p.l)<0)continue;const r=p.r.exec(k);if(!r)continue;
+    let bad=false;const c=r.slice(1).map((s,j)=>{const o=i18Cap(s);if(HASAR(o)&&!p.q[j])bad=true;return o});if(bad)continue;
+    let i=0;return /%\d/.test(p.e)?p.e.replace(/%(\d)/g,(_,n)=>c[n-1]??''):p.e.replace(/#/g,()=>c[i++]??'')}
+  x=/^(.+?) ([\d٠-٩][\d٠-٩,.٬٫]*)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' '+i18d(x[2]);
+  x=/^([\d٠-٩][\d٠-٩,.٬٫]*) (.+)$/.exec(k);if(x&&I18[x[2]])return i18d(x[1])+' '+I18[x[2]];
+  x=/^(.+?) \(([\d٠-٩][\d٠-٩,.٬٫]*)\)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' ('+i18d(x[2])+')';
+  return i18Tok(k)}
+function trNode(n){const v=n.nodeValue;if(n._i18===v)return;const pe=n.parentElement;if(!pe||pe.closest(I18SKIP)){n._i18=v;return}
+  const e=trS(v,pe);if(e!=null){const lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0];const nv=lead+e+tail;n._i18=nv;if(nv!==v)n.nodeValue=nv}else n._i18=v}
+const I18A=['placeholder','title','aria-label'];
+function trEl(el){if(el.nodeType!==1||el.closest(I18SKIP))return;for(const a of I18A){const v=el.getAttribute(a);if(v&&el['_i18'+a]!==v){const e=trS(v);const nv=e!=null?e:v;el['_i18'+a]=nv;if(nv!==v)el.setAttribute(a,nv)}}}
+function trTree(root){if(root.nodeType===3)return trNode(root);if(root.nodeType!==1)return;if(root.closest&&root.closest(I18SKIP))return;
+  trEl(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches(I18SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while(n=w.nextNode()){if(n.nodeType===3)trNode(n);else trEl(n)}}
+function i18Start(){trTree(document.body);if(document.title){const t=trS(document.title);if(t)document.title=t}
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else trEl(m.target)}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18A});
+  const oc=window.confirm.bind(window),oa=window.alert.bind(window),op=window.prompt.bind(window);
+  window.confirm=m=>oc(trS(String(m))??m);window.alert=m=>oa(trS(String(m))??m);window.prompt=(m,d)=>op(trS(String(m))??m,d)}
+if(EN){document.documentElement.lang='en';document.documentElement.dir='ltr';
+  let c=null;try{c=JSON.parse(localStorage.getItem('qa_enD')||'null')}catch(e){}
+  if(c){i18Load(c);i18Start()}
+  fetch('data/en.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const fresh=!c;try{localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){}i18Load(j);SNE=null;if(fresh)i18Start();else trTree(document.body)}).catch(()=>{})}
+$$('#uilSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.uil===UIL);b.onclick=async()=>{const v=b.dataset.uil;if(v===UIL)return;
+  if(v==='en'){try{const j=await (await fetch('data/en.json',{cache:'no-cache'})).json();localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){if(!localStorage.getItem('qa_enD')){toast(netErr.replace(/<[^>]+>/g,''));return}}}
+  store.set('uil',v);location.reload()}});
+HELP.push(['🌐 اللغة','من ⚙️ الإعدادات ← «اللغة» اختر العربية أو English. تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية.']);
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
