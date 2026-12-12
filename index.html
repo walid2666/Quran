@@ -516,6 +516,24 @@ html[data-skin^="night"] .ckr.ok,html[data-skin^="night"] .ckr.bad,html[data-ski
 .pms{display:grid;gap:6px;margin:10px 0}.pms button{display:flex;gap:10px;align-items:flex-start;text-align:start;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;min-height:48px}
 .pms button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}.pms .epn{flex:none}
 
+.ribbon{display:inline-block;width:14px;height:22px;background:#c0392b;vertical-align:-4px;margin-inline-end:6px;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);box-shadow:0 1px 2px #0004}
+.ay.rbn{background:linear-gradient(90deg,transparent,#c0392b14,transparent);border-radius:6px}
+ #rbBtn{position:fixed;z-index:32;inset-inline-end:10px;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 10px);display:flex;align-items:center;gap:2px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;border:1.5px solid var(--gold);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0003;cursor:pointer}
+#rbBtn[hidden]{display:none}#rbBtn .ribbon{width:11px;height:17px;vertical-align:0}
+.rmday{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.rmday button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;position:relative;padding:4px 0}
+.rmday button small{display:block;font-size:10.5px;font-weight:500;color:var(--mute)}
+.rmday button.full{background:#e6f4ea;border-color:#7cc59a;color:#1c6b3a}.rmday button.part{background:#fff7e3;border-color:#e0b85a}
+.rmday button.late{border-color:#e39a9a}.rmday button.now{box-shadow:0 0 0 2px var(--gold) inset}.rmday button.sel{outline:2px solid var(--lap);outline-offset:1px}
+html[data-skin^="night"] .rmday button.full,html[data-skin^="night"] .rmday button.part{background:var(--paper)}
+.rmq{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.rmq .ck{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:transparent;font-size:18px;cursor:pointer;color:#1c6b3a}
+.rmq.done .ck{background:#e6f4ea;border-color:#7cc59a}.rmq.done .rq{opacity:.7}
+.rmq .rq{flex:1;text-align:start;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:0;min-height:40px}
+.rmq .rq b{display:block;font-size:13px;color:var(--lap)}.rmq .rq span{font-family:"Amiri Quran","Amiri",serif;font-size:17px}
+.rmbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0}.rmbar i{display:block;height:100%;background:var(--gold)}
+.rmrb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -584,7 +602,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button>
       </div>
       <div id="thStrip" hidden></div><div id="thList" hidden></div><div class="page" id="rPage"></div>
-      <div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
+      <button id="rbBtn" hidden aria-label="وقفت هنا"><span class="ribbon"></span>وقفت هنا</button><div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
     </div>
   </section>
 
@@ -718,6 +736,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-sira"><h1>🧭 القرآن والسيرة: خط زمني</h1><div id="siOut"></div></section>
   <section class="view" id="v-check"><h1>🔍 فاحص الرسائل</h1><div id="ckOut"></div></section>
   <section class="view" id="v-pmap"><h1>🗺️ خريطة رحلات الأنبياء</h1><div id="pmOut"></div></section>
+  <section class="view" id="v-rmd"><h1>🌙 ختمة رمضان</h1><div id="rmOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1672,7 +1691,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
+['القرآن','sm',['rmd','hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','check','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
@@ -2529,6 +2548,58 @@ HELP.push(['🔍 فاحص الرسائل','الصق رسالة وصلتك على
 HELP.push(['🗺️ رحلات الأنبياء','خريطة تبيّن أماكن دعوة كل نبي وتنقلاته، مثل هجرة إبراهيم ورحلة موسى إلى مدين والطور، وهجرة النبي ﷺ وغزواته.']);
 HELP.push(['🕌 الكلمة في الصحيحين','في «رحلة الكلمة» تجد أيضًا عدد مرات ورود الكلمة في صحيحي البخاري ومسلم، مع أمثلة منها يمكنك فتحها كاملة.']);
 CRED.push(['الخريطة','بيانات Natural Earth (ملك عام) عن طريق مشروع world-atlas (رخصة ISC).']);
+
+
+/* ===== Ramadan khatma + ribbon ===== */
+const RUB=[0,32,50,66,81,98,112,130,148,164,183,195,209,225,239,249,259,269,278,289,307,325,344,367,385,405,425,445,463,478,493,504,516,528,550,566,580,592,606,627,640,655,669,680,695,709,719,735,750,765,777,801,824,847,862,883,899,915,929,939,954,984,1000,1018,1041,1070,1095,1109,1124,1142,1160,1181,1200,1220,1235,1253,1268,1280,1294,1309,1327,1345,1356,1374,1389,1416,1434,1453,1478,1496,1513,1533,1556,1580,1602,1625,1648,1672,1696,1711,1725,1741,1759,1777,1802,1851,1901,1930,1951,1975,1990,2011,2029,2051,2078,2098,2127,2156,2171,2190,2214,2238,2271,2308,2348,2402,2430,2458,2483,2511,2533,2565,2595,2613,2632,2654,2673,2708,2747,2791,2811,2825,2843,2855,2875,2907,2932,2983,3042,3112,3159,3185,3214,3240,3263,3280,3302,3327,3340,3365,3385,3409,3439,3462,3490,3513,3533,3550,3563,3583,3592,3615,3629,3651,3674,3700,3732,3764,3809,3870,3932,3990,4021,4065,4089,4110,4133,4153,4173,4198,4226,4242,4264,4284,4298,4322,4348,4381,4430,4484,4510,4530,4554,4577,4600,4612,4625,4656,4705,4758,4809,4854,4901,4979,5053,5090,5104,5117,5136,5156,5177,5191,5217,5229,5241,5271,5323,5393,5447,5494,5551,5609,5672,5758,5829,5884,5948,6023,6090,6154];
+function rubEnd(q){return q<239?RUB[q+1]-1:6235}
+var RMD=null;function rmS(){if(!RMD){RMD=store.get('rmd',null)||{st:null,q:''};if(RMD.q.length<240)RMD.q=RMD.q.padEnd(240,'0')}return RMD}
+function rmSave(){store.set('rmd',RMD)}
+function rmDone(q){return rmS().q[q]==='1'}
+function rmSet(q,v){const r=rmS();r.q=r.q.slice(0,q)+(v?'1':'0')+r.q.slice(q+1);rmSave()}
+function rmToday(){const r=rmS();if(r.st){const d=todayK()-r.st+1;return d>=1&&d<=30?d:(d>30?31:0)}const h=hijriMD();return h&&h[0]===9?h[1]:0}
+function rmDayCnt(d){let n=0;for(let k=0;k<8;k++)if(rmDone((d-1)*8+k))n++;return n}
+function rmActive(){const r=rmS();return !!(r.st||(hijriMD()||[])[0]===9)}
+var RBN=null;function rbS(){if(RBN===null)RBN=store.get('rbn',0)||0;return RBN}
+function rbWhere(g){return 'سورة '+SN[FL[g][0]]+'، الآية '+ar(FL[g][1])}
+function rbMark(){const P=$('#rPage');if(!P)return;P.querySelectorAll('.ribbon').forEach(x=>x.remove());P.querySelectorAll('.ay.rbn').forEach(x=>x.classList.remove('rbn'));const r=rbS();if(!r)return;const el=P.querySelector(`.ay[data-g="${r.g}"]`);if(el){el.classList.add('rbn');el.insertAdjacentHTML('afterbegin','<span class="ribbon" aria-label="وقفت هنا"></span>')}}
+function rbPlace(){const g=firstVisible();if(g==null)return toast('افتح السورة أولًا');RBN={g,t:Date.now()};store.set('rbn',RBN);rbMark();
+  let n=0;if(rmActive()){const j=JZof[g];for(let q=j*8;q<j*8+8;q++)if(rubEnd(q)<g&&!rmDone(q)){rmSet(q,1);n++}}
+  toast('🎀 حُفظ موضعك: '+rbWhere(g)+(n?' · وعُلِّم ما قبله في ورد اليوم':''))}
+function rbFab(){const b=$('#rbBtn');if(!b)return;const on=location.hash==='#mushaf'&&!$('#reader').hidden;b.hidden=!on;if(!on)return;const pl=$('.player');let bt='';if(pl&&!pl.hidden&&pl.offsetParent!==null){const r=pl.getBoundingClientRect();if(r.height&&r.top<innerHeight)bt=(innerHeight-r.top+10)+'px'}b.style.bottom=bt}
+addEventListener('hashchange',()=>setTimeout(rbFab,80));addEventListener('scroll',rbFab,{passive:true});setInterval(rbFab,1500);
+{const rb=$('#rbBtn');if(rb){document.body.appendChild(rb);rb.onclick=rbPlace}const P=$('#rPage');if(P)new MutationObserver(()=>{if(!P.querySelector('.ribbon')&&rbS())rbMark()}).observe(P,{childList:true})}
+var RMSEL=0;function rmOpen(f){location.hash='#mushaf';setTimeout(f,60)}
+function rmdView(){const O=$('#rmOut'),r=rmS(),td=rmToday();if(!RMSEL)RMSEL=td>=1&&td<=30?td:1;const d=RMSEL,rb=rbS();
+  let total=0;for(let q=0;q<240;q++)if(rmDone(q))total++;
+  let late=0;if(td>1)for(let x=1;x<Math.min(td,31);x++)late+=8-rmDayCnt(x);
+  const st=r.st?'بدأت الخطة يوم '+new Date(r.st*864e5).toLocaleDateString('ar-EG-u-nu-arab',{day:'numeric',month:'long'}):(td?'الخطة تتبع أيام شهر رمضان تلقائيًا (التقويم الهجري: أم القرى).':'');
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">ختمة القرآن في ثلاثين يومًا: كل يوم جزء، وكل جزء مقسّم إلى ثمانية أرباع كما في المصحف. علِّم على كل ربع تقرؤه، وضع الشريطة 🎀 عند آخر آية قرأتها لتكمل منها.</p>
+  ${rb?`<div class="card rmrb"><span class="ribbon"></span><div style="flex:1 1 170px"><b>وقفتَ عند:</b> ${esc(rbWhere(rb.g))}<div class="mute" style="font-size:12.5px">الجزء ${ar(JZof[rb.g]+1)} · صفحة ${ar(PGof[rb.g]+1)}</div></div><button class="btn" id="rmGo">أكمل القراءة</button></div>`:`<div class="card mute">لم تضع الشريطة بعد. أثناء القراءة اضغط زر «🎀 وقفت هنا» أسفل الشاشة ليُحفظ موضعك.</div>`}
+  <div class="card"><div class="row" style="justify-content:space-between;gap:8px"><b>أتممت ${ar(total)} من ٢٤٠ ربعًا</b><span class="mute">${ar(Math.round(total/2.4))}${WD?'%':'٪'}</span></div><div class="rmbar"><i style="width:${total/2.4}%"></i></div>
+   ${late>0?`<p style="margin:6px 0 0;color:#b5651d">عليك ${ar(late)} من أرباع الأيام الماضية. لا بأس، أكملها على مهل.</p>`:''}
+   ${td===31?'<p style="margin:6px 0 0">انتهت أيام الخطة الثلاثون. تقبّل الله منك.</p>':''}
+   ${st?`<p class="mute" style="margin:6px 0 0;font-size:12.5px">${esc(st)}</p>`:''}
+   <div class="row" style="gap:8px;margin-top:8px">${td?'':'<button class="btn" id="rmStart">ابدأ الخطة من اليوم</button>'}<label class="row" style="gap:6px">اليوم الحالي في الخطة: <select id="rmDaySel"><option value="0">—</option>${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${td===i+1?'selected':''}>${ar(i+1)}</option>`).join('')}</select></label></div></div>
+  <div class="rmday">${Array.from({length:30},(_,i)=>{const x=i+1,n=rmDayCnt(x);const cl=(n===8?'full':n?'part':'')+(td&&x<td&&n<8?' late':'')+(x===td?' now':'')+(x===d?' sel':'');return `<button class="${cl}" data-rd="${x}" aria-label="اليوم ${ar(x)}">${ar(x)}<small>${n===8?'✓':ar(n)+'/'+ar(8)}</small></button>`}).join('')}</div>
+  <h3 style="margin:12px 0 4px">${d===td?'ورد اليوم':'اليوم '+ar(d)}: الجزء ${ar(d)} <span class="mute">(${ar(rmDayCnt(d))}/${ar(8)})</span></h3>
+  ${Array.from({length:8},(_,k)=>{const q=(d-1)*8+k,g=RUB[q],e=rubEnd(q),dn=rmDone(q);return `<div class="rmq ${dn?'done':''}"><button class="ck" data-rq="${q}" aria-label="${dn?'إلغاء العلامة':'علّم أنك قرأته'}">${dn?'✓':''}</button><button class="rq" data-ro="${g}"><b>الربع ${ar(k+1)} · ${esc(SN[FL[g][0]])} ${ar(FL[g][1])}${FL[e][0]!==FL[g][0]?' – '+esc(SN[FL[e][0]])+' '+ar(FL[e][1]):'–'+ar(FL[e][1])}</b><span dir="rtl">${esc(FL[g][2].replace(/۞\s*/g,'').split(' ').slice(0,4).join(' '))}…</span></button></div>`}).join('')}
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" id="rmJz">📖 اقرأ الجزء ${ar(d)} كاملًا</button>${r.st||rmDone(0)||total?'<button class="btn ghost" id="rmReset">↺ ابدأ من جديد</button>':''}</div>`;
+  const g=$('#rmGo');if(g)g.onclick=()=>rmOpen(()=>openAt(rb.g));
+  O.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{RMSEL=+b.dataset.rd;rmdView()});
+  O.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const q=+b.dataset.rq;rmSet(q,!rmDone(q));rmdView()});
+  O.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>rmOpen(()=>openAt(+b.dataset.ro)));
+  $('#rmJz').onclick=()=>rmOpen(()=>openJuz(d-1));
+  const s0=$('#rmStart');if(s0)s0.onclick=()=>{rmS().st=todayK();rmSave();RMSEL=1;rmdView()};
+  $('#rmDaySel').onchange=e=>{const v=+e.target.value;if(v){rmS().st=todayK()-v+1;RMSEL=v}else rmS().st=null;rmSave();rmdView()};
+  const rs=$('#rmReset');if(rs)rs.onclick=()=>{if(!confirm('هل تريد مسح علامات الختمة والبدء من جديد؟'))return;RMD={st:null,q:''.padEnd(240,'0')};rmSave();RMSEL=0;rmdView()}}
+{const _tc=todayCard;todayCard=function(){_tc();const c=$('#tdCard .chips');if(!c)return;const td=rmToday();
+  if(td>=1&&td<=30){const n=rmDayCnt(td);c.insertAdjacentHTML('beforeend',`<a class="chip ${n===8?'ok':''}" href="#rmd">🌙 ختمة رمضان: الجزء ${ar(td)} (${ar(n)}/${ar(8)})</a>`)}
+  const rb=rbS();if(rb&&td){c.insertAdjacentHTML('beforeend','<button class="chip" id="tdRb">🎀 أكمل من حيث وقفت</button>');$('#tdRb').onclick=()=>rmOpen(()=>openAt(rb.g))}}}
+views.push('rmd');Object.assign(a11y,{rmd:()=>rmdView()});
+FEATS.push(['🌙','ختمة رمضان','جزء كل يوم، مقسّم أرباعًا، مع شريطة «وقفت هنا»','rmd']);
+HELP.push(['🌙 ختمة رمضان','خطة لختم القرآن في ثلاثين يومًا: كل يوم جزء مقسّم إلى ثمانية أرباع تعلّم عليها. في رمضان تتبع الخطة أيام الشهر تلقائيًا، وفي غيره اضغط «ابدأ الخطة من اليوم».']);
+HELP.push(['🎀 وقفت هنا','أثناء القراءة اضغط زر «🎀 وقفت هنا» أسفل الشاشة، فتوضع شريطة حمراء عند أول آية ظاهرة أمامك، وتجد زر «أكمل القراءة» في صفحة ختمة رمضان وفي بطاقة «يومك».']);
 
 
 /* ===== i18n (English UI) ===== */
