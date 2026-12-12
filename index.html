@@ -7,7 +7,8 @@
 <title>القرآن الكريم</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@700&family=Readex+Pro:wght@400;500;700&family=Tajawal:wght@400;500;700&family=El+Messiri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="data/quran.json" as="fetch" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@700&family=Readex+Pro:wght@400;500;700&family=Tajawal:wght@400;500;700&family=El+Messiri:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@700&family=Readex+Pro:wght@400;500;700&family=Tajawal:wght@400;500;700&family=El+Messiri:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: هادئ ووقور، مساحات واسعة وتفاصيل دقيقة
    IDEA: صفحة مصحف مذهّبة: إطار رفيع، فواصل آيات مزخرفة، ترويسة سورة
@@ -409,6 +410,20 @@ html.bigui #bigBtn{background:var(--gold);color:#1b1b1b}
 html.bigui body{zoom:1.2}
 html.bigui{--qs:36px!important}
 html.bigui .qtext,html.bigui #rPage{line-height:2.3}
+
+.hz{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hzq{font-family:var(--qf,'Amiri Quran'),serif;font-size:calc(var(--qs,28px)*.95);line-height:2.2;text-align:center;margin:10px 0;min-height:90px}
+.hzq .hw{display:inline-block;margin:0 3px}
+.hzq .hd{color:transparent;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 9px);border-radius:6px;min-width:1.6em}
+.hzq .hl{color:var(--lap)}.hzq .hl i{font-style:normal;color:var(--mute);opacity:.6}
+.hzbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.hzbar .btn{min-height:48px;flex:1 1 140px}
+.hzok{background:#1c8a4a!important;color:#fff!important}.hzno{background:#c53030!important;color:#fff!important}
+.hzst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.hzst div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.hzst b{display:block;font-size:22px;color:var(--lap)}.hzst span{font-size:12px;color:var(--mute)}
+.hzf{display:grid;gap:10px}.hzf label{font-weight:700}.hzf .row{gap:8px}.hzf select,.hzf input{min-height:46px}
+
+#shKind,#tKind{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -479,7 +494,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
 
   <section class="view" id="v-tafsir">
     <h1>التفسير</h1>
-    <p class="mute">التفسير الميسر سهل ومختصر، وتفسير السعدي واضح ومفصّل. اختر السورة ونطاق الآيات الذي تريده.</p>
+    <p class="mute">التفسير الميسر سهل ومختصر، وتفسير السعدي واضح ومفصّل، ومعها تفاسير ابن كثير والطبري والقرطبي المطوّلة. اختر السورة ونطاق الآيات الذي تريده.</p>
     <div class="card">
       <div class="row">
         <select id="tSurah" style="flex:1 1 200px" aria-label="السورة"></select>
@@ -487,7 +502,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <label class="row" style="gap:6px">إلى <input type="number" id="tTo" min="1" value="10" style="width:90px"></label>
       </div>
       <div class="row" style="margin-top:10px">
-        <div class="seg" id="tKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button><button data-k="b">كلاهما</button></div>
+        <div class="seg" id="tKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button><button data-k="b">كلاهما</button><button data-k="ik">ابن كثير</button><button data-k="tb">الطبري</button><button data-k="qr">القرطبي</button></div>
         <button class="btn" id="tGo">اعرض التفسير</button>
       </div>
     </div>
@@ -596,6 +611,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-offline"><h1>⬇️ التحميل للاستخدام دون إنترنت</h1><div id="offOut"></div></section>
   <section class="view" id="v-quiz"><h1>🧠 المسابقة اليومية</h1><div id="qzOut"></div></section>
   <section class="view" id="v-qibla"><h1>🧭 اتجاه القبلة</h1><div id="qbOut"></div></section>
+  <section class="view" id="v-hifz"><h1>🎯 اختبار الحفظ والمراجعة</h1><div id="hzOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -613,7 +629,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="تفسير الآية">
   <div class="shtop">
     <div class="row" style="justify-content:space-between"><button class="xbtn" id="shClose" aria-label="إغلاق">✕</button><span class="ref" id="shRef" style="margin-inline-end:auto"></span>
-      <div class="seg" id="shKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button></div></div>
+      <div class="seg" id="shKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button><button data-k="ik">ابن كثير</button><button data-k="tb">الطبري</button><button data-k="qr">القرطبي</button></div></div>
     <div class="qtext" id="shAyah"></div>
   </div>
   <div class="shbody" id="shBody"></div>
@@ -888,8 +904,9 @@ $('#tMore').onclick=()=>{const n=Q.s[+$('#tSurah').value][2].length,t=+$('#tTo')
 async function renderTafsir(){const s=+$('#tSurah').value,n=Q.s[s][2].length;let f=Math.max(1,Math.min(n,+$('#tFrom').value||1)),t=Math.max(f,Math.min(n,+$('#tTo').value||f));$('#tFrom').value=f;$('#tTo').value=t;$('#tFrom').max=$('#tTo').max=n;
   store.set('tPos',[s,f,t,tKind]);$('#tOut').innerHTML='<div class="load">جاري تحميل التفسير…</div>';let h='';
   for(let a=f;a<=t;a++){const g=gOf(s,a);h+=`<div class="tf"><span class="ref">${esc(ref(g))}</span><div class="qtext">${ayHtml(g)}</div>`;
+    if(TXS[tKind])h+=`<span class="lbl">${TXS[tKind][0]}</span><div class="tx">${esc(await tafText(tKind,g))}</div>`;else{
     if(tKind!=='s')h+=`<span class="lbl">التفسير الميسر</span><div class="tx">${esc(await tafText('m',g))}</div>`;
-    if(tKind!=='m')h+=`<span class="lbl">تفسير السعدي</span><div class="tx">${esc(await tafText('s',g))}</div>`;h+='</div>'}
+    if(tKind!=='m')h+=`<span class="lbl">تفسير السعدي</span><div class="tx">${esc(await tafText('s',g))}</div>`;}h+='</div>'}
   $('#tOut').innerHTML=h;$('#tMore').hidden=t>=n}
 /* ===== search ===== */
 let sMode='w',IDX=null,RIDX=null,lastRes=null,shown=0,sFilterS=-1;
@@ -1390,7 +1407,7 @@ const shBtns='<button data-k="g">غريب الكلمات</button><button data-k=
 $('#shKind').insertAdjacentHTML('beforeend',shBtns);
 const _open=openSheet;openSheet=async function(g){curG=g;markAs();return _open(g)};
 fillSheet=async function(){const b=$('#shBody');b.scrollTop=0;markAs();const g=curG,s=FL[g][0],a=FL[g][1];
-  if(shKind==='m'||shKind==='s'){b.textContent='جاري تحميل التفسير…';b.textContent=await tafText(shKind,g);return}
+  if(shKind==='m'||shKind==='s'||TXS[shKind]){b.textContent='جاري تحميل التفسير…';b.textContent=await tafText(shKind,g);return}
   b.innerHTML='<p class="load">جاري التحميل…</p>';
   try{
   if(shKind==='g'){const d=await jget(`data/t/g/${s+1}.json`);if(g!==curG)return;const t=d[a];
@@ -1544,7 +1561,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
+['القرآن','sm',['hifz','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
@@ -1868,6 +1885,63 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
    Object.keys(d.data).forEach(k=>{if(k.startsWith('qa_'))localStorage.setItem(k,d.data[k])});toast('✓ تمت الاستعادة، جارٍ إعادة التشغيل…');setTimeout(()=>location.reload(),900)};
  const at=store.get('bkAt',0);if(at)info('آخر نسخة: '+new Date(at).toLocaleDateString('ar-EG'))}
 HELP.push(['👓 وضع الخط الكبير','اضغط زر «أ+» أعلى الشاشة لتكبير كل النصوص والأزرار بلمسة واحدة، واضغطه مرة أخرى للرجوع إلى الحجم العادي. ويوجد الخيار نفسه في الإعدادات.'],['💾 النسخ الاحتياطي','من الإعدادات ← «النسخ الاحتياطي والاستعادة»: احفظ بياناتك في ملف، أو شاركه إلى Google Drive أو واتساب. وعلى الجهاز الجديد اختر «استعادة من ملف».']);
+
+
+/* ===== memorization tester with spaced review ===== */
+const HZI=[0,1,3,7,16,35];let HZ=store.get('hifz',{});const hzSave=()=>store.set('hifz',HZ);
+let HZS=null;const hzCfg=store.get('hzCfg',{s:0,a:1,b:7,mode:'h'});
+const hzDue=()=>Object.keys(HZ).filter(g=>HZ[g][1]<=dayN(new Date())).map(Number).sort((a,b)=>a-b);
+function hzTok(t){return t.split(' ').filter(Boolean)}
+function hzFirst(w){const m=w.match(/^[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2]*/);return m?m[0]:w.slice(0,1)}
+function hzView(){const O=$('#hzOut');if(HZS)return hzRender();
+  const due=hzDue(),all=Object.keys(HZ).length,mem=Object.values(HZ).filter(v=>v[0]>=4).length;
+  const nA=Q.s[hzCfg.s][2].length;
+  O.innerHTML=`<div class="hz"><div class="hzst"><div><b>${ar(due.length)}</b><span>للمراجعة اليوم</span></div><div><b>${ar(all)}</b><span>آيات تحت المتابعة</span></div><div><b>${ar(mem)}</b><span>آيات ثابتة الحفظ</span></div></div>
+  ${due.length?`<button class="btn" id="hzDue" style="width:100%;min-height:52px">🔁 ابدأ مراجعة اليوم (${ar(due.length)} آية)</button>`:'<p class="mute" style="text-align:center">لا توجد آيات مستحقة للمراجعة اليوم.</p>'}</div>
+  <h2 style="margin-top:16px">اختبار جديد</h2><div class="hz hzf">
+  <label>السورة<select id="hzS">${Q.s.map((x,i)=>`<option value="${i}" ${i===hzCfg.s?'selected':''}>${ar(i+1)}. ${esc(x[0])}</option>`).join('')}</select></label>
+  <div class="row"><label style="flex:1">من آية<input type="number" id="hzA" min="1" max="${nA}" value="${Math.min(hzCfg.a,nA)}"></label><label style="flex:1">إلى آية<input type="number" id="hzB" min="1" max="${nA}" value="${Math.min(hzCfg.b,nA)}"></label></div>
+  <label>طريقة الاختبار<select id="hzM"><option value="h" ${hzCfg.mode==='h'?'selected':''}>إخفاء الآية كاملة (مع تلميحات عند الحاجة)</option><option value="f" ${hzCfg.mode==='f'?'selected':''}>إظهار أول حرف من كل كلمة</option><option value="n" ${hzCfg.mode==='n'?'selected':''}>إظهار بداية الآية فقط، وأكمل الباقي</option></select></label>
+  <button class="btn" id="hzGo" style="min-height:52px">🎯 ابدأ الاختبار</button>
+  <p class="mute" style="font-size:13px;margin:0">اقرأ الآية من حفظك، ثم اكشفها وقيّم نفسك بصدق. الآيات التي تخطئ فيها تعود إليك غدًا، والتي تتقنها تتباعد مراجعتها (بعد ١ ثم ٣ ثم ٧ ثم ١٦ ثم ٣٥ يومًا).</p></div>
+  ${all?`<div class="row" style="margin-top:12px;justify-content:center"><button class="btn ghost" id="hzReset">🗑️ مسح سجل الحفظ</button></div>`:''}`;
+  $('#hzS').onchange=e=>{hzCfg.s=+e.target.value;hzCfg.a=1;hzCfg.b=Math.min(7,Q.s[hzCfg.s][2].length);store.set('hzCfg',hzCfg);hzView()};
+  $('#hzGo').onclick=()=>{const n=Q.s[hzCfg.s][2].length;let a=Math.max(1,Math.min(n,+$('#hzA').value||1)),b=Math.max(a,Math.min(n,+$('#hzB').value||a));hzCfg.a=a;hzCfg.b=b;hzCfg.mode=$('#hzM').value;store.set('hzCfg',hzCfg);
+    const L=[];for(let k=a;k<=b;k++)L.push(ST[hzCfg.s]+k-1);hzStart(L,hzCfg.mode)};
+  const d=$('#hzDue');if(d)d.onclick=()=>hzStart(due,'h');
+  const r=$('#hzReset');if(r)r.onclick=()=>{if(confirm('هل تريد مسح سجل الحفظ والمراجعة كله؟')){HZ={};hzSave();hzView()}}}
+function hzStart(L,mode){HZS={L,i:0,mode,hint:0,shown:false,ok:0,no:0};history.pushState({...(history.state||{}),hz:1},'');hzRender()}
+function hzRender(){const O=$('#hzOut');if(!HZS)return hzView();if(HZS.i>=HZS.L.length){const t=HZS.ok+HZS.no;O.innerHTML=`<div class="hz" style="text-align:center"><div style="font-size:44px">${HZS.no?'💪':'🌟'}</div><h2>انتهى الاختبار</h2><p style="font-size:20px"><b style="color:#1c8a4a">${ar(HZS.ok)}</b> صحيحة · <b style="color:#c53030">${ar(HZS.no)}</b> تحتاج مراجعة من ${ar(t)}</p><p class="mute">${HZS.no?'الآيات التي أخطأت فيها ستعود إليك غدًا في «مراجعة اليوم».':'أحسنت! ستتباعد مراجعة هذه الآيات تلقائيًا.'}</p><button class="btn" id="hzEnd" style="min-height:50px">↩ رجوع</button></div>`;$('#hzEnd').onclick=()=>{HZS=null;if(history.state&&history.state.hz)history.back();else hzView()};return}
+  const g=HZS.L[HZS.i],W=hzTok(FL[g][2]);
+  let q;if(HZS.shown)q=W.map(w=>`<span class="hw">${wHtml?wHtml(w):esc(w)}</span>`).join(' ');
+  else{const m=HZS.mode,h=HZS.hint;q=W.map((w,k)=>{if(m==='n'&&k<Math.max(1,Math.ceil(W.length*.25))+h)return `<span class="hw">${esc(w)}</span>`;if(m==='f'||h>=1)return `<span class="hw hl">${esc(hzFirst(w))}<i>…</i></span>`;return `<span class="hw hd">${esc(w)}</span>`}).join(' ')}
+  const box=HZ[g]?HZ[g][0]:0;
+  O.innerHTML=`<div class="hz"><div class="row" style="justify-content:space-between"><b>${esc(ref(g))}</b><span class="mute">${ar(HZS.i+1)} / ${ar(HZS.L.length)}</span></div>
+  ${FL[g][1]>1?`<p class="mute" style="font-size:13px;margin:8px 0 0">الآية السابقة: <span style="font-family:var(--qf,'Amiri Quran'),serif">${esc(hzTok(FL[g-1][2]).slice(-4).join(' '))}</span></p>`:''}
+  <div class="hzq">${q}</div>
+  ${HZS.shown?`<p class="mute" style="text-align:center;margin:0">هل قرأتها من حفظك صحيحة؟</p><div class="hzbar"><button class="btn hzok" id="hzY">✓ صحيحة</button><button class="btn hzno" id="hzN">✗ أخطأت</button></div><div class="hzbar"><button class="btn ghost" id="hzPlay">▶ استمع للآية</button></div>`
+  :`<div class="hzbar">${HZS.mode!=='f'&&HZS.hint<1?'<button class="btn ghost" id="hzH">💡 تلميح</button>':''}<button class="btn" id="hzShow">👁️ اكشف الآية</button></div>`}
+  ${box?`<p class="mute" style="text-align:center;font-size:12px;margin:8px 0 0">مستوى هذه الآية: ${ar(box)} من ٥</p>`:''}</div>`;
+  const h=$('#hzH');if(h)h.onclick=()=>{HZS.hint++;hzRender()};
+  const sh=$('#hzShow');if(sh)sh.onclick=()=>{HZS.shown=true;hzRender()};
+  const grade=ok=>{const b=HZ[g]?HZ[g][0]:0,nb=ok?Math.min(5,b+1):1;HZ[g]=[nb,dayN(new Date())+(ok?HZI[nb]:1)];hzSave();ok?HZS.ok++:HZS.no++;HZS.i++;HZS.shown=false;HZS.hint=0;hzRender()};
+  const y=$('#hzY');if(y){y.onclick=()=>grade(true);$('#hzN').onclick=()=>grade(false);$('#hzPlay').onclick=()=>{try{playG(g,false)}catch(e){}}}}
+addEventListener('popstate',e=>{if(HZS&&!(e.state&&e.state.hz)&&location.hash==='#hifz'){HZS=null;hzView()}});
+views.push('hifz');Object.assign(a11y,{hifz:()=>hzView()});
+FEATS.push(['🎯','اختبار الحفظ','سمِّع الآيات وراجعها بنظام التكرار المتباعد','hifz']);
+HELP.push(['🎯 اختبار الحفظ','اختر السورة ومدى الآيات، ثم اقرأ كل آية من حفظك واكشفها وقيّم نفسك. يمكنك طلب تلميح بأول حرف من كل كلمة. الآيات التي تخطئ فيها تعود غدًا، والمتقنة تتباعد مراجعتها، وتجد المستحق منها في «مراجعة اليوم».']);
+
+
+/* ===== classical tafsirs (per ayah, online) ===== */
+const TXS={ik:['تفسير ابن كثير','ar-tafsir-ibn-kathir'],tb:['تفسير الطبري (جامع البيان)','ar-tafsir-al-tabari'],qr:['تفسير القرطبي (الجامع لأحكام القرآن)','ar-tafseer-al-qurtubi']};
+const TXC={};
+async function txOne(slug,s,a){const k=slug+'/'+s+'/'+a;if(TXC[k])return TXC[k];const p='tafsir/'+slug+'/'+s+'/'+a+'.json';
+  TXC[k]=(async()=>{for(const u of ['https://raw.githubusercontent.com/spa5k/tafsir_api/main/'+p,'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/'+p]){try{const r=await fetch(u);if(r.ok){const d=await r.json();return (d.text||'').trim()}}catch(e){}}delete TXC[k];throw 0})();return TXC[k]}
+{const _tt=tafText;tafText=async function(kind,g){if(!TXS[kind])return _tt(kind,g);const slug=TXS[kind][1],s=FL[g][0]+1,a=FL[g][1];
+  try{let t=await txOne(slug,s,a);if(!t){for(let k=a-1;k>=Math.max(1,a-20);k--){const u=await txOne(slug,s,k);if(u){t='(تفسير هذه الآية مذكور مع الآيات من آية '+ar(k)+')\n\n'+u;break}}}
+    if(a<Q.s[s-1][2].length)txOne(slug,s,a+1).catch(()=>{});
+    return (t||'لا يوجد تفسير منفصل لهذه الآية في هذا الكتاب.').replace(/\n{3,}/g,'\n\n')}catch(e){return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى. (هذه التفاسير المطوّلة تُحمَّل من الإنترنت عند الطلب)'}}}
+CRED.splice(CRED.findIndex(x=>/السعدي/.test(x[0]+x[1]))+1,0,['تفاسير ابن كثير والطبري والقرطبي','نصوص تراثية لمؤلفين من القرون الأولى (في الملك العام)، بنسختها الرقمية من مشروع tafsir_api (spa5k، رخصة MIT). تُعرض كما هي دون تعديل.']);
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
