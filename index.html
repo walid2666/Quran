@@ -589,6 +589,23 @@ html.fsr .mpbar{display:none!important}
 .rcbig .btn.recon{background:#c0392b;border-color:#c0392b;color:#fff;animation:rcp 1.2s infinite}@keyframes rcp{50%{opacity:.7}}
 .rcw{font-family:"Amiri Quran","Amiri",serif;font-size:22px;line-height:2.1}.rcw .ok{color:#2e8b57}.rcw .miss{color:#c0392b;text-decoration:underline wavy}
 .rclist{display:grid;gap:6px;margin-top:8px}.rclist div{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper)}.rclist audio{flex:1;min-width:0;height:36px}
+.lvOk{color:#1f9d55!important}.lvOk [class^=tj]{color:inherit!important}
+html[data-theme=dark] .lvOk,html.rdd .lvOk{color:#5ee08f!important}
+.lvCur{background:rgba(46,180,100,.28);border-radius:6px;box-shadow:0 0 0 2px rgba(46,180,100,.55)}
+.lvMiss{color:#d93025!important;position:relative;cursor:pointer}.lvMiss [class^=tj]{color:inherit!important}
+.w.lvMiss,.mpa.lvMiss{background:rgba(217,48,37,.14);border-radius:6px}
+#rPage .lvMiss{display:inline-block;padding-bottom:1.15em;line-height:1.6}
+.lvMiss::after{content:attr(data-fix);position:absolute;left:50%;transform:translateX(-50%);bottom:0;font:700 .5em/1.2 "Amiri","Scheherazade New",serif;color:#1f9d55;white-space:nowrap;background:var(--paper,#fff);border:1px solid #1f9d55;border-radius:6px;padding:0 4px;pointer-events:none}
+.mpa.lvMiss::after{bottom:-1.05em;font-size:.45em}
+#lvBar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#0d3b2b;color:#fff;border:1px solid #d6b25e;border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#lvBar .lvT{flex:1;min-width:0;font-size:14px;line-height:1.5}#lvBar .lvT small{display:block;opacity:.8;font-size:12px}
+#lvBar button{min-height:44px;border-radius:12px;border:1px solid #d6b25e;background:transparent;color:#fff;padding:0 12px;font:inherit}
+.lvDot{width:12px;height:12px;border-radius:50%;background:#e53935;flex:none;animation:lvP 1.2s infinite}.lvDot.ps{background:#999;animation:none}
+@keyframes lvP{50%{opacity:.3}}
+#lvPop{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;background:var(--paper,#fff);color:var(--ink,#222);border:2px solid #d93025;border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center}
+#lvPop .lvW{font:700 30px/1.8 "Amiri Quran","Amiri",serif;color:#1f9d55}#lvPop .lvH{font-size:14px;color:var(--mute)}
+#lvPop .row{display:flex;gap:8px;justify-content:center;margin-top:8px}#lvPop .btn{min-height:44px}
+body.lvon{padding-bottom:90px}body.lvon #player,body.lvon #pMini{display:none!important}
 .twaC{border:1px solid var(--gold,#c9a54a);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--paper)}
 .twaC b{display:block;font-size:16px;margin-bottom:4px}.twaC p{margin:4px 0 10px;font-size:14px;color:var(--mute);line-height:1.7}
 .twaC .btn{min-height:48px;width:100%;font-size:16px}.twaC.ok{border-color:#2e8b57}.twaC .st{font-size:13px;margin-top:8px}
@@ -658,7 +675,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <button class="btn ghost" id="back">→ الفهرس</button>
         <span id="rTitle" style="font-weight:700;color:var(--lap)"></span>
         <span class="mute" id="rInfo"></span>
-        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="mpFromR">📄 صفحات</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button><button class="btn ghost" id="rbTop" title="ضع الفاصل عند آخر موضع قرأته">🎀 فاصل</button>
+        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="rLv">🎙️ صحّحني</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="mpFromR">📄 صفحات</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button><button class="btn ghost" id="rbTop" title="ضع الفاصل عند آخر موضع قرأته">🎀 فاصل</button>
       </div>
       <div id="thStrip" hidden></div><div id="thList" hidden></div><div class="page" id="rPage"></div>
       <button id="rbBtn" hidden aria-label="وقفت هنا"><span class="ribbon"></span>فاصل: وقفت هنا</button><div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
@@ -2802,7 +2819,7 @@ function mpData(p){return MPC[p]||(MPC[p]=fetch('data/mp/'+p+'.json').then(r=>{i
 function mpGo(p,mode){p=Math.max(1,Math.min(604,p|0));if(location.hash!=='#mp/'+p){if(mode==='replace')history.replaceState(history.state,'','#mp/'+p);else location.hash='#mp/'+p}if(mode==='replace')mpView()}
 async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(\d+)/);const p=m?Math.max(1,Math.min(604,+m[1])):MPP;MPP=p;store.set('mpP',p);mpAux();
   const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1;
-  if(!$('#mpW')){O.innerHTML=`<div class="mpbar"><a class="btn ghost" href="#mushaf" style="text-decoration:none">→ الفهرس</a><select id="mpSel" aria-label="اذهب إلى صفحة"></select><select id="mpSur" aria-label="اذهب إلى سورة"><option value="">السورة…</option>${SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${esc(n)}</option>`).join('')}</select><button class="btn ghost" id="mpPlay">▶ استمع</button><button class="btn ghost" id="mpRb">🎀 فاصل</button><button class="btn ghost" id="mpRd">📜 عرض متصل</button></div>
+  if(!$('#mpW')){O.innerHTML=`<div class="mpbar"><a class="btn ghost" href="#mushaf" style="text-decoration:none">→ الفهرس</a><select id="mpSel" aria-label="اذهب إلى صفحة"></select><select id="mpSur" aria-label="اذهب إلى سورة"><option value="">السورة…</option>${SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${esc(n)}</option>`).join('')}</select><button class="btn ghost" id="mpPlay">▶ استمع</button><button class="btn ghost" id="mpRb">🎀 فاصل</button><button class="btn ghost" id="mpLv">🎙️ صحّحني</button><button class="btn ghost" id="mpRd">📜 عرض متصل</button></div>
     <div class="mpw" id="mpW"></div><div class="mpnav"><button class="btn ghost" id="mpN">→ التالية</button><button class="btn ghost" id="mpPv">السابقة ←</button></div>`;
     $('#mpSel').innerHTML=Array.from({length:604},(_,i)=>`<option value="${i+1}">صفحة ${ar(i+1)}</option>`).join('');
     $('#mpSel').onchange=e=>mpGo(+e.target.value);$('#mpSur').onchange=e=>{if(e.target.value==='')return;mpGo(PGof[ST[+e.target.value]]+1);e.target.value=''};
@@ -2881,6 +2898,74 @@ views.push('rec');Object.assign(a11y,{rec:()=>recView()});
 FEATS.push(['🎙️','سجّل تلاوتك','سجّل صوتك وقارنه بالشيخ، وتحقق من الكلمات','rec']);
 HELP.push(['🎙️ سجّل تلاوتك','اختر السورة والآيات، واستمع إلى الشيخ، ثم سجّل صوتك واستمع إليه لتقارن. وزر «سمّع وتحقق من الكلمات» يلوّن الكلمات التي قرأتها بالأخضر والتي فاتتك بالأحمر. ويمكنك إخفاء النص لتسمّع من حفظك.']);
 
+/* --- «صحّحني» live correction --- */
+var LV={on:0};
+const LVL={'ا':'الف','ل':'لام','م':'ميم','ر':'را','ص':'صاد','ك':'كاف','ه':'ها','ي':'يا','ع':'عين','ط':'طا','س':'سين','ح':'حا','ق':'قاف','ن':'نون'};
+const LVMQ=new Set([2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68]);
+function lvN(w){return normA(w).replace(/[^ء-ي]/g,'')}
+function lvLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function lvEq(x,y){if(x===y)return true;const a=x.replace(/[اوي]/g,''),b=y.replace(/[اوي]/g,'');if(a===b&&a.length>=2)return true;const L=Math.max(x.length,y.length);if(L<7||Math.abs(x.length-y.length)>1)return false;return lvLev(x,y)<=1}
+function lvTok(g,i,w,el){const n=lvN(w),s=FL[g][0]+1,a=FL[g][1];let sub=n?[n]:[];
+  if(i===0&&LVMQ.has(s)&&(a===1||(s===42&&a===2))&&n.length<=5&&[...n].every(c=>LVL[c]))sub=[...n].map(c=>LVL[c]);return {g,i,w,el,sub,mq:sub.length>1?n:''}}
+function lvMp(){return /^#mp\//.test(location.hash)}
+function lvSeq(){const S=[];
+  if(lvMp()){const by=new Map();$$('#mpW .mpa').forEach(e=>{const g=+e.dataset.g;if(!by.has(g))by.set(g,[]);by.get(g).push(e)});const gs=[...by.keys()].sort((a,b)=>a-b);
+    gs.forEach((g,gi)=>{const ws=FL[g][2].split(' '),els=by.get(g);let off=0;if(els.length<ws.length&&gi===0&&gs.length>1)off=ws.length-els.length;
+      ws.forEach((w,i)=>{const k=i-off;if(k<0||k>=els.length&&els.length>=ws.length)return;if(k>=els.length)return;S.push(lvTok(g,i,w,els[k]))})})}
+  else $$('#rPage .ay').forEach(a=>{const g=+a.dataset.g,els=[...a.querySelectorAll('.w')];FL[g][2].split(' ').forEach((w,i)=>S.push(lvTok(g,i,w,els[i]||null)))});
+  return S}
+function lvStartIdx(){const S=LV.seq;let g=null;
+  if(lvMp()){for(const e of $$('#mpW .mpa')){const r=e.getBoundingClientRect();if(r.bottom>120){g=+e.dataset.g;break}}}else g=firstVisible();
+  const k=S.findIndex(x=>x.g===g);return k<0?0:k}
+function lvSaid(e){let t='';for(let i=LV.skip;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;return t.split(/\s+/).map(lvN).filter(Boolean)}
+function lvAlign(W,done){const S=LV.seq,E=[];for(let k=LV.b0;k<S.length&&E.length<260;k++)S[k].sub.forEach(t=>E.push([t,k]));
+  const MQ={};for(let k=LV.b0;k<Math.min(S.length,LV.b0+40);k++)if(S[k].mq)MQ[S[k].mq]=S[k].sub;W=W.flatMap(w=>MQ[w]||[w]);
+  const n=E.length,m=W.length;if(!n)return;const C=m+1,D=new Float32Array((n+1)*C),B=new Uint8Array((n+1)*C);
+  for(let i=1;i<=n;i++){D[i*C]=LV.fresh?0:-i;B[i*C]=2}for(let j=1;j<=m;j++){D[j]=-.5*j;B[j]=3}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const ok=lvEq(E[i-1][0],W[j-1]);let v=D[(i-1)*C+j-1]+(ok?2:-1),b=ok?1:4;const v2=D[(i-1)*C+j]-1;if(v2>v){v=v2;b=2}const v3=D[i*C+j-1]-.5;if(v3>v){v=v3;b=3}D[i*C+j]=v;B[i*C+j]=b}
+  let bi=0;for(let i=1;i<=n;i++)if(D[i*C+m]>D[bi*C+m])bi=i;
+  const tr=[];for(let i=bi,j=m;i>0||j>0;){const b=i===0?3:j===0?2:B[i*C+j];if(b===1){tr.push([E[i-1][1],1]);i--;j--}else if(b===4){tr.push([E[i-1][1],0,W[j-1]]);i--;j--}else if(b===2){tr.push([E[i-1][1],0]);i--}else j--}
+  tr.reverse();let f=tr.findIndex(x=>x[1]===1);if(f<0)return;let st=LV.fresh?f:0,la=-1;tr.forEach((x,i)=>{if(x[1]===1)la=i});
+  const mk=new Map();for(let i=st;i<tr.length;i++){if(i>la&&!done)break;const [k,o,h]=tr[i];const c=mk.get(k);if(o)mk.set(k,{s:1});else if(!c||!c.s)mk.set(k,{s:0,h:h||(c&&c.h)})}
+  for(const k of [...LV.mk.keys()])if(k>=LV.b0)LV.mk.delete(k);mk.forEach((v,k)=>LV.mk.set(k,v));
+  LV.last=-1;LV.mk.forEach((v,k)=>{if(v.s&&k>LV.last)LV.last=k});  lvPaint();if(LV.last>=0){const lastE=E[n-1][1];if(LV.last>=lastE-25&&LV.last+1<S.length){LV.b0=LV.last+1;LV.fresh=false;LV.skip=LV.rsk}}}
+function lvPaint(){const S=LV.seq;let ok=0,bad=0;S.forEach((x,k)=>{if(!x.el)return;const v=LV.mk.get(k);x.el.classList.toggle('lvOk',!!(v&&v.s));const miss=!!(v&&!v.s);x.el.classList.toggle('lvMiss',miss);if(miss)x.el.dataset.fix=x.w.replace(/[ۖ-ۜ۞۩]/g,'').trim();else delete x.el.dataset.fix;x.el.classList.remove('lvCur');if(v){v.s?ok++:bad++}});
+  let nx=LV.last+1;while(nx<S.length&&!S[nx].sub.length)nx++;if(LV.last<0)nx=LV.st;const c=S[nx];
+  if(c&&c.el){c.el.classList.add('lvCur');if(LV.cg!==c.g||LV.last<0){LV.cg=c.g;const r=c.el.getBoundingClientRect(),top=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+50;if(r.top<top||r.bottom>innerHeight-140)c.el.scrollIntoView({block:'center',behavior:'smooth'})}}
+  const t=$('#lvBar .lvT');if(t)t.innerHTML=`${LV.last<0?'أستمع إليك… ابدأ القراءة':'✅ '+ar(ok)+' كلمة'+(bad?' · <span style="color:#ff8a80">✗ '+ar(bad)+'</span> (اضغط الأحمر)':'')}<small>${LV.tip?'تعرّف آلي تقريبي عبر خدمة جوجل، ولا يحكم على التجويد':esc(rbWhere(c?c.g:S[0].g))}</small>`;
+  if(!c&&S.length&&LV.last>=0)lvEnd()}
+function lvEnd(){if(LV.ending)return;LV.ending=1;setTimeout(()=>{LV.ending=0;if(!LV.on)return;
+  if(lvMp()&&MPP<604){const np=MPP+1;LV.turn=1;try{LV.sr&&LV.sr.abort()}catch(e){}mpGo(np);let n=0;const w=setInterval(()=>{n++;const W=$('#mpW');if(W&&+W.dataset.p===np&&$('#mpW .mpa')||n>40){clearInterval(w);LV.seq=lvSeq();LV.mk=new Map();LV.b0=0;LV.last=-1;LV.st=0;LV.fresh=false;history.pushState({...(history.state||{}),lv:1},'');LV.turn=0;lvPaint();lvRec()}},150)}
+  else{const ok=[...LV.mk.values()].filter(v=>v.s).length,all=LV.mk.size;lvStop();toast('أحسنت، انتهيت. قرأت '+ar(ok)+' من '+ar(all)+' كلمة بلا ملاحظة')}},900)}
+function lvRec(){if(!LV.on||LV.ps)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;LV.sr=r;LV.skip=0;LV.rsk=0;
+  r.onresult=e=>{let fn=e.results.length;for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal){fn=i;break}LV.rsk=fn;lvAlign(lvSaid(e),false)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات المتصفح');lvStop()}else if(e.error==='network'){toast('«صحّحني» يحتاج اتصالًا بالإنترنت');lvStop()}};
+  r.onend=()=>{if(LV.sr!==r)return;LV.sr=null;if(!LV.on||LV.ps||LV.turn)return;if(LV.last>=0){LV.b0=LV.last+1;LV.fresh=false}setTimeout(lvRec,200)};
+  try{r.start()}catch(e){setTimeout(lvRec,400)}}
+function lvStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('«صحّحني» غير متاح في هذا المتصفح، جرّب Chrome على أندرويد');
+  if(LV.on)return lvStop();if(P.on){try{$('#pStop').click()}catch(e){}}if(document.documentElement.classList.contains('fsr'))fsOn(false);
+  LV={on:1,seq:lvSeq(),mk:new Map(),b0:0,last:-1,fresh:true,skip:0,rsk:0,cg:null,tip:!store.get('lvTip',0)};if(!LV.seq.length){LV.on=0;return}
+  LV.st=lvStartIdx();LV.b0=LV.st;document.body.classList.add('lvon');
+  document.body.insertAdjacentHTML('beforeend','<div id="lvBar" role="status"><span class="lvDot"></span><div class="lvT"></div><button id="lvX">⏹ إيقاف</button></div>');
+  $('#lvX').onclick=lvStop;history.pushState({...(history.state||{}),lv:1},'');lvPaint();lvRec();
+  if(LV.tip)setTimeout(()=>{store.set('lvTip',1);LV.tip=false;if(LV.on)lvPaint()},7000);
+  $$('#rLv,#mpLv').forEach(b=>b.textContent='⏹ أوقف التصحيح')}
+function lvStop(){if(!LV.on)return;LV.on=0;try{LV.sr&&LV.sr.abort()}catch(e){}LV.sr=null;if(LV.au){LV.au.pause();LV.au=null}
+  (LV.seq||[]).forEach(x=>{if(x.el){x.el.classList.remove('lvOk','lvMiss','lvCur');delete x.el.dataset.fix}});
+  const b=$('#lvBar');if(b)b.remove();const p=$('#lvPop');if(p)p.remove();document.body.classList.remove('lvon');$$('#rLv,#mpLv').forEach(b=>b.textContent='🎙️ صحّحني');
+  if(history.state&&history.state.lv)history.back()}
+function lvPopClose(back){const p=$('#lvPop');if(!p)return;p.remove();if(LV.au){LV.au.pause();LV.au=null}if(LV.ps){LV.ps=0;const d=$('#lvBar .lvDot');if(d)d.classList.remove('ps');lvRec()}if(back!==false&&history.state&&history.state.lvp)history.back()}
+function lvPop(k){const x=LV.seq[k],v=LV.mk.get(k);if(!x)return;lvPopClose();
+  document.body.insertAdjacentHTML('beforeend',`<div id="lvPop" role="dialog"><div class="lvH">الصواب في الآية ${esc(rbWhere(x.g))}:</div><div class="lvW">${esc(x.w)}</div>${v&&v.h?`<div class="lvH">سُمع منك: «${esc(v.h)}»</div>`:'<div class="lvH">لم تُلتقط هذه الكلمة، فربما فاتتك أو لم يتعرف عليها الجهاز.</div>'}<div class="row"><button class="btn" id="lvPl">▶ استمع إلى الشيخ</button><button class="btn ghost" id="lvPx">✕ متابعة</button></div></div>`);
+  history.pushState({...(history.state||{}),lv:1,lvp:1},'');$('#lvPx').onclick=()=>lvPopClose();
+  $('#lvPl').onclick=()=>{LV.ps=1;try{LV.sr&&LV.sr.abort()}catch(e){}const d=$('#lvBar .lvDot');if(d)d.classList.add('ps');if(LV.au)LV.au.pause();
+    const r=RECS.find(z=>z.id===rec),[s0,a0]=FL[x.g];const u=r&&r.full?`https://everyayah.com/data/Husary_128kbps/${pad(s0+1)}${pad(a0)}.mp3`:url(x.g);
+    LV.au=new Audio(u);LV.au.onended=()=>{LV.au=null;$('#lvPl')&&($('#lvPl').textContent='▶ استمع مرة أخرى')};LV.au.play().catch(()=>toast('تعذّر تشغيل الصوت، تحقق من الاتصال'));$('#lvPl').textContent='🔊 يُتلى الآن…'}}
+document.addEventListener('click',e=>{if(!LV.on)return;const m=e.target.closest('.lvMiss');if(!m)return;e.stopPropagation();e.preventDefault();const k=LV.seq.findIndex(x=>x.el===m);if(k>=0)lvPop(k)},true);
+addEventListener('popstate',e=>{const st=e.state||{};if($('#lvPop')&&!st.lvp)lvPopClose(false);if(LV.on&&!st.lv&&!LV.turn)lvStop()});
+addEventListener('hashchange',()=>{if(LV.on&&!LV.turn&&!LV.ending)lvStop()});
+document.addEventListener('click',e=>{const b=e.target.closest('#rLv,#mpLv');if(b)lvStart()});
+HELP.push(['🎙️ صحّحني وأنت تقرأ','في المصحف أو صفحات المصحف اضغط «🎙️ صحّحني» واقرأ بصوتك من أول الصفحة الظاهرة. الكلمة التي وصلت إليها تُظلَّل بالأخضر، وما قرأته صحيحًا يصير أخضر، والكلمة التي فاتتك أو خالفتها تصير حمراء ويُكتب الصواب تحتها؛ اضغطها لترى ما سُمع منك وتستمع إلى الشيخ يتلو الآية. وتنتقل الصفحة وحدها عند آخرها. التعرف يتم عبر خدمة جوجل ويحتاج الإنترنت، وهو تقريبي ولا يحكم على أحكام التجويد.']);
 /* --- Android app bridge: native adhan + widget --- */
 var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
 function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
