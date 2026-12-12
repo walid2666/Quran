@@ -294,6 +294,32 @@ mark.df{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;
 .tHand{font-size:44px;text-align:center;animation:tHand 1.4s infinite}@keyframes tHand{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(8px) scale(.9)}60%{transform:translateY(8px) scale(.9)}}
 .ctip{position:fixed;bottom:96px;left:12px;right:12px;max-width:520px;margin:auto;z-index:8000;background:var(--hd2,#123);color:#fff;border-radius:16px;padding:14px 16px;line-height:1.9;box-shadow:0 10px 30px #0005;border:2px solid var(--gold)}.ctip .chip{display:block;margin:8px 0 0 auto;color:var(--ink);background:var(--paper)}
 .pulse{animation:pulse 1.2s 6;border-radius:10px}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+
+#nav{display:none!important}
+:root{--bnh:64px}
+body{padding-bottom:calc(var(--bnh) + 24px + env(safe-area-inset-bottom))!important}
+html,body{max-width:100%;overflow-x:clip}
+#bnav{position:fixed;bottom:0;inset-inline:0;z-index:40;display:grid!important;grid-template-columns:repeat(5,1fr);gap:0;margin:0!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--gold);box-shadow:0 -6px 20px #0002}
+#bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 0!important;border-radius:14px;text-decoration:none;color:var(--mute);font-size:12.5px;background:none!important;opacity:1}
+#bnav a i{font-style:normal;font-size:23px;line-height:1.1;filter:grayscale(.5);transition:transform .2s}
+#bnav a.on{color:var(--lap);font-weight:700;background:color-mix(in srgb,var(--gold) 18%,transparent)!important}
+#bnav a.on i{filter:none;transform:scale(1.12)}
+.player{bottom:calc(var(--bnh) + env(safe-area-inset-bottom))!important}
+.ctip{bottom:calc(var(--bnh) + 30px)!important}
+#homeTop{margin:0 0 14px}
+#tourC{max-height:80vh;overflow:auto}
+#homeTop .hello{font-size:20px;font-weight:700;color:var(--lap);margin:0 0 4px}
+#homeTop .sub{margin:0;color:var(--mute);font-size:14px}
+.hgrp{margin:18px 0 8px;font-size:16px;color:var(--mute);font-weight:700;display:flex;align-items:center;gap:8px}
+.hgrp::after{content:"";flex:1;height:1px;background:var(--line)}
+.feats.main{grid-template-columns:repeat(2,1fr)!important}
+.feats.main .feat{min-height:0;padding:14px 14px 12px;gap:3px;background:linear-gradient(160deg,var(--hd1),var(--hd2));border:0;color:var(--hink)}
+.feats.main .feat b{color:var(--hink);font-size:17px}.feats.main .feat span{color:var(--hink);opacity:.85}
+.feats.sm{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+.feats.sm .feat{min-height:92px;align-items:center;text-align:center;padding:12px 6px;gap:4px}
+.feats.sm .feat i{font-size:27px}.feats.sm .feat b{font-size:14px;line-height:1.35}.feats.sm .feat span{display:none}
+@media(min-width:700px){.feats.main{grid-template-columns:repeat(3,1fr)!important}.feats.sm{grid-template-columns:repeat(5,1fr)!important}}
+@media(max-width:600px){main{padding:14px 12px}h1{font-size:24px}.card{padding:14px}.row{flex-wrap:wrap}input,select,textarea{max-width:100%}.btn,.chip,button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -442,7 +468,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   </section>
 
   <section class="view" id="v-more">
-    <h1>✨ المزيد</h1><div class="feats" id="feats"></div>
+    <div id="homeTop"></div><div id="feats"></div>
   </section>
   <section class="view" id="v-map">
     <h1>🗺️ خريطة مواضيع القرآن</h1>
@@ -514,6 +540,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
 </div>
 
 <div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">كل اختياراتك بتتحفظ</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">بيغيّر الخطوط والأشكال والكروت والترويسة في كل الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. «عشوائي» بيجيب صفحة مختلفة كل مرة، ومش بيكرر نفس الصفحة في آخر ٥ مرات. دوس على أي صفحة تشوفها بالكامل وتثبّتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> نوّر الكلمة اللي الشيخ بيقرأها دلوقتي</label><p class="mute" style="margin:4px 0 0">شغالة مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). الحصري المجوّد بيتنوّر فيه الآية كلها بس.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">بيغيّر خط التطبيق كله (القوائم والكلام والعناوين). خط المصحف نفسه بيفضل بالرسم العثماني علشان التشكيل والعلامات تظهر صح.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div></div><div class="shact"><button id="skinClose">تمام</button></div></div>
+<nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i>📜</i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
   <div class="pin">
@@ -577,7 +604,7 @@ const showFs=()=>{$('#sFsV').textContent=ar(fs)+' px';$('#sFsS').style.fontSize=
 $('#sFsP').onclick=()=>{$('#fontP').click();showFs()};$('#sFsM').onclick=()=>{$('#fontM').click();showFs()};$('#fontP').addEventListener('click',showFs);$('#fontM').addEventListener('click',showFs);showFs();
 /* routing */
 const views=['mushaf','tafsir','search','stats','listen','hadith','qudsi','akhira'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'mushaf';
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'more';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(a11y[v])a11y[v]();const al=document.querySelector('#nav a[aria-current]');if(al)al.scrollIntoView({inline:'center',block:'nearest'});}
 const a11y={stats:()=>drawStats(),listen:()=>renderListen(),hadith:()=>hView('hadith'),qudsi:()=>hView('qudsi'),akhira:()=>hView('akhira')};
 addEventListener('hashchange',route);
@@ -1417,6 +1444,31 @@ function credView(){$('#credOut').innerHTML=`<div class="card" style="margin:0 0
 FEATS.push(['📜','المصادر والحقوق','كل مصدر في التطبيق ورخصته','credits']);
 views.push('credits');Object.assign(a11y,{credits:credView});
 $('#setCred').onclick=()=>$('#skinClose').click();
+
+
+/* ===== mobile navigation: bottom bar + home ===== */
+const XF={mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','دوّر على أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام ربنا على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
+const HG=[['الأقسام الأساسية','main',['mushaf','prophets','prayer','hadith','tafsir','adhkar']],
+['القرآن','sm',['listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
+['السنة والعبادات','sm',['qudsi','akhira','tasbih','duas','names','hijri']],
+['انت والتطبيق','sm',['mystats','profile','@settings','help','credits']]];
+function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
+moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
+  let h=HG.map(([t,c,ks])=>{const fs=ks.map(featOf).filter(Boolean);fs.forEach(f=>used.add(f[3]));return `<h2 class="hgrp">${t}</h2><div class="feats ${c}">${fs.map(tile).join('')}</div>`}).join('');
+  const rest=FEATS.filter(f=>!used.has(f[3]));if(rest.length)h+=`<h2 class="hgrp">تانية</h2><div class="feats sm">${rest.map(tile).join('')}</div>`;
+  $('#feats').innerHTML=h;
+  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
+  $('#homeTop').innerHTML=`<p class="hello">${hr<12?'صباح الخير':'مساء الخير'}${nm?' يا '+esc(nm):''} 🤍</p><p class="sub">كل أقسام التطبيق قدامك هنا، والأقسام الأساسية في الشريط اللي تحت.</p>`};
+Object.assign(a11y,{more:moreView});
+function bnavSync(){const v=location.hash.slice(1)||'more';$$('#bnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',bnavSync);bnavSync();
+$('#bnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.getAttribute('href')==='#mushaf'&&location.hash==='#mushaf'){const b=$('#back');if(b&&!$('#reader').hidden){e.preventDefault();b.click()}}});
+// tour: point at the bottom bar instead of the old top strip
+for(let i=TOUR.length-1;i>=0;i--){const sel=TOUR[i][0];
+  if(sel==='#nav a[href="#prophets"]')TOUR[i]=['#bnav a[href="#prophets"]','📜 قصص الأنبياء','من الشريط اللي تحت: قصة كل نبي كاملة بأسلوب سهل، ومعاها العظة والحكمة، وكل الآيات اللي اتذكر فيها.'];
+  else if(sel==='#nav a[href="#more"]')TOUR[i]=['#bnav','⬇️ الشريط اللي تحت','فيه الأقسام الأساسية دايمًا قدامك: 🏠 الرئيسية، 📖 المصحف، 📜 الأنبياء، 🕌 الصلاة والقبلة، 📚 الحديث. وفي «الرئيسية» هتلاقي كل باقي المميزات.'];
+  else if(sel==='#nav')TOUR.splice(i,1)}
+const _tShow=tourShow;tourShow=function(i){const sel=TOUR[i]&&TOUR[i][0];if(sel==='#idx'&&location.hash!=='#mushaf'){location.hash='#mushaf';return setTimeout(()=>tourShow(i),350)}_tShow(i);const C=$('#tourC');if(C){const r=C.getBoundingClientRect();if(r.bottom>innerHeight-8){C.style.bottom='';C.style.top=Math.max(8,innerHeight-r.height-8)+'px'}}};
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حصلت مشكلة في تحميل المصحف. جرّب تفتح الصفحة تاني.';return}
