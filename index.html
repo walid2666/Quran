@@ -366,6 +366,15 @@ html,body{max-width:100%;overflow-x:clip}
 .offs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13px;padding:4px}
 .offs button.ok{background:color-mix(in srgb,var(--lap) 16%,var(--paper));border-color:var(--lap);color:var(--lap);font-weight:700}
 .offs button.ok::before{content:"✓ "}
+
+.qz{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.qz .qq{font-size:18px;font-weight:700;color:var(--lap);margin:6px 0 12px;line-height:1.8}
+.qz .qa{font:24px/2 "Amiri Quran","Amiri",serif;text-align:center;margin:4px 0 12px;color:var(--ink)}
+.qz .qo{display:grid;gap:8px}.qz .qo button{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:start;padding:8px 14px}
+.qz .qo button.ok{background:#d9f2e3;border-color:#1c8a4a;color:#0d5a2c;font-weight:700}.qz .qo button.no{background:#fbe1e1;border-color:#c53030;color:#8a1c1c}
+.qzh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}.qzd{display:flex;gap:6px}.qzd i{width:10px;height:10px;border-radius:50%;background:var(--line)}.qzd i.on{background:var(--gold)}
+.qzr{text-align:center}.qzr b{font-size:44px;color:var(--lap);display:block}
+#qMic.on{background:#c53030;color:#fff;animation:pulse 1s infinite}
 </style>
 </head>
 <body>
@@ -456,7 +465,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
     <h1>البحث في القرآن</h1>
     <div class="card">
       <form id="sForm" class="row">
-        <input type="search" id="q" placeholder="اكتب كلمة أو عبارة… مثلًا: الصبر" style="flex:1 1 240px" autocomplete="off">
+        <button class="btn ghost" type="button" id="qMic" aria-label="البحث بالصوت" title="البحث بالصوت" hidden>🎤</button><input type="search" id="q" placeholder="اكتب كلمة أو عبارة… مثلًا: الصبر" style="flex:1 1 240px" autocomplete="off">
         <button class="btn" type="submit">ابحث</button>
       </form>
       <div class="row" style="margin-top:10px">
@@ -551,6 +560,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-credits"><h1>📜 المصادر والحقوق</h1><div id="credOut"></div></section>
   <section class="view" id="v-kutub"><div class="seg hsw" style="margin:0 0 12px;width:100%"><a href="#hadith" data-sw="hadith">📖 الموسوعة المشروحة</a><a href="#kutub" data-sw="kutub">📚 الكتب الستة</a></div><h1>📚 الكتب الستة</h1><div id="kOut"></div></section>
   <section class="view" id="v-offline"><h1>⬇️ التحميل للاستخدام دون إنترنت</h1><div id="offOut"></div></section>
+  <section class="view" id="v-quiz"><h1>🧠 المسابقة اليومية</h1><div id="qzOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -587,7 +597,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i>📜</i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -1499,7 +1509,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','prayer','hadith','tafsir','adhkar']],
 ['القرآن','sm',['listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['kutub','qudsi','akhira','tasbih','duas','names','hijri']],
+['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -1642,6 +1652,59 @@ async function offlineView(){const O=$('#offOut');O.innerHTML='<p class="load">�
   O.oncontextmenu=e=>{const b=e.target.closest('[data-os].ok');if(!b)return;e.preventDefault();b._lp=true;offDelSurah(folder,+b.dataset.os).then(()=>{b.classList.remove('ok');toast('حُذفت التلاوة المحمّلة لهذه السورة')})}}
 FEATS.push(['⬇️','التحميل دون إنترنت','حمّل التفاسير والأحاديث والتلاوات','offline']);
 views.push('offline');Object.assign(a11y,{offline:offlineView});
+
+
+/* ===== daily quiz ===== */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuf=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pickOthers(r,n,ok,gen){const set=new Set([ok]);let guard=0;while(set.size<n+1&&guard++<200)set.add(gen());return shuf([...set],r)}
+async function qzBuild(seed){const r=rng(seed);const Q5=[];let NM=null;try{NM=await getX('names')}catch(e){}
+  const rs=()=>Math.floor(r()*114);
+  const tA=()=>{let g;do{g=Math.floor(r()*6236)}while(FL[g][2].split(' ').length<5||FL[g][2].split(' ').length>14);const s0=FL[g][0];return{q:'في أي سورة وردت هذه الآية؟',a:FL[g][2],ok:'سورة '+SN[s0],o:pickOthers(r,3,'سورة '+SN[s0],()=>'سورة '+SN[rs()]),g}};
+  const tB=()=>{const s0=rs();const n=Q.s[s0][2].length;const ok=ar(n);return{q:`كم عدد آيات سورة ${SN[s0]}؟`,ok,o:pickOthers(r,3,ok,()=>ar(Math.max(3,n+Math.floor(r()*21)-10))),g:ST[s0]}};
+  const tC=()=>{const s0=rs();const ok=Q.s[s0][1]==='m'?'مكية':'مدنية';return{q:`هل سورة ${SN[s0]} مكية أم مدنية؟`,ok,o:['مكية','مدنية'],g:ST[s0]}};
+  const tD=()=>{if(!NM)return tA();const i=Math.floor(r()*NM.length),x=NM[i];return{q:`ما معنى اسم الله «${x[0]}»؟`,ok:x[2],o:pickOthers(r,3,x[2],()=>NM[Math.floor(r()*NM.length)][2]),g:x[3]}};
+  const tE=()=>{const s0=rs();const ok='الجزء '+ar(JZof[ST[s0]]+1);return{q:`في أي جزء تبدأ سورة ${SN[s0]}؟`,ok,o:pickOthers(r,3,ok,()=>'الجزء '+ar(1+Math.floor(r()*30))),g:ST[s0]}};
+  for(const t of [tA,tD,tB,tE,tA])Q5.push(t());if(r()<.5)Q5[2]=tC();return Q5}
+let QZ=null;
+async function quizView(practice){const O=$('#qzOut');const today=dayN(new Date());const H=store.get('quiz',{});
+  if(!practice&&H[today]!=null&&!QZ){qzDone(H[today],false);return}
+  if(!QZ){O.innerHTML='<p class="load">جارٍ تجهيز الأسئلة…</p>';QZ={i:0,sc:0,practice:!!practice,list:await qzBuild(practice?Date.now()%1e9:today*31+7)}}
+  const q=QZ.list[QZ.i];
+  O.innerHTML=`<div class="qz"><div class="qzh"><span>السؤال ${ar(QZ.i+1)} من ${ar(QZ.list.length)}${QZ.practice?' · تدريب':''}</span><span class="qzd">${QZ.list.map((x,k)=>`<i class="${k<QZ.i?'on':''}"></i>`).join('')}</span></div>
+   <p class="qq">${esc(q.q)}</p>${q.a?`<p class="qa">${wHtml?q.a.split(' ').map(wHtml).join(' '):esc(q.a)}</p>`:''}<div class="qo">${q.o.map(o=>`<button data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="qzNext"></div></div>`;
+  O.onclick=e=>{const b=e.target.closest('[data-qo]');if(!b||O.querySelector('.qo .ok'))return;const good=b.dataset.qo===q.ok;if(good)QZ.sc++;
+    O.querySelectorAll('[data-qo]').forEach(x=>{if(x.dataset.qo===q.ok)x.classList.add('ok');else if(x===b)x.classList.add('no')});if(navigator.vibrate)navigator.vibrate(good?15:[30,40,30]);
+    $('#qzNext').innerHTML=`<p style="margin:12px 0 8px;font-weight:700;color:${good?'#1c8a4a':'#c53030'}">${good?'✓ إجابة صحيحة، أحسنت!':'✗ الإجابة الصحيحة: '+esc(q.ok)}</p><div class="row" style="gap:8px"><button class="btn" id="qzGo">${QZ.i<QZ.list.length-1?'السؤال التالي ←':'النتيجة'}</button>${q.g!=null?`<button class="btn ghost" id="qzOpen">📖 افتح في المصحف</button>`:''}</div>`;
+    $('#qzGo').onclick=()=>{QZ.i++;if(QZ.i>=QZ.list.length){const sc=QZ.sc,pr=QZ.practice;QZ=null;if(!pr){H[today]=sc;store.set('quiz',H)}qzDone(sc,pr)}else quizView()};
+    const op=$('#qzOpen');if(op)op.onclick=()=>{location.hash='#mushaf';setTimeout(()=>openAt(q.g),60)}}}
+function qzDone(sc,practice){const H=store.get('quiz',{});const today=dayN(new Date());let st=0;for(let d=today;H[d]!=null;d--)st++;const days=Object.keys(H).length,tot=Object.values(H).reduce((a,b)=>a+b,0);
+  $('#qzOut').innerHTML=`<div class="qz qzr"><p class="mute">${practice?'نتيجة التدريب':'نتيجة مسابقة اليوم'}</p><b>${ar(sc)} / ${ar(5)}</b><p>${sc===5?'ما شاء الله! إجابات كاملة 🌟':sc>=3?'أحسنت، بارك الله فيك 🤍':'لا بأس، المهم أن تتعلّم. حاول غدًا 🌱'}</p>
+  <p class="mute">🔥 أيام متتالية: ${ar(st)} &nbsp;|&nbsp; أيام المشاركة: ${ar(days)} &nbsp;|&nbsp; الإجابات الصحيحة: ${ar(tot)}</p><p class="mute" style="font-size:13px">أسئلة جديدة كل يوم. الأسئلة مولّدة من نص المصحف وبياناته مباشرة.</p><button class="btn" id="qzPr">🔁 تدريب بأسئلة أخرى</button></div>`;
+  $('#qzPr').onclick=()=>{QZ=null;quizView(true)}}
+FEATS.push(['🧠','المسابقة اليومية','٥ أسئلة جديدة كل يوم عن القرآن','quiz']);
+views.push('quiz');Object.assign(a11y,{quiz:()=>quizView()});
+/* ===== ayah of the day notification ===== */
+const AYN=store.get('ayN',{on:0,t:'08:00'});let aynT=0;
+function aynNotify(){const k='aynD'+dayN(new Date());if(store.get(k,0))return;const g=dayAyah(dayN(new Date()));store.set(k,1);
+  const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' ('+ref(g)+')';
+  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}}))}catch(e){}}
+function aynSched(){clearTimeout(aynT);if(!AYN.on)return;const [h,m]=AYN.t.split(':').map(Number);const now=new Date(),t=new Date();t.setHours(h,m,0,0);
+  if(now>=t)aynNotify();else aynT=setTimeout(()=>{aynNotify();aynSched()},t-now);
+  try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{if(r.periodicSync)r.periodicSync.register('ayah-day',{minInterval:12*3600e3}).catch(()=>{})})}catch(e){}}
+$('#setAyN').checked=!!AYN.on;$('#setAyT').value=AYN.t;
+$('#setAyN').onchange=async e=>{AYN.on=e.target.checked?1:0;if(AYN.on&&window.Notification&&Notification.permission!=='granted'){try{const p=await Notification.requestPermission();if(p!=='granted'){toast('الإشعارات غير مسموح بها');AYN.on=0;e.target.checked=false}}catch(x){}}
+  if(!AYN.on)try{navigator.serviceWorker.ready.then(r=>r.periodicSync&&r.periodicSync.unregister('ayah-day'))}catch(x){}
+  store.set('ayN',AYN);aynSched();if(AYN.on)toast('سيصلك إشعار آية اليوم الساعة '+AYN.t)};
+$('#setAyT').onchange=e=>{AYN.t=e.target.value||'08:00';store.set('ayN',AYN);store.set('aynD'+dayN(new Date()),0);aynSched()};
+aynSched();
+/* ===== voice search ===== */
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=$('#qMic');if(!SR||!b)return;b.hidden=false;let rec=null;
+  b.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.interimResults=true;rec.maxAlternatives=1;b.classList.add('on');toast('تحدّث الآن… قل كلمة أو جزءًا من آية');
+    rec.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ').trim();$('#q').value=t;if(e.results[e.results.length-1].isFinal){rec.stop()}};
+    rec.onerror=e=>{toast(e.error==='not-allowed'?'يجب السماح باستخدام الميكروفون':'لم أتمكن من سماعك، حاول مرة أخرى')};
+    rec.onend=()=>{b.classList.remove('on');rec=null;if($('#q').value.trim())$('#sForm').requestSubmit()};rec.start()}})();
+HELP.push(['🧠 المسابقة اليومية','٥ أسئلة جديدة كل يوم عن القرآن: في أي سورة وردت الآية، ومعاني أسماء الله الحسنى، وعدد الآيات، وغيرها. وبعد مسابقة اليوم يمكنك التدريب بأسئلة أخرى.'],['🎤 البحث بالصوت','في صفحة «البحث» اضغط 🎤 وقل الكلمة أو جزءًا من الآية، وسيبحث التطبيق عنها.'],['🔔 إشعار آية اليوم','من ⚙️ الإعدادات ← «إشعار آية اليوم» اختر الساعة، وستصلك آية كل يوم.'],['⬇️ التحميل دون إنترنت','من «الرئيسية» ← «التحميل دون إنترنت» حمّل التفاسير والأحاديث، واضغط على أي سورة لتحميل تلاوتها، فتعمل دون إنترنت.']);
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}

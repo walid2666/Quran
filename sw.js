@@ -1,4 +1,4 @@
-const C='quran-v31';
+const C='quran-v32';
 const DC='quran-data',AC='quran-audio';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -11,3 +11,10 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(u.origin===location.origin&&u.pathname.includes('/data/')){
     e.respondWith(caches.open(DC).then(c=>c.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res});if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net})));return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if('focus'in w){w.navigate&&w.navigate(url);return w.focus()}}return clients.openWindow(url)}))});
+self.addEventListener('periodicsync',e=>{if(e.tag!=='ayah-day')return;e.waitUntil((async()=>{const h=new Date().getHours();if(h<6||h>22)return;
+  const c=await caches.open(DC);const key='https://ayah-day.local/'+new Date().toDateString();if(await c.match(key))return;
+  const r=await caches.match('data/quran.json')||await fetch('data/quran.json');const Q=await r.json();const FL=[];Q.s.forEach((s,i)=>s[2].forEach((t,j)=>FL.push([i,j+1,t,s[0]])));
+  const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);let g=((n*7919)%6236+6236)%6236;while(FL[g][2].split(' ').length<6)g=(g+1)%6236;
+  const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' (سورة '+FL[g][3]+')';
+  await c.put(key,new Response('1'));await self.registration.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}})})())});
