@@ -483,6 +483,15 @@ html[data-skin^="night"] .exbox{background:#3a2430;color:#f6d4e0;border-color:#6
 .slg{display:flex;flex-wrap:wrap;gap:6px}.slg .chip.on{background:var(--lap);color:#fff;border-color:var(--lap)}
 .sls{border-bottom:1px dashed var(--line);padding:8px 0}.sls b{color:var(--lap)}
 
+.trn{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0}.trn b{font-size:28px;color:var(--lap)}
+.fmg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.fmg button{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;font-size:12px;color:var(--ink);cursor:pointer;padding:4px 2px;line-height:1.3;overflow:hidden}
+.fmg button b{display:block;font-size:15px;color:var(--lap)}.fmg button.ok{background:#e6f4ea;border-color:#7cc59a}.fmg button.me{box-shadow:0 0 0 2px var(--gold) inset}
+.fmqr{display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px}.fmqr svg{width:min(78vw,300px);height:auto}
+.tsp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tsr{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.tsturn{text-align:center;font-size:20px;color:var(--lap);font-weight:700;margin:4px 0 10px}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -679,6 +688,9 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-qada"><h1>🧮 قضاء الصلوات الفائتة</h1><div id="qdOut"></div></section>
   <section class="view" id="v-kawn"><h1>🌦️ السنن الكونية</h1><div id="kwOut"></div></section>
   <section class="view" id="v-salah"><h1>🕋 سور لصلاتك</h1><div id="slOut"></div></section>
+  <section class="view" id="v-tarawih"><h1>🌙 استعد لتراويح الليلة</h1><div id="trOut"></div></section>
+  <section class="view" id="v-family"><h1>👨‍👩‍👧 ختمة العائلة</h1><div id="fmOut"></div></section>
+  <section class="view" id="v-tasmee"><h1>🎙️ تسميع العائلة</h1><div id="tsmOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -715,7 +727,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p><h3 class="seth">١٤. التذكيرات</h3><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="thCb"> 📌 إظهار شريط موضوعات السورة أثناء القراءة</label><label class="row" style="gap:8px"><input type="checkbox" id="remK"> 📖 ذكّرني بسورة الكهف يوم الجمعة</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="remM"> 🌌 ذكّرني بسورة الملك قبل النوم</label></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط المصحف فيبقى بالرسم العثماني لتظهر علامات التشكيل والضبط صحيحة.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p><h3 class="seth">١٤. التذكيرات</h3><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="rfCb"> 📻 ذكّرني بتلاوة الشيخ رفعت قبل المغرب في رمضان</label><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="thCb"> 📌 إظهار شريط موضوعات السورة أثناء القراءة</label><label class="row" style="gap:8px"><input type="checkbox" id="remK"> 📖 ذكّرني بسورة الكهف يوم الجمعة</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="remM"> 🌌 ذكّرني بسورة الملك قبل النوم</label></div><div class="shact"><button id="skinClose">حسنًا</button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i><svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg></i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -1633,7 +1645,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['hifz','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
+['القرآن','sm',['hifz','tarawih','family','tasmee','listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
@@ -2247,6 +2259,112 @@ HELP.push(['📌 موضوعات السورة','أثناء القراءة يظه�
 setTimeout(schedHzAfter,3000);
 
 {const c=$('#thCb');if(c){c.checked=!!thOn;c.onchange=()=>{thOn=c.checked?1:0;store.set('thOn',thOn);thLast=-1;thUpdate()}}}
+
+/* ===== batch 6c ===== */
+function hijriMD(){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric',day:'numeric'}).formatToParts(new Date());return [+f.find(x=>x.type==='month').value,+f.find(x=>x.type==='day').value]}catch(e){return [0,0]}}
+/* --- taraweeh --- */
+var TRW=null;
+function trNight(){const [m,d]=hijriMD();if(m===9)return Math.min(30,d+1);if(m===8&&d>=29)return 1;return 0}
+function trView(){if(!TRW)TRW=store.get('trw',{nights:30,per:0,start:1,ov:0,done:{}});const O=$('#trOut'),auto=trNight(),n=TRW.ov||auto||1;
+  const nights=TRW.nights,per=TRW.per||Math.ceil(604/nights),a=Math.min(603,(n-1)*per),b=Math.min(603,a+per-1);
+  const [m,d]=hijriMD(),left=m&&m<9?null:null;
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">اختر خطة مسجدك في صلاة التراويح، وسيعرض لك التطبيق ما سيُقرأ الليلة لتقرأه أو تستمع إليه قبل الصلاة، فتتدبره وأنت خلف الإمام.</p>
+  <div class="card"><label>خطة المسجد<select id="trPlan">${[[30,'ختمة في ٣٠ ليلة (جزء كل ليلة)'],[29,'ختمة في ٢٩ ليلة'],[27,'ختمة ليلة ٢٧'],[60,'نصف جزء كل ليلة'],[0,'عدد صفحات أحدده']].map(([v,t])=>`<option value="${v}" ${(TRW.per?0:TRW.nights)===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   ${TRW.per?`<label style="display:block;margin-top:8px">عدد الصفحات كل ليلة<input type="number" id="trPer" min="1" max="60" value="${TRW.per}"></label>`:''}</div>
+  <div class="card" style="text-align:center">${auto?'':`<p class="mute" style="margin:0 0 6px">لسنا في رمضان الآن، فاختر الليلة لتطّلع على وردها.</p>`}
+   <div class="trn"><button class="btn ghost" id="trM" aria-label="الليلة السابقة">−</button><span>الليلة</span><b>${ar(n)}</b><button class="btn ghost" id="trP" aria-label="الليلة التالية">+</button></div>
+   ${a>b||n>Math.ceil(604/per)?'<p>🎉 تمت الختمة في الليالي السابقة.</p>':`<h3 style="margin:6px 0">من الصفحة ${ar(a+1)} إلى ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ← ${esc(ref((Q.pg[b+1]||6237)-2))}</p>
+   <div class="row" style="justify-content:center;gap:8px"><button class="btn" id="trOpen">📖 اقرأ ورد الليلة</button><button class="btn ghost" id="trPlay">▶ استمع إليه</button><button class="btn ghost" id="trTf">📚 تفسيره</button></div>
+   <button class="chip ${TRW.done[n]?'ok':''}" id="trDone" style="margin-top:10px">${TRW.done[n]?'✓ استعددت لهذه الليلة':'✓ استعددت'}</button>`}</div>
+  <p class="mute" style="font-size:13px">قال النبي ﷺ: «من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه». رواه البخاري ومسلم. وخطط المساجد تختلف، فإن تقدّم إمامك أو تأخّر فغيّر رقم الليلة.</p>`;
+  $('#trPlan').onchange=e=>{const v=+e.target.value;if(v){TRW.nights=v;TRW.per=0}else{TRW.per=TRW.per||10}store.set('trw',TRW);trView()};
+  const pi=$('#trPer');if(pi)pi.onchange=()=>{TRW.per=Math.max(1,Math.min(60,+pi.value||10));store.set('trw',TRW);trView()};
+  $('#trM').onclick=()=>{TRW.ov=Math.max(1,n-1);store.set('trw',TRW);trView()};$('#trP').onclick=()=>{TRW.ov=Math.min(30,n+1);store.set('trw',TRW);trView()};
+  const o=$('#trOpen');if(o){o.onclick=()=>{location.hash='#mushaf';setTimeout(()=>openPage(a),60)};$('#trPlay').onclick=()=>playFrom(Q.pg[a]-1);
+    $('#trTf').onclick=()=>{const g=Q.pg[a]-1;location.hash='#tafsir';setTimeout(()=>{$('#tSurah').value=FL[g][0];$('#tSurah').dispatchEvent(new Event('change'));$('#tFrom').value=FL[g][1];$('#tTo').value=Math.min(Q.s[FL[g][0]][2].length,FL[g][1]+9);const go=$('#tGo');if(go)go.click()},80)};
+    $('#trDone').onclick=()=>{TRW.done[n]=TRW.done[n]?0:1;store.set('trw',TRW);trView();if(TRW.done[n])toast('تقبّل الله قيامك 🤍')}}}
+/* --- Refaat before Maghrib in Ramadan --- */
+function rfWin(){const [m]=hijriMD();if(m!==9||!window.PRX||!PRX.PR.loc)return false;const t=PRX.tt(0),n=Date.now();return n>=+t.m-60*6e4&&n<+t.m}
+function rfPlay(){const R=RECS.find(x=>x.id==='refaat');if(!R)return;const k=store.get('rfI',0)%R.sl.length;store.set('rfI',k+1);rec='refaat';style='t';store.set('rec',rec);store.set('style',style);try{renderRecs()}catch(e){}playFrom(ST[R.sl[k]-1]);toast('📻 الشيخ محمد رفعت: سورة '+SN[R.sl[k]-1])}
+var rfTO=0;function schedRf(){clearTimeout(rfTO);if(!store.get('rfOn',1))return;const [m]=hijriMD();if(m!==9||!window.PRX||!PRX.PR.loc)return;const at=+PRX.tt(0).m-30*6e4,n=Date.now();
+  if(at>n)rfTO=setTimeout(()=>{toast('📻 قبل المغرب: استمع إلى الشيخ محمد رفعت');notif('📻 قبل المغرب','استمع إلى تلاوة الشيخ محمد رفعت كما في إذاعة القرآن الكريم','rf')},at-n)}
+{const _tc=todayCard;todayCard=function(){_tc();const c=$('#tdCard .chips');if(!c)return;
+  if(rfWin())c.insertAdjacentHTML('afterbegin','<button class="chip" id="tdRf">📻 الشيخ رفعت قبل المغرب</button>');
+  if(trNight())c.insertAdjacentHTML('beforeend',`<a class="chip" href="#tarawih">🌙 ورد تراويح الليلة ${ar(trNight())}</a>`);
+  const b=$('#tdRf');if(b)b.onclick=rfPlay}}
+/* --- family khatma (shared by link / QR, no server) --- */
+var FAM=null;
+const b64u={enc:o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))))};
+function famLoad(){if(!FAM)FAM=store.get('fam',null);return FAM}
+function famLink(){const f=famLoad();return location.origin+location.pathname+'#fam='+b64u.enc({i:f.i,n:f.n,m:f.m,a:f.a,d:f.d})}
+function famImport(t){let x;try{x=b64u.dec(t)}catch(e){toast('الرابط غير صالح');return}if(!x||!x.i||!Array.isArray(x.a))return;const f=famLoad();
+  if(f&&f.i===x.i){f.d=f.d.map((v,i)=>v||x.d[i]?1:0);store.set('fam',f);toast('حُدّثت ختمة العائلة ✓')}
+  else{if(f&&!confirm('لديك ختمة عائلة أخرى. هل تريد استبدالها بهذه الختمة؟'))return;FAM={...x,me:-1};store.set('fam',FAM);toast('أُضيفت ختمة العائلة')}}
+if(location.hash.startsWith('#fam=')){const t=location.hash.slice(5);history.replaceState(history.state,'','#family');setTimeout(()=>{famImport(t);if(location.hash==='#family')famView()},400)}
+function famView(){const O=$('#fmOut'),f=famLoad();
+  if(!f){O.innerHTML=`<p class="mute" style="margin:0 0 8px">قسّم الأجزاء الثلاثين على أفراد العائلة، وتابعوا الختمة معًا دون حساب ولا خادم: يُحفظ كل شيء في رابط تتبادلونه أو كود QR.</p>
+   <div class="card pf"><label>اسم الختمة<input id="fmN" value="ختمة العائلة"></label><label>أسماء المشاركين (اسم في كل سطر)<textarea id="fmM" rows="5" placeholder="أبي&#10;أمي&#10;أنا"></textarea></label>
+   <button class="btn" id="fmGo">🚀 أنشئ الختمة</button></div>`;
+   $('#fmGo').onclick=()=>{const m=$('#fmM').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);if(!m.length)return toast('أضف اسمًا واحدًا على الأقل');
+     const a=[...Array(30).keys()].map(j=>Math.floor(j*m.length/30));FAM={i:Date.now().toString(36),n:$('#fmN').value.trim()||'ختمة العائلة',m,a,d:Array(30).fill(0),me:-1};store.set('fam',FAM);famView()};return}
+  const done=f.d.filter(Boolean).length;
+  O.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(f.n)}</h3><span class="cnt">${ar(done)} / ${ar(30)}</span></div><div class="prog" style="margin:10px 0"><i style="width:${done/30*100}%"></i></div>
+   <label>من أنت؟<select id="fmMe"><option value="-1">—</option>${f.m.map((x,i)=>`<option value="${i}" ${i===f.me?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+   <div class="fmg">${f.a.map((mi,j)=>`<button data-fj="${j}" class="${f.d[j]?'ok':''} ${mi===f.me?'me':''}"><b>${ar(j+1)}</b>${esc(f.m[mi]||'')}${f.d[j]?' ✓':''}</button>`).join('')}</div>
+   <p class="mute" style="font-size:13px;margin:0">اضغط على جزئك لفتحه، واضغط مطولًا عليه عند إتمامه.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px">📤 شارك الختمة</h3><p class="mute" style="margin:0 0 8px;font-size:13.5px">بعد أن تُتمّ جزءك أرسل الرابط إلى العائلة، ومن يفتحه تُدمج علاماته مع علاماتك تلقائيًا.</p>
+   <div class="row" style="gap:8px"><button class="btn" id="fmShare">📤 أرسل الرابط</button><button class="btn ghost" id="fmQr">🔳 كود QR</button></div><div id="fmQrBox" style="margin-top:10px"></div></div>
+  <div class="row"><button class="btn ghost" id="fmDel">🗑️ احذف الختمة من جهازي</button></div>`;
+  $('#fmMe').onchange=e=>{f.me=+e.target.value;store.set('fam',f);famView()};
+  O.querySelectorAll('[data-fj]').forEach(b=>{let lp=0,long=false;const j=+b.dataset.fj;
+    b.onpointerdown=()=>{long=false;lp=setTimeout(()=>{long=true;f.d[j]=f.d[j]?0:1;store.set('fam',f);famView();toast(f.d[j]?'تقبّل الله، أُتمّ الجزء '+ar(j+1):'أُلغيت العلامة')},600)};
+    b.onpointerup=b.onpointerleave=()=>clearTimeout(lp);
+    b.onclick=()=>{if(long)return;location.hash='#mushaf';setTimeout(()=>openJuz(j),60)}});
+  $('#fmShare').onclick=async()=>{const u=famLink(),t=`${f.n}: ${done} من ٣٠ جزءًا`;try{if(navigator.share){await navigator.share({title:f.n,text:t,url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);toast('نُسخ الرابط، أرسله إلى العائلة')}catch(e){prompt('انسخ الرابط:',u)}};
+  $('#fmQr').onclick=async()=>{const B=$('#fmQrBox');if(B.innerHTML){B.innerHTML='';return}B.innerHTML='<p class="load">…</p>';try{await loadQR();const q=qrcode(0,'L');q.addData(famLink());q.make();B.innerHTML=`<div class="fmqr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><p class="mute" style="text-align:center;font-size:13px">امسح الكود بكاميرا الهاتف ليفتح الختمة في التطبيق.</p>`}catch(e){B.innerHTML='<p class="mute">تعذّر إنشاء الكود، استخدم «أرسل الرابط».</p>'}};
+  $('#fmDel').onclick=()=>{if(!confirm('هل تريد حذف ختمة العائلة من جهازك؟ لن تُحذف من أجهزة الآخرين.'))return;FAM=null;store.set('fam',null);famView()}}
+var qrP=null;function loadQR(){return qrP||(qrP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=ok;s.onerror=()=>{qrP=null;no()};document.head.appendChild(s)}))}
+/* --- family tasmee' on one phone --- */
+var TSM=null;
+function tsmView(){const O=$('#tsmOut');if(TSM&&TSM.run)return tsmRun();const P0=store.get('tsmP',[]);
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">يمسك أحدكم الهاتف ويسمّع للبقية بالدور: يقرأ المسمِّع الآية من حفظه، ويكشفها الممسك بالهاتف ليتابعه، ثم يقيّمه.</p>
+  <div class="card"><h3 style="margin:0 0 8px">المشاركون</h3><div id="tsmL">${(P0.length?P0:[{n:'',s:77,a:1,b:5}]).map(tsmRow).join('')}</div>
+  <button class="btn ghost" id="tsmAdd">➕ أضف مشاركًا</button><button class="btn" id="tsmGo" style="margin-top:10px;width:100%">🎙️ ابدأ التسميع</button></div>`;
+  $('#tsmAdd').onclick=()=>{$('#tsmL').insertAdjacentHTML('beforeend',tsmRow({n:'',s:77,a:1,b:5}))};
+  $('#tsmL').onclick=e=>{const x=e.target.closest('[data-tdel]');if(x)x.closest('.card2').remove()};
+  $('#tsmL').onchange=e=>{const sel=e.target.closest('[data-ts]');if(!sel)return;const r=sel.closest('.card2'),n=Q.s[+sel.value][2].length;r.querySelector('[data-tb]').value=Math.min(n,+r.querySelector('[data-tb]').value||n)};
+  $('#tsmGo').onclick=()=>{const P=[...$$('#tsmL .card2')].map(r=>{const s=+r.querySelector('[data-ts]').value,n=Q.s[s][2].length,a=Math.max(1,Math.min(n,+r.querySelector('[data-ta]').value||1)),b=Math.max(a,Math.min(n,+r.querySelector('[data-tb]').value||a));return {n:r.querySelector('[data-tn]').value.trim(),s,a,b}}).filter(p=>p.n);
+    if(!P.length)return toast('أضف اسم مشارك واحد على الأقل');store.set('tsmP',P);TSM={run:1,P:P.map(p=>({...p,i:0,ok:0,no:0,h:0})),t:0,shown:0,hint:0};history.pushState({...(history.state||{}),tsm:1},'');tsmRun()}}
+function tsmRow(p){return `<div class="card2" style="border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 8px"><div class="row" style="gap:6px"><input data-tn placeholder="الاسم" value="${esc(p.n)}" style="flex:1"><button class="btn ghost" data-tdel aria-label="احذف">✕</button></div>
+  <div class="row" style="gap:6px;margin-top:6px"><select data-ts style="flex:1 1 140px">${Q.s.map((x,i)=>`<option value="${i}" ${i===p.s?'selected':''}>${ar(i+1)}. ${esc(x[0])}</option>`).join('')}</select><label class="mute">من<input type="number" data-ta min="1" value="${p.a}" style="width:64px"></label><label class="mute">إلى<input type="number" data-tb min="1" value="${p.b}" style="width:64px"></label></div></div>`}
+function tsmRun(){const O=$('#tsmOut'),L=TSM.P.filter(p=>p.a+p.i<=p.b);
+  if(!L.length){O.innerHTML=`<div class="hz" style="text-align:center"><div style="font-size:42px">🌟</div><h2>انتهى التسميع</h2>${TSM.P.map(p=>`<div class="tsr"><b>${esc(p.n)}</b><span class="cnt">✓ ${ar(p.ok)}</span><span class="cnt">✗ ${ar(p.no)}</span><span class="cnt">💡 ${ar(p.h)}</span></div>`).join('')}<p>بارك الله فيكم وجعل القرآن ربيع قلوبكم 🤍</p><button class="btn" id="tsmEnd">↺ تسميع جديد</button></div>`;
+    $('#tsmEnd').onclick=()=>{TSM=null;if(history.state&&history.state.tsm)history.back();else tsmView()};return}
+  while(TSM.P[TSM.t%TSM.P.length].a+TSM.P[TSM.t%TSM.P.length].i>TSM.P[TSM.t%TSM.P.length].b)TSM.t++;
+  const p=TSM.P[TSM.t%TSM.P.length],g=ST[p.s]+p.a+p.i-1,W=hzTok(FL[g][2]);
+  const q=TSM.shown?W.map(w=>`<span class="hw">${esc(w)}</span>`).join(' '):W.map((w,k)=>TSM.hint&&k<TSM.hint*3?`<span class="hw">${esc(w)}</span>`:`<span class="hw hd">${esc(w)}</span>`).join(' ');
+  O.innerHTML=`<div class="hz"><div class="tsturn">🎙️ دور: ${esc(p.n)}</div><div class="row" style="justify-content:space-between"><b>${esc(ref(g))}</b><span class="mute">${ar(p.i+1)} / ${ar(p.b-p.a+1)}</span></div>
+   ${FL[g][1]>1?`<p class="mute" style="font-size:13px;margin:8px 0 0">قبلها: <span style="font-family:var(--qf,'Amiri Quran'),serif">${esc(hzTok(FL[g-1][2]).slice(-4).join(' '))}</span></p>`:''}
+   <div class="hzq">${q}</div>
+   <div class="hzbar">${TSM.shown?'':'<button class="btn ghost" id="tsH">💡 ذكّره بكلمات</button><button class="btn ghost" id="tsS">👁️ أظهر الآية</button>'}</div>
+   <div class="hzbar"><button class="btn hzok" id="tsY">✓ أحسن</button><button class="btn hzno" id="tsN">✗ أخطأ</button></div>
+   <div class="row" style="justify-content:center;gap:6px;margin-top:8px">${TSM.P.map(x=>`<span class="cnt">${esc(x.n)}: ${ar(x.ok)}✓</span>`).join('')}</div>
+   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" id="tsQ">⏹ إنهاء التسميع</button></div></div>`;
+  const nx=ok=>{ok?p.ok++:p.no++;p.i++;TSM.t++;TSM.shown=0;TSM.hint=0;tsmRun()};
+  $('#tsY').onclick=()=>nx(1);$('#tsN').onclick=()=>nx(0);
+  const h=$('#tsH');if(h){h.onclick=()=>{TSM.hint++;p.h++;tsmRun()};$('#tsS').onclick=()=>{TSM.shown=1;tsmRun()}}
+  $('#tsQ').onclick=()=>{TSM.P.forEach(x=>x.i=x.b-x.a+1);tsmRun()}}
+addEventListener('popstate',e=>{if(TSM&&TSM.run&&!(e.state&&e.state.tsm)&&location.hash==='#tasmee'){TSM=null;tsmView()}});
+views.push('tarawih','family','tasmee');Object.assign(a11y,{tarawih:()=>trView(),family:()=>famView(),tasmee:()=>tsmView()});
+FEATS.push(['🌙','تراويح الليلة','ورد الليلة حسب خطة مسجدك','tarawih'],['👨‍👩‍👧','ختمة العائلة','قسّموا الأجزاء وتابعوا معًا برابط أو كود QR','family'],['🎙️','تسميع العائلة','تسميع بالدور على هاتف واحد','tasmee']);
+HELP.push(['🌙 تراويح الليلة','اختر خطة مسجدك، وسيعرض لك ورد الليلة لتقرأه أو تستمع إليه أو تقرأ تفسيره قبل صلاة التراويح. وفي رمضان يظهر في بطاقة «يومك».']);
+HELP.push(['👨‍👩‍👧 ختمة العائلة','أنشئ ختمة وقسّم الأجزاء الثلاثين على أفراد العائلة، ثم أرسل الرابط أو كود QR. ومن يُتمّ جزءه يضغط عليه مطولًا ثم يرسل الرابط، فتُدمج العلامات تلقائيًا. لا حساب ولا خادم، وكل شيء على أجهزتكم.']);
+HELP.push(['🎙️ تسميع العائلة','أضف المشاركين وحدّد لكل واحد سورته وآياته، ثم يسمّع كل واحد بدوره على الهاتف نفسه، ويقيّمه من يمسك الهاتف. وفي النهاية تظهر نتيجة كل مشارك.']);
+HELP.push(['📻 الشيخ رفعت قبل المغرب','في رمضان، قبل أذان المغرب بساعة، يظهر في بطاقة «يومك» زر لتلاوة الشيخ محمد رفعت كما اعتدنا في إذاعة القرآن الكريم، ويصلك تذكير قبل المغرب بنصف ساعة.']);
+setTimeout(schedRf,3500);
+CRED.push(['كود QR','مكتبة qrcode-generator (Kazuhiko Arase، رخصة MIT).'],['حالة الجو','خدمة Open-Meteo، تُستخدم عند الضغط على زر حالة الجو فقط.']);
+
+{const c=$('#rfCb');if(c){c.checked=!!store.get('rfOn',1);c.onchange=()=>{store.set('rfOn',c.checked?1:0);schedRf()}}}
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
