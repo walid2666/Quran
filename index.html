@@ -542,7 +542,14 @@ html[data-theme=dark] .rmday button.full,html[data-theme=dark] .rmday button.par
 .qmini .ql{flex:1 1 150px;min-width:0}.qmini .ql b{display:block}.qmini .ql span{font-size:13px;color:var(--mute)}.qmini .btn{min-height:44px}
 html.rdd #rPage{color-scheme:dark;--lap:#e3c47e;--gold:#d6b25e;--paper:#1c1914;--ink:#efe7d4;--mute:#aaa08c;--red:#ff8a78;--hl:#4b3e17;--line:#3a3329;--soft:#26221b;color:var(--ink)}
 html[data-theme=dark] .tday a.chip{color:var(--ink);text-decoration:none}
+#rbBtn{display:none!important}
 html.rdl #rPage{color-scheme:light;--lap:#7a4a14;--gold:#b98a3a;--paper:#fffaf0;--ink:#231a10;--mute:#776750;--red:#b3221a;--hl:#f8e1a0;--line:#e6d8b8;--soft:#f3e9d2;color:var(--ink)}
+#reader .rbar{position:sticky;top:var(--hh,60px);z-index:7;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg);margin:0 -10px 8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+#reader .rbar::-webkit-scrollbar{display:none}#reader .rbar>*{flex:none}#reader .rbar #rInfo{display:none}#reader .rbar .btn{min-height:40px;padding:6px 12px;white-space:nowrap}
+#reader .rbar #rTitle{white-space:nowrap}#reader .rbar .recSel{width:150px;margin-inline-start:0!important}
+#thStrip{top:calc(var(--hh,60px) + var(--rbh,54px))!important}
+html.fsr header,html.fsr #reader .rbar,html.fsr #bnav,html.fsr #thStrip,html.fsr #thList,html.fsr .player,html.fsr #pMini,html.fsr #nav{display:none!important}
+html.fsr body{padding-bottom:0!important}html.fsr #rPage{margin-top:8px}
 
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
@@ -609,7 +616,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <button class="btn ghost" id="back">→ الفهرس</button>
         <span id="rTitle" style="font-weight:700;color:var(--lap)"></span>
         <span class="mute" id="rInfo"></span>
-        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button>
+        <select class="recSel" aria-label="اختر القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button><button class="btn ghost" id="rdMode">🌙 صفحة داكنة</button><button class="btn ghost" id="rbTop" title="ضع الفاصل عند آخر موضع قرأته">🎀 فاصل</button>
       </div>
       <div id="thStrip" hidden></div><div id="thList" hidden></div><div class="page" id="rPage"></div>
       <button id="rbBtn" hidden aria-label="وقفت هنا"><span class="ribbon"></span>فاصل: وقفت هنا</button><div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
@@ -2620,8 +2627,23 @@ HELP.push(['🎀 وقفت هنا','أثناء القراءة اضغط زر «�
 /* --- reader page light/dark --- */
 function rdApply(){const m=store.get('rdm','')||'',H=document.documentElement;H.classList.toggle('rdd',m==='d');H.classList.toggle('rdl',m==='l');const b=$('#rdMode');if(!b)return;const dark=m?m==='d':DARK.has(skin);b.textContent=dark?'☀️ صفحة فاتحة':'🌙 صفحة داكنة'}
 {const b=$('#rdMode');if(b)b.onclick=()=>{const m=store.get('rdm','')||'',dark=m?m==='d':DARK.has(skin);const want=dark?'l':'d';store.set('rdm',(want==='d')===DARK.has(skin)?'':want);rdApply()};new MutationObserver(rdApply).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin']});rdApply()}
+/* --- ribbon button in the reader's top row: uses the last position read before scrolling up --- */
+var LRG=null;{let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(location.hash!=='#mushaf')return;const P=$('#rPage');if(P&&!$('#reader').hidden&&P.getBoundingClientRect().top<0){const g=firstVisible();if(g!=null)LRG=g}},250)},{passive:true});
+ const b=$('#rbTop');if(b)b.onclick=()=>{const P=$('#rPage');let g=P&&P.getBoundingClientRect().top<0?firstVisible():null;if(g==null&&LRG!=null&&LRG>=R.a&&LRG<R.b)g=LRG;if(g==null)g=firstVisible();if(g==null)return;RBN={g,t:Date.now()};store.set('rbn',RBN);rbMark();toast('🎀 وُضع الفاصل عند '+rbWhere(g))}}
 /* --- ribbon from the ayah sheet too --- */
 {const m=$('#aMark');if(m){m.textContent='🎀 ضع الفاصل هنا';m.addEventListener('click',()=>{if(typeof curG==='number'){RBN={g:curG,t:Date.now()};store.set('rbn',RBN);rbMark();toast('🎀 وُضع الفاصل عند '+rbWhere(curG))}})}}
+/* --- pinned toolbar sizes + full-screen reading --- */
+function fsSizes(){const h=$('header'),r=$('#reader .rbar'),R=document.documentElement.style;if(h)R.setProperty('--hh',h.offsetHeight+'px');if(r&&r.offsetHeight)R.setProperty('--rbh',(r.offsetHeight+6)+'px')}
+addEventListener('resize',fsSizes);addEventListener('hashchange',()=>setTimeout(fsSizes,120));setInterval(fsSizes,2000);setTimeout(fsSizes,500);
+function fsOn(on){const H=document.documentElement;if(on===H.classList.contains('fsr'))return;const g0=firstVisible(),e0=g0!=null&&$(`#rPage .ay[data-g="${g0}"]`),t0=e0&&e0.getBoundingClientRect().top;H.classList.toggle('fsr',on);if(e0){const fix=()=>scrollBy(0,e0.getBoundingClientRect().top-t0);fix();requestAnimationFrame(fix)}
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  if(on){history.pushState({...(history.state||{}),fsr:1},'');if(!store.get('fsTip',0)){store.set('fsTip',1);toast('اضغط على الصفحة مرة أخرى لإظهار الأزرار')}}
+  else if(history.state&&history.state.fsr)history.back();setTimeout(fsSizes,100)}
+addEventListener('popstate',e=>{if(document.documentElement.classList.contains('fsr')&&!(e.state&&e.state.fsr)){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
+addEventListener('hashchange',()=>{if(location.hash!=='#mushaf'&&document.documentElement.classList.contains('fsr')){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fsr'))fsOn(false)});
+{let fsT=null;const P=$('#rPage');if(P)P.addEventListener('click',e=>{if(lpFired)return;if(e.target.closest('a,button,select,input,.ribbon'))return;
+  if(e.detail>=2){clearTimeout(fsT);fsT=null;return}clearTimeout(fsT);fsT=setTimeout(()=>{fsT=null;if(getSelection&&String(getSelection()).length)return;fsOn(!document.documentElement.classList.contains('fsr'))},300)})}
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
