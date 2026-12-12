@@ -1,0 +1,25 @@
+name: Build Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Build unsigned release AAB
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+      - name: Publish AAB to the android-build branch
+        run: |
+          mkdir -p /tmp/out && cp android/app/build/outputs/bundle/release/*.aab /tmp/out/app-release-unsigned.aab
+          cd /tmp/out && git init -q -b android-build
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "AAB from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" android-build

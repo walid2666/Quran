@@ -467,7 +467,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   </section>
   <section class="view" id="v-prayer"><h1>🕌 مواقيت الصلاة والقبلة</h1><div id="ptOut"></div></section>
   <section class="view" id="v-adhkar"><h1>📿 الأذكار</h1><div id="azOut"></div></section>
-  <section class="view" id="v-tasbih"><h1>🧿 السبحة</h1><div id="tsOut"></div></section>
+  <section class="view" id="v-tasbih"><h1>📿 السبحة</h1><div id="tsOut"></div></section>
   <section class="view" id="v-khatma"><h1>📖 خطة الختمة</h1><div id="khOut"></div></section>
   <section class="view" id="v-fav"><h1>⭐ المفضلة</h1><div id="favOut"></div></section>
   <section class="view" id="v-mystats"><h1>📊 إحصائياتي</h1><div id="msOut"></div></section>
@@ -1215,7 +1215,7 @@ function slFade(){let v=1;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(
 /* ---------- sheet buttons ---------- */
 $('#aMark').insertAdjacentHTML('afterend','<button id="aFav">⭐ مفضلة</button>');$('#aFav').onclick=()=>favEdit(curG);
 /* ---------- register ---------- */
-FEATS.splice(0,0,['🕌','مواقيت الصلاة والقبلة','الأذان والبوصلة والتاريخ الهجري','prayer'],['📿','الأذكار','حصن المسلم كامل بالعدّاد والصوت','adhkar'],['🧿','السبحة','عدّاد بأهداف وإحصائيات يومية','tasbih'],['📖','خطة الختمة','قسّم المصحف على الأيام بتذكير','khatma'],['⭐','المفضلة','آياتك بألوان وملاحظات','fav'],['📊','إحصائياتي','الوقت والصفحات وأيامك ورا بعض','mystats']);
+FEATS.splice(0,0,['🕌','مواقيت الصلاة والقبلة','الأذان والبوصلة والتاريخ الهجري','prayer'],['📿','الأذكار','حصن المسلم كامل بالعدّاد والصوت','adhkar'],['📿','السبحة','عدّاد بأهداف وإحصائيات يومية','tasbih'],['📖','خطة الختمة','قسّم المصحف على الأيام بتذكير','khatma'],['⭐','المفضلة','آياتك بألوان وملاحظات','fav'],['📊','إحصائياتي','الوقت والصفحات وأيامك ورا بعض','mystats']);
 views.push('prayer','adhkar','tasbih','khatma','fav','mystats');Object.assign(a11y,{prayer:ptView,adhkar:azView,tasbih:tsView,khatma:khView,fav:favView,mystats:msView});
 schedAdhan();schedKh();setTimeout(nightAuto,1500);
 
