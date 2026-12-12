@@ -455,8 +455,8 @@ html.bigui .qtext,html.bigui #rPage{line-height:2.3}
 .plog button.s2{background:#c98a1a;border:2px solid #c98a1a;color:#fff}.plog button.s2 i{background:#fff;color:#c98a1a;border-color:#fff}.plog button.s2 small{color:#fff6e0}
 .plog button:active{transform:scale(.98)}
 .pweek{display:grid;grid-template-columns:auto repeat(7,1fr);gap:5px;font-size:13px;align-items:center;text-align:center;margin-top:6px}
-.pweek span{height:32px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
-.pweek span.s1{background:#2e8b57;border-color:#2e8b57}.pweek span.s2{background:#c98a1a;border-color:#c98a1a}.pweek span.x{background:repeating-linear-gradient(45deg,#f3c6d3 0 4px,#fbe6ec 4px 8px);border-color:#f0b6c8}
+.pweek span,.pweek button{height:44px;min-width:0;padding:0;font:inherit;cursor:pointer;background:transparent;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
+.pweek .s1{background:#2e8b57!important;border-color:#2e8b57!important;color:#fff}.pweek .s2{background:#c98a1a!important;border-color:#c98a1a!important;color:#fff}.pweek button:active{transform:scale(.94)}.pweek span.x{background:repeating-linear-gradient(45deg,#f3c6d3 0 4px,#fbe6ec 4px 8px);border-color:#f0b6c8}
 .pweek b.td{color:var(--lap);font-weight:800}
 .pweek b{font-weight:600;color:var(--mute)}
 .xtimes{display:grid;gap:6px}.xtimes div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
@@ -2139,12 +2139,12 @@ function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR
   const night=t1.f-t.m,third=new Date(+t1.f-night/3),mid=new Date(+t.m+night/2),dS=new Date(+t.s+15*6e4),dE=new Date(+t.d-10*6e4);
   const ic=['','✓','⏱'];
   const week=[...Array(7).keys()].map(i=>d0-6+i);
-  const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return `<span class="${exDay(d)?'x':v?'s'+v:''}">${exDay(d)?'':v===1?'✓':v===2?'⏱':''}</span>`}).join('');
+  const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return exDay(d)?'<span class="x"></span>':`<button class="${v?'s'+v:''}" data-pd="${d}" data-pk="${k}" aria-label="${PN[k]} ${esc(dn(d))}">${v===1?'✓':v===2?'⏱':''}</button>`}).join('');
   const dn=d=>d===d0?'اليوم':ar(new Date(d*864e5).getUTCDate());
   const box=document.createElement('div');box.id='prX';
   box.innerHTML=`<h2 style="margin-top:18px">📝 سجل صلواتي اليوم</h2><div class="card">
   ${exOn()?`<div class="exbox">🌸 وضع العذر مفعّل ${exSince()}. لا تجب الصلاة في هذه الأيام ولا تُقضى، ولا تُحسب الأيام تقصيرًا في السلسلة ولا في الختمة.<br><small>قالت عائشة رضي الله عنها: «كان يصيبنا ذلك، فنؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة». رواه مسلم.</small></div>`
-   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها فتمتلئ باللون الأخضر، واضغط مرة ثانية إن صلّيتها بعد خروج وقتها، وثالثة لإلغاء العلامة.</p><div class="plog">${PK.map(k=>{const v=o[k]||0;return `<button data-pl="${k}" class="s${v}" aria-pressed="${v?'true':'false'}"><i>${ic[v]}</i><b>${PN[k]}</b><small>${v===1?'صلّيتها في وقتها':v===2?'صلّيتها بعد وقتها':(t[k]?fmtT(t[k]):'')}</small></button>`}).join('')}</div>`}
+   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها فتمتلئ باللون الأخضر، واضغط مرة ثانية إن صلّيتها بعد خروج وقتها، وثالثة لإلغاء العلامة. ويمكنك أيضًا الضغط على أي مربع في جدول الأيام لتسجيل صلاة يوم سابق.</p><div class="plog">${PK.map(k=>{const v=o[k]||0;return `<button data-pl="${k}" class="s${v}" aria-pressed="${v?'true':'false'}"><i>${ic[v]}</i><b>${PN[k]}</b><small>${v===1?'صلّيتها في وقتها':v===2?'صلّيتها بعد وقتها':(t[k]?fmtT(t[k]):'')}</small></button>`}).join('')}</div>`}
   <div class="pweek"><b></b>${week.map(d=>`<b class="${d===d0?'td':''}">${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
   <p class="mute" style="font-size:13px;margin:8px 0 0">آخر ٧ أيام: ${ar(week.reduce((a,d)=>a+plogCount(d),0))} صلاة مسجّلة. 🔒 محفوظ على جهازك فقط.</p>
   <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="exCb" ${exOn()?'checked':''}> 🌸 وضع العذر (الحيض أو النفاس)</label>
@@ -2161,6 +2161,7 @@ function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR
   <label style="display:block;margin-top:12px">تنبيه قبل الأذان<select id="prPre">${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${m===(PR.pre||0)?'selected':''}>${m?'قبل '+ar(m)+' دقيقة':'بدون تنبيه'}</option>`).join('')}</select></label></div>`;
   const old=$('#prX');if(old)old.remove();
   const tip=[...O.children].reverse().find(e=>e.tagName==='P'&&e.textContent.includes('⚠️'));if(tip)O.insertBefore(box,tip);else O.appendChild(box);
+  box.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const d=+b.dataset.pd,k=b.dataset.pk,x=PLOG[d]=PLOG[d]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];if(!Object.keys(x).length)delete PLOG[d];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
   box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl,x=PLOG[d0]=PLOG[d0]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
   $('#exCb').onchange=e=>{exToggle(e.target.checked);prExtra();toast(e.target.checked?'فُعّل وضع العذر':'أُلغي وضع العذر')};
   box.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const k=b.dataset.adj;PR.adj=PR.adj||{};PR.adj[k]=Math.max(-30,Math.min(30,(PR.adj[k]||0)+ +b.dataset.v));PRX.prSave();PRX.sched();const y=scrollY;PRX.view();scrollTo(0,y)});
