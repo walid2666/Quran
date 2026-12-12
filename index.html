@@ -609,6 +609,23 @@ body.lvon{padding-bottom:90px}body.lvon #player,body.lvon #pMini{display:none!im
 .twaC{border:1px solid var(--gold,#c9a54a);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--paper)}
 .twaC b{display:block;font-size:16px;margin-bottom:4px}.twaC p{margin:4px 0 10px;font-size:14px;color:var(--mute);line-height:1.7}
 .twaC .btn{min-height:48px;width:100%;font-size:16px}.twaC.ok{border-color:#2e8b57}.twaC .st{font-size:13px;margin-top:8px}
+.tjc-g{margin:14px 0 6px;font-size:15px;color:var(--mute)}
+.tjc-l{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:inherit;padding:10px 12px;margin:6px 0;min-height:56px;font:inherit;cursor:pointer}
+.tjc-l .ic{font-size:24px;flex:none;width:34px;text-align:center}.tjc-l b{flex:1}.tjc-l .st{font-size:13px;color:var(--mute);flex:none}.tjc-l .st.ok{color:#1f9d55}
+.tjc-p{font-size:17px;line-height:2;margin:10px 0}.tjc-p b{color:var(--accent,#0b6b4b)}html[data-theme=dark] .tjc-p b{color:#e6c46a}
+.tjc-li{margin:6px 0;padding-inline-start:14px;border-inline-start:3px solid var(--gold,#c9a54a);font-size:17px;line-height:2}
+.tjc-m{background:var(--paper);border:1px solid var(--gold,#c9a54a);border-radius:14px;padding:10px 12px;margin:12px 0}
+.tjc-m div{font:19px/1.9 "Amiri",serif;padding:4px 0;border-bottom:1px dashed var(--line)}.tjc-m div:last-of-type{border:0}.tjc-m div span{display:block;text-align:right}.tjc-m div span+span{text-align:left;padding-inline-start:18px}.tjc-m small{display:block;text-align:center;color:var(--mute);font-size:12px;margin-top:4px}
+.tjc-tb{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.tjc-tb td,.tjc-tb th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;line-height:1.7}.tjc-tb th{background:var(--paper)}
+.tjc-ex{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--paper)}
+.tjc-ex .ayt{font:26px/2.2 "Amiri Quran","Amiri",serif;text-align:center}.tjc-ex .w.tjT{outline:2px solid #e6a100;outline-offset:3px;border-radius:6px;background:rgba(230,161,0,.12)}
+.tjc-ex .nt{font-size:15px;margin:4px 0 8px;line-height:1.8}.tjc-ex .row{display:flex;gap:8px;flex-wrap:wrap}.tjc-ex .btn{min-height:44px}
+.tjc-q{border:2px solid var(--gold,#c9a54a);border-radius:16px;padding:12px;margin:14px 0;background:var(--paper)}
+.tjc-q h3{margin:0 0 10px;font-size:18px;line-height:1.8}.tjc-q .op{display:block;width:100%;text-align:start;margin:6px 0;min-height:48px;font-size:16px;border-radius:12px}
+.tjc-q .op.ok{background:#1f9d55!important;color:#fff!important;border-color:#1f9d55!important}.tjc-q .op.no{background:#d93025!important;color:#fff!important;border-color:#d93025!important}
+.tjc-q .why{margin-top:8px;font-size:15px;line-height:1.8}.tjc-nav{display:flex;gap:8px;justify-content:space-between;margin:16px 0}.tjc-nav .btn{min-height:48px;flex:1}
+.tjc-pr .ayt{font:26px/2.3 "Amiri Quran","Amiri",serif;text-align:center;margin:8px 0}.tjc-pr mark{background:rgba(230,161,0,.35);color:inherit;border-bottom:3px solid #e6a100;border-radius:4px;padding:0 1px}
+.tjc-bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.tjc-bar i{display:block;height:100%;background:#1f9d55}
 
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
@@ -818,6 +835,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-kids"><h1>🧒 ركن الأطفال</h1><div id="kdOut"></div></section>
   <section class="view" id="v-mp"><div id="mpOut"></div></section>
   <section class="view" id="v-rec"><h1>🎙️ سجّل تلاوتك وقارنها</h1><div id="rcOut"></div></section>
+  <section class="view" id="v-tajweed"><h1>🎓 تعليم التجويد والترتيل</h1><div id="tjcOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1772,7 +1790,7 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['mp','rmd','khatm','kids','hifz','rec','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
+['القرآن','sm',['mp','tajweed','rmd','khatm','kids','hifz','rec','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','ruqya','check','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
@@ -2983,6 +3001,67 @@ function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64
   $('#twaBtn').onclick=twaSync}}
 /* the native app raises the adhan itself once synced: don't play it twice while open */
 {const _sa=schedAdhan;schedAdhan=function(){_sa();if(TWA&&store.get('twaS','')){adhT.forEach(clearTimeout);adhT=[]}}}
+/* --- tajweed course --- */
+var TJC=null,TJA=null;
+async function tjcData(){if(TJC)return TJC;const r=await fetch('data/x/tajweed.json');TJC=await r.json();return TJC}
+function tjcSt(){return store.get('tjc',{})||{}}
+function tjcMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function tjcStop(){if(TJA){TJA.pause();TJA=null}$$('[data-tpl]').forEach(b=>b.textContent='▶ استمع')}
+function tjcPlay(g,b){const was=b&&b.textContent.startsWith('⏸');tjcStop();if(was)return;if(P.on){try{$('#pStop').click()}catch(e){}}const [s0,a0]=FL[g];
+  TJA=new Audio(`https://everyayah.com/data/Husary_Muallim_128kbps/${pad(s0+1)}${pad(a0)}.mp3`);TJA.onended=tjcStop;TJA.play().catch(()=>{toast('تعذّر تشغيل الصوت، تحقق من الاتصال');tjcStop()});if(b)b.textContent='⏸ إيقاف'}
+function tjcAy(g,wi){const ws=(TJD?tjAy(g):FL[g][2].split(' ').map(w=>'<span class="w">'+esc(w)+'</span>').join(' '));
+  if(wi==null)return ws;let k=-1;return ws.replace(/<span class="w">/g,m=>(++k===wi?'<span class="w tjT">':m))}
+function tjcOpenM(g){location.hash='#mushaf';setTimeout(()=>openAt(g),60)}
+async function tajweedView(){tjcStop();const O=$('#tjcOut');const h=location.hash.split('/');if(!TJC)O.innerHTML='<p class="load">جاري التحميل…</p>';
+  try{await Promise.all([tjcData(),tjLoad()])}catch(e){O.innerHTML=netErr;return}scrollTo(0,0);
+  if(h[1]==='p')return tjcPractice(O);const L=TJC.l,st=tjcSt();
+  if(h[1]){const i=L.findIndex(x=>x.id===h[1]);if(i>=0)return tjcLesson(O,L[i],i)}
+  const done=L.filter(x=>st[x.id]>=80).length;let gp='',out=`<p class="mute" style="margin:0 0 6px">دروس متدرجة في أحكام التلاوة برواية حفص عن عاصم من طريق الشاطبية، مبنية على «تحفة الأطفال» و«المقدمة الجزرية»، ومع كل حكم أمثلة ملوّنة بصوت الشيخ الحصري (المصحف المعلّم) واختبار قصير.</p>
+  <div class="card"><b>تقدّمك: ${ar(done)} من ${ar(L.length)} درسًا</b><div class="tjc-bar"><i style="width:${Math.round(done/L.length*100)}%"></i></div><small class="mute">يُحسب الدرس عند إجابتك ٨٠٪ من أسئلته فأكثر.</small></div>
+  <button class="tjc-l" data-tgo="#tajweed/p"><span class="ic">🎯</span><b>تدريب من المصحف<br><small class="mute" style="font-weight:400">آية عشوائية وحكم ملوّن، وعليك أن تعرف اسمه</small></b><span class="st">${st._p?'أفضل نتيجة '+ar(st._p)+'/١٠':''}</span></button>`;
+  L.forEach(x=>{if(x.g!==gp){gp=x.g;out+=`<h3 class="tjc-g">${esc(x.g)}</h3>`}const sc=st[x.id];out+=`<button class="tjc-l" data-tgo="#tajweed/${x.id}"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><span class="st ${sc>=80?'ok':''}">${sc>=80?'✓ '+ar(sc)+'٪':sc!=null?ar(sc)+'٪':''}</span></button>`});
+  out+=`<p class="mute" style="font-size:13px;margin-top:14px">هذه الدروس عون على الفهم، والتلقي من شيخ متقن هو الطريق الأكمل لضبط الأداء.</p>`;
+  O.innerHTML=out;O.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>location.hash=b.dataset.tgo)}
+function tjcLesson(O,x,i){const L=TJC.l;let o=`<p class="mute" style="margin:0">${esc(x.g)} · الدرس ${ar(i+1)} من ${ar(L.length)}</p><h2 style="margin:6px 0">${x.ic} ${esc(x.t)}</h2>`;
+  x.p.forEach(p=>{o+=p.startsWith('• ')?`<div class="tjc-li">${tjcMd(p.slice(2))}</div>`:`<p class="tjc-p">${tjcMd(p)}</p>`});
+  if(x.tb)o+=`<table class="tjc-tb"><tr>${x.tb[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${x.tb.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(x.m.length){const src=[...new Set(x.m.map(m=>m[1]))].join('، ');o+=`<h3>📜 من المتن</h3><div class="tjc-m">${x.m.map(m=>{const [h1,h2]=m[0].split(' ... ');return `<div><span>${esc(h1)}</span><span>${esc(h2||'')}</span></div>`}).join('')}<small>${esc(src)}</small></div>`}
+  if(x.ex.length){o+=`<h3>🎧 أمثلة من المصحف</h3><p class="mute" style="margin:0;font-size:13px">الكلمة المحاطة بإطار هي موضع الحكم، والألوان ألوان التجويد في التطبيق.</p>`;
+    x.ex.forEach(e=>{const [s0,a0]=e[0].split(':').map(Number),g=ST[s0-1]+a0-1;o+=`<div class="tjc-ex"><div class="ayt" dir="rtl">${tjcAy(g,e[3])}</div><div class="nt">💡 ${esc(e[2])}<br><small class="mute">${esc(rbWhere(g))}</small></div><div class="row"><button class="btn" data-tpl="${g}">▶ استمع</button><button class="btn ghost" data-tom="${g}">📖 في المصحف</button></div></div>`})}
+  o+=`<div id="tjcQ"></div><button class="btn" id="tjcQs" style="width:100%;min-height:52px;font-size:17px;margin-top:10px">📝 اختبر نفسك (${ar(x.q.length)} أسئلة)</button>
+  <div class="tjc-nav">${i>0?`<button class="btn ghost" data-tgo="#tajweed/${L[i-1].id}">→ السابق</button>`:''}<button class="btn ghost" data-tgo="#tajweed">☰ الدروس</button>${i<L.length-1?`<button class="btn ghost" data-tgo="#tajweed/${L[i+1].id}">التالي ←</button>`:''}</div>`;
+  O.innerHTML=o;O.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>location.hash=b.dataset.tgo);O.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>tjcPlay(+b.dataset.tpl,b));
+  O.querySelectorAll('[data-tom]').forEach(b=>b.onclick=()=>tjcOpenM(+b.dataset.tom));$('#tjcQs').onclick=()=>{$('#tjcQs').remove();tjcQuiz(x)}}
+function tjcShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function tjcQuiz(x){const Q=tjcShuf(x.q);let k=0,ok=0;const box=$('#tjcQ');
+  const show=()=>{if(k>=Q.length){const pc=Math.round(ok/Q.length*100),st=tjcSt();if(!(st[x.id]>=pc))st[x.id]=pc;store.set('tjc',st);
+      box.innerHTML=`<div class="tjc-q"><h3>${pc>=80?'🎉 أحسنت!':'💪 حاول مرة أخرى'} نتيجتك ${ar(ok)} من ${ar(Q.length)} (${ar(pc)}٪)</h3><p class="mute" style="margin:0 0 8px">${pc>=80?'أتممت هذا الدرس.':'راجع الدرس ثم أعد الاختبار، ويُحسب الدرس عند ٨٠٪ فأكثر.'}</p><button class="btn" id="tjcAg" style="width:100%;min-height:48px">🔁 أعد الاختبار</button></div>`;
+      $('#tjcAg').onclick=()=>tjcQuiz(x);return}
+    const q=Q[k],ops=tjcShuf(q[1].map((t,i)=>[t,i]));
+    box.innerHTML=`<div class="tjc-q"><small class="mute">سؤال ${ar(k+1)} من ${ar(Q.length)}</small><h3>${esc(q[0])}</h3>${ops.map(([t,i])=>`<button class="btn ghost op" data-oi="${i}">${esc(t)}</button>`).join('')}<div class="why"></div></div>`;
+    box.scrollIntoView({block:'start',behavior:'smooth'});
+    box.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(box.querySelector('.op.ok'))return;const r=+b.dataset.oi===q[2];if(r)ok++;else b.classList.add('no');box.querySelector(`.op[data-oi="${q[2]}"]`).classList.add('ok');
+      box.querySelector('.why').innerHTML=`${r?'✅ إجابة صحيحة.':'❌ الإجابة الصحيحة مظللة بالأخضر.'} ${esc(q[3])}<br><button class="btn" id="tjcNx" style="width:100%;min-height:48px;margin-top:8px">${k+1<Q.length?'السؤال التالي ←':'النتيجة'}</button>`;
+      $('#tjcNx').onclick=()=>{k++;show()}})};show()}
+const TJF=[[1,2,6,8,0],[5,7,0,6],[9,10,11,12,13],[14,16,3,4]];
+function tjcPick(){for(let t=0;t<400;t++){const g=Math.random()*FL.length|0;const sp=((TJD[FL[g][0]]||[])[FL[g][1]-1]||[]).filter(x=>x[2]!==17&&x[2]!==15);
+  if(!sp.length)continue;const pr=sp.filter(x=>x[2]!==9),U=pr.length&&Math.random()<.85?pr:sp,c=U[Math.random()*U.length|0];if(c&&c[2]!==17&&TJN[c[2]])return [g,c]}return null}
+function tjcPractice(O){let n=0,ok=0;const run=()=>{if(n>=10){const st=tjcSt();if(!(st._p>=ok))st._p=ok;store.set('tjc',st);
+    O.innerHTML=`<div class="tjc-q"><h3>${ok>=8?'🎉 ممتاز!':'💪 واصل التدريب'} نتيجتك ${ar(ok)} من ١٠</h3><div class="row" style="display:flex;gap:8px"><button class="btn" id="tjpA" style="flex:1;min-height:48px">🔁 جولة جديدة</button><button class="btn ghost" id="tjpB" style="flex:1;min-height:48px">☰ الدروس</button></div></div>`;
+    $('#tjpA').onclick=()=>{n=0;ok=0;run()};$('#tjpB').onclick=()=>location.hash='#tajweed';return}
+    const pk=tjcPick();if(!pk){O.innerHTML=netErr;return}const [g,[a,b,r]]=pk,t=FL[g][2];
+    const fam=TJF.find(f=>f.includes(r))||TJF[0];let ds=tjcShuf(fam.filter(x=>x!==r&&!(r===3&&x===4)&&!(r===4&&x===3)));const other=tjcShuf([0,1,2,5,6,7,8,9,11,12,13,14,16].filter(x=>x!==r&&!ds.includes(x)));ds=ds.slice(0,2).concat(other).slice(0,3);
+    const ops=tjcShuf([r,...ds]);
+    O.innerHTML=`<div class="tjc-pr"><p class="mute" style="margin:0">تدريب من المصحف · سؤال ${ar(n+1)} من ١٠ · صحيح ${ar(ok)}</p><div class="tjc-q"><h3>ما الحكم في الحرف المظلَّل؟</h3><div class="ayt" dir="rtl">${esc(t.slice(0,a))}<mark>${esc(t.slice(a,b))}</mark>${esc(t.slice(b))}</div><small class="mute">${esc(rbWhere(g))}</small>
+      ${ops.map(i=>`<button class="btn ghost op" data-oi="${i}">${esc(TJN[i][0])}</button>`).join('')}<div class="why"></div></div></div>`;
+    O.querySelectorAll('.op').forEach(btn=>btn.onclick=()=>{if(O.querySelector('.op.ok'))return;const R=+btn.dataset.oi===r;if(R)ok++;else btn.classList.add('no');O.querySelector(`.op[data-oi="${r}"]`).classList.add('ok');
+      O.querySelector('.why').innerHTML=`${R?'✅ صحيح.':'❌ الصواب: '+esc(TJN[r][0])+'.'}<div class="ayt" dir="rtl" style="font-size:22px">${tjcAy(g)}</div><div style="display:flex;gap:8px"><button class="btn ghost" data-tpl="${g}" style="flex:1;min-height:48px">▶ استمع</button><button class="btn" id="tjpN" style="flex:1;min-height:48px">${n<9?'التالي ←':'النتيجة'}</button></div>`;
+      O.querySelector('[data-tpl]').onclick=e=>tjcPlay(g,e.currentTarget);$('#tjpN').onclick=()=>{tjcStop();n++;run();scrollTo(0,0)}})};run()}
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#tajweed'))tjcStop()});
+views.push('tajweed');Object.assign(a11y,{tajweed:()=>tajweedView()});
+FEATS.push(['🎓','تعليم التجويد','دروس أحكام التلاوة كاملة مع أمثلة واختبارات','tajweed']);
+HELP.push(['🎓 تعليم التجويد والترتيل','سبعة عشر درسًا متدرجًا برواية حفص: من المخارج والصفات إلى أحكام النون والميم والمدود والقلقلة والتفخيم واللامات والإدغام والوقف والسكت وخصائص رواية حفص، مع أبيات «تحفة الأطفال» و«الجزرية»، وأمثلة ملوّنة بصوت الحصري، واختبار لكل درس، و«تدريب من المصحف» يعرض عليك آية وحكمًا لتسمّيه.']);
+CRED.push(['دروس التجويد','مبنية على «تحفة الأطفال» للجمزوري و«المقدمة الجزرية» لابن الجزري، والتلاوة التعليمية بصوت الشيخ محمود خليل الحصري من everyayah.com.']);
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
