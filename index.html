@@ -1258,7 +1258,7 @@ fApply();$('#night').addEventListener('click',()=>setTimeout(fGrid,50));
 /* ===== batch 3: sheet extras (gharib, asbab, translation, mutashabihat) ===== */
 const nrm=t=>t.replace(/ٰ/g,'ا').replace(/[ؐ-ًؚ-ٟۖ-ࣰۭ-ࣿـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^ء-ي ]/g,' ').split(/\s+/).filter(Boolean);
 const JC={};const jget=u=>JC[u]||(JC[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete JC[u];throw e}));
-const TRL=[['eng-ummmuhammad','English — Saheeh International'],['eng-mustafakhattaba','English — The Clear Quran (Khattab)'],['fra-muhammadhamidul','Français — Hamidullah'],['deu-frankbubenheima','Deutsch — Bubenheim & Elyas'],['spa-muhammadisagarc','Español — Isa García'],['ita-hamzarobertopic','Italiano — Piccardo'],['tur-diyanetisleri','Türkçe — Diyanet'],['urd-muhammadjunagar','اردو — جوناگڑھی'],['ind-indonesianislam','Indonesia — Kemenag'],['msa-abdullahmuhamma','Melayu — Basmeih'],['rus-elmirkuliev','Русский — Кулиев'],['ben-abubakrzakaria','বাংলা — আবু বকর জাকারিয়া'],['fas-islamhousecompe','فارسی — IslamHouse'],['hin-maulanaazizulha','हिन्दी — अज़ीज़ुल हक़'],['swa-alimuhsinalbarw','Kiswahili — Al-Barwani']];
+const TRL=[['eng-ummmuhammad','English — Saheeh International']];
 let ASI=null;getX('asbab_i').then(d=>{ASI=new Set(d);markAs()}).catch(()=>{});
 let MTD=null;getX('mt').then(d=>{MTD=d;markAs()}).catch(()=>{});
 const markAs=()=>{const n=$('#shKind [data-k=n]'),x=$('#shKind [data-k=x]');if(n)n.classList.toggle('has',!!(ASI&&ASI.has(curG)));if(x)x.classList.toggle('has',!!(MTD&&MTD[curG]))};
@@ -1280,7 +1280,7 @@ fillSheet=async function(){const b=$('#shBody');b.scrollTop=0;markAs();const g=c
     b.innerHTML=`<p class="mute">${ar(L.length)} ${L.length>2?'أحاديث':'حديث'} صحيح ${L.length>2?'بتتكلم':'بيتكلم'} عن نزول الآية دي:</p>`+L.map(([k,n,t])=>`<div class="hcard"><div class="hsrc">${k==='b'?'صحيح البخاري':'صحيح مسلم'} — رقم ${ar(n)}</div><p>${esc(t).replace(/\{([^}]+)\}/g,'<span class="hq">﴿$1﴾</span>')}</p></div>`).join('')+'<p class="mute src">النصوص من صحيحي البخاري ومسلم (ترقيم البخاري المشهور وترقيم محمد فؤاد عبد الباقي لمسلم)، عن مشروع hadith-api. الأحاديث متجمعة آليًا بالآية المذكورة فيها مع كلمة النزول.</p>';return}
   if(shKind==='x'){const o=MTD&&MTD[g];if(!o){b.innerHTML='<p class="mute">الآية دي ملهاش آية شبهها جدًا في اللفظ.</p>';return}
     b.innerHTML=`<p class="mute">آيات شبه الآية دي في اللفظ، والكلمات اللي بتختلف متلوّنة علشان متلخبطش بينهم وانت بتحفظ:</p>`+o.map(x=>`<div class="hcard"><div class="qtext" style="font-size:calc(var(--qs,28px)*.72)">${diffHtml(g,x)}</div><div class="row" style="gap:6px"><span class="ref">${esc(ref(x))}</span><button class="chip" data-xo="${x}">افتح في المصحف</button></div></div>`).join('');return}
-  if(shKind==='t'){const k=store.get('tr','eng-ummmuhammad');const sel=`<select id="trSel" style="width:100%;margin-bottom:10px">${TRL.map(([v,n])=>`<option value="${v}" ${v===k?'selected':''}>${n}</option>`).join('')}</select>`;
+  if(shKind==='t'){let k=store.get('tr','eng-ummmuhammad');if(!TRL.some(t=>t[0]===k))k=TRL[0][0];const sel=`<select id="trSel" style="width:100%;margin-bottom:10px">${TRL.map(([v,n])=>`<option value="${v}" ${v===k?'selected':''}>${n}</option>`).join('')}</select>`;
     b.innerHTML=sel+'<p class="load">جاري تحميل الترجمة…</p>';$('#trSel').onchange=e=>{store.set('tr',e.target.value);fillSheet()};
     let d;try{d=await jget(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${k}/${s+1}.min.json`)}catch(e){d=await jget(`https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${k}/${s+1}.min.json`)}
     if(g!==curG)return;const v=d.chapter.find(x=>x.verse===a);const rtl=/^(urd|fas)/.test(k);
@@ -1376,7 +1376,7 @@ new MutationObserver(()=>{const r=$('#reader');if(r&&!r.hidden&&store.get('tour'
 new MutationObserver(()=>{const s=$('#sheet');if(s&&s.classList.contains('on'))setTimeout(()=>tipOnce('sh','💡 فوق في المربع فيه تابات كتير (اسحبها): الميسر، السعدي، غريب الكلمات، سبب النزول، المتشابهات، الترجمة. ودوس على أي كلمة في الآية تشوف رحلتها.',null),600)}).observe($('#sheet'),{attributes:true,attributeFilter:['class']});
 /* help page */
 const HELP=[['📖 القراءة','اختار سورة أو جزء أو صفحة من «المصحف». فوق الفهرس هتلاقي «كمّل من مكانك». وفي الصفحة زرار ▶ استمع يشغّل السورة.'],
- ['👆 الضغطة الطويلة على الآية','بتفتح مربع فيه: التفسير الميسر، والسعدي المفصّل، وغريب الكلمات، وسبب النزول (من البخاري ومسلم)، والمتشابهات، والترجمة بـ ١٥ لغة. وتحت: استمع، احفظ مكاني، ⭐ المفضلة، نسخ، شارك كصورة. اقفله بالدوس بره المربع.'],
+ ['👆 الضغطة الطويلة على الآية','بتفتح مربع فيه: التفسير الميسر، والسعدي المفصّل، وغريب الكلمات، وسبب النزول (من البخاري ومسلم)، والمتشابهات، والترجمة الإنجليزية. وتحت: استمع، احفظ مكاني، ⭐ المفضلة، نسخ، شارك كصورة. اقفله بالدوس بره المربع.'],
  ['🔤 رحلة الكلمة','دوس على أي كلمة جوه مربع الآية تشوف جذرها وعدد مراتها وكل الآيات اللي فيها.'],
  ['🎧 التلاوة','اختار القارئ من القائمة. 🔁 يكرر الآية (٣، ٥، ٧، ١٠ أو على طول). ⏲️ مؤقت نوم. والكلمة اللي بتتقري بتنوّر (تقدر تقفلها من الإعدادات).'],
  ['📜 قصص الأنبياء','لكل نبي: القصة كاملة بأسلوب سهل (والنص الأصلي لابن كثير)، والعظة والحكمة، ومكان القصة في القرآن.'],
@@ -1401,7 +1401,7 @@ const CRED=[
 ['التفسير الميسر','مجمع الملك فهد لطباعة المصحف الشريف، عن طريق مشروع tafsir_api (spa5k).'],
 ['تفسير السعدي','«تيسير الكريم الرحمن» للشيخ عبد الرحمن السعدي رحمه الله، عن طريق مشروع tafsir_api (spa5k).'],
 ['غريب القرآن','«الميسّر في غريب القرآن الكريم» — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق مشروع tafsir_api.'],
-['الترجمات','مشروع quran-api (fawazahmed0) عن tanzil.net و quranenc.com. حقوق كل ترجمة محفوظة لمترجمها وناشرها.'],
+['الترجمة الإنجليزية','ترجمة Saheeh International، عن طريق مشروع quran-api (fawazahmed0) عن tanzil.net و quranenc.com. حقوق الترجمة محفوظة لناشرها.'],
 ['الأحاديث وشرحها','«موسوعة الأحاديث النبوية» HadeethEnc.com، الإصدار 1.8.0. النصوص معروضة من غير تعديل.'],
 ['البخاري ومسلم والأربعون القدسية وأسباب النزول','مشروع hadith-api (fawazahmed0)، ملك عام (Unlicense). أسباب النزول مقصورة على أحاديث الصحيحين.'],
 ['جذور الكلمات','«مدونة القرآن العربية» Quranic Arabic Corpus (جامعة ليدز، رخصة GNU GPL)، عن طريق مشروع quran-morphology (mustafa0x).'],
