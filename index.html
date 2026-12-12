@@ -551,6 +551,26 @@ html.rdl #rPage{color-scheme:light;--lap:#7a4a14;--gold:#b98a3a;--paper:#fffaf0;
 html.fsr header,html.fsr #reader .rbar,html.fsr #bnav,html.fsr #thStrip,html.fsr #thList,html.fsr .player,html.fsr #pMini,html.fsr #nav{display:none!important}
 html.fsr body{padding-bottom:0!important}html.fsr #rPage{margin-top:8px}
 
+.kmhero{text-align:center;padding:18px 12px;border-radius:18px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);border:1.5px solid var(--gold);margin-bottom:12px}
+.kmhero b{display:block;font-size:22px;margin:6px 0}.kmhero .big{font-size:46px}
+.dua{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--paper)}
+.dua p{font-family:"Amiri",serif;font-size:19px;line-height:2;margin:0}.dua small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+#kmConf{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden}
+#kmConf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:kmf 2.8s linear forwards}
+@keyframes kmf{to{transform:translateY(110vh) rotate(720deg);opacity:.6}}
+.rusec{margin:16px 0 6px;color:var(--lap)}
+.kdgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kdgrid button{min-height:92px;border:0;border-radius:20px;font:inherit;font-weight:800;font-size:19px;color:#fff;cursor:pointer;box-shadow:0 4px 12px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.kdgrid button small{font-size:13px;font-weight:600;opacity:.9}
+.kdsur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kdsur button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer;position:relative}
+.kdsur button.ok{border-color:#e0b85a}.kdsur button.ok:after{content:"⭐";position:absolute;top:-8px;inset-inline-end:-4px;font-size:18px}
+.kday{font-family:"Amiri Quran","Amiri",serif;font-size:27px;line-height:2.1;text-align:center;border-radius:16px;padding:8px 10px;margin:8px 0;border:2px solid transparent;cursor:pointer}
+.kday.on{border-color:var(--gold);background:var(--soft)}
+.kdbar{position:sticky;top:calc(var(--hh,60px) + 4px);z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg);padding:6px 0}
+.kdst{border-radius:18px;padding:12px 14px;margin:10px 0;background:var(--paper);border:1px solid var(--line)}
+.kdst h3{margin:0 0 6px;font-size:20px}.kdst p{font-size:17px;line-height:1.9;margin:6px 0}.kdst .ib{background:var(--soft);border-radius:12px;padding:8px 10px;font-weight:700}
+
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
 html[dir=ltr] .qtext,html[dir=ltr] .pass,html[dir=ltr] .sgtx,html[dir=ltr] .sgh q,html[dir=ltr] .htx,html[dir=ltr] .hq,html[dir=ltr] .tx,html[dir=ltr] .page,html[dir=ltr] [data-ar]{direction:rtl;text-align:right}
@@ -754,6 +774,9 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-check"><h1>🔍 فاحص الرسائل</h1><div id="ckOut"></div></section>
   <section class="view" id="v-pmap"><h1>🗺️ خريطة رحلات الأنبياء</h1><div id="pmOut"></div></section>
   <section class="view" id="v-rmd"><h1>🌙 ختمة رمضان</h1><div id="rmOut"></div></section>
+  <section class="view" id="v-khatm"><h1>🎉 ختم القرآن</h1><div id="kmOut"></div></section>
+  <section class="view" id="v-ruqya"><h1>🛡️ الرقية الشرعية</h1><div id="ruOut"></div></section>
+  <section class="view" id="v-kids"><h1>🧒 ركن الأطفال</h1><div id="kdOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -855,7 +878,7 @@ const showFs=()=>{$('#sFsV').textContent=ar(fs)+' px';$('#sFsS').style.fontSize=
 $('#sFsP').onclick=()=>{$('#fontP').click();showFs()};$('#sFsM').onclick=()=>{$('#fontM').click();showFs()};$('#fontP').addEventListener('click',showFs);$('#fontM').addEventListener('click',showFs);showFs();
 /* routing */
 const views=['mushaf','tafsir','search','stats','listen','hadith','qudsi','akhira'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'more';
+function route(){const hb=location.hash.slice(1).split('/')[0],v=views.includes(hb)?hb:'more';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(a11y[v])a11y[v]();const al=document.querySelector('#nav a[aria-current]');if(al)al.scrollIntoView({inline:'center',block:'nearest'});}
 const a11y={stats:()=>drawStats(),listen:()=>renderListen(),hadith:()=>hView('hadith'),qudsi:()=>hView('qudsi'),akhira:()=>hView('akhira')};
 addEventListener('hashchange',route);
@@ -1462,10 +1485,10 @@ function khView(){const O=$('#khOut');if(!KH){O.innerHTML=`<div class="card"><h2
   const next=[...Array(KH.days).keys()].find(i=>!KH.done.includes(i));const [a,b]=khPart(next==null?KH.days-1:next);const behind=Math.max(0,cur+1-KH.done.length);
   O.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ختمة في ${ar(KH.days)} يوم</h2><span class="cnt">${ar(pct)}٪</span></div><div class="prog" style="margin:10px 0"><i style="width:${pct}%"></i></div>
   <p>اليوم ${ar(cur+1)} من ${ar(KH.days)} · ${ar(per)} صفحة كل يوم ${behind>1?`<br><b style="color:var(--red)">متأخر ${ar(behind-1)} ${behind-1===1?'ورد':'أوراد'}، لا بأس، أكمل 🤍</b>`:''}</p>
-  ${next==null?'<h3>🎉 ما شاء الله، ختمت القرآن! تقبّل الله منك.</h3><p>«اللهم ارحمني بالقرآن واجعله لي إمامًا ونورًا وهدى ورحمة»</p>':`<h3>وردك: من الصفحة ${ar(a+1)} إلى صفحة ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ← ${esc(ref((Q.pg[b+1]||6237)-2))}</p><div class="row"><button class="btn" id="khOpen">📖 افتح الورد</button><button class="btn ghost" id="khDone">✓ أتممت هذا الورد</button></div>`}</div>
+  ${next==null?'<h3>🎉 ما شاء الله، ختمت القرآن! تقبّل الله منك.</h3><p><a class="btn" href="#khatm" style="text-decoration:none;display:inline-flex">🎉 صفحة ختم القرآن والدعاء</a></p>':`<h3>وردك: من الصفحة ${ar(a+1)} إلى صفحة ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ← ${esc(ref((Q.pg[b+1]||6237)-2))}</p><div class="row"><button class="btn" id="khOpen">📖 افتح الورد</button><button class="btn ghost" id="khDone">✓ أتممت هذا الورد</button></div>`}</div>
   <div class="khgrid">${[...Array(KH.days).keys()].map(i=>`<button class="${KH.done.includes(i)?'on':''} ${i===cur?'cur':''}" data-kd="${i}" title="اليوم ${i+1}">${ar(i+1)}</button>`).join('')}</div>
   <p class="mute">⏰ تذكير يومي الساعة ${esc(KH.time)} (عندما يكون التطبيق مفتوحًا، وكإشعار إن سمحت بالإشعارات).</p><button class="btn ghost" id="khNew">ابدأ ختمة جديدة</button>`;
-  const o=$('#khOpen');if(o)o.onclick=()=>{location.hash='#mushaf';openPage(a)};const d=$('#khDone');if(d)d.onclick=()=>{KH.done.push(next);store.set('khatma',KH);toast('تقبّل الله 🤍');khView()};
+  const o=$('#khOpen');if(o)o.onclick=()=>{location.hash='#mushaf';openPage(a)};const d=$('#khDone');if(d)d.onclick=()=>{KH.done.push(next);store.set('khatma',KH);toast('تقبّل الله 🤍');khView();if(KH.done.length>=KH.days)kmCelebrate('kh'+KH.start)};
   $('.khgrid').onclick=e=>{const b=e.target.closest('[data-kd]');if(!b)return;const i=+b.dataset.kd;KH.done=KH.done.includes(i)?KH.done.filter(x=>x!==i):[...KH.done,i];store.set('khatma',KH);khView()};
   $('#khNew').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='هل أنت متأكد؟ ستُحذف الختمة الحالية';return}KH=null;store.set('khatma',null);khView()}}
 let khTO=0;function schedKh(){clearTimeout(khTO);if(!KH)return;const [h,m]=(KH.time||'20:00').split(':').map(Number),t=new Date();t.setHours(h,m,0,0);if(t<Date.now())t.setDate(t.getDate()+1);
@@ -1708,8 +1731,8 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 /* ===== mobile navigation: bottom bar + home ===== */
 const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','ابحث عن أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام الله على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','qibla','prayer','hadith','tafsir','adhkar']],
-['القرآن','sm',['rmd','hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','check','qada','salah','kawn','tasbih','duas','names','hijri']],
+['القرآن','sm',['rmd','khatm','kids','hifz','tarawih','family','tasmee','listen','search','khatma','sira','pmap','fav','tadabbur','map','word','mt','stats']],
+['السنة والعبادات','sm',['quiz','kutub','qudsi','akhira','signs','ruqya','check','qada','salah','kawn','tasbih','duas','names','hijri']],
 ['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -2644,6 +2667,108 @@ addEventListener('hashchange',()=>{if(location.hash!=='#mushaf'&&document.docume
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fsr'))fsOn(false)});
 {let fsT=null;const P=$('#rPage');if(P)P.addEventListener('click',e=>{if(lpFired)return;if(e.target.closest('a,button,select,input,.ribbon'))return;
   if(e.detail>=2){clearTimeout(fsT);fsT=null;return}clearTimeout(fsT);fsT=setTimeout(()=>{fsT=null;if(getSelection&&String(getSelection()).length)return;fsOn(!document.documentElement.classList.contains('fsr'))},300)})}
+
+/* ===== batch 7a ===== */
+const SG=(s,a)=>ST[s-1]+a-1;
+/* --- khatm page + celebration --- */
+function kmCelebrate(key){if(key){if(store.get('kmC_'+key,0))return;store.set('kmC_'+key,1)}store.set('kmN',(store.get('kmN',0)||0)+1);
+  let c=$('#kmConf');if(c)c.remove();c=document.createElement('div');c.id='kmConf';const cols=['#d6b25e','#2e8b57','#c0392b','#3b82c4','#e08ab0','#fff3c4'];
+  c.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),4500);
+  try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}location.hash='#khatm'}
+const KMD=[['رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ','سورة البقرة ١٢٧'],['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','سورة البقرة ٢٠١'],['رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً إِنَّكَ أَنتَ الْوَهَّابُ','سورة آل عمران ٨'],['رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ','سورة الأعراف ٢٣'],['رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ ۝ رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ','سورة إبراهيم ٤٠–٤١'],['رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','سورة الفرقان ٧٤'],['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى','رواه مسلم'],['اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ','رواه مسلم'],['يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ','رواه الترمذي، وصححه الألباني']];
+function khatmView(){scrollTo(0,0);const O=$('#kmOut'),n=store.get('kmN',0)||0;
+  O.innerHTML=`<div class="kmhero"><div class="big">🎉</div><b>مبارك ختم القرآن</b><div>تقبّل الله منك، وجعل القرآن ربيع قلبك ونور صدرك.</div>${n?`<div style="margin-top:8px;font-weight:700">ختمات مسجّلة في التطبيق: ${ar(n)}</div>`:''}</div>
+  <div class="card"><h3 style="margin:0 0 6px">ماذا يُشرع عند الختم؟</h3>
+  <p>لم يثبت عن النبي ﷺ دعاء مخصوص يُقال عند ختم القرآن. والثابت عن الصحابي أنس بن مالك رضي الله عنه: «كان إذا ختم القرآن جمع ولده وأهل بيته فدعا لهم». رواه الدارمي وغيره، وإسناده صحيح موقوف على أنس.</p>
+  <p>فيُستحب أن تدعو بما شئت من خيري الدنيا والآخرة، وأن تجمع أهلك على الدعاء إن تيسّر. وأولى الدعاء ما جاء في القرآن والسنة الصحيحة، ومنه ما يلي.</p>
+  <p class="mute" style="font-size:13px">أما الدعاء المشهور المطبوع في آخر بعض المصاحف والمنسوب إلى شيخ الإسلام ابن تيمية، فلا تثبت نسبته إليه، فلم نضعه هنا.</p></div>
+  <h3 class="rusec">أدعية من القرآن والسنة الصحيحة</h3>${KMD.map(([t,src])=>`<div class="dua"><p>${t}</p><small>${esc(src)}</small></div>`).join('')}
+  <div class="row" style="gap:8px;margin-top:12px"><a class="btn" href="#khatma" style="text-decoration:none;display:inline-flex;align-items:center">📖 ابدأ ختمة جديدة</a><a class="btn ghost" href="#rmd" style="text-decoration:none;display:inline-flex;align-items:center">🌙 ختمة رمضان</a></div>`}
+/* Ramadan khatma: celebrate when all 240 quarters are ticked */
+{const _rs=rmSet;rmSet=function(q,v){_rs(q,v);if(v&&rmS().q.indexOf('0')<0)setTimeout(()=>kmCelebrate('rmd'+(rmS().st||new Date().getFullYear())),400)}}
+/* --- ruqya --- */
+const RUQ=[
+ ['ما هي الرقية الشرعية؟',null,'الرقية الشرعية: قراءة القرآن والأدعية الثابتة على المريض أو على النفس طلبًا للشفاء من الله. ولها شروط: أن تكون بكلام الله أو بأسمائه وصفاته أو بالأدعية المشروعة، وبلسان عربي أو بما يُفهم معناه، مع اعتقاد أن الشفاء من الله وحده لا من الرقية ولا من الراقي.',[['«اعرضوا عليّ رقاكم، لا بأس بالرقى ما لم يكن فيه شرك».','رواه مسلم']]],
+ ['سورة الفاتحة',[[1,1,7]],'رقى بها أحد الصحابة سيدَ قومٍ لدغته عقرب فشُفي، فقال له النبي ﷺ: «وما أدراك أنها رقية؟».',[['','رواه البخاري ومسلم من حديث أبي سعيد الخدري رضي الله عنه']]],
+ ['آية الكرسي',[[2,255,255]],'من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ، ولا يقربه شيطان حتى يصبح.',[['','رواه البخاري من حديث أبي هريرة رضي الله عنه']]],
+ ['خواتيم سورة البقرة',[[2,285,286]],'«من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه».',[['','رواه البخاري ومسلم']]],
+ ['سورة البقرة كاملة',null,'«اقرءوا سورة البقرة، فإن أخذها بركة، وتركها حسرة، ولا تستطيعها البطلة». قال معاوية بن سلّام: بلغني أن البطلة السحرة.',[['','رواه مسلم']]],
+ ['الإخلاص والمعوذتان مع النفث',[[112,1,4],[113,1,5],[114,1,6]],'قالت عائشة رضي الله عنها: كان رسول الله ﷺ إذا أوى إلى فراشه نفث في كفيه بـ«قل هو الله أحد» وبالمعوذتين جميعًا، ثم يمسح بهما وجهه وما بلغت يداه من جسده. قالت: فلما اشتكى كان يأمرني أن أفعل ذلك به.',[['','رواه البخاري']]],
+ ['آيات يذكرها أهل العلم في الرقية من السحر',[[7,117,122],[10,79,82],[20,65,69]],'هذه الآيات في إبطال سحر سحرة فرعون، ويذكرها كثير من أهل العلم في رقية المسحور. وتخصيصها اجتهاد منهم لمناسبة معناها، ولم يرد فيها حديث خاص.',[]],
+];
+const RUD=[
+ ['بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ','رقية جبريل عليه السلام للنبي ﷺ. رواه مسلم'],
+ ['أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، وَاشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا','كان النبي ﷺ يمسح المريض بيمينه ويقولها. رواه البخاري ومسلم'],
+ ['بِسْمِ اللَّهِ (ثلاثًا)، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سبع مرات)','يضع يده على موضع الألم. رواه مسلم'],
+ ['أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ (سبع مرات)','عند زيارة المريض. رواه أبو داود والترمذي، وصححه الألباني'],
+ ['بِسْمِ اللَّهِ، تُرْبَةُ أَرْضِنَا، بِرِيقَةِ بَعْضِنَا، يُشْفَى سَقِيمُنَا، بِإِذْنِ رَبِّنَا','رواه البخاري ومسلم'],
+ ['أُعِيذُكَ بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ','كان النبي ﷺ يعوّذ بها الحسن والحسين. رواه البخاري'],
+ ['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ','«من نزل منزلًا ثم قالها لم يضره شيء حتى يرتحل». رواه مسلم']];
+function ruqyaView(){const O=$('#ruOut');
+  O.innerHTML=`<p class="mute" style="margin:0 0 8px">ما ثبت في القرآن والسنة الصحيحة من الرقية، مع ذكر المصدر والدرجة. اقرأها على نفسك أو على المريض بيقين أن الشفاء من الله.</p>
+  ${RUQ.map(([t,ps,txt,hs],i)=>`<div class="card"><h3 style="margin:0 0 6px">${esc(t)}</h3><p style="margin:4px 0">${esc(txt)}</p>${hs.map(h=>`${h[0]?`<p style="margin:4px 0;font-weight:700">${esc(h[0])}</p>`:''}<small class="mute" style="display:block">${esc(h[1])}</small>`).join('')}${ps?`<div class="chips" style="margin-top:6px">${ps.map(([sn,a,b],k)=>`<button class="chip" data-rup="${i}_${k}">📖 ${esc(SN[sn-1])} ${ar(a)}${b>a?'–'+ar(b):''}</button>`).join('')}</div><div id="rup${i}"></div>`:''}${i===4?'<a class="chip" href="#mushaf" data-rubq="1">📖 افتح سورة البقرة</a>':''}</div>`).join('')}
+  <h3 class="rusec">أدعية الرقية من السنة الصحيحة</h3>${RUD.map(([t,src])=>`<div class="dua"><p>${t}</p><small>${esc(src)}</small></div>`).join('')}
+  <h3 class="rusec">العين والحسد</h3>
+  <div class="card"><p style="margin:4px 0">قال النبي ﷺ: «العين حق». رواه البخاري ومسلم.</p><p style="margin:4px 0">وقال ﷺ: «علامَ يقتل أحدكم أخاه؟ إذا رأى أحدكم من أخيه ما يعجبه فليدعُ له بالبركة». ثم أمر العائنَ أن يتوضأ ويُصبّ ماؤه على المصاب. رواه ابن ماجه، وصححه الألباني.</p><p class="mute" style="margin:4px 0;font-size:13.5px">فإذا أعجبك شيء فقل: «اللهم بارك فيه» أو «ما شاء الله، تبارك الله».</p></div>
+  <h3 class="rusec">تنبيهات مهمة</h3>
+  <div class="card"><p style="margin:4px 0">• قال النبي ﷺ: «إن الرقى والتمائم والتِّوَلة شرك». رواه أبو داود وابن ماجه، وصححه الألباني. والمراد بالرقى هنا ما كان فيه شرك أو كلام غير مفهوم، وبالتمائم ما يُعلّق من خرز وأحجبة وغيرها.</p>
+  <p style="margin:4px 0">• احذر من يطلب اسم الأم، أو يكتب طلاسم، أو يأمر بذبح لغير الله، أو يدّعي معرفة الغيب؛ فهذه علامات السحرة والمشعوذين.</p>
+  <p style="margin:4px 0">• الرقية لا تغني عن الطب، فقد قال ﷺ: «تداووا، فإن الله لم يضع داء إلا وضع له دواء». رواه أبو داود والترمذي، وصححه الألباني.</p>
+  <p style="margin:4px 0">• يجوز أن ترقي نفسك، ولا يُشترط وجود راقٍ.</p></div>`;
+  O.querySelectorAll('[data-rup]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.rup.split('_').map(Number),X=$('#rup'+i),[sn,a,bb]=RUQ[i][1][k],key=i+'_'+k;if(X.dataset.k===key){X.innerHTML='';X.dataset.k='';return}X.dataset.k=key;X.innerHTML=passHtml(SG(sn,a),SG(sn,bb))});
+  const bq=O.querySelector('[data-rubq]');if(bq)bq.onclick=e=>{e.preventDefault();location.hash='#mushaf';setTimeout(()=>openSurah(1),60)}}
+/* --- kids corner --- */
+const KSUR=[1,...Array.from({length:22},(_,i)=>93+i)];
+const KST=[
+ ['🍎','آدم عليه السلام','خلق الله آدم من طين، ونفخ فيه من روحه، وعلّمه أسماء الأشياء كلها. وأمر الله الملائكة أن يسجدوا لآدم، فسجدوا جميعًا إلا إبليس، تكبّر وقال: أنا خير منه.|وسكن آدم وزوجه الجنة، وأباح الله لهما ثمارها كلها إلا شجرة واحدة. فوسوس لهما الشيطان حتى أكلا منها، فندما ودعوا ربهما.|فتاب الله عليهما، وأنزلهما إلى الأرض ليعيشا فيها، وجعل لهما ولأبنائهم طريق الهداية.','إذا أخطأنا نعترف بخطئنا ونستغفر الله، فالله يحب التوابين.',[7,23,23]],
+ ['🚢','نوح عليه السلام','دعا نوح قومه إلى عبادة الله وحده ألف سنة إلا خمسين عامًا، فلم يؤمن معه إلا قليل، وكان الآخرون يسخرون منه.|أمره الله أن يصنع سفينة كبيرة، ثم جاء الطوفان، فركب نوح والمؤمنون، وحمل معه من كل الحيوانات زوجين اثنين.|ونجّى الله نوحًا ومن معه، وغرق الذين كفروا، حتى ابنه الذي رفض أن يركب. ثم استقرت السفينة على جبل الجودي.','نصبر ونستمر في فعل الخير ولو سخر منا الناس.',[11,44,44]],
+ ['🔥','إبراهيم عليه السلام','كان قوم إبراهيم يعبدون أصنامًا من حجارة لا تسمع ولا تنفع. فكسّرها إبراهيم وترك أكبرها.|فلما سألوه قال: «بل فعله كبيرهم هذا فاسألوهم إن كانوا ينطقون». فعرفوا أن أصنامهم لا تتكلم، لكنهم غضبوا وألقوه في نار عظيمة.|فقال الله تعالى: «يا نار كوني بردًا وسلامًا على إبراهيم»، فخرج منها سالمًا.','الله يحفظ من يتوكل عليه.',[21,69,69]],
+ ['🌙','يوسف عليه السلام','رأى يوسف وهو صغير في منامه أحد عشر كوكبًا والشمس والقمر يسجدون له. فحسده إخوته وألقوه في بئر عميقة.|أخذه مسافرون إلى مصر، فكبر وكان أمينًا صادقًا، ثم سُجن ظلمًا سنوات وصبر. وفسّر رؤيا الملك فجعله على خزائن مصر.|وجاء إخوته يطلبون الطعام فعرفهم، وعفا عنهم وقال: «لا تثريب عليكم اليوم»، واجتمع بأبيه يعقوب.','الصبر جميل، والعفو عمن أساء إلينا خُلق الأنبياء.',[12,92,92]],
+ ['🌊','موسى عليه السلام','وُلد موسى في زمن فرعون الظالم، فأوحى الله إلى أمه أن تضعه في صندوق وتلقيه في النهر، فوصل إلى قصر فرعون، ثم ردّه الله إلى أمه لترضعه.|ولما كبر أرسله الله إلى فرعون يدعوه إلى عبادة الله، فتكبّر فرعون.|وخرج موسى ببني إسرائيل، فلحقهم فرعون بجنوده، فضرب موسى البحر بعصاه فانشق طريقًا يابسًا، فنجا موسى ومن معه، وغرق فرعون وجنوده.','الله ينصر المظلومين، ولا ييأس المؤمن من رحمة الله.',[26,63,63]],
+ ['🐋','يونس عليه السلام','دعا يونس قومه فلم يستجيبوا له، فخرج غاضبًا وركب سفينة، ثم أُلقي في البحر فابتلعه حوت كبير.|وفي ظلمة بطن الحوت والبحر والليل دعا ربه: «لا إله إلا أنت سبحانك إني كنت من الظالمين».|فاستجاب الله له، وأخرجه من بطن الحوت إلى الشاطئ، ثم رجع إلى قومه فآمنوا.','ندعو الله في كل وقت، وخصوصًا عند الضيق.',[21,87,88]],
+ ['🐜','سليمان عليه السلام والنملة','آتى الله سليمان ملكًا عظيمًا، وعلّمه منطق الطير، وسخّر له الريح والجن.|ومرّ سليمان بجنوده على وادٍ فيه نمل، فقالت نملة: «يا أيها النمل ادخلوا مساكنكم لا يحطمنكم سليمان وجنوده وهم لا يشعرون».|فتبسّم سليمان ضاحكًا من قولها، وشكر الله على نعمه.','نشكر الله على نعمه، ونرحم كل المخلوقات حتى النملة الصغيرة.',[27,18,19]],
+ ['👶','عيسى عليه السلام','ولدت مريم عيسى من غير أب بقدرة الله. فلما جاءت به إلى قومها تعجّبوا، فأشارت إليه.|فتكلم عيسى وهو طفل صغير في المهد وقال: «إني عبد الله آتاني الكتاب وجعلني نبيًا».|وأعطاه الله معجزات كثيرة: كان يشفي المرضى ويحيي الموتى بإذن الله.','الله على كل شيء قدير.',[19,30,30]],
+ ['🕋','محمد ﷺ في الغار','لما هاجر النبي ﷺ من مكة إلى المدينة خرج معه صاحبه أبو بكر، واختبآ في غار ثور، وكان المشركون يبحثون عنهما.|وقف المشركون عند باب الغار، فخاف أبو بكر على النبي ﷺ، فقال له النبي ﷺ: «لا تحزن إن الله معنا».|فحفظهما الله، ووصلا إلى المدينة، واستقبلهما أهلها بالفرح.','الله معنا دائمًا، فلا نخاف ونحن نطيعه.',[9,40,40]]];
+var KDS={s:0,i:0,rep:3,on:false,a:null};
+function kdStop(){KDS.on=false;if(KDS.a){KDS.a.pause();KDS.a.onended=null}const b=$('#kdPlay');if(b)b.textContent='▶ استمع وردّد'}
+function kdPlay(){const s=KDS.s,n=Q.s[s-1][2].length;if(!KDS.a)KDS.a=new Audio();$$('audio').forEach(x=>{if(!x.paused)x.pause()});KDS.on=true;$('#kdPlay').textContent='⏸ إيقاف';let k=0;
+  const one=()=>{if(!KDS.on)return;$$('.kday').forEach(x=>x.classList.toggle('on',+x.dataset.i===KDS.i));const el=$(`.kday[data-i="${KDS.i}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+    KDS.a.src=`https://everyayah.com/data/Husary_Muallim_128kbps/${pad(s)}${pad(KDS.i+1)}.mp3`;KDS.a.onended=()=>{const gap=Math.min(9000,Math.max(1500,(KDS.a.duration||3)*1000));setTimeout(()=>{if(!KDS.on)return;k++;if(k<KDS.rep){one();return}k=0;KDS.i++;if(KDS.i>=n){kdStop();toast('أحسنت! أكملت السورة 🌟');return}one()},gap)};KDS.a.play().catch(()=>{kdStop();toast('يحتاج الصوت إلى اتصال بالإنترنت')})};one()}
+function kidsView(){kdStop();scrollTo(0,0);const O=$('#kdOut'),ok=store.get('kidS',{})||{},h=location.hash.split('/');
+  if(h[1]==='s'&&+h[2]){const s=+h[2],n=Q.s[s-1][2].length;KDS.s=s;KDS.i=0;
+    O.innerHTML=`<div class="kdbar"><a class="btn ghost" href="#kids" style="text-decoration:none">→ رجوع</a><b style="font-size:20px">سورة ${esc(SN[s-1])}</b></div>
+    <div class="kdbar"><button class="btn" id="kdPlay">▶ استمع وردّد</button><label class="row" style="gap:6px">التكرار: <select id="kdRep">${[1,2,3,5].map(x=>`<option value="${x}" ${x===KDS.rep?'selected':''}>${ar(x)}</option>`).join('')}</select></label></div>
+    <p class="mute" style="margin:4px 0">يقرأ الشيخ الحصري (المصحف المعلّم) كل آية، ثم يسكت لتردّدها خلفه. اضغط على أي آية لتبدأ منها.</p>
+    ${s!==1&&s!==9?'<div class="kday" style="cursor:default;font-size:22px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}${Array.from({length:n},(_,i)=>`<div class="kday" data-i="${i}">${esc(FL[ST[s-1]+i][2])} <span style="color:var(--gold)">﴿${ar(i+1)}﴾</span></div>`).join('')}
+    <button class="btn" id="kdOk" style="width:100%;min-height:56px;font-size:18px;margin:10px 0">${ok[s]?'⭐ حفظتها! (اضغط للإلغاء)':'🌟 حفظت هذه السورة'}</button>`;
+    $('#kdPlay').onclick=()=>KDS.on?kdStop():kdPlay();$('#kdRep').onchange=e=>KDS.rep=+e.target.value;
+    O.querySelectorAll('.kday[data-i]').forEach(d=>d.onclick=()=>{KDS.i=+d.dataset.i;kdStop();kdPlay()});
+    $('#kdOk').onclick=()=>{ok[s]=ok[s]?0:1;if(!ok[s])delete ok[s];store.set('kidS',ok);if(ok[s]){toast('ما شاء الله! أحسنت 🌟');kmConfetti()}kidsView()};return}
+  if(h[1]==='q'){const st=+h[2];if(st>=0&&KST[st]){const k=KST[st],[sn,a,b]=k[4];
+    O.innerHTML=`<div class="kdbar"><a class="btn ghost" href="#kids/q" style="text-decoration:none">→ القصص</a></div><div class="kdst"><h3>${k[0]} ${esc(k[1])}</h3>${k[2].split('|').map(p=>`<p>${esc(p)}</p>`).join('')}<p class="ib">💡 نتعلم: ${esc(k[3])}</p><h4 style="margin:10px 0 4px">من القرآن الكريم</h4>${passHtml(SG(sn,a),SG(sn,b))}</div>
+    ${st+1<KST.length?`<a class="btn" href="#kids/q/${st+1}" style="text-decoration:none;display:inline-flex">القصة التالية ←</a>`:''}`;return}
+    O.innerHTML=`<div class="kdbar"><a class="btn ghost" href="#kids" style="text-decoration:none">→ رجوع</a><b style="font-size:20px">قصص الأنبياء للأطفال</b></div><div class="kdgrid">${KST.map((k,i)=>`<button data-kq="${i}" style="background:${['#2e8b57','#3b82c4','#c0392b','#8e44ad','#d35400','#16a085','#b8860b','#c2185b','#1f6f5c'][i%9]}"><span style="font-size:30px">${k[0]}</span>${esc(k[1].replace(' عليه السلام',''))}</button>`).join('')}</div>`;
+    O.querySelectorAll('[data-kq]').forEach(b=>b.onclick=()=>location.hash='#kids/q/'+b.dataset.kq);return}
+  const cnt=KSUR.filter(x=>ok[x]).length;
+  O.innerHTML=`<div class="kmhero" style="padding:14px"><b>أهلًا يا بطل! 👋</b><div>حفظت ${ar(cnt)} من ${ar(KSUR.length)} سورة ⭐</div></div>
+  <div class="kdgrid" style="margin-bottom:14px"><button data-kgo="#kids/q" style="background:#3b82c4"><span style="font-size:30px">📚</span>قصص الأنبياء<small>قصص قصيرة سهلة</small></button><button data-kgo="#names" style="background:#b8860b"><span style="font-size:30px">✨</span>أسماء الله الحسنى<small>تعلّم معانيها</small></button></div>
+  <h3 style="margin:6px 0">احفظ قصار السور</h3><div class="kdsur">${KSUR.map(x=>`<button class="${ok[x]?'ok':''}" data-ks="${x}">${esc(SN[x-1])}</button>`).join('')}</div>`;
+  O.querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>location.hash='#kids/s/'+b.dataset.ks);O.querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>location.hash=b.dataset.kgo)}
+function kmConfetti(){let c=$('#kmConf');if(c)c.remove();c=document.createElement('div');c.id='kmConf';const cols=['#d6b25e','#2e8b57','#c0392b','#3b82c4','#e08ab0'];c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#kids'))kdStop()});
+/* --- follow the recitation in full-screen reading --- */
+var WKL=null;async function wkSet(on){try{if(on&&!WKL&&navigator.wakeLock){WKL=await navigator.wakeLock.request('screen');WKL.addEventListener('release',()=>WKL=null)}if(!on&&WKL){WKL.release();WKL=null}}catch(e){}}
+{const _mc=markCur;markCur=function(){_mc();if(!P.on||P.full)return;const inR=location.hash==='#mushaf'&&!$('#reader').hidden;if(!inR)return;
+  const el=$(`#rPage .ay[data-g="${P.g}"]`);if(!el&&R&&P.g!=null){try{openSurah(FL[P.g][0],P.g,'replace')}catch(e){}return}
+  if(el&&document.documentElement.classList.contains('fsr')){const r=el.getBoundingClientRect();window.scrollBy({top:r.top-innerHeight*.3,behavior:'smooth'})}}
+ setInterval(()=>wkSet(P.on&&location.hash==='#mushaf'&&document.documentElement.classList.contains('fsr')),3000)}
+views.push('khatm','ruqya','kids');Object.assign(a11y,{khatm:()=>khatmView(),ruqya:()=>ruqyaView(),kids:()=>kidsView()});
+FEATS.push(['🎉','ختم القرآن','دعاء الختم والاحتفال بإتمام الختمة','khatm'],['🛡️','الرقية الشرعية','من القرآن والسنة الصحيحة فقط','ruqya'],['🧒','ركن الأطفال','قصار السور بالتكرار وقصص الأنبياء','kids']);
+HELP.push(['🎉 ختم القرآن','عند إتمام ختمتك في «ختمتي» أو في «ختمة رمضان» تظهر صفحة احتفال، وفيها ما ثبت عن الصحابة عند الختم وأدعية من القرآن والسنة الصحيحة.']);
+HELP.push(['🛡️ الرقية الشرعية','الآيات والأدعية الثابتة في الرقية مع مصدر كل منها ودرجته، وأحكام العين والحسد، وتنبيهات من الشعوذة.']);
+HELP.push(['🧒 ركن الأطفال','قصار السور بخط كبير، يقرأ الشيخ الحصري كل آية ثم يسكت ليردّدها الطفل، مع اختيار عدد مرات التكرار ونجمة لكل سورة محفوظة، وقصص الأنبياء بأسلوب سهل.']);
+HELP.push(['📖 القراءة مع التلاوة','اضغط «▶ استمع» في المصحف ثم اضغط على الصفحة للشاشة الكاملة، فتتحرك الصفحة وحدها مع صوت الشيخ ولا تنطفئ الشاشة.']);
+
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
