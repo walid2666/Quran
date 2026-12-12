@@ -476,6 +476,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-mt"><h1>🔁 المتشابهات</h1><div id="mtOut"></div></section>
   <section class="view" id="v-hijri"><h1>🕋 التقويم الهجري</h1><div id="hjOut"></div></section>
   <section class="view" id="v-help"><h1>📘 دليل الاستخدام</h1><div id="helpOut"></div></section>
+  <section class="view" id="v-credits"><h1>📜 المصادر والحقوق</h1><div id="credOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختار الشيخ والسورة، والتلاوة هتمشي آية آية وكل آية بتتلوّن وهي بتتقري. اضغط على أي آية تبدأ منها.</p>
@@ -512,7 +513,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">كل اختياراتك بتتحفظ</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">بيغيّر الخطوط والأشكال والكروت والترويسة في كل الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. «عشوائي» بيجيب صفحة مختلفة كل مرة، ومش بيكرر نفس الصفحة في آخر ٥ مرات. دوس على أي صفحة تشوفها بالكامل وتثبّتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> نوّر الكلمة اللي الشيخ بيقرأها دلوقتي</label><p class="mute" style="margin:4px 0 0">شغالة مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). الحصري المجوّد بيتنوّر فيه الآية كلها بس.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">بيغيّر خط التطبيق كله (القوائم والكلام والعناوين). خط المصحف نفسه بيفضل بالرسم العثماني علشان التشكيل والعلامات تظهر صح.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div></div><div class="shact"><button id="skinClose">تمام</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">كل اختياراتك بتتحفظ</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">بيغيّر الخطوط والأشكال والكروت والترويسة في كل الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. «عشوائي» بيجيب صفحة مختلفة كل مرة، ومش بيكرر نفس الصفحة في آخر ٥ مرات. دوس على أي صفحة تشوفها بالكامل وتثبّتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> نوّر الكلمة اللي الشيخ بيقرأها دلوقتي</label><p class="mute" style="margin:4px 0 0">شغالة مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). الحصري المجوّد بيتنوّر فيه الآية كلها بس.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">بيغيّر خط التطبيق كله (القوائم والكلام والعناوين). خط المصحف نفسه بيفضل بالرسم العثماني علشان التشكيل والعلامات تظهر صح.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div></div><div class="shact"><button id="skinClose">تمام</button></div></div>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
   <div class="pin">
@@ -960,7 +961,7 @@ function renderPr(){const O=$('#prOut');$$('#prSeg button').forEach(b=>b.classLi
     h+=`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)} عليه السلام</h2><span class="cnt">اتذكر باسمه في ${ar(c)} آية</span> <span class="cnt">${ar(ns)} سورة</span> <span class="cnt">${ar(ps.length)} مقطع</span><p class="mute" style="margin:8px 0 0">الأنبياء مترتبين بالترتيب الزمني المشهور. الآيات اللي ذُكر فيها اسمه (من التحليل الصرفي للقرآن) متجمعة في مقاطع متتالية حسب ترتيب المصحف. اضغط ضغطة طويلة على أي آية تشوف تفسيرها، أو «افتح في المصحف» تقرأ القصة كاملة في سياقها.</p></div>`;
     h+=ps.map(([a,b])=>passHtml(a,b)).join('')}
   else{const [n,r]=PRD.s[prSel];const ps=[];for(let k=0;k<r.length;k+=2)ps.push([r[k],r[k+1]]);
-    h+=`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)}</h2><span class="cnt">${ar(ps.length)} موضع</span><p class="mute" style="margin:8px 0 0">المواضع من «فهرس مواضيع القرآن الكريم» (مشروع QuranSubjectsIndex، CC BY 4.0).</p></div>`+ps.map(([a,b])=>passHtml(a,b)).join('')}
+    h+=`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)}</h2><span class="cnt">${ar(ps.length)} موضع</span><p class="mute" style="margin:8px 0 0">المواضع من «فهرس مواضيع القرآن الكريم» (مشروع QuranSubjectsIndex، رخصة MIT).</p></div>`+ps.map(([a,b])=>passHtml(a,b)).join('')}
   O.innerHTML=h}
 $('#prSeg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;prK=b.dataset.k;prSel=0;renderPr()};
 $('#prOut').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;prSel=+b.dataset.pr;renderPr();$('#prOut .card').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -1225,7 +1226,7 @@ renderPr=async function(){const O=$('#prOut');$$('#prSeg button').forEach(b=>b.c
   const L=prK==='p'?PRD.p:PRD.s;if(prSel>=L.length)prSel=0;
   let h=`<div class="chips">${L.map((p,i)=>`<button class="chip ${i===prSel?'on':''}" data-pr="${i}">${pbuh(p[0])}</button>`).join('')}</div>`;
   if(prK!=='p'){const [n,r]=PRD.s[prSel];const ps=[];for(let k=0;k<r.length;k+=2)ps.push([r[k],r[k+1]]);
-    O.innerHTML=h+`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)}</h2><span class="cnt">${ar(ps.length)} موضع</span><p class="mute" style="margin:8px 0 0">المواضع من «فهرس مواضيع القرآن الكريم» (مشروع QuranSubjectsIndex، CC BY 4.0).</p></div>`+ps.map(([a,b])=>passHtml(a,b)).join('');return}
+    O.innerHTML=h+`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)}</h2><span class="cnt">${ar(ps.length)} موضع</span><p class="mute" style="margin:8px 0 0">المواضع من «فهرس مواضيع القرآن الكريم» (مشروع QuranSubjectsIndex، رخصة MIT).</p></div>`+ps.map(([a,b])=>passHtml(a,b)).join('');return}
   const [n,c,ps]=PRD.p[prSel];const ns=new Set(ps.map(([a])=>sOf(a))).size;
   h+=`<div class="card prhead"><h2 style="margin:0 0 6px">${pbuh(n)} ${n.includes('ﷺ')?'':'عليه السلام'}</h2><span class="cnt">اتذكر باسمه في ${ar(c)} آية</span> <span class="cnt">${ar(ns)} سورة</span></div>
   <div class="seg prtabs" id="prTabs"><button data-t="s" class="${prTab==='s'?'on':''}">📖 القصة كاملة</button><button data-t="l" class="${prTab==='l'?'on':''}">💡 العِظة والحكمة</button><button data-t="a" class="${prTab==='a'?'on':''}">📜 مكانها في القرآن</button></div><div id="prBody"></div>`;
@@ -1393,6 +1394,30 @@ views.push('help');Object.assign(a11y,{help:helpView});
 tourBoot();
 
 $('#setTour').onclick=()=>{$('#skinClose').click();tourStart()};$('#setHelp').onclick=()=>$('#skinClose').click();
+
+const CRED=[
+['نص المصحف','النص العثماني من «موسوعة القرآن الكريم» quranenc.com، عن طريق مشروع quran-json (CC BY-SA 4.0). النص معروض زي ما هو من غير أي تعديل (بس بنبدّل رموز التنوين برموز مكافئة عشان تظهر صح في الخط).'],
+['أرقام الصفحات والأجزاء','مشروع quran-meta (رخصة MIT).'],
+['التفسير الميسر','مجمع الملك فهد لطباعة المصحف الشريف، عن طريق مشروع tafsir_api (spa5k).'],
+['تفسير السعدي','«تيسير الكريم الرحمن» للشيخ عبد الرحمن السعدي رحمه الله، عن طريق مشروع tafsir_api (spa5k).'],
+['غريب القرآن','«الميسّر في غريب القرآن الكريم» — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق مشروع tafsir_api.'],
+['الترجمات','مشروع quran-api (fawazahmed0) عن tanzil.net و quranenc.com. حقوق كل ترجمة محفوظة لمترجمها وناشرها.'],
+['الأحاديث وشرحها','«موسوعة الأحاديث النبوية» HadeethEnc.com، الإصدار 1.8.0. النصوص معروضة من غير تعديل.'],
+['البخاري ومسلم والأربعون القدسية وأسباب النزول','مشروع hadith-api (fawazahmed0)، ملك عام (Unlicense). أسباب النزول مقصورة على أحاديث الصحيحين.'],
+['جذور الكلمات','«مدونة القرآن العربية» Quranic Arabic Corpus (جامعة ليدز، رخصة GNU GPL)، عن طريق مشروع quran-morphology (mustafa0x).'],
+['خريطة المواضيع','«معجم مواضيع القرآن الكريم»، رقمنة مشروع QuranSubjectsIndex (رخصة MIT).'],
+['التلاوات','everyayah.com. حقوق التلاوة محفوظة للقرّاء، والتطبيق بيشغّلها مجانًا من غير إعلانات.'],
+['تزامن التلاوة مع الكلمات','مشروع quran-align (cpfair، رخصة MIT) ومشروع quran-app (REHMANMAZHAR، CC BY 4.0).'],
+['الأذان','مجموعة adhan-mp3 (Kiwifu). حقوق التسجيلات محفوظة لأصحابها.'],
+['الأذكار','مشروع Islamic-Pro-azkar-API (رخصة MIT).'],
+['قصص الأنبياء','النص الأصلي: «قصص الأنبياء» لابن كثير، و«الفصول في سيرة الرسول ﷺ»، عن مكتبة OpenITI. القصص المبسطة والعِظات مكتوبة خصيصًا للتطبيق، وكل آية فيها متراجعة على المصحف.'],
+['الخطوط','خطوط Google Fonts (رخصة SIL Open Font License).'],
+];
+function credView(){$('#credOut').innerHTML=`<div class="card" style="margin:0 0 12px"><p style="margin:0;line-height:1.9">جزى الله خيرًا كل اللي تعبوا في المصادر دي. التطبيق مجاني، ومش بيجمع أي بيانات: كل حاجة بتتحفظ على جهازك بس.</p></div>`+CRED.map(([t,b])=>`<div class="card" style="margin:0 0 10px"><b>${esc(t)}</b><p class="mute" style="margin:6px 0 0;line-height:1.9">${esc(b)}</p></div>`).join('')}
+FEATS.push(['📜','المصادر والحقوق','كل مصدر في التطبيق ورخصته','credits']);
+views.push('credits');Object.assign(a11y,{credits:credView});
+$('#setCred').onclick=()=>$('#skinClose').click();
+
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حصلت مشكلة في تحميل المصحف. جرّب تفتح الصفحة تاني.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
