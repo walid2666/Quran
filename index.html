@@ -358,6 +358,14 @@ html,body{max-width:100%;overflow-x:clip}
 .pmore select{max-width:100%;flex:1 1 200px;min-height:44px;background:#ffffff18;color:var(--hink);border-color:#ffffff33}
 .pmore button.on,#pRep.on{background:var(--gold)!important;color:var(--hd2)!important}
 @media(max-width:400px){.pctl button{min-width:36px;padding:2px 1px}.pbar .ptl b{font-size:12.5px}.pctl button::after{font-size:8.5px}.pbar #pPlay{min-width:46px;height:46px}}
+
+.offg{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.offg i{font-style:normal;font-size:28px}.offg div{flex:1;min-width:0}.offg b{display:block;color:var(--lap)}.offg span{font-size:13px;color:var(--mute)}
+.offg .btn{flex:none}.offbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.offbar i{display:block;height:100%;width:0;background:var(--gold);font-size:0}
+.offs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:10px 0}
+.offs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13px;padding:4px}
+.offs button.ok{background:color-mix(in srgb,var(--lap) 16%,var(--paper));border-color:var(--lap);color:var(--lap);font-weight:700}
+.offs button.ok::before{content:"✓ "}
 </style>
 </head>
 <body>
@@ -542,6 +550,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-help"><h1>📘 دليل الاستخدام</h1><div id="helpOut"></div></section>
   <section class="view" id="v-credits"><h1>📜 المصادر والحقوق</h1><div id="credOut"></div></section>
   <section class="view" id="v-kutub"><div class="seg hsw" style="margin:0 0 12px;width:100%"><a href="#hadith" data-sw="hadith">📖 الموسوعة المشروحة</a><a href="#kutub" data-sw="kutub">📚 الكتب الستة</a></div><h1>📚 الكتب الستة</h1><div id="kOut"></div></section>
+  <section class="view" id="v-offline"><h1>⬇️ التحميل للاستخدام دون إنترنت</h1><div id="offOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -1491,7 +1500,7 @@ const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كا�
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','prayer','hadith','tafsir','adhkar']],
 ['القرآن','sm',['listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
 ['السنة والعبادات','sm',['kutub','qudsi','akhira','tasbih','duas','names','hijri']],
-['أنت والتطبيق','sm',['mystats','profile','@settings','help','credits']]];
+['أنت والتطبيق','sm',['offline','mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
   let h=HG.map(([t,c,ks])=>{const fs=ks.map(featOf).filter(Boolean);fs.forEach(f=>used.add(f[3]));return `<h2 class="hgrp">${t}</h2><div class="feats ${c}">${fs.map(tile).join('')}</div>`}).join('');
@@ -1598,6 +1607,41 @@ HELP.push(['📄 تقليب الصفحات','اختر «الصفحات» أعل�
 function goPlaying(){if(P.g<0)return;const g=P.g;if(location.hash!=='#mushaf')location.hash='#mushaf';setTimeout(()=>{openAt(g);setTimeout(markCur,450)},60)}
 document.addEventListener('click',e=>{if(e.target.closest('#lisBtn'))setTimeout(goPlaying,80)});
 HELP.push(['🎧 شريط التلاوة','عند تشغيل التلاوة يظهر شريط واحد في الأسفل: ⏮ السابقة، ⏯ تشغيل وإيقاف مؤقت، ⏭ التالية، ⟲ من بداية السورة، ⏹ إيقاف. وزر ⋯ يفتح: القارئ، والتكرار، والسرعة، ومؤقت النوم. واضغط على اسم السورة في الشريط لعرض الآية التي تُتلى في المصحف، وستُظلَّل الآية وتتابعها الصفحة تلقائيًا.']);
+
+
+/* ===== offline downloads ===== */
+const AC='quran-audio',DC='quran-data';let OFFM=null,offBusy=false;
+const mb=b=>ar((b/1048576).toFixed(b>1e8?0:1))+' م.ب';
+async function offCount(list){if(!('caches'in window))return 0;const c=await caches.open(DC);let n=0;for(const f of list)if(await c.match(new URL(f,location.href).href))n++;return n}
+async function offData(g,btn,bar){if(offBusy)return toast('انتظر حتى ينتهي التحميل الجاري');offBusy=true;btn.disabled=true;const c=await caches.open(DC);let i=0,fail=0;
+  for(const f of g.f){const u=new URL(f,location.href).href;try{if(!(await c.match(u))){const r=await fetch(u);if(r.ok)await c.put(u,r);else fail++}}catch(e){fail++}i++;if(i%5===0||i===g.f.length){bar.style.width=(i/g.f.length*100)+'%';btn.textContent=ar(Math.round(i/g.f.length*100))+'٪'}}
+  offBusy=false;btn.disabled=false;btn.textContent=fail?'أعد المحاولة':'✓ تم';toast(fail?`لم يكتمل تحميل ${ar(fail)} ملفًا، تحقق من الإنترنت`:'اكتمل التحميل، ويعمل هذا القسم الآن دون إنترنت')}
+const aUrl=(folder,s,a)=>`https://everyayah.com/data/${folder}/${pad(s+1)}${pad(a)}.mp3`;
+function offAudioState(){return store.get('offA',{})}
+async function offSurah(folder,s,btn){if(offBusy)return toast('انتظر حتى ينتهي التحميل الجاري');offBusy=true;const c=await caches.open(AC);const n=Q.s[s][2].length;const urls=[aUrl(folder,0,1)];for(let a=1;a<=n;a++)urls.push(aUrl(folder,s,a));let i=0,fail=0;
+  for(const u of urls){try{if(!(await c.match(u))){let r;try{r=await fetch(u,{mode:'cors'})}catch(e){r=await fetch(u,{mode:'no-cors'})}if(r.ok||r.type==='opaque')await c.put(u,r);else fail++}}catch(e){fail++}i++;btn.textContent=ar(Math.round(i/urls.length*100))+'٪'}
+  offBusy=false;const st=offAudioState();st[folder]=st[folder]||[];if(!fail&&!st[folder].includes(s))st[folder].push(s);store.set('offA',st);
+  btn.textContent=SN[s];btn.classList.toggle('ok',!fail);toast(fail?`لم يكتمل تحميل ${ar(fail)} آية، تحقق من الإنترنت`:`حُمّلت سورة ${SN[s]}، ويمكنك الاستماع إليها دون إنترنت`)}
+async function offDelSurah(folder,s){const c=await caches.open(AC);const n=Q.s[s][2].length;for(let a=1;a<=n;a++)await c.delete(aUrl(folder,s,a));const st=offAudioState();st[folder]=(st[folder]||[]).filter(x=>x!==s);store.set('offA',st)}
+async function offlineView(){const O=$('#offOut');O.innerHTML='<p class="load">جارٍ التحميل…</p>';
+  if(!('caches'in window)){O.innerHTML='<p class="mute">هذا المتصفح لا يدعم التحميل للاستخدام دون إنترنت.</p>';return}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(!OFFM){try{OFFM=await (await fetch('data/offline.json')).json()}catch(e){O.innerHTML='<p class="mute">تعذّر التحميل، تحقق من اتصالك بالإنترنت.</p>';return}}
+  let est='';try{const e=await navigator.storage.estimate();est=`المساحة المستخدمة: ${mb(e.usage||0)}`}catch(e){}
+  const folder=(RECS.find(x=>x.id===store.get('offRec',rec))||RECS[0])[store.get('offSty',style)];const st=offAudioState()[folder]||[];
+  O.innerHTML=`<p class="mute" style="line-height:1.9">المصحف نفسه يعمل دون إنترنت دائمًا. ومن هنا يمكنك تحميل بقية الأقسام والتلاوات مرة واحدة لتعمل دون إنترنت. ${est}</p>
+  <h2 class="hgrp">النصوص</h2>`+OFFM.map((g,i)=>`<div class="offg"><i>${g.i}</i><div><b>${esc(g.n)}</b><span>${mb(g.z)} · <span data-oc="${i}">…</span></span><div class="offbar"><i data-ob="${i}"></i></div></div><button class="btn" data-od="${i}">تحميل</button></div>`).join('')+
+  `<h2 class="hgrp">التلاوات</h2><div class="row" style="gap:8px"><select id="offRec" style="flex:1 1 200px">${RECS.map(r=>['t','j'].map(k=>`<option value="${r.id}|${k}" ${r[k]===folder?'selected':''}>${esc(r.n)} (${k==='j'?'مجوّد':'مرتّل'})</option>`).join('')).join('')}</select></div>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">اضغط على السورة لتحميلها، واضغط مطولًا على سورة محمّلة لحذفها. السور المحمّلة عليها علامة ✓ (${ar(st.length)} من ١١٤).</p>
+  <div class="offs">${SN.map((n,s)=>`<button data-os="${s}" class="${st.includes(s)?'ok':''}">${esc(n)}</button>`).join('')}</div>`;
+  OFFM.forEach(async(g,i)=>{const n=await offCount(g.f);const e=O.querySelector(`[data-oc="${i}"]`);if(e)e.textContent=n>=g.f.length?'✓ محمّل بالكامل':n?`محمّل ${ar(Math.round(n/g.f.length*100))}٪`:'غير محمّل';const b=O.querySelector(`[data-ob="${i}"]`);if(b)b.style.width=(n/g.f.length*100)+'%';if(n>=g.f.length){const bt=O.querySelector(`[data-od="${i}"]`);if(bt)bt.textContent='✓ تم'}});
+  $('#offRec').onchange=e=>{const [r,k]=e.target.value.split('|');store.set('offRec',r);store.set('offSty',k);offlineView()};
+  let lp=null;
+  O.onclick=e=>{const d=e.target.closest('[data-od]');if(d){const i=+d.dataset.od;offData(OFFM[i],d,O.querySelector(`[data-ob="${i}"]`));return}
+    const b=e.target.closest('[data-os]');if(b&&!b._lp){const s=+b.dataset.os;if(b.classList.contains('ok'))return toast('هذه السورة محمّلة. اضغط مطولًا لحذفها');offSurah(folder,s,b)}if(b)b._lp=false};
+  O.oncontextmenu=e=>{const b=e.target.closest('[data-os].ok');if(!b)return;e.preventDefault();b._lp=true;offDelSurah(folder,+b.dataset.os).then(()=>{b.classList.remove('ok');toast('حُذفت التلاوة المحمّلة لهذه السورة')})}}
+FEATS.push(['⬇️','التحميل دون إنترنت','حمّل التفاسير والأحاديث والتلاوات','offline']);
+views.push('offline');Object.assign(a11y,{offline:offlineView});
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
