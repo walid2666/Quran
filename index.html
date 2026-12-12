@@ -447,12 +447,17 @@ html.bigui .qtext,html.bigui #rPage{line-height:2.3}
 .sgsec{color:var(--lap);font-weight:700;margin:14px 0 4px;font-size:15px}
 .sgd .prtabs{margin:8px 0 12px}
 
-.plog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
-.plog button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink);cursor:pointer;padding:6px 2px}
-.plog button b{font-size:13px}.plog button i{font-style:normal;font-size:20px}
-.plog button.s1{background:#e6f4ea;border-color:#7cc59a}.plog button.s2{background:#fff4dc;border-color:#e0b85a}
-.pweek{display:grid;grid-template-columns:auto repeat(7,1fr);gap:3px;font-size:12px;align-items:center;text-align:center}
-.pweek span{height:18px;border-radius:5px;background:var(--soft)}.pweek span.s1{background:#5cae7d}.pweek span.s2{background:#e0b85a}.pweek span.x{background:repeating-linear-gradient(45deg,#f3c6d3 0 4px,#fbe6ec 4px 8px)}
+.plog{display:grid;gap:8px;margin:10px 0}
+.plog button{display:flex;align-items:center;gap:12px;min-height:62px;width:100%;border:2px dashed var(--line);border-radius:16px;background:transparent;font:inherit;color:var(--ink);cursor:pointer;padding:8px 14px;text-align:start;transition:background .15s,border-color .15s}
+.plog button i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:700;border:2px solid var(--line)}
+.plog button b{font-size:18px;flex:1}.plog button small{font-size:13px;color:var(--mute);text-align:end}
+.plog button.s1{background:#2e8b57;border:2px solid #2e8b57;color:#fff}.plog button.s1 i{background:#fff;color:#2e8b57;border-color:#fff}.plog button.s1 small{color:#e8fff0}
+.plog button.s2{background:#c98a1a;border:2px solid #c98a1a;color:#fff}.plog button.s2 i{background:#fff;color:#c98a1a;border-color:#fff}.plog button.s2 small{color:#fff6e0}
+.plog button:active{transform:scale(.98)}
+.pweek{display:grid;grid-template-columns:auto repeat(7,1fr);gap:5px;font-size:13px;align-items:center;text-align:center;margin-top:6px}
+.pweek span{height:32px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
+.pweek span.s1{background:#2e8b57;border-color:#2e8b57}.pweek span.s2{background:#c98a1a;border-color:#c98a1a}.pweek span.x{background:repeating-linear-gradient(45deg,#f3c6d3 0 4px,#fbe6ec 4px 8px);border-color:#f0b6c8}
+.pweek b.td{color:var(--lap);font-weight:800}
 .pweek b{font-weight:600;color:var(--mute)}
 .xtimes{display:grid;gap:6px}.xtimes div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
 .adjg{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center}
@@ -2132,15 +2137,15 @@ function plogCount(d){const o=plogDay(d);return PK.filter(k=>o[k]).length}
 function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR,PN=PRX.PN,fmtT=PRX.fmtT,d0=todayK(),o=plogDay(d0);
   const t=PRX.tt(0),t1=PRX.tt(1);
   const night=t1.f-t.m,third=new Date(+t1.f-night/3),mid=new Date(+t.m+night/2),dS=new Date(+t.s+15*6e4),dE=new Date(+t.d-10*6e4);
-  const ic=['○','✓','⏱'];
+  const ic=['','✓','⏱'];
   const week=[...Array(7).keys()].map(i=>d0-6+i);
-  const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return `<span class="${exDay(d)?'x':v?'s'+v:''}"></span>`}).join('');
+  const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return `<span class="${exDay(d)?'x':v?'s'+v:''}">${exDay(d)?'':v===1?'✓':v===2?'⏱':''}</span>`}).join('');
   const dn=d=>d===d0?'اليوم':ar(new Date(d*864e5).getUTCDate());
   const box=document.createElement('div');box.id='prX';
   box.innerHTML=`<h2 style="margin-top:18px">📝 سجل صلواتي اليوم</h2><div class="card">
   ${exOn()?`<div class="exbox">🌸 وضع العذر مفعّل ${exSince()}. لا تجب الصلاة في هذه الأيام ولا تُقضى، ولا تُحسب الأيام تقصيرًا في السلسلة ولا في الختمة.<br><small>قالت عائشة رضي الله عنها: «كان يصيبنا ذلك، فنؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة». رواه مسلم.</small></div>`
-   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها: ✓ في وقتها، ثم ⏱ إن صلّيتها بعد خروج وقتها.</p><div class="plog">${PK.map(k=>`<button data-pl="${k}" class="s${o[k]||0}"><i>${ic[o[k]||0]}</i><b>${PN[k]}</b></button>`).join('')}</div>`}
-  <div class="pweek"><b></b>${week.map(d=>`<b>${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
+   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها فتمتلئ باللون الأخضر، واضغط مرة ثانية إن صلّيتها بعد خروج وقتها، وثالثة لإلغاء العلامة.</p><div class="plog">${PK.map(k=>{const v=o[k]||0;return `<button data-pl="${k}" class="s${v}" aria-pressed="${v?'true':'false'}"><i>${ic[v]}</i><b>${PN[k]}</b><small>${v===1?'صلّيتها في وقتها':v===2?'صلّيتها بعد وقتها':(t[k]?fmtT(t[k]):'')}</small></button>`}).join('')}</div>`}
+  <div class="pweek"><b></b>${week.map(d=>`<b class="${d===d0?'td':''}">${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
   <p class="mute" style="font-size:13px;margin:8px 0 0">آخر ٧ أيام: ${ar(week.reduce((a,d)=>a+plogCount(d),0))} صلاة مسجّلة. 🔒 محفوظ على جهازك فقط.</p>
   <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="exCb" ${exOn()?'checked':''}> 🌸 وضع العذر (الحيض أو النفاس)</label>
   <p class="mute" style="font-size:13px;margin:2px 0 0">يوقف تسجيل الصلوات وأذان التطبيق، ويحفظ سلسلة القراءة والختمة دون أن تُحسب الأيام تقصيرًا. ويبقى الذكر والدعاء والاستماع متاحًا.</p>
