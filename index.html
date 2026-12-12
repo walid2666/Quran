@@ -330,6 +330,12 @@ html,body{max-width:100%;overflow-x:clip}
 .kh .kn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .kg{background:color-mix(in srgb,var(--lap) 14%,transparent);color:var(--lap);border-radius:999px;padding:2px 10px;font-weight:700}
 .kh mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:4px}
+
+.tj0{color:#2a9d5c}.tj1{color:#169777}.tj2{color:#169200}.tj3,.tj4{color:#8a8a8a}.tj5{color:#58b800}.tj6{color:#9400a8}.tj7{color:#d500b7}.tj8{color:#1a9fd8}
+.tj9{color:#537fff}.tj10{color:#4050ff}.tj11{color:#2144c1}.tj12{color:#7a4dd6}.tj13{color:#000ebc}.tj14{color:#dd0008}.tj15,.tj16,.tj17{color:#9a9a9a}
+:root[data-skin^=night] .tj13{color:#6f7bff}:root[data-skin^=night] .tj11{color:#6f8cff}:root[data-skin^=night] .tj9{color:#8fa8ff}
+#tjBtn[aria-pressed=true]{background:var(--lap);color:var(--paper)}
+.tjleg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font-size:14px;margin:8px 0 0}.tjleg span{display:flex;gap:6px;align-items:center}.tjleg i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
 </style>
 </head>
 <body>
@@ -391,7 +397,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
         <button class="btn ghost" id="back">→ الفهرس</button>
         <span id="rTitle" style="font-weight:700;color:var(--lap)"></span>
         <span class="mute" id="rInfo"></span>
-        <select class="recSel" aria-label="اختار القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button>
+        <select class="recSel" aria-label="اختار القارئ" style="margin-inline-start:auto;min-height:44px"></select><button class="btn ghost" id="playHere">▶ استمع</button><button class="btn ghost" id="tjBtn" aria-pressed="false" title="التجويد الملون">🎨 تجويد</button>
       </div>
       <div class="page" id="rPage"></div>
       <div class="nextprev"><button class="btn ghost" id="rPrev"></button><button class="btn ghost" id="rNext"></button></div>
@@ -550,7 +556,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">كل اختياراتك بتتحفظ</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">بيغيّر الخطوط والأشكال والكروت والترويسة في كل الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. «عشوائي» بيجيب صفحة مختلفة كل مرة، ومش بيكرر نفس الصفحة في آخر ٥ مرات. دوس على أي صفحة تشوفها بالكامل وتثبّتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> نوّر الكلمة اللي الشيخ بيقرأها دلوقتي</label><p class="mute" style="margin:4px 0 0">شغالة مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). الحصري المجوّد بيتنوّر فيه الآية كلها بس.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">بيغيّر خط التطبيق كله (القوائم والكلام والعناوين). خط المصحف نفسه بيفضل بالرسم العثماني علشان التشكيل والعلامات تظهر صح.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div></div><div class="shact"><button id="skinClose">تمام</button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">كل اختياراتك بتتحفظ</span></div><div class="shbody" style="white-space:normal"><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">بيغيّر الخطوط والأشكال والكروت والترويسة في كل الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. «عشوائي» بيجيب صفحة مختلفة كل مرة، ومش بيكرر نفس الصفحة في آخر ٥ مرات. دوس على أي صفحة تشوفها بالكامل وتثبّتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> نوّر الكلمة اللي الشيخ بيقرأها دلوقتي</label><p class="mute" style="margin:4px 0 0">شغالة مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). الحصري المجوّد بيتنوّر فيه الآية كلها بس.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">بيغيّر خط التطبيق كله (القوائم والكلام والعناوين). خط المصحف نفسه بيفضل بالرسم العثماني علشان التشكيل والعلامات تظهر صح.</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> لوّن أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div></div><div class="shact"><button id="skinClose">تمام</button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i>📜</i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -622,7 +628,7 @@ addEventListener('hashchange',route);
 /* ayah span html */
 const JL=/^[اء]?[وف]?[بت]?(الله|لله)م?$/;
 const wHtml=w=>JL.test(normA(w))?`<span class="jl">${esc(w)}</span>`:esc(w);
-const ayHtml=(g,hl)=>`<span class="ay" data-g="${g}"${typeof FV!=='undefined'&&FV[g]?` style="box-shadow:inset 0 -3px 0 ${FV[g].c}"`:''}>${hl||FL[g][2].split(' ').map(w=>'<span class="w">'+wHtml(w)+'</span>').join(' ')} <span class="num">۝${ar(FL[g][1])}</span></span> `;
+const ayHtml=(g,hl)=>`<span class="ay" data-g="${g}"${typeof FV!=='undefined'&&FV[g]?` style="box-shadow:inset 0 -3px 0 ${FV[g].c}"`:''}>${hl||(TJON&&TJD?tjAy(g):FL[g][2].split(' ').map(w=>'<span class="w">'+wHtml(w)+'</span>').join(' '))} <span class="num">۝${ar(FL[g][1])}</span></span> `;
 /* ===== index ===== */
 let idxMode='s';
 function renderIdx(){
@@ -1449,6 +1455,7 @@ const CRED=[
 ['الأذان','مجموعة adhan-mp3 (Kiwifu). حقوق التسجيلات محفوظة لأصحابها.'],
 ['الأذكار','مشروع Islamic-Pro-azkar-API (رخصة MIT).'],
 ['قصص الأنبياء','النص الأصلي: «قصص الأنبياء» لابن كثير، و«الفصول في سيرة الرسول ﷺ»، عن مكتبة OpenITI. القصص المبسطة والعِظات مكتوبة خصيصًا للتطبيق، وكل آية فيها متراجعة على المصحف.'],
+['التجويد الملون','مشروع quran-tajweed (cpfair، رخصة CC BY 4.0)، مبني على نص Tanzil.net العثماني، واتطابق حرف بحرف مع نص المصحف في التطبيق.'],
 ['الخطوط','خطوط Google Fonts (رخصة SIL Open Font License).'],
 ];
 function credView(){$('#credOut').innerHTML=`<div class="card" style="margin:0 0 12px"><p style="margin:0;line-height:1.9">جزى الله خيرًا كل اللي تعبوا في المصادر دي. التطبيق مجاني، ومش بيجمع أي بيانات: كل حاجة بتتحفظ على جهازك بس.</p></div>`+CRED.map(([t,b])=>`<div class="card" style="margin:0 0 10px"><b>${esc(t)}</b><p class="mute" style="margin:6px 0 0;line-height:1.9">${esc(b)}</p></div>`).join('')}
@@ -1513,6 +1520,26 @@ function kWire(){const O=$('#kOut');O.onclick=e=>{const t=e.target.closest('[dat
   kutubView()};
   const f=$('#kF');if(f)f.onsubmit=e=>{e.preventDefault();const q=$('#kQ').value.trim();if(!q)return;KS.q=q;O.dataset.q=q;kutubView()}}
 views.push('kutub');Object.assign(a11y,{kutub:kutubView});
+
+
+/* ===== color tajweed (cpfair/quran-tajweed, CC BY 4.0, aligned to the app text) ===== */
+let TJON=!!store.get('tj',0),TJD=null;
+const TJN=[['غنة','#2a9d5c'],['إدغام بغنة','#169777'],['إدغام بغير غنة','#169200'],['إدغام متجانسين','#8a8a8a'],['إدغام متقاربين','#8a8a8a'],['إدغام شفوي','#58b800'],['إخفاء','#9400a8'],['إخفاء شفوي','#d500b7'],['إقلاب','#1a9fd8'],['مد طبيعي (حركتين)','#537fff'],['مد عارض/لين (٢-٤-٦)','#4050ff'],['مد متصل (٤-٥)','#2144c1'],['مد منفصل (٤-٥)','#7a4dd6'],['مد لازم (٦)','#000ebc'],['قلقلة','#dd0008'],['همزة وصل','#9a9a9a'],['لام شمسية','#9a9a9a'],['حرف لا يُنطق','#9a9a9a']];
+async function tjLoad(){if(TJD)return true;try{const r=await fetch('data/tj.json');TJD=await r.json();return true}catch(e){return false}}
+function tjAy(g){const t=FL[g][2],sp=(TJD[FL[g][0]]||[])[FL[g][1]-1]||[];const cls=new Array(t.length).fill(-1);for(const [a,b,r] of sp)for(let k=a;k<b&&k<t.length;k++)cls[k]=r;
+  let out=[],pos=0;for(const w of t.split(' ')){const st=pos;pos+=w.length+1;
+    if(JL.test(normA(w))){out.push('<span class="w">'+wHtml(w)+'</span>');continue}
+    let h='',cur=-2,buf='';const flush=()=>{if(buf)h+=cur>=0?`<span class="tj${cur}">${esc(buf)}</span>`:esc(buf);buf=''};
+    for(let k=0;k<w.length;k++){const c=cls[st+k];if(c!==cur){flush();cur=c}buf+=w[k]}flush();out.push('<span class="w">'+h+'</span>')}
+  return out.join(' ')}
+function tjLegend(){return TJN.filter((x,i)=>i!==4&&i!==16&&i!==17).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
+async function tjSet(on){if(on&&!(await tjLoad())){const b=$('#tjBtn');if(b)b.textContent='🎨 محتاج نت';return}
+  TJON=on;store.set('tj',on?1:0);const b=$('#tjBtn');if(b)b.setAttribute('aria-pressed',on);const c=$('#setTj');if(c)c.checked=on;
+  if(!$('#reader').hidden&&typeof RS!=='undefined'&&RS)showReader(...RS)}
+const _showR=showReader;let RS=null;showReader=function(...a){RS=a;if(TJON&&!TJD){tjLoad().then(()=>_showR(...a));return _showR(...a)}return _showR(...a)};
+$('#tjBtn').setAttribute('aria-pressed',TJON);$('#tjBtn').onclick=()=>tjSet(!TJON);
+$('#setTj').checked=TJON;$('#setTj').onchange=e=>tjSet(e.target.checked);$('#tjLeg').innerHTML=tjLegend();
+if(TJON)tjLoad();
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حصلت مشكلة في تحميل المصحف. جرّب تفتح الصفحة تاني.';return}
