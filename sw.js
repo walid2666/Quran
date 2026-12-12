@@ -1,10 +1,11 @@
-const C='quran-v58';
+const C='quran-v59';
 const DC='quran-data',AC='quran-audio';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DC&&k!==AC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
+  if(u.hostname==='cdn.mp3quran.net')return;
   if(u.hostname==='everyayah.com'){e.respondWith(caches.open(AC).then(c=>c.match(u.href,{ignoreVary:true})).then(r=>r||fetch(e.request)));return}
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});
