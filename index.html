@@ -533,6 +533,8 @@ html[data-skin^="night"] .rmday button.full,html[data-skin^="night"] .rmday butt
 .rmq .rq b{display:block;font-size:13px;color:var(--lap)}.rmq .rq span{font-family:"Amiri Quran","Amiri",serif;font-size:17px}
 .rmbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0}.rmbar i{display:block;height:100%;background:var(--gold)}
 .rmrb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qmini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:0 0 12px;background:var(--paper)}
+.qmini .ql{flex:1 1 150px;min-width:0}.qmini .ql b{display:block}.qmini .ql span{font-size:13px;color:var(--mute)}.qmini .btn{min-height:44px}
 
 html[dir=ltr] body{text-align:left}
 html[dir=ltr] p,html[dir=ltr] li,html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3,html[dir=ltr] h4,html[dir=ltr] .mute,html[dir=ltr] b,html[dir=ltr] label,html[dir=ltr] td,html[dir=ltr] th{unicode-bidi:plaintext}
@@ -2601,6 +2603,11 @@ FEATS.push(['🌙','ختمة رمضان','جزء كل يوم، مقسّم أرب
 HELP.push(['🌙 ختمة رمضان','خطة لختم القرآن في ثلاثين يومًا: كل يوم جزء مقسّم إلى ثمانية أرباع تعلّم عليها. في رمضان تتبع الخطة أيام الشهر تلقائيًا، وفي غيره اضغط «ابدأ الخطة من اليوم».']);
 HELP.push(['🎀 وقفت هنا','أثناء القراءة اضغط زر «🎀 وقفت هنا» أسفل الشاشة، فتوضع شريطة حمراء عند أول آية ظاهرة أمامك، وتجد زر «أكمل القراءة» في صفحة ختمة رمضان وفي بطاقة «يومك».']);
 
+/* --- prayer tab: compact qibla row instead of the big compass --- */
+{const _pv=ptView;ptView=function(){_pv();const O=$('#ptOut');if(!O||!PR.loc)return;const c=O.querySelector('#qbCard');if(!c)return;
+  const q=Math.round(qibla(PR.loc[1],PR.loc[2]));
+  c.outerHTML=`<div class="qmini" id="qbMini"><div class="ql"><b>📍 ${esc(PR.loc[0])}</b><span>اتجاه القبلة ${ar(q)}° من الشمال</span></div><a class="btn" href="#qibla" style="text-decoration:none;display:inline-flex;align-items:center">🧭 القبلة</a><button class="btn ghost" id="qmLoc">🗺️ تغيير المكان</button></div>`;
+  $('#qmLoc').onclick=locPick}}
 
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
