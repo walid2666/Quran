@@ -320,6 +320,16 @@ html,body{max-width:100%;overflow-x:clip}
 .feats.sm .feat i{font-size:27px}.feats.sm .feat b{font-size:14px;line-height:1.35}.feats.sm .feat span{display:none}
 @media(min-width:700px){.feats.main{grid-template-columns:repeat(3,1fr)!important}.feats.sm{grid-template-columns:repeat(5,1fr)!important}}
 @media(max-width:600px){main{padding:14px 12px}h1{font-size:24px}.card{padding:14px}.row{flex-wrap:wrap}input,select,textarea{max-width:100%}.btn,.chip,button{min-height:44px}}
+
+.hsw{display:grid!important;grid-template-columns:1fr 1fr}.hsw a{text-align:center;text-decoration:none;padding:10px 6px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:15px}
+#v-hadith .hsw a[data-sw=hadith],#v-kutub .hsw a[data-sw=kutub]{background:var(--lap);color:var(--paper)}
+.kb{display:block;width:100%;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;color:var(--ink);font:inherit}
+.kb b{font-size:18px;color:var(--lap)}.kb span{display:block;color:var(--mute);font-size:13.5px;margin-top:4px}
+.kh{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.kh .kt{font:19px/2.1 "Amiri",serif;margin:6px 0 0;white-space:pre-line}
+.kh .kn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.kg{background:color-mix(in srgb,var(--lap) 14%,transparent);color:var(--lap);border-radius:999px;padding:2px 10px;font-weight:700}
+.kh mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:4px}
 </style>
 </head>
 <body>
@@ -446,7 +456,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   </section>
 
   <section class="view" id="v-hadith">
-    <h1>الأحاديث النبوية</h1>
+    <div class="seg hsw" style="margin:0 0 12px;width:100%"><a href="#hadith" data-sw="hadith">📖 الموسوعة المشروحة</a><a href="#kutub" data-sw="kutub">📚 الكتب الستة</a></div><h1>الأحاديث النبوية</h1>
     <p class="mute">أحاديث صحيحة وحسنة مع شرح ميسّر وفوائد ومعاني الكلمات، من موسوعة الأحاديث النبوية (HadeethEnc). اختار موضوع أو ابحث بأي كلمة.</p>
     <div class="card"><form class="row hform"><input type="search" class="hq" placeholder="ابحث في الأحاديث… مثلاً: الصدقة" style="flex:1 1 240px" autocomplete="off"><button class="btn" type="submit">ابحث</button></form>
     <div class="chips hroots"></div><div class="chips hsubs"></div></div>
@@ -503,6 +513,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-hijri"><h1>🕋 التقويم الهجري</h1><div id="hjOut"></div></section>
   <section class="view" id="v-help"><h1>📘 دليل الاستخدام</h1><div id="helpOut"></div></section>
   <section class="view" id="v-credits"><h1>📜 المصادر والحقوق</h1><div id="credOut"></div></section>
+  <section class="view" id="v-kutub"><div class="seg hsw" style="margin:0 0 12px;width:100%"><a href="#hadith" data-sw="hadith">📖 الموسوعة المشروحة</a><a href="#kutub" data-sw="kutub">📚 الكتب الستة</a></div><h1>📚 الكتب الستة</h1><div id="kOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختار الشيخ والسورة، والتلاوة هتمشي آية آية وكل آية بتتلوّن وهي بتتقري. اضغط على أي آية تبدأ منها.</p>
@@ -1430,7 +1441,7 @@ const CRED=[
 ['غريب القرآن','«الميسّر في غريب القرآن الكريم» — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق مشروع tafsir_api.'],
 ['الترجمة الإنجليزية','ترجمة Saheeh International، عن طريق مشروع quran-api (fawazahmed0) عن tanzil.net و quranenc.com. حقوق الترجمة محفوظة لناشرها.'],
 ['الأحاديث وشرحها','«موسوعة الأحاديث النبوية» HadeethEnc.com، الإصدار 1.8.0. النصوص معروضة من غير تعديل.'],
-['البخاري ومسلم والأربعون القدسية وأسباب النزول','مشروع hadith-api (fawazahmed0)، ملك عام (Unlicense). أسباب النزول مقصورة على أحاديث الصحيحين.'],
+['الكتب الستة والأربعون القدسية وأسباب النزول','مشروع hadith-api (fawazahmed0)، ملك عام (Unlicense): صحيح البخاري ومسلم كاملين، ومن سنن أبي داود والترمذي والنسائي وابن ماجه الأحاديث اللي حكم عليها الشيخ الألباني بالصحة أو الحُسن بس (الأحكام من نفس المصدر). أسماء الكتب من مشروع hadith-json. أسباب النزول مقصورة على أحاديث الصحيحين.'],
 ['جذور الكلمات','«مدونة القرآن العربية» Quranic Arabic Corpus (جامعة ليدز، رخصة GNU GPL)، عن طريق مشروع quran-morphology (mustafa0x).'],
 ['خريطة المواضيع','«معجم مواضيع القرآن الكريم»، رقمنة مشروع QuranSubjectsIndex (رخصة MIT).'],
 ['التلاوات','everyayah.com. حقوق التلاوة محفوظة للقرّاء، والتطبيق بيشغّلها مجانًا من غير إعلانات.'],
@@ -1447,10 +1458,10 @@ $('#setCred').onclick=()=>$('#skinClose').click();
 
 
 /* ===== mobile navigation: bottom bar + home ===== */
-const XF={mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','دوّر على أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام ربنا على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
+const XF={kutub:['📚','الكتب الستة','البخاري ومسلم كاملين وصحيح السنن الأربعة'],mushaf:['📖','المصحف','اقرأ أي سورة أو جزء أو صفحة'],prophets:['📜','قصص الأنبياء','قصة كل نبي بأسلوب سهل وعظتها'],hadith:['📚','الأحاديث','أحاديث مشروحة في كل المواضيع'],tafsir:['📗','التفسير','الميسر والسعدي لأي آيات'],listen:['🎧','التلاوة','اسمع بصوت كبار القرّاء'],search:['🔍','البحث','دوّر على أي كلمة في القرآن'],stats:['📈','إحصائيات القرآن','أرقام وحقائق عن القرآن'],qudsi:['✨','الأحاديث القدسية','كلام ربنا على لسان النبي ﷺ'],akhira:['⏳','الساعة والقيامة','أحاديث علامات الساعة والآخرة']};
 const HG=[['الأقسام الأساسية','main',['mushaf','prophets','prayer','hadith','tafsir','adhkar']],
 ['القرآن','sm',['listen','search','khatma','fav','tadabbur','map','word','mt','stats']],
-['السنة والعبادات','sm',['qudsi','akhira','tasbih','duas','names','hijri']],
+['السنة والعبادات','sm',['kutub','qudsi','akhira','tasbih','duas','names','hijri']],
 ['انت والتطبيق','sm',['mystats','profile','@settings','help','credits']]];
 function featOf(k){const f=FEATS.find(x=>x[3]===k);if(f)return f;const x=XF[k];return x?[x[0],x[1],x[2],k]:null}
 moreView=function(){const used=new Set();const tile=f=>`<button class="feat" data-go="${f[3]}"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></button>`;
@@ -1460,7 +1471,7 @@ moreView=function(){const used=new Set();const tile=f=>`<button class="feat" dat
   const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
   $('#homeTop').innerHTML=`<p class="hello">${hr<12?'صباح الخير':'مساء الخير'}${nm?' يا '+esc(nm):''} 🤍</p><p class="sub">كل أقسام التطبيق قدامك هنا، والأقسام الأساسية في الشريط اللي تحت.</p>`};
 Object.assign(a11y,{more:moreView});
-function bnavSync(){const v=location.hash.slice(1)||'more';$$('#bnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+function bnavSync(){let v=location.hash.slice(1)||'more';v=({kutub:'hadith',qudsi:'hadith',akhira:'hadith'})[v]||v;$$('#bnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 addEventListener('hashchange',bnavSync);bnavSync();
 $('#bnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.getAttribute('href')==='#mushaf'&&location.hash==='#mushaf'){const b=$('#back');if(b&&!$('#reader').hidden){e.preventDefault();b.click()}}});
 // tour: point at the bottom bar instead of the old top strip
@@ -1469,6 +1480,39 @@ for(let i=TOUR.length-1;i>=0;i--){const sel=TOUR[i][0];
   else if(sel==='#nav a[href="#more"]')TOUR[i]=['#bnav','⬇️ الشريط اللي تحت','فيه الأقسام الأساسية دايمًا قدامك: 🏠 الرئيسية، 📖 المصحف، 📜 الأنبياء، 🕌 الصلاة والقبلة، 📚 الحديث. وفي «الرئيسية» هتلاقي كل باقي المميزات.'];
   else if(sel==='#nav')TOUR.splice(i,1)}
 const _tShow=tourShow;tourShow=function(i){const sel=TOUR[i]&&TOUR[i][0];if(sel==='#idx'&&location.hash!=='#mushaf'){location.hash='#mushaf';return setTimeout(()=>tourShow(i),350)}_tShow(i);const C=$('#tourC');if(C){const r=C.getBoundingClientRect();if(r.bottom>innerHeight-8){C.style.bottom='';C.style.top=Math.max(8,innerHeight-r.height-8)+'px'}}};
+
+
+/* ===== the six books (Bukhari, Muslim, + Albani sahih/hasan of the four Sunan) ===== */
+let KI=null,KS={book:null,sec:null,q:'',n:40};const KC={};
+const kn=t=>t.replace(/ٰ/g,'ا').replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ');
+async function kLoad(b,sec){const k=b+'/'+sec;if(!KC[k]){const r=await fetch('data/k/'+k+'.json');if(!r.ok)throw 0;KC[k]=await r.json()}return KC[k]}
+const kBook=k=>KI.find(b=>b.k===k);
+function kHad(b,h,sname,q){let t=esc(h[1]);
+  return `<div class="kh"><div class="kn"><b style="color:var(--lap)">${esc(b.n)} ${ar(h[0])}</b>${sname?'<span>· '+esc(sname)+'</span>':''}<span class="kg">${b.g?esc(h[2])+' (الألباني)':'صحيح'}</span><button class="chip" data-kc="${esc(b.n)} ${h[0]}" style="margin-inline-start:auto">نسخ</button></div><p class="kt">${t}</p></div>`}
+async function kutubView(){const O=$('#kOut');
+  if(!KI){O.innerHTML='<p class="load">جاري التحميل…</p>';try{KI=await (await fetch('data/k/index.json')).json()}catch(e){O.innerHTML='<p class="mute">مش قادر أحمّل الكتب دلوقتي. اتأكد من النت وجرّب تاني.</p>';return}}
+  const tot=KI.reduce((a,b)=>a+b.c,0);
+  if(!KS.book){O.innerHTML=`<p class="mute" style="line-height:1.9">${ar(tot)} حديث: صحيح البخاري وصحيح مسلم كاملين، ومن السنن الأربعة الأحاديث اللي حكم عليها الشيخ الألباني بالصحة أو الحُسن بس، ومكتوب جنب كل حديث درجته.</p>`+KI.map(b=>`<button class="kb" data-kb="${b.k}"><b>${esc(b.n)}</b><span>${ar(b.c)} حديث · ${ar(b.s.length)} كتاب${b.g?' · الصحيح والحسن بس':' · كله صحيح'}</span></button>`).join('')+`<p class="mute src" style="font-size:13px">المصدر: مشروع hadith-api (fawazahmed0)، ملك عام. أحكام الألباني من نفس المصدر. أسماء الكتب حسب ترقيم sunnah.com.</p>`;kWire();return}
+  const b=kBook(KS.book);
+  const top=`<div class="row" style="gap:8px;margin:0 0 10px"><button class="btn ghost" id="kBack">→ ${KS.sec!==null||KS.q?esc(b.n):'كل الكتب'}</button></div>`;
+  if(KS.sec===null&&!KS.q){O.innerHTML=top+`<h2 style="margin:0 0 8px">${esc(b.n)}</h2><form class="row" id="kF" style="margin:0 0 12px"><input type="search" id="kQ" placeholder="ابحث في ${esc(b.n)}… مثلًا: الصلاة على وقتها" style="flex:1 1 200px" autocomplete="off"><button class="btn">ابحث</button></form>`+b.s.map(([id,n,c])=>`<button class="kb" data-ks="${id}"><b style="font-size:16px">${esc(n)}</b><span>${ar(c)} حديث</span></button>`).join('');kWire();return}
+  if(KS.q){O.innerHTML=top+`<p class="load" id="kProg">بدوّر في ${esc(b.n)}…</p><div id="kRes"></div>`;kWire();
+    const q=kn(KS.q).trim();const res=[];let done=0;
+    for(const [id,n] of b.s){let L;try{L=await kLoad(b.k,id)}catch(e){continue}done++;const p=$('#kProg');if(!p||KS.q!==O.dataset.q&&O.dataset.q)return;p.textContent=`بدوّر… ${ar(done)} من ${ar(b.s.length)}`;for(const h of L)if(kn(h[1]).includes(q)){res.push([h,n]);if(res.length>=200)break}if(res.length>=200)break}
+    const p=$('#kProg');if(!p)return;p.className='mute';p.textContent=res.length?`لقيت ${ar(res.length)}${res.length>=200?' (أول ٢٠٠)':''} حديث فيه «${KS.q}»`:`مفيش حديث فيه «${KS.q}» في ${b.n}. جرّب كلمة تانية.`;
+    $('#kRes').innerHTML=res.map(([h,n])=>kHad(b,h,n)).join('');return}
+  const sn=b.s.find(x=>x[0]===KS.sec);if(!sn){KS.sec=null;return kutubView()}O.innerHTML=top+`<h2 style="margin:0 0 8px">${esc(sn[1])}</h2><p class="load">جاري التحميل…</p>`;kWire();
+  let L;try{L=await kLoad(b.k,KS.sec)}catch(e){O.querySelector('.load').textContent='مش قادر أحمّل دلوقتي. اتأكد من النت.';return}
+  O.innerHTML=top+`<h2 style="margin:0 0 8px">${esc(sn[1])}</h2><p class="mute">${ar(L.length)} حديث</p>`+L.slice(0,KS.n).map(h=>kHad(b,h)).join('')+(L.length>KS.n?`<button class="btn" id="kMore" style="width:100%">اعرض أكتر (${ar(L.length-KS.n)} باقيين)</button>`:'');kWire()}
+function kWire(){const O=$('#kOut');O.onclick=e=>{const t=e.target.closest('[data-kb],[data-ks],#kBack,#kMore,[data-kc]');if(!t)return;
+  if(t.dataset.kb){KS={book:t.dataset.kb,sec:null,q:'',n:40};scrollTo(0,0)}
+  else if(t.dataset.ks){KS.sec=+t.dataset.ks;KS.n=40;scrollTo(0,0)}
+  else if(t.id==='kBack'){if(KS.sec!==null||KS.q){KS.sec=null;KS.q=''}else KS.book=null;scrollTo(0,0)}
+  else if(t.id==='kMore'){KS.n+=40}
+  else if(t.dataset.kc){const p=t.closest('.kh').querySelector('.kt').innerText;navigator.clipboard&&navigator.clipboard.writeText(p+'\n['+t.dataset.kc+']');t.textContent='اتنسخ ✓';return}
+  kutubView()};
+  const f=$('#kF');if(f)f.onsubmit=e=>{e.preventDefault();const q=$('#kQ').value.trim();if(!q)return;KS.q=q;O.dataset.q=q;kutubView()}}
+views.push('kutub');Object.assign(a11y,{kutub:kutubView});
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حصلت مشكلة في تحميل المصحف. جرّب تفتح الصفحة تاني.';return}
