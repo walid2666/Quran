@@ -3456,6 +3456,11 @@ CRED.push(['إعراب كلمات القرآن','مشروع MASAQ (Morphological
 wmSync();
 
 
+/* typing into a field that shows 0 replaces the 0 */
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(number|text|tel|)$/.test(t.type)&&/^\s*[0٠]([.,٫]0*)?\s*$/.test(t.value))t._z0=t.value},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t._z0!=null){if(t.value==='')t.value=t._z0;t._z0=null}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||t._z0==null)return;const z=t._z0;t._z0=null;let v=t.value;if(v===''){return}const i=v.indexOf(z.trim());if(i>=0&&v.length>z.trim().length)t.value=v.slice(0,i)+v.slice(i+z.trim().length)},true);
+
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
