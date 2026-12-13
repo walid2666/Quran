@@ -1,4 +1,4 @@
-const C='quran-v76';
+const C='quran-v77';
 const DC='quran-data',AC='quran-audio';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -17,6 +17,8 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const url=(
 self.addEventListener('periodicsync',e=>{if(e.tag!=='ayah-day')return;e.waitUntil((async()=>{const h=new Date().getHours();if(h<6||h>22)return;
   const c=await caches.open(DC);const key='https://ayah-day.local/'+new Date().toDateString();if(await c.match(key))return;
   const r=await caches.match('data/quran.json')||await fetch('data/quran.json');const Q=await r.json();const FL=[];Q.s.forEach((s,i)=>s[2].forEach((t,j)=>FL.push([i,j+1,t,s[0]])));
-  const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);let g=((n*7919)%6236+6236)%6236;while(FL[g][2].split(' ').length<6)g=(g+1)%6236;
+  const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);const sp=t=>{const p=t.replace(/[ؐ-ًؚ-ٰٟۖ-ࣰۭ-ࣳ]/g,'');return /(^| )[وف]?(قال|قالوا|قالت|قالتا|يقول|يقولون|يقولوا|تقول|تقولون|نقول|قيل|نادى)( |$)/.test(p)||p.includes('كفروا')};
+  const ok=g=>{if(FL[g][2].split(' ').length<6)return false;for(let k=0;k<3;k++){const x=g-k;if(x<0||FL[x][0]!==FL[g][0])break;if(sp(FL[x][2]))return false}return true};
+  let g=((n*7919)%6236+6236)%6236;while(!ok(g))g=(g+1)%6236;
   const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' (سورة '+FL[g][3]+')';
   await c.put(key,new Response('1'));await self.registration.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}})})())});

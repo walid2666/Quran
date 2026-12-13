@@ -20,8 +20,8 @@
     "path": "./quran-upload.jks",
     "alias": "quran"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.2.0",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap-core",
   "webManifestUrl": "https://walid2666.github.io/Quran/manifest.json",
@@ -36,7 +36,12 @@
   "fullScopeUrl": "https://walid2666.github.io/Quran/",
   "minSdkVersion": 24,
   "orientation": "portrait",
-  "fingerprints": [],
+  "fingerprints": [
+    {
+      "name": "upload",
+      "value": "14:2A:9C:77:25:36:F4:1A:12:67:69:3C:63:8C:4A:94:C8:0E:E9:C2:6E:32:E0:A1:A0:7E:80:4F:86:2A:2F:1C"
+    }
+  ],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "protocolHandlers": [],

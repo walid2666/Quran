@@ -21,6 +21,23 @@ import java.util.TimeZone;
 /** Home-screen widget: next prayer + ayah of the day (same pick as the web app). */
 public class QuranWidget extends AppWidgetProvider {
     private static JSONArray SUR;
+    private static int[][] FLAT;
+    private static final java.util.regex.Pattern MARKS = java.util.regex.Pattern.compile("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F3]");
+    private static final java.util.regex.Pattern SPEECH = java.util.regex.Pattern.compile("(^| )[وف]?(قال|قالوا|قالت|قالتا|يقول|يقولون|يقولوا|تقول|تقولون|نقول|قيل|نادى)( |$)");
+
+    static String text(int g) throws Exception { return SUR.getJSONArray(FLAT[g][0]).getJSONArray(2).getString(FLAT[g][1]); }
+
+    /** Same rule as the web app's dayOk(): skip short ayat and passages that report others' speech or speak of disbelievers. */
+    static boolean dayOk(int g) throws Exception {
+        if (text(g).split(" ").length < 6) return false;
+        for (int k = 0; k < 3; k++) {
+            int x = g - k;
+            if (x < 0 || FLAT[x][0] != FLAT[g][0]) break;
+            String p = MARKS.matcher(text(x)).replaceAll("");
+            if (SPEECH.matcher(p).find() || p.contains("كفروا")) return false;
+        }
+        return true;
+    }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) { for (int id : ids) m.updateAppWidget(id, views(c)); }
@@ -68,15 +85,19 @@ public class QuranWidget extends AppWidgetProvider {
                 in.close();
                 SUR = new JSONObject(bo.toString("UTF-8")).getJSONArray("s");
             }
+            if (FLAT == null) {
+                java.util.ArrayList<int[]> fl = new java.util.ArrayList<>();
+                for (int s = 0; s < SUR.length(); s++) { int n = SUR.getJSONArray(s).getJSONArray(2).length(); for (int a = 0; a < n; a++) fl.add(new int[]{s, a}); }
+                FLAT = fl.toArray(new int[0][]);
+            }
             long now = System.currentTimeMillis();
             long n = Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86400000L);
             int g = (int) (((n * 7919) % 6236 + 6236) % 6236);
             for (int guard = 0; guard < 6236; guard++) {
-                int s = 0, gg = g;
-                while (gg >= SUR.getJSONArray(s).getJSONArray(2).length()) { gg -= SUR.getJSONArray(s).getJSONArray(2).length(); s++; }
-                String t = SUR.getJSONArray(s).getJSONArray(2).getString(gg);
-                if (t.split(" ").length >= 6)
-                    return new String[]{"﴿" + t + "﴾", digits("سورة " + SUR.getJSONArray(s).getString(0) + " · " + (gg + 1))};
+                if (dayOk(g)) {
+                    int s = FLAT[g][0], gg = FLAT[g][1];
+                    return new String[]{"\uFD3F" + text(g) + "\uFD3E", digits("سورة " + SUR.getJSONArray(s).getString(0) + " · " + (gg + 1))};
+                }
                 g = (g + 1) % 6236;
             }
         } catch (Exception ignored) { }

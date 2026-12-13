@@ -2,7 +2,7 @@ name: Build Android app
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
@@ -17,6 +17,7 @@ jobs:
         working-directory: android
         run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleDebug
       - name: Publish AAB to the android-build branch
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p /tmp/out && cp android/app/build/outputs/bundle/release/*.aab /tmp/out/app-release-unsigned.aab
           cp android/app/build/outputs/apk/debug/*.apk /tmp/out/quran-test.apk

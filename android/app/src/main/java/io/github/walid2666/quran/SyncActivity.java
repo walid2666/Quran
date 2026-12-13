@@ -36,8 +36,7 @@ public class SyncActivity extends Activity {
                 JSONObject o = new JSONObject(new String(Base64.decode(d, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING), "UTF-8"));
                 JSONObject old = Prefs.cfg(this);
                 Prefs.sp(this).edit().putString("cfg", o.toString()).apply();
-                download(o.optString("r", ""), old.optString("r", ""), "adhan.mp3");
-                download(o.optString("fj", ""), old.optString("fj", ""), "adhan_fajr.mp3");
+                Health.ensureVoices(this);
                 AdhanScheduler.schedule(this);
                 okSync = true;
             }
@@ -55,28 +54,10 @@ public class SyncActivity extends Activity {
 
     private void askExact() {
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
-        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms() && !Prefs.sp(this).getBoolean("askedExact", false)) {
-            Prefs.sp(this).edit().putBoolean("askedExact", true).apply();
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
             Toast.makeText(this, "اسمح للتطبيق بضبط المنبّهات ليأتي الأذان في وقته بالضبط", Toast.LENGTH_LONG).show();
             try { startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
         }
         finish();
-    }
-
-    private void download(final String url, String oldUrl, final String name) {
-        final File f = new File(getFilesDir(), name);
-        if (url.isEmpty() || (url.equals(oldUrl) && f.exists() && f.length() > 10000)) return;
-        new Thread(() -> {
-            try {
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setConnectTimeout(15000); c.setReadTimeout(30000);
-                File tmp = new File(getFilesDir(), name + ".part");
-                try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
-                    byte[] buf = new byte[16384]; int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                }
-                if (tmp.length() > 10000) tmp.renameTo(f);
-            } catch (Exception ignored) { }
-        }).start();
     }
 }
