@@ -794,6 +794,24 @@ html[dir=ltr] .hmR::after{content:"›"}
 #v-more .tday{margin:10px 0 0}
 @media(min-width:700px){.hmTop{grid-template-columns:repeat(8,1fr)}.hmGs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.hmGs .hmG{margin:0}}
 html[dir=ltr] #feats .tx{direction:ltr;text-align:left}
+/* ===== b11: ask for reciter before playing ===== */
+#rqDlg{max-height:86vh}
+#rqDlg .shbody{white-space:normal;padding-top:10px}
+.rqFrom{display:block;font-size:14px;margin-top:2px}
+.rqLast{display:flex;align-items:center;gap:10px;background:var(--soft);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.rqLast .rqN{flex:1;min-width:0;line-height:1.5}
+.rqLast .rqN small{display:block;color:var(--mute);font-size:13px}
+.rqLast .rqN b{font-size:17px}
+.rqGo{min-height:48px;padding:8px 18px;font-size:16px;white-space:nowrap;background:var(--gold)!important;color:#2a1d05!important;border:0!important;font-weight:700}
+.rqH{margin:6px 2px 8px;font-size:14px;color:var(--mute);font-weight:600}
+.rqL{display:flex;flex-direction:column;gap:8px}
+.rqR{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px;min-height:56px}
+.rqR.on{border-color:var(--gold);background:var(--soft)}
+.rqR.off{opacity:.5}
+.rqR .rqP{flex:1;min-width:0;text-align:start;background:none;border:0;color:inherit;font:inherit;font-size:16px;padding:8px 6px;min-height:44px;line-height:1.4;cursor:pointer}
+.rqR .rqP small{display:block;color:var(--mute);font-size:12px}
+.rqR .rqS{border:1.5px solid var(--line);background:var(--paper);color:inherit;border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap;cursor:pointer}
+.rqR .rqS.on{border-color:var(--gold);background:var(--gold);color:#2a1d05;font-weight:700}
 </style>
 </head>
 <body>
@@ -3496,19 +3514,24 @@ function mqView(){const O=$('#mqOut');const loc=(typeof PR!=='undefined'&&PR.loc
    <div id="msMap" dir="ltr"></div><div id="msSt" class="mute" style="margin:8px 0"></div><div id="msList"></div>
    <p class="mute" style="font-size:12.5px">بيانات المساجد من خريطة OpenStreetMap المفتوحة، ويضيفها متطوعون، فقد لا تشمل كل المساجد والمصليات في بعض المناطق. ولا يُرسل التطبيق موقعك إلا إلى خدمة البحث في الخريطة لإيجاد المساجد القريبة.</p>`;
   $('#msGps').onclick=()=>{if(!navigator.geolocation)return toast('تحديد الموقع غير متاح في هذا الجهاز');$('#msSt').textContent='جاري تحديد موقعك…';
-    navigator.geolocation.getCurrentPosition(p=>{MSQ.me=[p.coords.latitude,p.coords.longitude,'موقعي الحالي'];msSearch()},()=>{$('#msSt').textContent='';toast('اسمح للتطبيق بتحديد موقعك من إعدادات المتصفح')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+    navigator.geolocation.getCurrentPosition(p=>{MSQ.me=[p.coords.latitude,p.coords.longitude,'موقعي الحالي'];msSearch()},er=>{const s=$('#msSt');if(s)s.textContent=er&&er.code===1?'اسمح للتطبيق بتحديد موقعك من إعدادات المتصفح، أو اضغط زر موقعك المحفوظ.':'تعذّر تحديد موقعك الآن، فحاول مرة أخرى في مكان مكشوف أو استخدم موقعك المحفوظ.'},{enableHighAccuracy:false,timeout:15000,maximumAge:120000})};
   const sv=$('#msSaved');if(sv)sv.onclick=()=>{MSQ.me=[loc[1],loc[2],loc[0]];msSearch()};
   $('#msR').onchange=e=>{MSQ.r=+e.target.value;store.set('msR',MSQ.r);if(MSQ.me)msSearch()};
   MSQ.map=null;msLeaflet().then(()=>{if(!$('#msMap'))return;MSQ.map=L.map('msMap',{zoomControl:true,attributionControl:true}).setView(MSQ.me?[MSQ.me[0],MSQ.me[1]]:[21.4225,39.8262],MSQ.me?14:12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(MSQ.map);MSQ.lay=L.layerGroup().addTo(MSQ.map);
     if(MSQ.me)msSearch();else $('#msSt').textContent='اضغط «📍 موقعي الآن» لإظهار المساجد القريبة منك.'}).catch(()=>{$('#msMap').innerHTML=netErr})}
-async function msSearch(){if(!MSQ.me||MSQ.busy)return;const [la,lo]=MSQ.me,st=$('#msSt');MSQ.busy=1;st.textContent='جاري البحث عن المساجد القريبة…';
+async function mqFetch(q){const ctl=new AbortController(),urls=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];const tm=setTimeout(()=>ctl.abort(),20000);
+  try{return await Promise.any(urls.map(u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!Array.isArray(j.elements))throw 0;return j})))}catch(e){return null}finally{clearTimeout(tm);ctl.abort()}}
+const mqG=(la,lo)=>`https://www.google.com/maps/search/${encodeURIComponent('مسجد')}/@${la},${lo},16z`;
+async function msSearch(auto){if(!MSQ.me)return;const sid=MSQ.sid=(MSQ.sid||0)+1;const [la,lo]=MSQ.me,st=$('#msSt');if(!st)return;st.textContent='جاري البحث عن المساجد القريبة…';
   if(MSQ.map){MSQ.map.setView([la,lo],MSQ.r>5000?13:MSQ.r>1500?14:15);MSQ.lay.clearLayers();L.marker([la,lo],{icon:L.divIcon({className:'msMe',html:'<i></i>',iconSize:[18,18]})}).addTo(MSQ.lay);L.circle([la,lo],{radius:MSQ.r,color:'#c9a54a',weight:1,fillOpacity:.04}).addTo(MSQ.lay)}
-  const q=`[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${MSQ.r},${la},${lo}););out center tags 120;`;let J=null;
-  for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){J=await r.json();break}}catch(e){}}
-  MSQ.busy=0;if(!$('#msList'))return;if(!J){st.textContent='';$('#msList').innerHTML=netErr;return}
+  const q=`[out:json][timeout:18];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${MSQ.r},${la},${lo});nwr["building"="mosque"](around:${MSQ.r},${la},${lo}););out center tags 150;`;
+  const J=await mqFetch(q);if(sid!==MSQ.sid||!$('#msList'))return;
+  if(!J){st.textContent='';$('#msList').innerHTML=`<div class="card"><p style="margin:0 0 8px">تعذّر الوصول إلى خدمة الخريطة الآن، فقد تكون مشغولة أو الاتصال ضعيفًا.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="mqRe">🔄 حاول مرة أخرى</button><a class="btn ghost" href="${mqG(la,lo)}" target="_blank" rel="noopener">🗺️ المساجد القريبة في خرائط جوجل</a></div></div>`;$('#mqRe').onclick=()=>msSearch();return}
+  {const seen=new Set();J.elements=J.elements.filter(e=>{const k=(e.tags&&e.tags.name||'')+'|'+Math.round((e.center||e).lat*2e3)+'|'+Math.round((e.center||e).lon*2e3);if(seen.has(k))return false;seen.add(k);return true})}
+  if(!J.elements.length&&MSQ.r<10000){const nx=MSQ.r<3000?3000:MSQ.r<5000?5000:10000;MSQ.r=nx;const s=$('#msR');if(s)s.value=nx;st.textContent='لم نجد مساجد قريبة جدًا، فوسّعنا البحث…';return msSearch(1)}
   MSQ.list=J.elements.map(e=>{const p=e.center||e,t=e.tags||{};return {la:p.lat,lo:p.lon,n:t['name:ar']||t.name||'',d:msDist(la,lo,p.lat,p.lon),jm:/جامع|jami|masjid jami/i.test(t.name||'')||t.building==='mosque'}}).filter(x=>x.la).sort((a,b)=>a.d-b.d);
-  st.innerHTML=MSQ.list.length?`عدد المساجد والمصليات في حدود ${msFmtD(MSQ.r)} من «${esc(MSQ.me[2])}»: ${ar(MSQ.list.length)}. أقربها على بُعد ${msFmtD(MSQ.list[0].d)}.`:`لم نجد مساجد مسجّلة على الخريطة في حدود ${msFmtD(MSQ.r)}. جرّب توسيع المسافة.`;
+  st.innerHTML=MSQ.list.length?`عدد المساجد والمصليات في حدود ${msFmtD(MSQ.r)} من «${esc(MSQ.me[2])}»: ${ar(MSQ.list.length)}. أقربها على بُعد ${msFmtD(MSQ.list[0].d)}.`:`لم نجد مساجد مسجّلة على الخريطة في حدود ${msFmtD(MSQ.r)}. <a href="${mqG(la,lo)}" target="_blank" rel="noopener">ابحث في خرائط جوجل</a>`;
   if(MSQ.map)MSQ.list.forEach((m,i)=>{const mk=L.marker([m.la,m.lo],{icon:L.divIcon({className:'msPin',html:'🕌',iconSize:[30,30],iconAnchor:[15,26]})}).addTo(MSQ.lay);mk.bindPopup(`<div dir="rtl" style="font-family:inherit"><b>${esc(m.n||'مسجد')}</b><br>${msFmtD(m.d)}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${m.la},${m.lo}" target="_blank" rel="noopener">🧭 الاتجاهات</a></div>`);m.mk=mk});
   if(MSQ.map&&MSQ.list.length){const b=L.latLngBounds([[la,lo],...MSQ.list.slice(0,5).map(m=>[m.la,m.lo])]);MSQ.map.fitBounds(b.pad(.25),{maxZoom:16})}
   $('#msList').innerHTML=MSQ.list.slice(0,60).map((m,i)=>`<div class="card msit"><span class="msn">${ar(i+1)}</span><div class="msd"><b>${esc(m.n||'مسجد (بلا اسم على الخريطة)')}</b><small>${msFmtD(m.d)}</small></div><button class="chip" data-msi="${i}" aria-label="على الخريطة">🗺️</button><a class="chip" href="https://www.google.com/maps/dir/?api=1&destination=${m.la},${m.lo}" target="_blank" rel="noopener">🧭 الاتجاهات</a></div>`).join('');
@@ -3632,6 +3655,33 @@ moreView=function(){
     res.innerHTML=u.length?`<div class="hmG"><div class="hmGb">${u.map(r=>r.outerHTML).join('')}</div></div>`:`<p id="hmNo">لا يوجد قسم بهذا الاسم</p>`;res.hidden=false;mn.hidden=true}};
 Object.assign(a11y,{more:moreView});
 
+/* ===== b11: «استمع» asks which sheikh first ===== */
+let RQ=null;
+function rqName(r){return r.n.replace(/^الشيخ /,'')}
+function rqOk(r,g){return !r.full||r.sl.includes(FL[g][0]+1)}
+function rqRow(r,g){const ok=rqOk(r,g),on=r.id===rec;
+  const sub=!ok?'غير متاحة لهذه السورة':r.full?'السورة كاملة':'';
+  const s=r.j?`<button class="rqS ${on&&style==='t'?'on':''}" data-rq="${r.id}|t" ${ok?'':'disabled'}>مرتّل</button><button class="rqS ${on&&style==='j'?'on':''}" data-rq="${r.id}|j" ${ok?'':'disabled'}>مجوّد</button>`:'';
+  return `<div class="rqR ${on?'on':''} ${ok?'':'off'}"><button class="rqP" data-rq="${r.id}|${on&&r.j?style:'t'}" ${ok?'':'disabled'}>${on?'✓ ':''}${esc(rqName(r))}${sub?`<small>${sub}</small>`:''}</button>${s}</div>`}
+function rqRender(){const g=RQ.g,cur=RECS.find(x=>x.id===rec),ok=rqOk(cur,g);
+  $('#rqFrom').textContent='من '+(FL[g][1]===1?'أول سورة '+SN[FL[g][0]]:ref(g));
+  $('#rqBody').innerHTML=(ok?`<div class="rqLast"><div class="rqN"><small>آخر شيخ اخترته</small><b>${esc(rqName(cur))}</b>${cur.j?` <span class="mute">(${style==='j'?'مجوّد':'مرتّل'})</span>`:''}</div><button class="btn rqGo" data-rq="${rec}|${style}">▶ شغّل</button></div>`:'')
+    +`<div class="rqH">${ok?'أو اختر شيخًا آخر':'اختر الشيخ'}</div><div class="rqL">${RECS.map(r=>rqRow(r,g)).join('')}</div>`}
+function askRec(g,go){if(g==null||!FL[g]){go();return}RQ={g,go};
+  $$('.sheet').forEach(x=>x.classList.remove('on'));const st=history.state||{};
+  if(st.sheet||st.dlg)history.replaceState({...st,sheet:1,dlg:0},'');else history.pushState({...st,sheet:1,dlg:0},'');
+  rqRender();$('#veil').classList.add('on');$('#rqDlg').classList.add('on');$('#rqBody').scrollTop=0}
+document.body.insertAdjacentHTML('beforeend','<div class="sheet" id="rqDlg" role="dialog" aria-modal="true" aria-label="اختر الشيخ"><div class="shtop"><b>🎧 تحب تسمع بصوت مين؟</b><span class="mute rqFrom" id="rqFrom"></span></div><div class="shbody" id="rqBody"></div></div>');
+$('#rqDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b||b.disabled||!RQ)return;
+  let[r,s]=b.dataset.rq.split('|');const R=RECS.find(x=>x.id===r);if(!R)return;if(s==='j'&&!R.j)s='t';
+  rec=r;style=s;store.set('rec',rec);store.set('style',style);renderRecs();const go=RQ.go;RQ=null;closeUI(go)});
+document.addEventListener('click',e=>{const t=e.target.closest('#playHere,#mpPlay,#aListen,[data-xp]');if(!t||t.closest('#rqDlg'))return;
+  let g,go;
+  if(t.id==='playHere'){g=firstVisible()??R.a;go=()=>playFrom(g)}
+  else if(t.id==='mpPlay'){g=Q.pg[MPP-1]-1;go=()=>{if(P.on){try{pauseP()}catch(x){}}playFrom(g)}}
+  else if(t.id==='aListen'){g=curG;go=()=>playFrom(g,true)}
+  else{g=+t.dataset.xp;go=()=>playFrom(g)}
+  e.preventDefault();e.stopImmediatePropagation();askRec(g,go)},true);
 {const mk=r=>{(r.matches&&r.matches('.load')?[r]:[]).concat([...(r.querySelectorAll?r.querySelectorAll('.load'):[])]).forEach(x=>{if(/^\s*جار/.test(x.textContent))x.classList.add('ld')})};mk(document.body);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)mk(n)}).observe(document.body,{childList:true,subtree:true})}
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
