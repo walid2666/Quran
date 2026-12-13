@@ -337,7 +337,16 @@ textarea{width:100%;min-height:110px;background:var(--paper);border:1px solid va
 .tsbtn{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle,var(--paper) 62%,transparent 63%),conic-gradient(var(--gold) var(--p),var(--soft) 0);box-shadow:0 10px 30px #0002;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;color:var(--lap);-webkit-tap-highlight-color:transparent;user-select:none}
 .tsbtn span{font-size:64px;font-weight:700;line-height:1}.tsbtn small{color:var(--mute)}.tsbtn:active{transform:scale(.97)}
 .prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--lap));border-radius:99px;transition:width .3s}
-.azk{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;user-select:none;transition:opacity .2s}.azk.ok{opacity:.55;border-color:var(--gold)}
+.azk{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;user-select:none;transition:opacity .2s}.azb{margin:14px 0 6px;padding:4px 10px 2px;border-radius:18px;border:1px solid var(--line)}
+.azbQ{background:linear-gradient(180deg,rgba(201,162,39,.10),transparent 140px);border-color:rgba(201,162,39,.45)}
+.azbS{background:linear-gradient(180deg,rgba(31,157,85,.08),transparent 140px)}
+.azh{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 2px;font-size:18px;color:var(--gold)}
+.azbS .azh{color:var(--lap)}.azh small{font-size:13px;opacity:.75;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:1px 10px}
+.azq{font-family:var(--qf,"Amiri Quran"),"Amiri Quran",serif;font-size:23px;line-height:2.25;text-align:justify}
+.azsn{font:700 15px "Amiri",serif;color:var(--gold);text-align:center;margin:6px 0 0;border-top:1px dashed var(--line);padding-top:6px}.azsn:first-child{border-top:0;padding-top:0}
+.azbas{text-align:center;font-size:.92em}.azpre{font:16px/1.8 "Amiri",serif;opacity:.8;margin-bottom:2px}
+.azref{margin:6px 0 0;font-size:13px;color:var(--gold)}.azl{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer}
+.azk.ok{opacity:.55;border-color:var(--gold)}
 .azt{font-family:"Amiri",serif;font-size:19px;line-height:2;white-space:pre-line}
 .pts{display:grid;gap:8px;margin-top:12px}.pt{display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .pt b{font-size:17px}.pt span{font-size:18px;color:var(--lap);font-weight:700}.pt.on{border-color:var(--gold);background:var(--hl)}
@@ -1739,16 +1748,35 @@ function tsView(){const d=todayK(),td=TS.days[d]||{},tot=Object.values(td).reduc
 let AZ=null,azSel=0,azQ='';const AZD={};const AZURL='https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/d793023e3b69c91674023f692425950c8ebbb64d/audio/';
 const azAu=new Audio();azAu.preload='none';
 async function azView(){const O=$('#azOut');if(!AZ){O.innerHTML='<p class="load">جاري التحميل…</p>';try{AZ=await getX('azkar')}catch(e){O.innerHTML=netErr;return}}renderAz()}
+/* adhkar split: Quran block vs Sunnah block (v88). q:[[surah,from,to,fromWord]] (no from = whole surah), p:prefix said before, n:how-to note, o:open-only surahs, x:Quranic words said by sunnah */
+const AZQR={'0_0':{p:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',q:[[2,255,255]]},'0_1':{q:[[112],[113],[114]]},
+ '0_8':{q:[[9,129,129,3]],x:1},
+ '1_0':{q:[[112],[113],[114]],n:'السنة فيها: يجمع كفّيه وينفث فيهما ويقرأ السور الثلاث، ثم يمسح بهما ما استطاع من جسده، يبدأ برأسه ووجهه وما أقبل من جسده، يفعل ذلك ثلاث مرات.'},
+ '1_1':{q:[[2,255,255]]},'1_2':{q:[[2,285,286]]},'1_11':{q:[[32],[67]],o:1,n:'كان النبي ﷺ لا ينام حتى يقرأ سورة السجدة وسورة الملك.'},
+ '2_3':{q:[[3,190,200]]},'26_4':{q:[[112],[113],[114]],n:'بعد كل صلاة.'},'26_5':{q:[[2,255,255]],n:'عقب كل صلاة.'},
+ '34_2':{q:[[21,87,87,14]],x:1,n:'دعوة ذي النون (يونس عليه السلام) وهو في بطن الحوت.'},'39_2':{q:[[57,3,3]]},'116_0':{q:[[2,201,201,3]],x:1}};
+/* sunnah adhkar that contain an ayah: [surah,ayah] shown as a reference */
+const AZQS={'22_0':[23,14],'52_0':[2,156],'87_0':[18,1],'94_0':[43,13,14],'95_0':[43,13,14],'117_0':[2,158]};
+function azSegTxt(s,a,b,w){let o='';for(let n=a;n<=b;n++){const g=ST[s-1]+n-1;let t=FL[g][2];if(n===a&&w)t='… '+t.split(' ').slice(w).join(' ');o+=esc(t)+` <span class="num">${AYM()}${ar(n)}</span> `}return o}
+function azQhtml(d){let h='',refs=[];const bas=FL[0][2];
+  d.q.forEach(([s,a,b,w])=>{const nm=SN[s-1],last=ST[s-1]+(s<114?ST[s]-ST[s-1]:FL.length-ST[s-1])-1,cnt=FL[last][1];
+    if(d.o){h+=`<button class="chip azo" data-azo="${ST[s-1]}">📖 اقرأ سورة ${esc(nm)}</button> `;refs.push('سورة '+nm+' كاملة');return}
+    if(!a){h+=`<div class="azsn">سورة ${esc(nm)}</div><div class="azbas">${esc(bas)}</div>`+azSegTxt(s,1,cnt);refs.push('سورة '+nm);return}
+    h+=azSegTxt(s,a,b,w);refs.push('سورة '+nm+' · '+(w?'من ':'')+(a===b?'الآية '+ar(a):'الآيات '+ar(a)+'–'+ar(b)))});
+  return (d.p?`<div class="azpre">${esc(d.p)}</div>`:'')+(d.o?`<div class="row" style="gap:6px;flex-wrap:wrap">${h}</div>`:`<div class="azq" data-noi18n>${h}</div>`)+`<p class="azref">📖 ${esc(refs.join('، '))}${d.x?' · وردت السنة بقولها':''}</p>`+(d.n?`<p class="mute azn">${esc(d.n)}</p>`:'')}
 function renderAz(){const O=$('#azOut'),c=AZ.c[azSel],dk='az'+todayK()+'_'+azSel,done=store.get(dk,{});const fe=[0,1,2,25,26,34,35];
   const q=normA(azQ);const cats=AZ.c.map((x,i)=>[x,i]).filter(([x])=>!q||normA(x[0]).includes(q)||x[1].some(y=>normA(y[0]).includes(q)));
   const tot=c[1].length,fin=c[1].filter((y,k)=>(done[k]||0)>=y[1]).length;const fk='azF'+todayK()+'_'+azSel;if(tot&&fin===tot&&!store.get(fk,0)){store.set(fk,1);setTimeout(()=>toast('✓ أتممت «'+c[0]+'» اليوم، تقبّل الله منك'),50)}
   O.innerHTML=`<div class="chips">${fe.map(i=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(AZ.c[i][0])}</button>`).join('')}</div>
   <details class="card" style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;color:var(--lap)">📚 كل أبواب حصن المسلم (${ar(AZ.c.length)})</summary><input type="search" id="azQ" placeholder="ابحث في الأذكار…" value="${esc(azQ)}" style="width:100%;margin:10px 0"><div class="chips">${cats.map(([x,i])=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(x[0])}</button>`).join('')}</div></details>
   <h2 style="margin:12px 0 4px">${esc(c[0])}</h2><div class="prog"><i style="width:${tot?fin/tot*100:0}%"></i></div><p class="mute">${ar(fin)} من ${ar(tot)} · اضغط على الذكر للعدّ</p>
-  ${c[1].map((y,k)=>{const n=done[k]||0,ok=n>=y[1];return `<div class="azk ${ok?'ok':''}" data-k="${k}"><div class="azt">${esc(y[0])}</div>${y[3]?`<p class="mute azn">⚠️ ${esc(y[3])}</p>`:''}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="cnt">${ok?'✓ تمّ':ar(Math.max(0,y[1]-n))+' / '+ar(y[1])}</span>${y[2]?`<button class="chip" data-aa="${esc(y[2])}">🔊 استمع</button>`:''}</div></div>`}).join('')}
+  ${(()=>{const card=k=>{const y=c[1][k],n=done[k]||0,ok=n>=y[1],d=AZQR[azSel+'_'+k],sr=AZQS[azSel+'_'+k];return `<div class="azk ${ok?'ok':''} ${d?'azkQ':''}" data-k="${k}">${d?azQhtml(d):`<div class="azt">${esc(y[0])}</div>`}${sr?`<p class="azref"><button class="azo azl" data-azo="${ST[sr[0]-1]+sr[1]-1}">📖 فيه آية من سورة ${esc(SN[sr[0]-1])} (${ar(sr[1])}${sr[2]?'–'+ar(sr[2]):''})</button></p>`:''}${y[3]?`<p class="mute azn">⚠️ ${esc(y[3])}</p>`:''}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="cnt">${ok?'✓ تمّ':ar(Math.max(0,y[1]-n))+' / '+ar(y[1])}</span><span class="row" style="gap:6px">${d&&!d.o?`<button class="chip azo" data-azo="${ST[d.q[0][0]-1]+(d.q[0][1]||1)-1}">📖 في المصحف</button>`:''}${y[2]?`<button class="chip" data-aa="${esc(y[2])}">🔊 استمع</button>`:''}</span></div></div>`};
+    const ks=c[1].map((y,k)=>k),qk=ks.filter(k=>AZQR[azSel+'_'+k]),sk=ks.filter(k=>!AZQR[azSel+'_'+k]);
+    return (qk.length?`<section class="azb azbQ"><h3 class="azh"><span>📖 من القرآن الكريم</span><small>${ar(qk.length)}</small></h3>${qk.map(card).join('')}</section>`:'')+(sk.length?`<section class="azb azbS"><h3 class="azh"><span>🌿 من السنة النبوية</span><small>${ar(sk.length)}</small></h3>${sk.map(card).join('')}</section>`:'')})()}
   <div class="row" style="gap:8px">${fin<tot?'<button class="btn" id="azAll">✓ قرأتها كلها</button>':'<span class="cnt">✓ أتممت هذه الأذكار اليوم</span>'}<button class="btn ghost" id="azReset">↺ ابدأ من جديد</button></div><p class="mute" style="margin-top:14px">المصدر: ${esc(AZ.src)}. الصوت من نفس المشروع. وأغلب ما في الكتاب صحيح أو حسن، وبعض الأذكار مختلف في تصحيحها بين العلماء، ونبّهنا على أشهرها تحت الذكر نفسه.</p>`;
   const iq=$('#azQ');if(iq){iq.oninput=()=>{azQ=iq.value;const pos=iq.selectionStart;renderAz();const n=$('#azQ');n.closest('details').open=true;n.focus();n.setSelectionRange(pos,pos)};if(azQ)iq.closest('details').open=true}}
 $('#azOut').onclick=e=>{let b;if(b=e.target.closest('[data-az]')){azSel=+b.dataset.az;renderAz();$('#azOut h2').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b=e.target.closest('[data-azo]')){tjcOpenM(+b.dataset.azo);return}
   if(b=e.target.closest('[data-aa]')){azAu.src=AZURL+b.dataset.aa;azAu.play().catch(()=>toast('الصوت يحتاج إلى الإنترنت'));return}
   if(e.target.id==='azReset'){store.set('az'+todayK()+'_'+azSel,{});renderAz();return}
   if(b=e.target.closest('.azk')){const k=+b.dataset.k,dk='az'+todayK()+'_'+azSel,done=store.get(dk,{}),y=AZ.c[azSel][1][k];if((done[k]||0)>=y[1])return;done[k]=(done[k]||0)+1;store.set(dk,done);navigator.vibrate&&navigator.vibrate(done[k]>=y[1]?[40,40,40]:10);renderAz()}};
