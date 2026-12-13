@@ -234,7 +234,7 @@ section.card{margin-bottom:16px}
 @keyframes splGlow{from{opacity:.55}to{opacity:1}}
 /* 3D mushaf */
 #splash .b3{--h:min(31vh,230px);--w:calc(var(--h)*.72);--d:calc(var(--h)*.15);position:relative;width:var(--w);height:var(--h);perspective:calc(var(--h)*4.2);margin:calc(var(--h)*.06) 0 calc(var(--h)*.1)}
-#splash .bk{position:absolute;inset:0;transform-style:preserve-3d;animation:bkIn 3.3s cubic-bezier(.22,.7,.18,1) .2s both,bkSway 6s ease-in-out 3.5s infinite alternate}
+#splash .bk{position:absolute;inset:0;transform-style:preserve-3d;animation:bkIn 4.2s cubic-bezier(.22,.7,.18,1) .2s both,bkSway 6s ease-in-out 4.4s infinite alternate}
 #splash .bk>i{position:absolute;left:0;top:0;width:var(--w);height:var(--h);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #splash .bk .fr,#splash .bk .bc{border-radius:2px 5px 5px 2px;background:radial-gradient(ellipse 90% 70% at 35% 25%,color-mix(in srgb,var(--lt) 100%,#fff 10%),var(--lt) 45%,color-mix(in srgb,var(--lt) 60%,#000) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 35%,transparent)}
 #splash .bk .fr{transform:translateZ(calc(var(--d)/2))}
@@ -247,7 +247,7 @@ section.card{margin-bottom:16px}
 #splash .bk .tp,#splash .bk .bt{height:var(--d);top:calc((var(--h) - var(--d))/2);left:1%;width:97%;background:repeating-linear-gradient(0deg,#f4ead0 0 1px,#d6c597 1px 2px),#efe4c6;box-shadow:inset 0 0 6px rgba(80,50,10,.35)}
 #splash .bk .tp{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 3px))}
 #splash .bk .bt{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 3px))}
-#splash .bsh{position:absolute;left:5%;right:5%;bottom:calc(var(--h)*-.16);height:calc(var(--h)*.08);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);animation:splFade 1.5s ease .6s both,bkShadow 6s ease-in-out 3.5s infinite alternate}
+#splash .bsh{position:absolute;left:5%;right:5%;bottom:calc(var(--h)*-.16);height:calc(var(--h)*.08);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);animation:splFade 1.5s ease .6s both,bkShadow 6s ease-in-out 4.4s infinite alternate}
 #splash.lt .bsh{background:radial-gradient(ellipse,rgba(70,40,10,.35),transparent 70%)}
 #splash .orn .mand{position:absolute;width:min(78vw,370px,46vh)!important;opacity:.5;filter:none!important}
 #splash.lt .orn .mand{opacity:.42}
@@ -3758,7 +3758,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#playHere,#mpPla
     if(!st.sheet&&!st.dlg)closeSheets();
     if(location.hash===''||location.hash==='#mushaf'){if(st.r){const[k,n]=st.r;if($('#reader').hidden||R.kind!==k||R.n!==n)(k==='s'?openSurah:k==='j'?openJuz:openPage)(n,null,'none')}else if(!$('#reader').hidden)goHome()}
     if(pending){const f=pending;pending=null;setTimeout(f,0)}});
-  {const sp=document.getElementById('splash');if(sp){try{sessionStorage.setItem('qa_spl','1')}catch(e){}const hide=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),900)};sp.onclick=hide;setTimeout(hide,Math.max(400,3700-(Date.now()-(window.__t0||0))))}}
+  {const sp=document.getElementById('splash');if(sp){try{sessionStorage.setItem('qa_spl','1')}catch(e){}const hide=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),900)};sp.onclick=hide;setTimeout(hide,Math.max(400,4700-(Date.now()-(window.__t0||0))))}}
   $('#boot').remove();renderRecs();applyTheme();applyFs();renderIdx();renderResume();route();renderTafsir();
   window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
