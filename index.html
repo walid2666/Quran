@@ -685,6 +685,43 @@ body.lvon #ptBar{bottom:calc(76px + env(safe-area-inset-bottom))}
 .ptself{display:grid;gap:8px;margin:8px 0}.ptself .btn{min-height:48px}.ptself .btn.on{background:var(--gold,#c9a54a);color:#1b1b1b}
 body.ptOn #bnav{display:none}
 .mqGo{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0d3b2b,#145c43);color:#fff!important;text-decoration:none;border:1px solid #d6b25e;min-height:60px}.mqGo span{font-size:30px}.mqGo b{flex:1;display:flex;flex-direction:column;font-size:17px}.mqGo small{font-weight:400;font-size:13px;opacity:.85}.mqGo i{font-style:normal;font-size:20px;color:#e6c46a}
+/* ===== batch10: calm home ===== */
+#v-more #homeTop{margin:0 0 6px}
+#v-more #homeTop .hello{font-size:19px;margin:0}
+#v-more #homeTop .sub{display:none}
+#hmQ{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin:12px 0 4px}
+#hmQ span{opacity:.55;font-size:15px}
+#hmQ input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding:11px 0;font:inherit;font-size:15px;color:var(--ink);min-width:0}
+.hmH{margin:18px 2px 8px;font-size:14px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:8px}
+.hmH::after{content:"";flex:1;height:1px;background:var(--line)}
+.hmTop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hmT{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+.hmT b{font-size:12.5px;font-weight:600;line-height:1.3;text-align:center;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hmI{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.hmI>*{filter:saturate(.55)}
+.hmG{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden}
+.hmGh{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.hmGh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hmGh .tx b{font-size:16px;color:var(--lap)}
+.hmGh .tx small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmGh .cv{color:var(--mute);font-size:13px;transition:transform .2s}
+.hmG.open .hmGh .cv{transform:rotate(180deg)}
+.hmGb{display:none;border-top:1px solid var(--line)}
+.hmG.open .hmGb{display:block}
+.hmR{width:100%;display:flex;align-items:center;gap:12px;padding:9px 14px;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.hmR:last-child{border-bottom:0}
+.hmR .hmI{width:34px;height:34px;flex-basis:34px;font-size:17px}
+.hmR .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hmR .tx b{font-size:14.5px;font-weight:600}
+.hmR .tx small{font-size:12px;color:var(--mute);line-height:1.4}
+.hmR::after{content:"‹";color:var(--mute);font-size:18px;opacity:.6}
+html[dir=ltr] .hmR::after{content:"›"}
+.hmT:active,.hmR:active,.hmGh:active{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+#hmRes .hmG{display:block}#hmRes .hmGb{display:block;border-top:0}
+#hmNo{color:var(--mute);text-align:center;padding:18px 0;font-size:14px}
+#v-more .tday{margin:10px 0 0}
+@media(min-width:700px){.hmTop{grid-template-columns:repeat(8,1fr)}.hmGs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.hmGs .hmG{margin:0}}
+html[dir=ltr] #feats .tx{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -3460,6 +3497,44 @@ wmSync();
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(number|text|tel|)$/.test(t.type)&&/^\s*[0٠]([.,٫]0*)?\s*$/.test(t.value))t._z0=t.value},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t._z0!=null){if(t.value==='')t.value=t._z0;t._z0=null}},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||t._z0==null)return;const z=t._z0;t._z0=null;let v=t.value;if(v===''){return}const i=v.indexOf(z.trim());if(i>=0&&v.length>z.trim().length)t.value=v.slice(0,i)+v.slice(i+z.trim().length)},true);
+
+/* ===== batch10: calm, organized home ===== */
+const HM_BN=new Set(['more','mushaf','prophets','prayer','hadith']);
+const HM_DEF=['mp','qibla','adhkar','tafsir','tasbih','khatma','listen','duas'];
+const HM_G=[
+ ['📖','القرآن الكريم','المصحف والتفسير والتلاوة والختمة',['mp','mushaf','tafsir','listen','search','fav','khatma','rmd','tarawih','family','khatm','tadabbur','word','mt','map','stats']],
+ ['🎯','الحفظ والتعلّم','اختبار الحفظ والتجويد وركن الأطفال',['hifz','ptest','rec','tasmee','tajweed','kids','quiz']],
+ ['🕌','الصلاة والعبادات','القبلة والأذكار والسبحة والزكاة والحج',['prayer','qibla','mosque','adhkar','tasbih','duas','names','salah','qada','kawn','ruqya','hijri','zakat','hajj']],
+ ['📚','الحديث والسيرة','الأحاديث والكتب الستة وقصص الأنبياء',['hadith','kutub','qudsi','akhira','signs','prophets','pmap','sira','check']],
+ ['⚙️','أنت والتطبيق','الإعدادات والتحميل والملف الشخصي',['profile','mystats','offline','@settings','help','credits']]];
+function hmNorm(s){return String(s||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
+function hmUse(){return store.get('hmUse',{})||{}}
+addEventListener('hashchange',()=>{const v=location.hash.slice(1).split('/')[0];if(!v||HM_BN.has(v)||!featOf(v))return;const u=hmUse();u[v]=(u[v]||0)+1;store.set('hmUse',u)});
+function hmTop(){const u=hmUse(),ks=Object.keys(u).filter(k=>!HM_BN.has(k)&&featOf(k)&&u[k]>=2).sort((a,b)=>u[b]-u[a]).slice(0,8);
+  for(const k of HM_DEF){if(ks.length>=8)break;if(!ks.includes(k)&&featOf(k))ks.push(k)}return ks.map(featOf)}
+moreView=function(){
+  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
+  $('#homeTop').innerHTML=`<p class="hello">${hr<12?'صباح الخير':'مساء الخير'}${nm?' يا '+esc(nm):''} 🤍</p>`;
+  try{todayCard()}catch(e){console.error(e)}
+  const ic=f=>`<i class="hmI"><span>${f[0]}</span></i>`;
+  const row=f=>`<button class="hmR" data-go="${f[3]}" data-s="${esc(hmNorm(f[1]+' '+f[2]))}">${ic(f)}<span class="tx"><b>${f[1]}</b><small>${f[2]}</small></span></button>`;
+  const open=store.get('hmOpen',[])||[],used=new Set();
+  const gs=HM_G.map(g=>[g[0],g[1],g[2],g[3].map(featOf).filter(Boolean)]);
+  gs.forEach(g=>g[3].forEach(f=>used.add(f[3])));
+  const rest=FEATS.filter(f=>!used.has(f[3])&&!f[3].includes('#')&&!f[3].includes(' '));
+  if(rest.length)gs.push(['✨','أخرى','',rest]);
+  const top=hmTop();
+  let h=`<label id="hmQ"><span>🔍</span><input type="search" id="hmQi" placeholder="ابحث عن قسم…" autocomplete="off"></label><div id="hmRes" hidden></div><div id="hmMain">`;
+  h+=`<h2 class="hmH">الأكثر استخدامًا</h2><div class="hmTop">${top.map(f=>`<button class="hmT" data-go="${f[3]}">${ic(f)}<b>${f[1]}</b></button>`).join('')}</div>`;
+  h+=`<h2 class="hmH">كل الأقسام</h2><div class="hmGs">`+gs.map((g,i)=>`<div class="hmG${open.includes(i)?' open':''}" data-g="${i}"><button class="hmGh" aria-expanded="${open.includes(i)}">${ic(g)}<span class="tx"><b>${g[1]}</b><small>${g[2]||g[3].slice(0,3).map(f=>f[1]).join('، ')}</small></span><span class="cv">▼</span></button><div class="hmGb">${g[3].map(row).join('')}</div></div>`).join('')+`</div></div>`;
+  $('#feats').innerHTML=h;
+  $$('#feats .hmGh').forEach(b=>b.onclick=()=>{const g=b.parentNode,i=+g.dataset.g;g.classList.toggle('open');b.setAttribute('aria-expanded',g.classList.contains('open'));const o=new Set(store.get('hmOpen',[])||[]);g.classList.contains('open')?o.add(i):o.delete(i);store.set('hmOpen',[...o])});
+  const qi=$('#hmQi'),res=$('#hmRes'),mn=$('#hmMain');
+  qi.oninput=()=>{const q=hmNorm(qi.value.trim());if(!q){res.hidden=true;mn.hidden=false;res.innerHTML='';return}
+    const hits=$$('#hmMain .hmR').filter(r=>r.dataset.s.includes(q)||r.textContent.toLowerCase().includes(q));
+    const seen=new Set();const u=hits.filter(r=>!seen.has(r.dataset.go)&&seen.add(r.dataset.go));
+    res.innerHTML=u.length?`<div class="hmG"><div class="hmGb">${u.map(r=>r.outerHTML).join('')}</div></div>`:`<p id="hmNo">لا يوجد قسم بهذا الاسم</p>`;res.hidden=false;mn.hidden=true}};
+Object.assign(a11y,{more:moreView});
 
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
