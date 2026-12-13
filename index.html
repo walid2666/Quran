@@ -1752,7 +1752,7 @@ function tsView(){const d=todayK(),td=TS.days[d]||{},tot=Object.values(td).reduc
 let AZ=null,azSel=0,azQ='';const AZD={};const AZURL='https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/d793023e3b69c91674023f692425950c8ebbb64d/audio/';
 const azAu=new Audio();azAu.preload='none';
 async function azView(){const O=$('#azOut');if(!AZ){O.innerHTML='<p class="load">جاري التحميل…</p>';try{AZ=await getX('azkar')}catch(e){O.innerHTML=netErr;return}}renderAz()}
-/* adhkar split: Quran block vs Sunnah block (v88). q:[[surah,from,to,fromWord]] (no from = whole surah), p:prefix said before, n:how-to note, o:open-only surahs, x:Quranic words said by sunnah */
+/* adhkar split: Quran block vs Sunnah block (v89). q:[[surah,from,to,fromWord]] (no from = whole surah), p:prefix said before, n:how-to note, o:open-only surahs, x:Quranic words said by sunnah */
 const AZQR={'0_0':{p:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',q:[[2,255,255]]},'0_1':{q:[[112],[113],[114]]},
  '0_8':{q:[[9,129,129,3]],x:1},
  '1_0':{q:[[112],[113],[114]],n:'السنة فيها: يجمع كفّيه وينفث فيهما ويقرأ السور الثلاث، ثم يمسح بهما ما استطاع من جسده، يبدأ برأسه ووجهه وما أقبل من جسده، يفعل ذلك ثلاث مرات.'},
