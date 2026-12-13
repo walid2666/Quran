@@ -722,6 +722,24 @@ html[dir=ltr] .hmR::after{content:"›"}
 #v-more .tday{margin:10px 0 0}
 @media(min-width:700px){.hmTop{grid-template-columns:repeat(8,1fr)}.hmGs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.hmGs .hmG{margin:0}}
 html[dir=ltr] #feats .tx{direction:ltr;text-align:left}
+/* ===== b11: ask for reciter before playing ===== */
+#rqDlg{max-height:86vh}
+#rqDlg .shbody{white-space:normal;padding-top:10px}
+.rqFrom{display:block;font-size:14px;margin-top:2px}
+.rqLast{display:flex;align-items:center;gap:10px;background:var(--soft);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.rqLast .rqN{flex:1;min-width:0;line-height:1.5}
+.rqLast .rqN small{display:block;color:var(--mute);font-size:13px}
+.rqLast .rqN b{font-size:17px}
+.rqGo{min-height:48px;padding:8px 18px;font-size:16px;white-space:nowrap;background:var(--gold)!important;color:#2a1d05!important;border:0!important;font-weight:700}
+.rqH{margin:6px 2px 8px;font-size:14px;color:var(--mute);font-weight:600}
+.rqL{display:flex;flex-direction:column;gap:8px}
+.rqR{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px;min-height:56px}
+.rqR.on{border-color:var(--gold);background:var(--soft)}
+.rqR.off{opacity:.5}
+.rqR .rqP{flex:1;min-width:0;text-align:start;background:none;border:0;color:inherit;font:inherit;font-size:16px;padding:8px 6px;min-height:44px;line-height:1.4;cursor:pointer}
+.rqR .rqP small{display:block;color:var(--mute);font-size:12px}
+.rqR .rqS{border:1.5px solid var(--line);background:var(--paper);color:inherit;border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap;cursor:pointer}
+.rqR .rqS.on{border-color:var(--gold);background:var(--gold);color:#2a1d05;font-weight:700}
 </style>
 </head>
 <body>
@@ -3541,6 +3559,33 @@ moreView=function(){
     res.innerHTML=u.length?`<div class="hmG"><div class="hmGb">${u.map(r=>r.outerHTML).join('')}</div></div>`:`<p id="hmNo">لا يوجد قسم بهذا الاسم</p>`;res.hidden=false;mn.hidden=true}};
 Object.assign(a11y,{more:moreView});
 
+/* ===== b11: «استمع» asks which sheikh first ===== */
+let RQ=null;
+function rqName(r){return r.n.replace(/^الشيخ /,'')}
+function rqOk(r,g){return !r.full||r.sl.includes(FL[g][0]+1)}
+function rqRow(r,g){const ok=rqOk(r,g),on=r.id===rec;
+  const sub=!ok?'غير متاحة لهذه السورة':r.full?'السورة كاملة':'';
+  const s=r.j?`<button class="rqS ${on&&style==='t'?'on':''}" data-rq="${r.id}|t" ${ok?'':'disabled'}>مرتّل</button><button class="rqS ${on&&style==='j'?'on':''}" data-rq="${r.id}|j" ${ok?'':'disabled'}>مجوّد</button>`:'';
+  return `<div class="rqR ${on?'on':''} ${ok?'':'off'}"><button class="rqP" data-rq="${r.id}|${on&&r.j?style:'t'}" ${ok?'':'disabled'}>${on?'✓ ':''}${esc(rqName(r))}${sub?`<small>${sub}</small>`:''}</button>${s}</div>`}
+function rqRender(){const g=RQ.g,cur=RECS.find(x=>x.id===rec),ok=rqOk(cur,g);
+  $('#rqFrom').textContent='من '+(FL[g][1]===1?'أول سورة '+SN[FL[g][0]]:ref(g));
+  $('#rqBody').innerHTML=(ok?`<div class="rqLast"><div class="rqN"><small>آخر شيخ اخترته</small><b>${esc(rqName(cur))}</b>${cur.j?` <span class="mute">(${style==='j'?'مجوّد':'مرتّل'})</span>`:''}</div><button class="btn rqGo" data-rq="${rec}|${style}">▶ شغّل</button></div>`:'')
+    +`<div class="rqH">${ok?'أو اختر شيخًا آخر':'اختر الشيخ'}</div><div class="rqL">${RECS.map(r=>rqRow(r,g)).join('')}</div>`}
+function askRec(g,go){if(g==null||!FL[g]){go();return}RQ={g,go};
+  $$('.sheet').forEach(x=>x.classList.remove('on'));const st=history.state||{};
+  if(st.sheet||st.dlg)history.replaceState({...st,sheet:1,dlg:0},'');else history.pushState({...st,sheet:1,dlg:0},'');
+  rqRender();$('#veil').classList.add('on');$('#rqDlg').classList.add('on');$('#rqBody').scrollTop=0}
+document.body.insertAdjacentHTML('beforeend','<div class="sheet" id="rqDlg" role="dialog" aria-modal="true" aria-label="اختر الشيخ"><div class="shtop"><b>🎧 تحب تسمع بصوت مين؟</b><span class="mute rqFrom" id="rqFrom"></span></div><div class="shbody" id="rqBody"></div></div>');
+$('#rqDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b||b.disabled||!RQ)return;
+  let[r,s]=b.dataset.rq.split('|');const R=RECS.find(x=>x.id===r);if(!R)return;if(s==='j'&&!R.j)s='t';
+  rec=r;style=s;store.set('rec',rec);store.set('style',style);renderRecs();const go=RQ.go;RQ=null;closeUI(go)});
+document.addEventListener('click',e=>{const t=e.target.closest('#playHere,#mpPlay,#aListen,[data-xp]');if(!t||t.closest('#rqDlg'))return;
+  let g,go;
+  if(t.id==='playHere'){g=firstVisible()??R.a;go=()=>playFrom(g)}
+  else if(t.id==='mpPlay'){g=Q.pg[MPP-1]-1;go=()=>{if(P.on){try{pauseP()}catch(x){}}playFrom(g)}}
+  else if(t.id==='aListen'){g=curG;go=()=>playFrom(g,true)}
+  else{g=+t.dataset.xp;go=()=>playFrom(g)}
+  e.preventDefault();e.stopImmediatePropagation();askRec(g,go)},true);
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQ)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
