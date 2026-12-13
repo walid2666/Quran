@@ -17,7 +17,10 @@ public final class AdhanScheduler {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         am.cancel(pi(c, "io.github.walid2666.quran.ADHAN", 0));
         am.cancel(pi(c, "io.github.walid2666.quran.PRE", 0));
+        am.cancel(pi(c, "io.github.walid2666.quran.WIDGET", 0));
         if (!Prefs.ready(c)) return;
+        long[] nx = Prefs.next(c);
+        am.set(AlarmManager.RTC, nx[1] + 30000, pi(c, "io.github.walid2666.quran.WIDGET", 0));
         long now = System.currentTimeMillis();
         int pre = Prefs.cfg(c).optInt("pre", 0);
         long nextAdhan = -1, nextPre = -1; int ka = 0, kp = 0;
