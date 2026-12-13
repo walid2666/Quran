@@ -1,8 +1,8 @@
-const C='quran-v84';
-const DC='quran-data',AC='quran-audio';
+const C='quran-v85';
+const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DC&&k!==AC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DC&&k!==AC&&k!==FC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
   if(u.hostname==='cdn.mp3quran.net')return;
@@ -11,6 +11,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')).then(hit=>{if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net.catch(()=>caches.match('./'))}));return}
+  if(u.origin===location.origin&&u.pathname.includes('/fonts/q/')){e.respondWith(caches.open(FC).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
   if(u.origin===location.origin&&u.pathname.includes('/data/')){
     e.respondWith(caches.open(DC).then(c=>caches.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res});if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net})));return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})))});
