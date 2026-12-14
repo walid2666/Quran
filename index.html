@@ -890,6 +890,35 @@ html[data-uz]:not(.bigui) body{zoom:var(--uz)}
 #qfGrid button{padding:4px 6px 6px;border-radius:10px}#qfGrid .qfp{zoom:.72}#qfGrid button b{font-size:12.5px}#qfGrid button small{display:none}
 #fGrid.fgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}#fGrid button{padding:6px 4px;border-radius:10px}#fGrid button b{font-size:13px;line-height:1.5;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fGrid button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fGrid button small{font-size:10.5px}
 #sFsS{font-size:20px}
+
+/* ===== tafsir sheet: separated tinted blocks (v94) ===== */
+#sheet{max-height:86vh;max-height:86dvh;overflow:hidden;background:var(--bg)}
+#sheet>*{flex:none}
+#sheet .shHead{background:var(--soft);background:color-mix(in srgb,var(--gold) 16%,var(--paper));border-bottom:1px solid var(--line);padding:10px 14px}
+#sheet .shHead .row{flex-wrap:nowrap;gap:10px;align-items:center}
+#sheet .shHead .ref{font-size:17px;font-weight:700;color:var(--lap)}
+#sheet .shHead .xbtn{background:var(--paper);border:1px solid var(--line)}
+#sheet .shTabs{background:var(--soft);background:color-mix(in srgb,var(--lap) 10%,var(--bg));border-bottom:1px solid var(--line);padding:8px 0}
+#shKind{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:6px;background:none!important;padding:0 12px!important;border-radius:0!important;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+#shKind::-webkit-scrollbar{display:none}
+#shKind button{flex:none;white-space:nowrap;min-height:36px;padding:6px 14px!important;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--ink);font-size:14px;box-shadow:none!important;scroll-snap-align:start}
+#shKind button.on{background:var(--gold)!important;border-color:var(--gold)!important;color:#1b1206!important;font-weight:700}
+#shKind button.has::after{top:3px;left:6px}
+#sheet .shAy{margin:10px 12px 0;padding:8px 12px 6px;border-radius:14px;background:var(--paper);background:color-mix(in srgb,var(--gold) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+#sheet .shAy .qtext{font-size:22px;line-height:2;text-align:center;max-height:22vh;overflow:auto;margin:0}
+#sheet .shHint{margin:6px auto 0;width:fit-content;max-width:100%;padding:3px 12px;border-radius:999px;background:var(--soft);background:color-mix(in srgb,var(--lap) 12%,var(--paper));color:var(--mute);font:12px "Readex Pro",sans-serif;text-align:center}
+#sheet .shbody{flex:1 1 auto;min-height:90px;margin:10px 12px;padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--lap)}
+#sheet .shact{background:var(--soft);background:color-mix(in srgb,var(--hd1) 22%,var(--bg));border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#sheet .shact button,#sheet .shact select{background:var(--paper)!important;border:1px solid color-mix(in srgb,var(--lap) 40%,var(--line))!important;color:var(--ink)!important;font-weight:600}
+#sheet .shact #aListen{background:var(--gold)!important;border-color:var(--gold)!important;color:#1b1206!important;font-weight:700}
+@media(max-width:400px){#sheet .shAy .qtext{font-size:20px}#sheet .shbody{margin:8px 10px;padding:10px 12px}}
+/* ===== audio player: buttons stand out from the bar in every theme (v94) ===== */
+.pctl button,.pmore button{background:rgba(0,0,0,.28)!important;background:color-mix(in srgb,var(--gold) 20%,rgba(0,0,0,.35))!important;border:1px solid color-mix(in srgb,var(--gold) 65%,transparent)!important;color:#fff!important;text-shadow:0 1px 2px #0008}
+.pctl button::after,.pmore button::after{opacity:1!important;color:#fff3d0}
+.pbar #pPlay{background:var(--gold)!important;color:#1b1206!important;border:2px solid #fff6!important;text-shadow:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent),0 3px 10px #0006!important}
+.pmore button.on,#pRep.on{background:var(--gold)!important;color:#1b1206!important;text-shadow:none}
+#pMini button{background:color-mix(in srgb,var(--gold) 20%,rgba(0,0,0,.35))!important;border:1px solid color-mix(in srgb,var(--gold) 65%,transparent)!important;color:#fff!important}
+#pMini #pmPlay{background:var(--gold)!important;color:#1b1206!important}
 </style>
 </head>
 <body>
@@ -1143,11 +1172,11 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
 
 <div class="veil" id="veil"></div><div class="veilhint">اضغط على أي مكان هنا للإغلاق</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="تفسير الآية">
-  <div class="shtop">
-    <div class="row" style="justify-content:space-between"><button class="xbtn" id="shClose" aria-label="إغلاق">✕</button><span class="ref" id="shRef" style="margin-inline-end:auto"></span>
-      <div class="seg" id="shKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button><button data-k="ik">ابن كثير</button><button data-k="tb">الطبري</button><button data-k="qr">القرطبي</button></div></div>
-    <div class="qtext" id="shAyah"></div>
+  <div class="shtop shHead">
+    <div class="row" style="justify-content:space-between"><button class="xbtn" id="shClose" aria-label="إغلاق">✕</button><span class="ref" id="shRef" style="margin-inline-end:auto"></span></div>
   </div>
+  <div class="shTabs"><div class="seg" id="shKind"><button data-k="m" class="on">الميسر</button><button data-k="s">السعدي (مفصّل)</button><button data-k="ik">ابن كثير</button><button data-k="tb">الطبري</button><button data-k="qr">القرطبي</button></div></div>
+  <div class="shAy"><div class="qtext" id="shAyah"></div><div class="shHint" id="shHint">👆 اضغط على أي كلمة لترى معناها وإعرابها ورحلتها في القرآن</div></div>
   <div class="shbody" id="shBody"></div>
   <div class="shact">
     <select class="recSel" aria-label="اختر القارئ" style="flex:none;width:200px;min-height:44px"></select><button id="aListen">▶ استمع</button><button id="aMark">🔖 احفظ مكاني</button><button id="aCopy">نسخ الآية</button><button id="aShare">شارك كصورة</button><button id="aOpen">افتح في المصحف</button>
@@ -1297,8 +1326,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('.ay');if(!a)retu
   if(a.closest('#lText')){playFrom(+a.dataset.g);return}
   if(e.detail===2)openSheet(+a.dataset.g)});
 let curG=0,shKind=store.get('shKind','m');
-async function openSheet(g){curG=g;if(!(history.state&&history.state.sheet))history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#shRef').textContent=ref(g);$('#shAyah').innerHTML=FL[g][2].split(' ').map((w,i)=>`<span class="wtap" data-wi="${i}">${wHtml(w)}</span>`).join(' ')+'<div class="mute" style="font:12px Readex Pro">اضغط على أي كلمة لترى معناها وإعرابها ورحلتها في القرآن</div>';
-  $$('#shKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===shKind));
+async function openSheet(g){curG=g;if(!(history.state&&history.state.sheet))history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#shRef').textContent=ref(g);$('#shAyah').innerHTML=FL[g][2].split(' ').map((w,i)=>`<span class="wtap" data-wi="${i}">${wHtml(w)}</span>`).join(' ');
+  $$('#shKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===shKind));setTimeout(()=>{const o=$('#shKind .on'),k=$('#shKind');if(o&&k)k.scrollLeft+=o.getBoundingClientRect().left-k.getBoundingClientRect().left-(k.clientWidth-o.offsetWidth)/2},80);
   $('#veil').classList.add('on');$('#sheet').classList.add('on');await fillSheet()}
 const TC={};
 function tafArr(kind,s){const big='d-'+(kind==='m'?'muyassar':'saadi');
