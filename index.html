@@ -693,6 +693,12 @@ html.fsr .mpbar{display:none!important}
 .mpsh{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:10px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);margin:2px 0}
 .mpsh span{font-family:"QPCSurah","Amiri",serif}
 .mpb{text-align:center;color:var(--ink);font-family:"QPCBSML"}
+#mpW,.mpw.mpFx,.mpw.mfB:not(.rPx){--paper:#f6efdc;--ink:#1d1a14;--red:#b3221a;--gold:#c9a54a;--line:#d9c9a0;--mute:#7a6a4a;--hd1:#1f6b4a;--hd2:#174f37;--hink:#f6e7b8;color:#1d1a14}#mpW .mpsh,.mpw.mpFx .mpsh{border-color:#c9a54a}
+#rPage.rq,.rq.rPx{--paper:#f6efdc;--ink:#1d1a14;--red:#b3221a;--gold:#c9a54a;--line:#d9c9a0;--mute:#7a6a4a;--hd1:#1f6b4a;--hd2:#174f37;--hink:#f6e7b8;background:#f6efdc!important;background-image:none!important;color:#1d1a14;border:1.5px solid #c9a54a!important;border-radius:6px!important;box-shadow:0 0 0 4px #f6efdc,0 0 0 6px #1f6b4a,0 0 0 8px #f6efdc,0 0 0 9px #c9a54a!important;padding:10px 8px 8px!important;margin:14px 12px 22px!important}
+#rPage.rq .mpsh,.rq.rPx .mpsh{background:linear-gradient(160deg,#1f6b4a,#174f37);color:#f6e7b8;border-color:#c9a54a}
+#rPage.rq .mphd,.rq.rPx .mphd,#rPage.rq .mpft,.rq.rPx .mpft{color:#7a6a4a}
+#rPage.rq .mpl,.rq.rPx .mpl,#rPage.rq .mpb,.rq.rPx .mpb{color:#1d1a14}#rPage.rq .mjl,.rq.rPx .mjl{color:#b3221a}
+#rPage.rq .ay.cur,#rPage.rq .ay.flash{background:#f0dc9c}
 #mpOut,#reader{position:relative;overflow-x:clip}.mpw.mfB,.page.mfB{--hl:transparent!important;background-image:none!important}#rPage{touch-action:pan-y pinch-zoom}.rPx.mfB{background:var(--paper)}.rPx.mfB>*:not(.mfBt){opacity:.12}.mfB .mpLx,.mfB .mphd,.mfB .mpft{opacity:.12}.mfB{overflow:hidden}.mfBt,.mfSh{position:absolute;inset:0;pointer-events:none}.mfSh{z-index:5}.mfOn .mpw{will-change:clip-path}
 
 .mpft{text-align:center;color:var(--mute);font-size:13px;font-weight:700;padding-top:6px;border-top:1px solid var(--line);margin-top:6px}
@@ -3258,7 +3264,7 @@ function mpHTML(p,L){const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1,ctr=p<=
 function mpFit(L){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
   const ls=[...L.querySelectorAll('.mpl')];let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});
   fs=Math.min(44,fs*W*0.97/mx);L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(fs*1.9).toFixed(1)+'px'});
-  L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"Amiri",serif'});
+  L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"QF Hafs","Amiri",serif'});
   L.querySelectorAll('.mpb').forEach(b=>{const q2=b.classList.contains('q2');b.style.height=(fs*1.9).toFixed(1)+'px';b.style.fontSize=(q2?Math.min(fs*1.45,W*0.6/6.8):fs*1.05).toFixed(1)+'px';b.style.fontFamily=q2?'QPC2BSML,"Amiri Quran",serif':'"Amiri Quran","Amiri",serif';b.style.lineHeight=(fs*1.9).toFixed(1)+'px'})}
 /* ===== realistic page curl for #mp (RTL: next page = lift the left edge) ===== */
 const MPR={},MPFR={};
@@ -3266,8 +3272,8 @@ const MF={on:false};
 function mfReady(q){return q>=1&&q<=604&&MPR[q]&&MPFR[q]}
 function mfPrep(q){if(q<1||q>604)return Promise.reject(0);return Promise.all([mpData(q),mpFont(q)])}
 const MFP={mp:{W:()=>$('#mpW'),ok:d=>!!$('#mpL')&&mfReady(MPP+d),prep:d=>mfPrep(MPP+d),cls:'mpw mpFx',fill:(el,d)=>{el.innerHTML=mpHTML(MPP+d,MPR[MPP+d]).replace('id="mpL"','class="mpLx"');mpFit(el.querySelector('.mpLx'))},go:d=>mpGo(MPP+d),shown:q=>{const L=$('#mpL');return L&&L.style.fontFamily==='qp'+q&&+$('#mpW').dataset.p===q},key:d=>MPP+d},
-  rd:{W:()=>$('#rPage'),ok:d=>{if($('#reader').hidden||!R)return false;const p=mfPg(d);return p!=null},slice:()=>R.kind!=='p',prep:()=>Promise.resolve(),cls:'page rPx',
-    fill:(el,d)=>{const p=mfPg(d);el.innerHTML=rangeHtml(Q.pg[p]-1,Q.pg[p+1]?Q.pg[p+1]-1:6236)},go:d=>{const p=mfPg(d);openPage(p,null,'replace')},shown:()=>true,key:d=>'p'+mfPg(d)},
+  rd:{W:()=>$('#rPage'),ok:d=>{if($('#reader').hidden||!R)return false;const p=mfPg(d);return p!=null&&mfReady(p+1)},slice:()=>R.kind!=='p',prep:d=>{const p=mfPg(d);return p==null?Promise.reject(0):mfPrep(p+1)},cls:'page rPx rq',
+    fill:(el,d)=>{const p=mfPg(d);qpcFill(el,p)},go:d=>{const p=mfPg(d);openPage(p,null,'replace')},shown:()=>true,key:d=>'p'+mfPg(d)},
   rb:{W:()=>$('#rPage'),ok:d=>{if($('#reader').hidden||!R)return false;const b=$(d>0?'#rNext':'#rPrev');return !!(b&&!b.hidden&&b.onclick)&&!!mfRT(d)},slice:()=>R.kind!=='p',prep:()=>Promise.resolve(),cls:'page rPx',
     fill:(el,d)=>{const t=mfRT(d);el.innerHTML=rangeHtml(t[0],R.kind==='p'?t[1]:Math.min(t[1],t[0]+30))},go:d=>{const b=$(d>0?'#rNext':'#rPrev');b.onclick()},shown:()=>true,key:d=>R.kind+(R.n+d)}};
 function mfPg(d){let b;if(R.kind==='p')b=R.n;else{const g=firstVisible();b=PGof[g!=null?g:R.a]}const n=b+d;return n<0||n>603?null:n}
@@ -3320,19 +3326,20 @@ function mfEnd(ok){const S=MF;if(!ok){mfKill();return}
   S.wait=q;const pv=S.pv,sl=S.sl,scrT=S.scrT,W=S.W;pv.go(S.dir);if(sl){const t=W.getBoundingClientRect().top+scrollY-scrT;scrollTo(0,Math.max(0,t))}const t0=Date.now(),chk=()=>{if(!MF.on||MF.wait!==q)return;if(pv.shown(q)){mfKill();return}if(Date.now()-t0>4000){mfKill();return}MF.to=setTimeout(chk,30)};chk()}
 function mfTurn(dir,pv){pv=pv||MFP.mp;if(MF.on)return;
   if(pv.ok(dir)){const W=pv.W(),r0=W.getBoundingClientRect();if(!mfStart(pv,dir,false,Math.min(r0.height+10,innerHeight-70-r0.top))){pv.go(dir);return}mfAnim(dir>0?MF.far:MF.C,dir>0?880:820,Math.min(MF.h,innerHeight)*.10,()=>mfEnd(true));return}
+  if(pv===MFP.rd){pv.prep(dir).then(()=>{if(!MF.on&&pv.ok(dir))mfTurn(dir,pv)}).catch(()=>{});return}
   if(pv!==MFP.mp)return;const q=MPP+dir;if(q<1||q>604)return;mfPrep(q).then(()=>{if(MPP+dir===q)mfTurn(dir,pv)}).catch(()=>mpGo(q))}
 function mfBind(W,pv){pv=pv||MFP.mp;let g=null,clickBlock=0;
   W.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0||MF.on)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),st:0,hist:[]}},{passive:true});
   W.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(!g.st){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;const dir=dx>0?1:-1;const r=W.getBoundingClientRect();
-      if(!pv.ok(dir)){g.st=pv===MFP.mp?-1:-2;g.dir=dir;if(pv===MFP.mp)mfPrep(MPP+dir).catch(()=>{});return}
+      if(!pv.ok(dir)){g.st=pv===MFP.mp||pv===MFP.rd?-1:-2;g.dir=dir;if(pv===MFP.mp)mfPrep(MPP+dir).catch(()=>{});else if(pv===MFP.rd&&mfPg(dir)!=null)pv.prep(dir).catch(()=>{});return}
       const vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(!mfStart(pv,dir,(g.y-Math.max(r.top,0))<vis*.33,(g.y-Math.max(r.top,0))<vis*.33?null:Math.min(r.height+10,innerHeight-10-r.top))){g.st=-1;g.dir=dir;return}g.st=1;g.x0=e.clientX;g.y0=e.clientY;try{W.setPointerCapture(e.pointerId)}catch(_){}
       if(typeof cancelLp==='function')cancelLp()}
     if(g.st!==1)return;const ddx=e.clientX-g.x0,ddy=e.clientY-g.y0,base=MF.dir>0?MF.C:MF.far;
     MF.F=[base[0]+2*ddx+(MF.dir>0?24:-24),base[1]+ddy*(MF.C[1]>0?.9:.9)];g.hist.push([performance.now(),e.clientX]);if(g.hist.length>6)g.hist.shift();
     if(!g.q){g.q=1;requestAnimationFrame(()=>{g&&(g.q=0);mfDraw()})}},{passive:true});
   const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;
-    if(G.st===-1){if(e.type==='pointerup'&&Math.abs(e.clientX-G.x)>60)pv.go(G.dir);return}
+    if(G.st===-1){if(e.type==='pointerup'&&Math.abs(e.clientX-G.x)>60){if(pv===MFP.rd)mfTurn(G.dir,pv);else pv.go(G.dir)}return}
     if(G.st!==1)return;clickBlock=Date.now();let v=0;if(G.hist.length>1){const a=G.hist[0],b=G.hist[G.hist.length-1];v=(b[1]-a[1])/Math.max(1,b[0]-a[0])}
     const dir=MF.dir,pr=MF.pr,go=e.type==='pointerup'&&(dir>0?(pr>.22||v>.45)&&v>-.3:(pr<.78||v<-.45)&&v<.3);
     const to=go===(dir>0)?MF.far:MF.C,dist=Math.abs(to[0]-MF.F[0])/(2*(MF.w+20));
@@ -3340,6 +3347,16 @@ function mfBind(W,pv){pv=pv||MFP.mp;let g=null,clickBlock=0;
   W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);
   W.addEventListener('click',e=>{if(Date.now()-clickBlock<400||MF.on){e.stopImmediatePropagation();e.preventDefault()}},true)}
 addEventListener('keydown',e=>{if(!location.hash.startsWith('#mp')||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.key==='ArrowLeft'){e.preventDefault();mfTurn(1)}else if(e.key==='ArrowRight'){e.preventDefault();mfTurn(-1)}});
+/* ===== regular mushaf = printed Madina pages (design 1) ===== */
+function qpcFill(el,p0){const q=p0+1;el.innerHTML=mpHTML(q,MPR[q]).replace('id="mpL"','class="mpLx"');mpFit(el.querySelector('.mpLx'))}
+function qpcRender(p0,focus){const W=$('#rPage');if(!W)return;W.classList.add('rq');const q=p0+1;mpAux();
+  const go=()=>{if(R.kind!=='p'||R.n!==p0||$('#reader').hidden)return;qpcFill(W,p0);try{markCur()}catch(e){}
+    if(focus!=null){const el=W.querySelector(`.ay[data-g="${focus}"]`);if(el){el.scrollIntoView({block:'center'});$$(`#rPage .ay[data-g="${focus}"]`).forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),2500)})}}
+    [q+1,q-1].forEach(x=>{if(x>=1&&x<=604)mfPrep(x).catch(()=>{})})};
+  if(mfReady(q))go();else mfPrep(q).then(go).catch(()=>{})}
+{const _sr=showReader;showReader=function(...a){const r=_sr.apply(this,a);const W=$('#rPage');if(R&&R.kind==='p')qpcRender(R.n,a[6]);else if(W)W.classList.remove('rq');return r}}
+openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];openPage(PGof[g],focus!=null?focus:null,mode)};
+openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;openPage(PGof[g],focus!=null?focus:null,mode)};
 function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
 addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit()});
 {const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP)mpGo(pg,'replace')}}
