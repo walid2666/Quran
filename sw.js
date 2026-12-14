@@ -11,7 +11,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')).then(hit=>{if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net.catch(()=>caches.match('./'))}));return}
-  if(u.origin===location.origin&&u.pathname.includes('/fonts/q/')){e.respondWith(caches.open(FC).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
+  if(u.origin===location.origin&&(u.pathname.includes('/fonts/q/')||u.pathname.includes('/fonts/qpc2/'))){e.respondWith(caches.open(FC).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
   if(u.origin===location.origin&&u.pathname.includes('/data/')){
     e.respondWith(caches.open(DC).then(c=>caches.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res});if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net})));return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})))});
