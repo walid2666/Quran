@@ -490,11 +490,11 @@ input[type=time],input[type=number],input[type=date]{min-height:44px;font-size:1
 
 @media(max-width:400px){#night{font-size:0!important;min-width:44px}#night::first-letter{font-size:20px}}
 html.bigui #night{font-size:0!important;min-width:44px}html.bigui #night::first-letter{font-size:20px}
-#bigBtn{font-weight:800;font-size:17px;min-width:44px}#bigBtn sup{font-size:11px}
-html.bigui #bigBtn{background:var(--gold);color:#1b1b1b}
+#bigBtn{font-weight:800;font-size:17px;min-width:48px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;padding:0 6px!important}#bigBtn sup{font-size:11px}#bigBtn .bbI{font-size:17px;line-height:1.05}#bigBtn .bbL{font-size:9.5px;font-weight:700;white-space:nowrap;margin-top:2px;opacity:.9}html.bigui #bigBtn .bbL{font-size:8px}
+html.bigui #bigBtn{background:var(--gold);color:#1b1b1b;border-color:var(--gold);box-shadow:0 0 0 2px #0003,0 0 10px var(--gold)}
 html.bigui body{zoom:1.2}
 html.bigui{--qs:36px!important}
-html.bigui .qtext,html.bigui #rPage{line-height:2.3}
+html.bigui .qtext,html.bigui #rPage,html.bigui .rPx{line-height:2.3}
 
 .hz{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
 .hzq{font-family:var(--qf,'Amiri Quran'),'Amiri Quran',serif;font-size:calc(var(--qs,28px)*.95);line-height:2.2;text-align:center;margin:10px 0;min-height:90px}
@@ -625,10 +625,10 @@ html[data-theme=dark] .rmday button.full,html[data-theme=dark] .rmday button.par
 .rmrb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .qmini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:0 0 12px;background:var(--paper)}
 .qmini .ql{flex:1 1 150px;min-width:0}.qmini .ql b{display:block}.qmini .ql span{font-size:13px;color:var(--mute)}.qmini .btn{min-height:44px}
-html.rdd #rPage{color-scheme:dark;--lap:#e3c47e;--gold:#d6b25e;--paper:#1c1914;--ink:#efe7d4;--mute:#aaa08c;--red:#ff8a78;--hl:#4b3e17;--line:#3a3329;--soft:#26221b;color:var(--ink)}
+html.rdd #rPage,html.rdd .rPx{color-scheme:dark;--lap:#e3c47e;--gold:#d6b25e;--paper:#1c1914;--ink:#efe7d4;--mute:#aaa08c;--red:#ff8a78;--hl:#4b3e17;--line:#3a3329;--soft:#26221b;color:var(--ink)}
 html[data-theme=dark] .tday a.chip{color:var(--ink);text-decoration:none}
 #rbBtn{display:none!important}
-html.rdl #rPage{color-scheme:light;--lap:#7a4a14;--gold:#b98a3a;--paper:#fffaf0;--ink:#231a10;--mute:#776750;--red:#b3221a;--hl:#f8e1a0;--line:#e6d8b8;--soft:#f3e9d2;color:var(--ink)}
+html.rdl #rPage,html.rdl .rPx{color-scheme:light;--lap:#7a4a14;--gold:#b98a3a;--paper:#fffaf0;--ink:#231a10;--mute:#776750;--red:#b3221a;--hl:#f8e1a0;--line:#e6d8b8;--soft:#f3e9d2;color:var(--ink)}
 #reader .rbar{position:sticky;top:var(--hh,60px);z-index:7;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg);margin:0 -10px 8px;padding:6px 10px;border-bottom:1px solid var(--line)}
 #reader .rbar::-webkit-scrollbar{display:none}#reader .rbar>*{flex:none}#reader .rbar #rInfo{display:none}#reader .rbar .btn{min-height:40px;padding:6px 12px;white-space:nowrap}
 #reader .rbar #rTitle{white-space:nowrap}#reader .rbar .recSel{width:150px;margin-inline-start:0!important}
@@ -668,7 +668,7 @@ html.fsr .mpbar{display:none!important}
 .mpsh{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:10px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);margin:2px 0}
 .mpsh span{font-family:"QPCSurah","Amiri",serif}
 .mpb{text-align:center;color:var(--ink);font-family:"QPCBSML"}
-#mpOut{position:relative;overflow-x:clip}.mfB .mpLx,.mfB .mphd,.mfB .mpft{opacity:.12}.mfB{overflow:hidden}.mfBt,.mfSh{position:absolute;inset:0;pointer-events:none}.mfSh{z-index:5}.mfOn .mpw{will-change:clip-path}
+#mpOut,#reader{position:relative;overflow-x:clip}.rPx.mfB{background:var(--paper)}.rPx.mfB>*:not(.mfBt){opacity:.12}.mfB .mpLx,.mfB .mphd,.mfB .mpft{opacity:.12}.mfB{overflow:hidden}.mfBt,.mfSh{position:absolute;inset:0;pointer-events:none}.mfSh{z-index:5}.mfOn .mpw{will-change:clip-path}
 
 .mpft{text-align:center;color:var(--mute);font-size:13px;font-weight:700;padding-top:6px;border-top:1px solid var(--line);margin-top:6px}
 .mpnav{display:flex;justify-content:space-between;gap:8px;margin:0 8px 14px}.mpnav .btn{min-height:46px}
@@ -983,7 +983,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="top">
     <div class="brand">القرآن الكريم<small>مصحف وتفسير وتلاوة</small></div>
     <button class="iconb" id="fontM" aria-label="تصغير الخط" hidden>ا-</button>
-    <button class="iconb" id="fontP" aria-label="تكبير الخط" hidden>ا+</button><button class="iconb" id="bigBtn" aria-label="وضع الخط الكبير" aria-pressed="false" title="وضع الخط الكبير">أ<sup>+</sup></button><button class="iconb" id="profBtn" aria-label="الملف الشخصي">👤</button>
+    <button class="iconb" id="fontP" aria-label="تكبير الخط" hidden>ا+</button><button class="iconb" id="bigBtn" aria-label="وضع الخط الكبير" aria-pressed="false" title="تكبير كل الخطوط والأزرار"><span class="bbI">أ<sup>+</sup></span><span class="bbL">خط كبير</span></button><button class="iconb" id="profBtn" aria-label="الملف الشخصي">👤</button>
     <button class="iconb" id="night" aria-label="الإعدادات">⚙️ الإعدادات</button>
   </div>
   <nav id="nav">
@@ -1193,7 +1193,7 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <div class="shact"><button id="imgSave">حفظ الصورة</button><button id="imgShare">مشاركة</button><button id="imgClose">إغلاق</button></div>
 </div>
 
-<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. خط المصحف</h3><p class="mute" style="margin:0 0 8px">اختر الخط الذي ترتاح لقراءة القرآن به. كل الخطوط هنا تُظهر التشكيل وعلامات الضبط والوقف كاملة، وتعمل بدون إنترنت بعد أول استخدام.</p><div class="qfgrid" id="qfGrid"></div><h3 class="seth">حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط آيات القرآن فتختاره من القسم ٤ «خط المصحف».</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">حجم خط التطبيق</h3><div class="seg uzSeg" id="uzSeg"><button data-uz="1">100%</button><button data-uz="1.05">105%</button><button data-uz="1.1">110%</button><button data-uz="1.15">115%</button><button data-uz="1.2">120%</button></div><p class="mute" style="font-size:12px;margin:4px 0 0">يكبّر كل النصوص والأزرار والمربعات معًا بنفس النسبة، فلا يخرج شيء عن إطاره.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+» أعلى الشاشة.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p><h3 class="seth">١٤. التذكيرات</h3><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="rfCb"> 📻 ذكّرني بتلاوة الشيخ رفعت قبل المغرب في رمضان</label><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="thCb"> 📌 إظهار شريط موضوعات السورة أثناء القراءة</label><label class="row" style="gap:8px"><input type="checkbox" id="remK"> 📖 ذكّرني بسورة الكهف يوم الجمعة</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="remM"> 🌌 ذكّرني بسورة الملك قبل النوم</label></div><div class="shact stSave"><button id="skinClose"><span class="svI">✓</span><span>حفظ</span></button></div></div>
+<div class="sheet" id="skinDlg" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="shtop"><b>⚙️ الإعدادات</b> <span class="mute">تُحفظ جميع اختياراتك تلقائيًا</span></div><div class="shbody" style="white-space:normal"><h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg" id="uilSeg" data-noi18n><button data-uil="ar">العربية</button><button data-uil="en">English</button></div><p class="mute" style="margin:6px 0 12px;font-size:13px">تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية. وترجمة معاني الآيات بالإنجليزية في نافذة الآية ← تبويب «ترجمة».</p><h3 class="seth">١. شكل التطبيق كله</h3><p class="mute" style="margin:0 0 10px">يغيّر الخطوط والأشكال والبطاقات والترويسة في جميع الصفحات.</p><div class="stys" id="styleList"></div><h3 class="seth">٢. الألوان</h3><div class="skins" id="skinList"></div><label class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="setNightA" style="flex:none;margin-top:6px"> 🌙 التحويل تلقائيًا إلى ألوان القراءة الليلية الدافئة (البنّي) من المغرب إلى الفجر</label><p class="mute" style="font-size:13px;margin:4px 0 0">أوقِف هذا الاختيار إذا أردت أن تبقى ألوانك كما هي طوال اليوم. ويحتاج إلى تحديد موقعك في صفحة الصلاة.</p><h3 class="seth">٣. الصفحة الافتتاحية</h3><p class="mute" style="margin:0 0 10px">٥٠ صفحة. خيار «عشوائي» يعرض صفحة مختلفة في كل مرة، ولا يكرر الصفحة نفسها خلال آخر ٥ مرات. اضغط على أي صفحة لمعاينتها كاملة وتثبيتها.</p><div class="spls" id="splList"></div><h3 class="seth">٤. خط المصحف</h3><p class="mute" style="margin:0 0 8px">اختر الخط الذي ترتاح لقراءة القرآن به. كل الخطوط هنا تُظهر التشكيل وعلامات الضبط والوقف كاملة، وتعمل بدون إنترنت بعد أول استخدام.</p><div class="qfgrid" id="qfGrid"></div><h3 class="seth">حجم خط المصحف</h3><div class="row"><button class="btn ghost" id="sFsM">ا-</button><span id="sFsV" class="mute"></span><button class="btn ghost" id="sFsP">ا+</button></div><p class="qtext" id="sFsS" style="margin:8px 0 0;text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p><h3 class="seth">٥. التلاوة</h3><label class="row" style="gap:8px"><input type="checkbox" id="wsyncCb"> أضِئ الكلمة التي يقرؤها القارئ الآن</label><p class="mute" style="margin:4px 0 0">تعمل مع الحصري (مرتّل)، والمنشاوي (مرتّل ومجوّد)، وعبد الباسط (مرتّل ومجوّد). أما الحصري المجوّد فتُضاء فيه الآية كاملة فقط.</p><h3 class="seth">٦. شكل الأرقام</h3><div class="seg" id="dgSeg"><button data-dg="a">١٢٣ عربي</button><button data-dg="w">123 إنجليزي</button></div><h3 class="seth">٧. نوع الخط</h3><p class="mute" style="margin:0 0 8px">يغيّر خط التطبيق كله (القوائم والنصوص والعناوين). أما خط آيات القرآن فتختاره من القسم ٤ «خط المصحف».</p><div class="fgrid" id="fGrid"></div><h3 class="seth">٨. دليل الاستخدام</h3><div class="row" style="gap:8px"><button class="btn" id="setTour">▶ اعرض الجولة التعريفية</button><a class="chip" href="#help" id="setHelp">📘 شرح كل المميزات</a></div><h3 class="seth">٩. عن التطبيق</h3><div class="row" style="gap:8px"><a class="chip" href="#credits" id="setCred">📜 المصادر والحقوق</a></div><h3 class="seth">١٠. التجويد الملون</h3><label class="row" style="gap:8px"><input type="checkbox" id="setTj"> تلوين أحكام التجويد في المصحف</label><div class="tjleg" id="tjLeg"></div><h3 class="seth">١١. إشعار آية اليوم</h3><label class="row" style="gap:8px"><input type="checkbox" id="setAyN"> أرسل إليّ آية اليوم كل يوم الساعة <input type="time" id="setAyT" value="08:00" style="width:auto"></label><p class="mute" style="font-size:13px;margin:4px 0 0">يصل الإشعار عندما يكون التطبيق مفتوحًا أو في الخلفية، وفي التطبيق المثبّت قد يصل وهو مغلق إذا سمح الجهاز بذلك.</p><h3 class="seth">حجم خط التطبيق</h3><div class="seg uzSeg" id="uzSeg"><button data-uz="1">100%</button><button data-uz="1.05">105%</button><button data-uz="1.1">110%</button><button data-uz="1.15">115%</button><button data-uz="1.2">120%</button></div><p class="mute" style="font-size:12px;margin:4px 0 0">يكبّر كل النصوص والأزرار والمربعات معًا بنفس النسبة، فلا يخرج شيء عن إطاره.</p><h3 class="seth">١٢. وضع الخط الكبير (لكبار السن)</h3><label class="row" style="gap:8px"><input type="checkbox" id="setBig"> تكبير جميع النصوص والأزرار في التطبيق كله</label><p class="mute" style="font-size:13px;margin:4px 0 0">يمكنك تشغيله وإيقافه بلمسة واحدة من زر «أ+ خط كبير» أعلى الشاشة، ويصبح الزر ذهبيًا وهو مُفعّل.</p><h3 class="seth">١٣. النسخ الاحتياطي والاستعادة</h3><p class="mute" style="font-size:13px;margin:0 0 8px">احفظ نسخة من المفضلة والملاحظات وموضع القراءة والإحصائيات والإعدادات وملفك الشخصي في ملف، ثم استعدها على هذا الجهاز أو على جهاز آخر.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bkSave">💾 حفظ نسخة في ملف</button><button class="btn ghost" id="bkShare">📤 مشاركة النسخة (Drive أو واتساب…)</button><button class="btn ghost" id="bkLoad">📂 استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="mute" id="bkInfo" style="font-size:13px;margin:6px 0 0"></p><h3 class="seth">١٤. التذكيرات</h3><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="rfCb"> 📻 ذكّرني بتلاوة الشيخ رفعت قبل المغرب في رمضان</label><label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="thCb"> 📌 إظهار شريط موضوعات السورة أثناء القراءة</label><label class="row" style="gap:8px"><input type="checkbox" id="remK"> 📖 ذكّرني بسورة الكهف يوم الجمعة</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="remM"> 🌌 ذكّرني بسورة الملك قبل النوم</label></div><div class="shact stSave"><button id="skinClose"><span class="svI">✓</span><span>حفظ</span></button></div></div>
 <nav id="bnav" aria-label="الأقسام الرئيسية"><a href="#more"><i>🏠</i><span>الرئيسية</span></a><a href="#mushaf"><i>📖</i><span>المصحف</span></a><a href="#prophets"><i><svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg></i><span>الأنبياء</span></a><a href="#prayer"><i>🕌</i><span>الصلاة</span></a><a href="#hadith"><i>📚</i><span>الحديث</span></a></nav>
 <div class="player" id="player">
   <div class="aerr" id="aerr"></div>
@@ -1216,7 +1216,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const AD='٠١٢٣٤٥٦٧٨٩', WD=localStorage.getItem('qa_dg')==='"w"'||localStorage.getItem('qa_uil')==='"en"', ar=n=>WD?String(n):String(n).replace(/\d/g,d=>AD[d]), fmt=n=>Number(n).toLocaleString(WD?'en-US':'ar-EG');
 const store={get(k,d){try{const v=localStorage.getItem('qa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qa_'+k,JSON.stringify(v))}catch(e){}}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=(m,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||(String(m).length>60?4500:2200))};
 const cache={};
 async function load(n){
   if(cache[n])return cache[n];
@@ -1873,9 +1873,9 @@ function schedAdhan(){adhT.forEach(clearTimeout);adhT=[];const t=todayTimes(0);i
 function fireAdhan(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
   adAu.src=ADURL(ADH[PR.adh][1]);adAu.play().catch(()=>{});nightAuto()}
 let nightPrev=null;
-function nightAuto(){if(!PR.night||!PR.loc){if(nightPrev&&skin==='warm'){skin=nightPrev;nightPrev=null;applyTheme()}return}const t=todayTimes(0),now=Date.now(),isN=now>=t.m||now<t.f;
-  if(isN&&skin!=='warm'){nightPrev=skin;skin='warm';applyTheme();toast('🌙 تم تشغيل وضع القراءة الليلي')}else if(!isN&&skin==='warm'&&nightPrev){skin=nightPrev;nightPrev=null;applyTheme()}}
-setInterval(nightAuto,60000);
+function nightAuto(){const nc=$('#setNightA');if(nc)nc.checked=!!PR.night;if(!PR.night||!PR.loc){if(skin==='warm'&&(nightPrev||store.get('skin',null)!=='warm')){skin=nightPrev||store.get('skin',null)||'madina';nightPrev=null;applyTheme()}return}const t=todayTimes(0),now=Date.now(),isN=now>=t.m||now<t.f;
+  if(isN&&skin!=='warm'){nightPrev=skin;skin='warm';applyTheme();toast('🌙 تم تشغيل ألوان القراءة الليلية تلقائيًا. لإيقافها: ⚙️ الإعدادات ← الشكل والألوان',5000)}else if(!isN&&skin==='warm'&&nightPrev){skin=nightPrev;nightPrev=null;applyTheme()}}
+setInterval(nightAuto,60000);{const nc=$('#setNightA');if(nc){nc.checked=!!PR.night;nc.onchange=e=>{PR.night=e.target.checked?1:0;prSave();nightAuto();toast(PR.night?'🌙 سيتحول التطبيق للألوان الليلية من المغرب إلى الفجر':'تم إيقاف التحويل التلقائي للألوان الليلية')}}}
 /* ---------- khatma ---------- */
 let KH=store.get('khatma',null);
 function khPart(day){const per=Math.ceil(604/KH.days),a=day*per,b=Math.min(604,a+per)-1;return [a,b]}
@@ -2231,10 +2231,11 @@ if(TJON)tjLoad();
 
 /* ===== page flipping: swipe in the reader (RTL: swipe right = next) ===== */
 (()=>{let x0=null,y0=0,t0=0;const pg=$('#rPage');
-  const go=dir=>{const b=$(dir>0?'#rNext':'#rPrev');if(!b||b.hidden||!b.onclick)return;b.click();requestAnimationFrame(()=>{const p=$('#rPage');p.classList.remove('fN','fP');void p.offsetWidth;p.classList.add(dir>0?'fN':'fP')});if(navigator.vibrate)navigator.vibrate(8)};
+  const go=dir=>{const b=$(dir>0?'#rNext':'#rPrev');if(!b||b.hidden||!b.onclick)return;if(MFP.rd.ok(dir)){mfTurn(dir,MFP.rd);return}b.click();requestAnimationFrame(()=>{const p=$('#rPage');p.classList.remove('fN','fP');void p.offsetWidth;p.classList.add(dir>0?'fN':'fP')});if(navigator.vibrate)navigator.vibrate(8)};
   $('#reader').addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   $('#reader').addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
-    if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&Date.now()-t0<700&&!document.querySelector('.sheet.on,#sheet.on'))go(dx>0?1:-1)},{passive:true});
+    if(R.kind==='p'||MF.on)return;if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&Date.now()-t0<700&&!document.querySelector('.sheet.on,#sheet.on'))go(dx>0?1:-1)},{passive:true});
+  setTimeout(()=>{mfBind(pg,MFP.rd);[['#rNext',1],['#rPrev',-1]].forEach(([id,d])=>$(id).addEventListener('click',e=>{if(MF.on){e.stopImmediatePropagation();e.preventDefault();return}if(MFP.rd.ok(d)){e.stopImmediatePropagation();e.preventDefault();mfTurn(d,MFP.rd)}},true));},0);
   addEventListener('keydown',e=>{if($('#reader').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1)});
 })();
 HELP.push(['📄 تقليب الصفحات','اختر «الصفحات» أعلى فهرس المصحف وافتح أي صفحة (من ١ إلى ٦٠٤)، ثم اسحب بإصبعك يمينًا للانتقال إلى الصفحة التالية، أو يسارًا للصفحة السابقة. ويعمل ذلك أيضًا في السور والأجزاء.'],['🎨 التجويد الملون','اضغط «🎨 تجويد» أعلى الصفحة أثناء القراءة، فيظهر كل حكم بلونه. وشرح الألوان في ⚙️ الإعدادات ← «التجويد الملون».']);
@@ -2459,9 +2460,9 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
 
 
 /* ===== seniors mode (big text) ===== */
-{const apply=on=>{document.documentElement.classList.toggle('bigui',on);const b=$('#bigBtn');if(b)b.setAttribute('aria-pressed',on?'true':'false');const c=$('#setBig');if(c)c.checked=on};
+{const apply=on=>{document.documentElement.classList.toggle('bigui',on);const b=$('#bigBtn');if(b){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'الخط الكبير مُفعّل، اضغط للرجوع إلى الحجم العادي':'تكبير كل الخطوط والأزرار'};const c=$('#setBig');if(c)c.checked=on};
  let big=store.get('big',false);apply(big);
- const set=on=>{big=on;store.set('big',on);apply(on);toast(on?'👓 تم تفعيل وضع الخط الكبير':'تم إيقاف وضع الخط الكبير')};
+ const set=on=>{big=on;store.set('big',on);apply(on);toast(on?'👓 تم تكبير كل الخطوط والأزرار. اضغط «خط كبير» مرة أخرى للرجوع إلى الحجم العادي':'تم الرجوع إلى الحجم العادي للخطوط')};
  $('#bigBtn').onclick=()=>set(!big);$('#setBig').onchange=e=>set(e.target.checked)}
 /* ===== backup & restore ===== */
 {const SKIP=/^qa_(spl|swv)/;
@@ -2477,7 +2478,7 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
    const n=Object.keys(d.data).length;if(!confirm('سيتم استبدال بياناتك الحالية ببيانات النسخة المحفوظة بتاريخ '+new Date(d.at).toLocaleDateString('ar-EG')+' ('+n+' عنصرًا). هل تريد المتابعة؟'))return;
    Object.keys(d.data).forEach(k=>{if(k.startsWith('qa_'))localStorage.setItem(k,d.data[k])});toast('✓ تمت الاستعادة، جارٍ إعادة التشغيل…');setTimeout(()=>location.reload(),900)};
  const at=store.get('bkAt',0);if(at)info('آخر نسخة: '+new Date(at).toLocaleDateString('ar-EG'))}
-HELP.push(['👓 وضع الخط الكبير','اضغط زر «أ+» أعلى الشاشة لتكبير كل النصوص والأزرار بلمسة واحدة، واضغطه مرة أخرى للرجوع إلى الحجم العادي. ويوجد الخيار نفسه في الإعدادات.'],['💾 النسخ الاحتياطي','من الإعدادات ← «النسخ الاحتياطي والاستعادة»: احفظ بياناتك في ملف، أو شاركه إلى Google Drive أو واتساب. وعلى الجهاز الجديد اختر «استعادة من ملف».']);
+HELP.push(['👓 وضع الخط الكبير','اضغط زر «أ+ خط كبير» أعلى الشاشة لتكبير كل النصوص والأزرار بلمسة واحدة، واضغطه مرة أخرى للرجوع إلى الحجم العادي. ويوجد الخيار نفسه في الإعدادات.'],['💾 النسخ الاحتياطي','من الإعدادات ← «النسخ الاحتياطي والاستعادة»: احفظ بياناتك في ملف، أو شاركه إلى Google Drive أو واتساب. وعلى الجهاز الجديد اختر «استعادة من ملف».']);
 
 
 /* ===== memorization tester with spaced review ===== */
@@ -3228,9 +3229,11 @@ const MPR={},MPFR={};
 const MF={on:false};
 function mfReady(q){return q>=1&&q<=604&&MPR[q]&&MPFR[q]}
 function mfPrep(q){if(q<1||q>604)return Promise.reject(0);return Promise.all([mpData(q),mpFont(q)])}
-function mfPage(q,W){const d=document.createElement('div');d.className='mpw mpFx';d.setAttribute('aria-hidden','true');
+const MFP={mp:{W:()=>$('#mpW'),ok:d=>!!$('#mpL')&&mfReady(MPP+d),prep:d=>mfPrep(MPP+d),cls:'mpw mpFx',fill:(el,d)=>{el.innerHTML=mpHTML(MPP+d,MPR[MPP+d]).replace('id="mpL"','class="mpLx"');mpFit(el.querySelector('.mpLx'))},go:d=>mpGo(MPP+d),shown:q=>{const L=$('#mpL');return L&&L.style.fontFamily==='qp'+q&&+$('#mpW').dataset.p===q},key:d=>MPP+d},
+  rd:{W:()=>$('#rPage'),ok:d=>!$('#reader').hidden&&R.kind==='p'&&R.n+d>=0&&R.n+d<=603,prep:()=>Promise.resolve(),cls:'page rPx',fill:(el,d)=>{const p=R.n+d,a=Q.pg[p]-1,b=Q.pg[p+1]?Q.pg[p+1]-1:6236;el.innerHTML=rangeHtml(a,b)},go:d=>openPage(R.n+d,null,'replace'),shown:()=>true,key:d=>R.n+d}};
+function mfPage(pv,dir,W){const d=document.createElement('div');d.className=pv.cls;d.setAttribute('aria-hidden','true');
   d.style.cssText=`position:absolute;margin:0;left:${W.offsetLeft}px;top:${W.offsetTop}px;width:${W.offsetWidth}px;min-height:${W.offsetHeight}px;box-sizing:border-box;pointer-events:none`;
-  d.innerHTML=mpHTML(q,MPR[q]).replace('id="mpL"','class="mpLx"');W.parentNode.appendChild(d);mpFit(d.querySelector('.mpLx'));return d}
+  W.parentNode.appendChild(d);pv.fill(d,dir);return d}
 function mfClip(P,M,n,sg){const o=[],f=X=>((X[0]-M[0])*n[0]+(X[1]-M[1])*n[1])*sg;for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],a=f(A),b=f(B);if(a<=0)o.push(A);if((a<0&&b>0)||(a>0&&b<0)){const t=a/(a-b);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return o}
 const mfPoly=P=>P.length>2?'polygon('+P.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')':'polygon(0 0,0 0,0 0)';
 function mfGrad(w,h,M,n,stops){const th=Math.atan2(n[0],-n[1]),L=Math.abs(w*Math.sin(th))+Math.abs(h*Math.cos(th)),s0=L/2+(M[0]-w/2)*n[0]+(M[1]-h/2)*n[1];
@@ -3249,18 +3252,18 @@ function mfDraw(){const S=MF;if(!S.on)return;const E=10,w=S.w,h=S.h,x0=-E,x1=w+E
   S.Bt.style.background=mfGrad(w,h,M,n,[['rgba(0,0,0,'+(.32*a+.06).toFixed(3)+')',0],['rgba(0,0,0,.04)',Math.min(10,dep*.2)],['rgba(255,255,255,.10)',dep*.45],['rgba(0,0,0,'+(.10+.12*a).toFixed(3)+')',dep+2]]);
   S.Sh.style.background=mfGrad(S.uw,S.uh,M,n,[['rgba(0,0,0,'+(.55*a).toFixed(3)+')',0],['rgba(0,0,0,'+(.18*a).toFixed(3)+')',8+18*a],['rgba(0,0,0,0)',26+50*a]]);
   S.Bw.style.filter=`drop-shadow(${(-4*a).toFixed(1)}px 0 ${(6+10*a).toFixed(1)}px rgba(0,0,0,${(.45*a).toFixed(2)}))`}
-function mfStart(dir,top,vy){const W=$('#mpW');if(MF.on||!W||!W.querySelector('#mpL'))return false;const q=MPP+dir;if(!mfReady(q))return false;
+function mfStart(pv,dir,top,vy){const W=pv.W();if(MF.on||!W||!pv.ok(dir))return false;const q=pv.key(dir);
   const O=W.parentNode;O.classList.add('mfOn');W.style.position='relative';W.style.zIndex='2';
-  const other=mfPage(q,W);let T,U;
+  const other=mfPage(pv,dir,W);let T,U;
   if(dir>0){T=W;U=other;U.style.zIndex='1'}else{T=other;U=W;T.style.zIndex='3'}
   const Sh=document.createElement('div');Sh.className='mfSh';U.appendChild(Sh);
   const Bw=document.createElement('div');Bw.className='mfBw';Bw.style.cssText=`position:absolute;left:${W.offsetLeft}px;top:${W.offsetTop}px;width:${T.offsetWidth}px;height:${T.offsetHeight}px;z-index:4;pointer-events:none`;
-  const Bi=document.createElement('div');Bi.className='mpw mfB';Bi.setAttribute('aria-hidden','true');
+  const Bi=document.createElement('div');Bi.className=pv.cls.split(' ')[0]+' mfB'+(pv===MFP.rd?' rPx':'');Bi.setAttribute('aria-hidden','true');
   Bi.style.cssText=`position:absolute;left:0;top:0;margin:0;width:${T.offsetWidth}px;height:${T.offsetHeight}px;box-sizing:border-box;transform-origin:0 0`;
   Bi.innerHTML=T.innerHTML.replace('id="mpL"','class="mpLx"').replace(/ id="[^"]*"/g,'');
   const Bt=document.createElement('div');Bt.className='mfBt';Bi.appendChild(Bt);Bw.appendChild(Bi);O.appendChild(Bw);
   const w=T.offsetWidth,h=T.offsetHeight,E=10,cy=vy!=null?Math.max(-E,Math.min(h+E,vy)):top?-E:h+E,C=[-E,cy],far=[2*(w+E)+E,cy];
-  Object.assign(MF,{on:true,dir,q,W,T,U,other,Sh,Bw,Bi,Bt,w,h,uw:U.offsetWidth,uh:U.offsetHeight,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1});
+  Object.assign(MF,{on:true,pv,dir,q,W,T,U,other,Sh,Bw,Bi,Bt,w,h,uw:U.offsetWidth,uh:U.offsetHeight,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1});
   mfDraw();return true}
 function mfAnim(to,ms,lift,done){cancelAnimationFrame(MF.raf);const from=MF.F.slice(),t0=performance.now(),e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const st=now=>{const t=Math.min(1,(now-t0)/ms),k=e(t);MF.F=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k-(lift||0)*Math.sin(Math.PI*k)];mfDraw();if(t<1)MF.raf=requestAnimationFrame(st);else done()};MF.raf=requestAnimationFrame(st)}
@@ -3269,22 +3272,22 @@ function mfKill(){const S=MF;if(!S.on&&!S.T)return;cancelAnimationFrame(S.raf);c
   for(const k of Object.keys(S))delete S[k];S.on=false}
 function mfEnd(ok){const S=MF;if(!ok){mfKill();return}
   const q=S.q;S.Bw.style.display='none';S.Sh.remove();if(S.dir>0){S.W.style.visibility='hidden';S.other.style.zIndex='3'}else{S.T.style.clipPath=''}
-  S.wait=q;mpGo(q);const t0=Date.now(),chk=()=>{if(!MF.on||MF.wait!==q)return;const L=$('#mpL');if(L&&L.style.fontFamily==='qp'+q&&+MF.W.dataset.p===q){mfKill();return}if(Date.now()-t0>4000){mfKill();return}MF.to=setTimeout(chk,30)};chk()}
-function mfTurn(dir){if(MF.on)return;const q=MPP+dir;if(q<1||q>604)return;
-  if(mfReady(q)){const r0=$('#mpW').getBoundingClientRect();if(!mfStart(dir,false,Math.min(r0.height+10,innerHeight-70-r0.top))){mpGo(q);return}const pw=MF.w+20;mfAnim(dir>0?MF.far:MF.C,dir>0?880:820,MF.h*.10,()=>mfEnd(true));return}
-  mfPrep(q).then(()=>{if(MPP+dir===q)mfTurn(dir)}).catch(()=>mpGo(q))}
-function mfBind(W){let g=null,clickBlock=0;
+  S.wait=q;const pv=S.pv;pv.go(S.dir);const t0=Date.now(),chk=()=>{if(!MF.on||MF.wait!==q)return;if(pv.shown(q)){mfKill();return}if(Date.now()-t0>4000){mfKill();return}MF.to=setTimeout(chk,30)};chk()}
+function mfTurn(dir,pv){pv=pv||MFP.mp;if(MF.on)return;
+  if(pv.ok(dir)){const W=pv.W(),r0=W.getBoundingClientRect();if(!mfStart(pv,dir,false,Math.min(r0.height+10,innerHeight-70-r0.top))){pv.go(dir);return}mfAnim(dir>0?MF.far:MF.C,dir>0?880:820,Math.min(MF.h,innerHeight)*.10,()=>mfEnd(true));return}
+  if(pv!==MFP.mp)return;const q=MPP+dir;if(q<1||q>604)return;mfPrep(q).then(()=>{if(MPP+dir===q)mfTurn(dir,pv)}).catch(()=>mpGo(q))}
+function mfBind(W,pv){pv=pv||MFP.mp;let g=null,clickBlock=0;
   W.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0||MF.on)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),st:0,hist:[]}},{passive:true});
   W.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(!g.st){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;const dir=dx>0?1:-1;const r=W.getBoundingClientRect();
-      if(!mfReady(MPP+dir)){g.st=-1;g.dir=dir;mfPrep(MPP+dir).catch(()=>{});return}
-      if(!mfStart(dir,(g.y-r.top)<r.height*.33)){g.st=-1;g.dir=dir;return}g.st=1;g.x0=e.clientX;g.y0=e.clientY;try{W.setPointerCapture(e.pointerId)}catch(_){}
+      if(!pv.ok(dir)){g.st=pv===MFP.mp?-1:-2;g.dir=dir;if(pv===MFP.mp)mfPrep(MPP+dir).catch(()=>{});return}
+      const vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(!mfStart(pv,dir,(g.y-Math.max(r.top,0))<vis*.33,(g.y-Math.max(r.top,0))<vis*.33?null:Math.min(r.height+10,innerHeight-10-r.top))){g.st=-1;g.dir=dir;return}g.st=1;g.x0=e.clientX;g.y0=e.clientY;try{W.setPointerCapture(e.pointerId)}catch(_){}
       if(typeof cancelLp==='function')cancelLp()}
     if(g.st!==1)return;const ddx=e.clientX-g.x0,ddy=e.clientY-g.y0,base=MF.dir>0?MF.C:MF.far;
     MF.F=[base[0]+2*ddx+(MF.dir>0?24:-24),base[1]+ddy*(MF.C[1]>0?.9:.9)];g.hist.push([performance.now(),e.clientX]);if(g.hist.length>6)g.hist.shift();
     if(!g.q){g.q=1;requestAnimationFrame(()=>{g&&(g.q=0);mfDraw()})}},{passive:true});
   const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;
-    if(G.st===-1){if(e.type==='pointerup'&&Math.abs(e.clientX-G.x)>60)mpGo(MPP+G.dir);return}
+    if(G.st===-1){if(e.type==='pointerup'&&Math.abs(e.clientX-G.x)>60)pv.go(G.dir);return}
     if(G.st!==1)return;clickBlock=Date.now();let v=0;if(G.hist.length>1){const a=G.hist[0],b=G.hist[G.hist.length-1];v=(b[1]-a[1])/Math.max(1,b[0]-a[0])}
     const dir=MF.dir,pr=MF.pr,go=e.type==='pointerup'&&(dir>0?(pr>.22||v>.45)&&v>-.3:(pr<.78||v<-.45)&&v<.3);
     const to=go===(dir>0)?MF.far:MF.C,dist=Math.abs(to[0]-MF.F[0])/(2*(MF.w+20));
