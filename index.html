@@ -3975,6 +3975,17 @@ document.getElementById('skinClose')?.addEventListener('click',e=>{if(e.isTruste
  try{const r=JSON.parse(sessionStorage.getItem('qa_stRe')||'null');sessionStorage.removeItem('qa_stRe');
   if(r&&Date.now()-r.t<15000)setTimeout(()=>{document.getElementById('night')?.click();setTimeout(()=>{const d=r.k&&B.querySelector('.sx[data-sx="'+r.k+'"]');if(d)d.open=true;setTimeout(()=>{B.scrollTop=r.y;vals()},350)},200)},250)}catch(e){}
 })();
+/* ===== v97: nothing in Settings throws you to home. Links (guide, sources & credits) and the tour open their screen; Back brings Settings back at the same section ===== */
+(function(){const D=document.getElementById('skinDlg'),B=D&&D.querySelector('.shbody');if(!D||!B||D.dataset.stl)return;D.dataset.stl=1;
+ const leave=go=>{const o=B.querySelector('.sx[open]');const ret={k:o?o.dataset.sx:'',y:B.scrollTop};closeSheets();const st=history.state||{};try{history.replaceState({...st,sheet:0,dlg:0,stRet:ret},'')}catch(e){}go()};
+ window.stLeave=leave;
+ D.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&D.contains(a)){e.preventDefault();e.stopPropagation();const h=a.getAttribute('href');leave(()=>{location.hash=h});return}
+  if(e.target.closest('#setTour')){e.preventDefault();e.stopPropagation();leave(()=>{window.__tourSt=1;tourStart()})}},true);
+ const reopen=r=>{$('#veil').classList.add('on');D.classList.add('on');B.querySelectorAll('.sx[open]').forEach(o=>o.open=false);const d=r.k&&B.querySelector('.sx[data-sx="'+r.k+'"]');if(d)d.open=true;setTimeout(()=>{B.scrollTop=r.y;B.click()},380)};
+ addEventListener('popstate',e=>{const st=e.state||{};if(!st.stRet)return;const r=st.stRet;try{history.replaceState({...st,stRet:null,sheet:1,dlg:0},'')}catch(x){}setTimeout(()=>reopen(r),40)});
+ /* when the guided tour started from Settings ends, go straight back to Settings */
+ const te=tourEnd;tourEnd=function(...a){const r=te.apply(this,a);if(window.__tourSt){window.__tourSt=0;let n=0;const t=setInterval(()=>{n++;const s=history.state||{};if(!s.tour&&location.hash==='#mushaf'){clearInterval(t);history.back()}else if(n>20)clearInterval(t)},60)}return r};
+})();
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQT)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
