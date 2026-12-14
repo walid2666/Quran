@@ -550,6 +550,14 @@ html.bigui .qtext,html.bigui #rPage,html.bigui .rPx{line-height:2.3}
 .sgd .prtabs{margin:8px 0 12px}
 
 .plog{display:grid;gap:8px;margin:10px 0}
+.pldate{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.pldate .plnav{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card,transparent);color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}.pldate .plnav:disabled{opacity:.3;cursor:default}[dir=ltr] .pldate .plnav i{transform:scaleX(-1)}.pldate .plnav i{font-style:normal;display:inline-block}
+.pldate .pldl{flex:1;min-width:0;text-align:center;line-height:1.35}.pldate .pldl b{display:block;font-size:20px;color:var(--lap)}.pldate .pldl span{display:block;font-size:15px;font-weight:700}.pldate .pldl small{display:block;font-size:12.5px;color:var(--mute)}
+.plpick{flex:none;position:relative;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:20px;cursor:pointer;overflow:hidden}.plpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0}
+.plback{display:flex;justify-content:center;margin:-4px 0 10px}.plpast{font-size:13px;color:var(--mute);text-align:center;margin:0 0 8px}
+.pweek b[data-sd]{cursor:pointer;border-radius:8px;padding:2px 0}.pweek b.sel{outline:2px solid var(--gold);outline-offset:1px}
+.tgrow{display:flex!important;align-items:center;gap:12px;flex-wrap:nowrap!important;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;line-height:1.5}.tgrow>span{flex:1;min-width:0}
+.tgrow input.sw{flex:none;appearance:none;-webkit-appearance:none;width:50px;height:28px;border-radius:14px;background:#888a;position:relative;cursor:pointer;margin:0;transition:background .2s}.tgrow input.sw::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:inset-inline-start .2s;box-shadow:0 1px 3px #0005}.tgrow input.sw:checked{background:#2e8b57}.tgrow input.sw:checked::after{inset-inline-start:25px}
 .plog button{display:flex;align-items:center;gap:12px;min-height:62px;width:100%;border:2px dashed var(--line);border-radius:16px;background:transparent;font:inherit;color:var(--ink);cursor:pointer;padding:8px 14px;text-align:start;transition:background .15s,border-color .15s}
 .plog button i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:700;border:2px solid var(--line)}
 .plog button b{font-size:18px;flex:1}.plog button small{font-size:13px;color:var(--mute);text-align:end}
@@ -1868,7 +1876,7 @@ function ptView(){clearInterval(prTick);const O=$('#ptOut');let hj='';try{hj=new
   <label>صوت الأذان<select id="ptAd">${ADH.map((a,i)=>`<option value="${i}" ${i===PR.adh?'selected':''}>${a[0]}</option>`).join('')}</select></label>
   <label>المكان<select id="ptCity"><option value="">غيّر المدينة…</option>${CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select></label></div>
   <div class="row" style="margin-top:10px"><button class="btn ghost" id="ptGeo">📍 حدّث موقعي</button><button class="btn ghost" id="ptTest">▶ جرّب صوت الأذان</button><button class="btn ghost" id="ptNotif">🔔 اسمح بالإشعارات</button></div>
-  <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="ptNight" ${PR.night?'checked':''}> 🌙 التحويل تلقائيًا إلى وضع القراءة الليلي الدافئ من المغرب إلى الفجر</label>
+  <label class="tgrow"><span>🌙 التحويل تلقائيًا إلى وضع القراءة الليلي الدافئ من المغرب إلى الفجر</span><input type="checkbox" class="sw" id="ptNight" ${PR.night?'checked':''}></label>
   <p class="mute" style="margin-top:10px">⚠️ يعمل الأذان والتطبيق مفتوح أو ما زال يعمل في الخلفية. ولا يسمح المتصفح بتشغيل الأذان والتطبيق مغلق تمامًا، فإن احتجت إلى تنبيه مضمون فاستخدم منبّه الهاتف أيضًا. المواقيت محسوبة بمعادلات التقاويم الرسمية نفسها، وقد تختلف بدقيقة أو دقيقتين.</p>`;
   bindLoc();
   $('#ptM').onchange=e=>{PR.meth=e.target.value;prSave();ptView();schedAdhan()};$('#ptA').onchange=e=>{PR.asr=+e.target.value;prSave();ptView();schedAdhan()};$('#ptAd').onchange=e=>{PR.adh=+e.target.value;prSave()};
@@ -2605,23 +2613,30 @@ function prAdj(T){try{const a=(window.PRX&&PRX.PR.adj)||{};for(const k in a)if(a
 function notif(t,b,tag){try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification(t,{body:b||'',icon:'icon-192.png',tag:tag||'q'}):new Notification(t,{body:b||''}))}catch(e){}}
 function preAlert(k){const m=PRX.PR.pre;const t='بعد '+ar(m)+' دقائق يحين أذان '+PRX.PN[k];toast('⏰ '+t);notif('⏰ '+t,PRX.PR.loc?PRX.PR.loc[0]:'','pre')}
 var PLOG;function plS(){return PLOG||(PLOG=store.get('plog',{}))}function plogSave(){store.set('plog',PLOG)}
-var PK=['f','d','a','m','i'];
+var PK=['f','d','a','m','i'];var PLD=null;
+function plEN(){return localStorage.getItem('qa_uil')==='"en"'}
+function plDateLbl(d){const D=new Date(d*864e5),en=plEN(),L=en?'en-GB':WD_LOC(),o={timeZone:'UTC'};let w='',g='',h='';
+  try{w=D.toLocaleDateString(L,{...o,weekday:'long'});g=D.toLocaleDateString(L,{...o,day:'numeric',month:'long',year:'numeric'});h=D.toLocaleDateString(L+'-u-ca-islamic-umalqura',{...o,day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  const n=D.getUTCDate()+'/'+(D.getUTCMonth()+1);return {w,g,h,n:en?n:ar(n)}}
 function plogDay(d){return plS()[d]||{}}
 function plogCount(d){const o=plogDay(d);return PK.filter(k=>o[k]).length}
-function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR,PN=PRX.PN,fmtT=PRX.fmtT,d0=todayK(),o=plogDay(d0);
-  const t=PRX.tt(0),t1=PRX.tt(1);
+function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR,PN=PRX.PN,fmtT=PRX.fmtT,d0=todayK();
+  if(PLD!=null&&(PLD>=d0||PLD<d0-3660))PLD=null;const ds=PLD==null?d0:PLD,isT=ds===d0,o=plogDay(ds),en=plEN();
+  const t=PRX.tt(0),t1=PRX.tt(1),tS=isT?t:PRX.tt(ds-d0),DL=plDateLbl(ds),iso=k=>new Date(k*864e5).toISOString().slice(0,10);
   const night=t1.f-t.m,third=new Date(+t1.f-night/3),mid=new Date(+t.m+night/2),dS=new Date(+t.s+15*6e4),dE=new Date(+t.d-10*6e4);
   const ic=['','✓','⏱'];
   const week=[...Array(7).keys()].map(i=>d0-6+i);
   const wk=(k)=>week.map(d=>{const v=plogDay(d)[k];return exDay(d)?'<span class="x"></span>':`<button class="${v?'s'+v:''}" data-pd="${d}" data-pk="${k}" aria-label="${PN[k]} ${esc(dn(d))}">${v===1?'✓':v===2?'⏱':''}</button>`}).join('');
   const dn=d=>d===d0?'اليوم':ar(new Date(d*864e5).getUTCDate());
+  const dbar=`<div class="pldate"><button class="plnav" id="plPrev" aria-label="اليوم السابق"><i>▶</i></button><div class="pldl" data-noi18n><b>${esc(isT?(en?'Today':'اليوم'):DL.w)} ${esc(DL.n)}</b><span>${esc(isT?DL.w+'، '+DL.g:DL.g)}</span><small>${esc(DL.h)}</small></div><label class="plpick" aria-label="اختر التاريخ">📅<input type="date" id="plDate" value="${iso(ds)}" max="${iso(d0)}" min="${iso(d0-3660)}"></label><button class="plnav" id="plNext" aria-label="اليوم التالي" ${isT?'disabled':''}><i>◀</i></button></div>${isT?'':'<div class="plback"><button class="chip" id="plToday">↩ ارجع إلى اليوم</button></div>'}`;
+  const excT=isT&&exOn();
   const box=document.createElement('div');box.id='prX';
-  box.innerHTML=`<h2 style="margin-top:18px">📝 سجل صلواتي اليوم</h2><div class="card">
-  ${exOn()?`<div class="exbox">🌸 وضع العذر مفعّل ${exSince()}. لا تجب الصلاة في هذه الأيام ولا تُقضى، ولا تُحسب الأيام تقصيرًا في السلسلة ولا في الختمة.<br><small>قالت عائشة رضي الله عنها: «كان يصيبنا ذلك، فنؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة». رواه مسلم.</small></div>`
-   :`<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها فتمتلئ باللون الأخضر، واضغط مرة ثانية إن صلّيتها بعد خروج وقتها، وثالثة لإلغاء العلامة. ويمكنك أيضًا الضغط على أي مربع في جدول الأيام لتسجيل صلاة يوم سابق.</p><div class="plog">${PK.map(k=>{const v=o[k]||0;return `<button data-pl="${k}" class="s${v}" aria-pressed="${v?'true':'false'}"><i>${ic[v]}</i><b>${PN[k]}</b><small>${v===1?'صلّيتها في وقتها':v===2?'صلّيتها بعد وقتها':(t[k]?fmtT(t[k]):'')}</small></button>`}).join('')}</div>`}
-  <div class="pweek"><b></b>${week.map(d=>`<b class="${d===d0?'td':''}">${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
+  box.innerHTML=`<h2 style="margin-top:18px">${isT?'📝 سجل صلواتي اليوم':'📝 سجل صلواتي'}</h2><div class="card">${dbar}
+  ${!isT&&exDay(ds)?'<div class="exbox">🌸 كان وضع العذر مفعّلًا في هذا اليوم، فلا صلاة عليك فيه ولا قضاء.</div>':excT?`<div class="exbox">🌸 وضع العذر مفعّل ${exSince()}. لا تجب الصلاة في هذه الأيام ولا تُقضى، ولا تُحسب الأيام تقصيرًا في السلسلة ولا في الختمة.<br><small>قالت عائشة رضي الله عنها: «كان يصيبنا ذلك، فنؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة». رواه مسلم.</small></div>`
+   :`${isT?'<p class="mute" style="margin:0">اضغط على الصلاة بعد أدائها فتمتلئ باللون الأخضر، واضغط مرة ثانية إن صلّيتها بعد خروج وقتها، وثالثة لإلغاء العلامة. ويمكنك أيضًا الضغط على أي مربع في جدول الأيام لتسجيل صلاة يوم سابق.</p>':'<p class="plpast">تعدّل الآن صلوات هذا اليوم. اضغط على الصلاة لتسجيلها أو تغييرها.</p>'}<div class="plog">${PK.map(k=>{const v=o[k]||0;return `<button data-pl="${k}" class="s${v}" aria-pressed="${v?'true':'false'}"><i>${ic[v]}</i><b>${PN[k]}</b><small>${v===1?'صلّيتها في وقتها':v===2?'صلّيتها بعد وقتها':(tS&&tS[k]?fmtT(tS[k]):'')}</small></button>`}).join('')}</div>`}
+  <div class="pweek"><b></b>${week.map(d=>`<b class="${d===d0?'td':''} ${d===ds?'sel':''}" data-sd="${d}" role="button" tabindex="0">${esc(dn(d))}</b>`).join('')}${PK.map(k=>`<b>${PN[k]}</b>${wk(k)}`).join('')}</div>
   <p class="mute" style="font-size:13px;margin:8px 0 0">آخر ٧ أيام: ${ar(week.reduce((a,d)=>a+plogCount(d),0))} صلاة مسجّلة. 🔒 محفوظ على جهازك فقط.</p>
-  <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="exCb" ${exOn()?'checked':''}> 🌸 وضع العذر (الحيض أو النفاس)</label>
+  <label class="tgrow"><span>🌸 وضع العذر (الحيض أو النفاس)</span><input type="checkbox" class="sw" id="exCb" ${exOn()?'checked':''}></label>
   <p class="mute" style="font-size:13px;margin:2px 0 0">يوقف تسجيل الصلوات وأذان التطبيق، ويحفظ سلسلة القراءة والختمة دون أن تُحسب الأيام تقصيرًا. ويبقى الذكر والدعاء والاستماع متاحًا.</p>
   <a class="btn ghost" href="#qada" style="margin-top:10px">🧮 حاسبة الصلوات الفائتة (القضاء)</a></div>
   <h2 style="margin-top:18px">🌙 أوقات أخرى</h2><div class="card xtimes">
@@ -2636,7 +2651,11 @@ function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR
   const old=$('#prX');if(old)old.remove();
   const tip=[...O.children].reverse().find(e=>e.tagName==='P'&&e.textContent.includes('⚠️'));if(tip)O.insertBefore(box,tip);else O.appendChild(box);
   box.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const d=+b.dataset.pd,k=b.dataset.pk,x=PLOG[d]=PLOG[d]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];if(!Object.keys(x).length)delete PLOG[d];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
-  box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl,x=PLOG[d0]=PLOG[d0]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
+  const plGo=d=>{PLD=d>=d0?null:d;const y=scrollY;prExtra();scrollTo(0,y)};
+  $('#plPrev').onclick=()=>plGo(ds-1);$('#plNext').onclick=()=>plGo(ds+1);{const b=$('#plToday');if(b)b.onclick=()=>plGo(d0)}
+  $('#plDate').onchange=e=>{const v=Date.parse(e.target.value);if(!isNaN(v))plGo(Math.max(d0-3660,Math.min(d0,Math.floor(v/864e5))))};
+  box.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>plGo(+b.dataset.sd));
+  box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl,x=PLOG[ds]=PLOG[ds]||{};x[k]=((x[k]||0)+1)%3;if(!x[k])delete x[k];if(!Object.keys(x).length)delete PLOG[ds];plogSave();prExtra();if(x[k]===1)toast('تقبّل الله صلاتك 🤍')});
   $('#exCb').onchange=e=>{exToggle(e.target.checked);prExtra();toast(e.target.checked?'فُعّل وضع العذر':'أُلغي وضع العذر')};
   box.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const k=b.dataset.adj;PR.adj=PR.adj||{};PR.adj[k]=Math.max(-30,Math.min(30,(PR.adj[k]||0)+ +b.dataset.v));PRX.prSave();PRX.sched();const y=scrollY;PRX.view();scrollTo(0,y)});
   $('#prPre').onchange=e=>{PR.pre=+e.target.value;PRX.prSave();PRX.sched();toast(PR.pre?'سيصلك تنبيه قبل الأذان بـ'+ar(PR.pre)+' دقيقة':'أُلغي التنبيه قبل الأذان')}}
