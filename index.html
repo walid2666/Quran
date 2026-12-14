@@ -1553,7 +1553,7 @@ async function mapView(){const O=$('#mapOut');if(!TP){O.innerHTML='<p class="loa
   TP.babs=TP.kids[-1].filter(i=>(TP.kids[i]||[]).length)}
   renderMap()}
 function tAll(i){if(TP.mem[i])return TP.mem[i];const set=new Set(TP.own[i]);(TP.kids[i]||[]).forEach(k=>tAll(k).forEach(g=>set.add(g)));return TP.mem[i]=[...set].sort((a,b)=>a-b)}
-const tShort=t=>{const m=t.split(':');return (m.length>1?m.slice(1).join(':'):t).replace(/^[\s٠-٩0-9()أ-ي]{0,4}\s*ـ\s*/,'').trim()};
+const tShort=t=>{const m=t.split(':');return (m.length>1?m.slice(1).join(':'):t).replace(/^[\s٠-٩0-9()أ-يa-z]{0,4}\s*ـ\s*/,'').trim()};
 function renderMap(){const O=$('#mapOut');const B=TP.babs,N=B.length,cx=260,cy=230,R=170;
   const cnt=B.map(i=>tAll(i).length),mx=Math.max(...cnt);
   let svg=`<svg class="mapsvg" viewBox="0 0 520 470" role="img" aria-label="أبواب القرآن"><circle cx="${cx}" cy="${cy}" r="52" fill="var(--hd1)"/><text x="${cx}" y="${cy-4}" text-anchor="middle" style="fill:var(--hink);font:20px 'Amiri Quran'">القرآن</text><text x="${cx}" y="${cy+20}" text-anchor="middle" style="fill:var(--hink);font:11px 'Readex Pro'">${ar(N)} باب</text>`;
@@ -1569,7 +1569,7 @@ function renderMap(){const O=$('#mapOut');const B=TP.babs,N=B.length,cx=260,cy=2
   let list='';
   if(MS.t>=0){const a=tAll(MS.t);list=`<h3>${esc(TP.n[MS.t][0])} <span class="cnt">${ar(a.length)} آية في ${ar(per.filter(x=>x).length)} سورة</span></h3>`+(a.length?'':'<p class="mute">هذا الموضوع عنوان فقط، اختر موضوعًا مما تحته.</p>')+a.slice(0,MS.n).map(g=>passHtml(g,g)).join('')+(a.length>MS.n?'<button class="btn ghost" id="mapMore">اعرض المزيد</button>':'')}
   else if(MS.s>=0){const hit=[];TP.own.forEach((o,i)=>{const c=o.filter(g=>sOf(g)===MS.s).length;if(c)hit.push([i,c])});hit.sort((a,b)=>b[1]-a[1]);
-    list=`<h3>مواضيع سورة ${esc(SN[MS.s])} <span class="cnt">${ar(hit.length)} موضوع</span></h3><div class="chips">`+hit.map(([i,c])=>`<button class="chip" data-tp="${i}">${esc(TP.n[i][0].replace(/^[٠-٩0-9]+\s*ـ\s*|^[أ-ي]{1,2}\s*ـ\s*/,''))} · ${ar(c)}</button>`).join('')+'</div>'}
+    list=`<h3>مواضيع سورة ${esc(SN[MS.s])} <span class="cnt">${ar(hit.length)} موضوع</span></h3><div class="chips">`+hit.map(([i,c])=>`<button class="chip" data-tp="${i}">${esc(TP.n[i][0].replace(/^[٠-٩0-9]+\s*ـ\s*|^[أ-يa-z]{1,2}\s*ـ\s*/,''))} · ${ar(c)}</button>`).join('')+'</div>'}
   O.innerHTML=svg+tree+grid+list+`<p class="mute" style="margin-top:18px">المصدر: ${esc(TP.src)}</p>`}
 $('#mapOut').onclick=e=>{let b;
   if(b=e.target.closest('[data-bab]')){const i=+b.dataset.bab;MS.bab=MS.bab===i?-1:i;MS.t=-1;MS.s=-1;MS.n=40;renderMap();return}
@@ -1689,10 +1689,11 @@ function profApply(){const p=store.get('prof',{});const gr=$('#greet');if(p.nick
 function ageOf(b){if(!b)return null;const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<130?a:null}
 function profView(){const p=store.get('prof',{});if(!store.get('first',0))store.set('first',Date.now());const days=Math.max(1,Math.ceil((Date.now()-store.get('first',Date.now()))/864e5));
   const age=ageOf(p.birth);let hb='';try{if(p.birth)hb=new Date(p.birth).toLocaleDateString(WD_LOC()+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
-  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   const inp=(id,l,t='text',ph='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(p[id.slice(2)]||'')}" placeholder="${ph}"></label>`;
   $('#pfOut').innerHTML=`<div class="card pfcard"><label class="av" title="غيّر الصورة" style="cursor:pointer">${p.photo?`<img src="${p.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:'👤'}<input type="file" id="pfPhoto" accept="image/*" hidden></label>
     <div style="flex:1"><h2 style="margin:0">${esc(p.full||p.name||'ضيف كريم')}</h2>${p.nick?`<div class="mute">«${esc(p.nick)}»</div>`:''}<div class="row" style="margin-top:8px;gap:6px">${age!=null?`<span class="cnt">${ar(age)} سنة</span>`:''}${p.nat?`<span class="cnt">${esc(p.nat)}</span>`:''}${p.city?`<span class="cnt">📍 ${esc(p.city)}</span>`:''}<span class="cnt">معنا منذ ${ar(days)} يوم</span><span class="cnt">📓 ${ar(store.get('notes',[]).length)} خاطرة</span></div>${hb?`<div class="mute" style="margin-top:6px">تاريخ ميلادك بالهجري: ${esc(hb)}</div>`:''}</div></div>
+    <h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg pfLang" data-noi18n><button data-uil="ar" class="${UIL==='ar'?'on':''}">العربية</button><button data-uil="en" class="${UIL==='en'?'on':''}">English</button></div>
     <p class="mute">🔒 هذه البيانات كلها محفوظة على جهازك فقط، ولا تُرسل إلى أي شخص أو خادم.</p>
     <h3 class="seth">البيانات الأساسية</h3><div class="pf">${inp('pfnick','اسم الشهرة (اللقب)','text','الاسم الذي سنناديك به')}${inp('pfname','الاسم')}${inp('pffull','الاسم بالكامل')}
     <label>النوع${sel('pfgender',['—','ذكر','أنثى'],p.gender)}</label>${inp('pfbirth','تاريخ الميلاد','date')}
@@ -3399,7 +3400,7 @@ CRED.push(['دروس التجويد','مبنية على «تحفة الأطفا�
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
 let I18={},I18P=[],SNE=null,SNEN=[];
-const I18SKIP='script,style,textarea,[data-noi18n],.qtext,.pass,.sgtx';
+const I18SKIP='script,style,textarea,[data-noi18n],.qtext,.pass>:not(.ph),.sgtx,.note';
 const QMARK=/[ۖ-ࣰٰۭ-ࣲ]/;
 function i18Load(j){I18=j.d||{};SNEN=j.s||[];I18P=[];
   for(const k in I18){if(k.indexOf('#')<0)continue;
@@ -3457,6 +3458,18 @@ $$('#uilSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.uil===UIL);b.
   if(v==='en'){try{const j=await (await fetch('data/en.json',{cache:'no-cache'})).json();localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){if(!localStorage.getItem('qa_enD')){toast(netErr.replace(/<[^>]+>/g,''));return}}}
   store.set('uil',v);location.reload()}});
 HELP.push(['🌐 اللغة','من ⚙️ الإعدادات ← «اللغة» اختر العربية أو English. تُترجَم الواجهة فقط، ويبقى نص القرآن والتفسير والحديث والقصص بالعربية.']);
+/* ===== i18n part 2 ===== */
+var ENX=null;
+function enxGet(){return ENX||(ENX=fetch('data/enx.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.x||{}).catch(()=>{ENX=null;return {}}))}
+function enxApply(o,m){if(typeof o==='string')return m[o]!==undefined?m[o]:o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=enxApply(o[i],m);return o}if(o&&typeof o==='object'){for(const k in o)o[k]=enxApply(o[k],m);return o}return o}
+if(EN){
+  ['topics'].forEach(n=>{let pr=null;Object.defineProperty(XD,n,{configurable:true,get(){return pr||(pr=Promise.all([fetch('data/x/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),enxGet()]).then(([d,m])=>enxApply(d,m)).catch(e=>{pr=null;throw e}))},set(v){}})});
+  const tj0=tjcData;tjcData=async function(){if(TJC)return TJC;const [d,m]=await Promise.all([tj0().then(x=>{TJC=null;return x}),enxGet()]);TJC=enxApply(d,m);return TJC};
+}
+function setUil(v){if(v===UIL)return;(async()=>{
+  if(v==='en'){try{const j=await (await fetch('data/en.json',{cache:'no-cache'})).json();localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){if(!localStorage.getItem('qa_enD')){toast(netErr.replace(/<[^>]+>/g,''));return}}}
+  store.set('uil',v);location.reload()})()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-uil]');if(!b||b.closest('#uilSeg'))return;e.preventDefault();setUil(b.dataset.uil)});
 /* ===== batch 9: zakat, hajj & umrah, word meaning & i'rab, nearest mosque, page memorization test ===== */
 const b9N=s=>{s=String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
 function b9Sheet(id,html,cls){b9SheetClose(id,false);document.body.insertAdjacentHTML('beforeend',`<div class="b9scrim" data-b9x="${id}"></div><div class="b9sh ${cls||''}" id="${id}" role="dialog" aria-modal="true"><button class="b9x" data-b9x="${id}" aria-label="إغلاق">✕</button>${html}</div>`);history.pushState({...(history.state||{}),b9:id},'');return $('#'+id)}
