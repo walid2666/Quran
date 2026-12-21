@@ -1,0 +1,267 @@
+// App health tests. Run: node tests/run.cjs   (needs Playwright + Chromium)
+// Every check that fails prints why; the process exits 1 if anything failed.
+const fs = require('fs');
+const path = require('path');
+const L = require('./lib.cjs');
+
+const results = [];
+const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
+const T = [];
+const test = (name, fn) => T.push([name, fn]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function must(cond, msg) { if (!cond) throw new Error(msg); }
+function noErrs(errs, where) { must(!errs.length, (where ? where + ': ' : '') + errs.slice(0, 5).join(' | ')); }
+
+/* ---------------- data ---------------- */
+test('data: every JSON file parses', () => {
+  const bad = [];
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+    const f = path.join(d, e.name);
+    if (e.isDirectory()) walk(f); else if (f.endsWith('.json')) { try { JSON.parse(fs.readFileSync(f, 'utf8')); } catch (x) { bad.push(f); } }
+  });
+  walk(path.join(L.ROOT, 'data'));
+  must(!bad.length, 'broken JSON: ' + bad.slice(0, 5).join(', '));
+});
+test('data: Quran text complete (114 surahs, 6236 ayat, 604 pages, 30 juz)', () => {
+  const q = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/quran.json'), 'utf8'));
+  must(q.s.length === 114, 'surahs ' + q.s.length);
+  must(q.s.reduce((a, s) => a + s[2].length, 0) === 6236, 'ayat count');
+  must(q.s.every(s => s[2].every(t => t && t.trim().length)), 'empty ayah text');
+  must(q.pg.length >= 604 && q.jz.length >= 30, 'pages/juz tables');
+});
+test('data: tafsir files for all 114 surahs', () => {
+  for (const k of ['m', 's']) for (let i = 1; i <= 114; i++) must(fs.existsSync(path.join(L.ROOT, `data/t/${k}/${i}.json`)), `missing data/t/${k}/${i}.json`);
+});
+test('data: every file of the offline packs exists', () => {
+  const o = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/offline.json'), 'utf8'));
+  const miss = o.flatMap(g => g.f || []).filter(f => !fs.existsSync(path.join(L.ROOT, f)));
+  must(!miss.length, 'missing: ' + miss.slice(0, 5).join(', '));
+});
+test('data: local files named in the app and the service worker exist', () => {
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8') + fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8');
+  const refs = [...new Set([...s.matchAll(/['"(]((?:data|fonts|lib)\/[A-Za-z0-9_./-]+\.(?:json|ttf|woff2?|otf|js|css|png|mp3|svg))/g)].map(m => m[1]))];
+  const miss = refs.filter(r => !fs.existsSync(path.join(L.ROOT, r)));
+  must(!miss.length, 'missing: ' + miss.join(', '));
+  const core = JSON.parse(s.match(/const CORE=(\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  core.filter(c => c !== './').forEach(c => must(fs.existsSync(path.join(L.ROOT, c)), 'service worker core file missing: ' + c));
+});
+test('data: inline scripts have no syntax errors', () => {
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
+  [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m, i) => { try { new Function(m[1]); } catch (e) { throw new Error(`script #${i}: ${e.message}`); } });
+  new Function(fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8').replace(/self\./g, 'void 0&&self.'));
+});
+
+/* ---------------- every screen ---------------- */
+const VIEWS = L.views();
+async function sweep(b, base, opts, label) {
+  const { ctx } = await L.phone(b, opts);
+  const { p, errs } = await L.open(ctx, base, 'more', 6000);
+  const fails = [];
+  for (const v of VIEWS) {
+    errs.length = 0;
+    await p.evaluate(v => { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('dialog[open]').forEach(x => x.close()); location.hash = '#' + v; }, v);
+    await p.waitForTimeout(900);
+    const i = await p.evaluate(v => { const el = document.getElementById('v-' + v); if (!el) return { missing: 1 };
+      return { on: el.classList.contains('on'), len: el.innerText.trim().length, wide: document.documentElement.scrollWidth > innerWidth + 2 }; }, v);
+    if (i.missing || !i.on) fails.push(`${v}: screen did not open`);
+    else if (i.len < 30) fails.push(`${v}: screen is empty`);
+    if (i.wide) fails.push(`${v}: page wider than the phone`);
+    if (errs.length) fails.push(`${v}: ${errs[0]}`);
+  }
+  if (opts.lang === 'en') must(await p.evaluate(() => document.documentElement.lang === 'en'), 'English mode did not switch the page language');
+  await ctx.close();
+  must(!fails.length, `${label}: ` + fails.slice(0, 8).join(' | '));
+}
+test('screens: all open without errors (Arabic)', (b, base) => sweep(b, base, {}, 'ar'));
+test('screens: all open without errors (English)', (b, base) => sweep(b, base, { lang: 'en' }, 'en'));
+test('screens: all open without errors (night skin)', (b, base) => sweep(b, base, { skin: 'night' }, 'night'));
+test('screens: all open without errors (Kaaba light skin)', (b, base) => sweep(b, base, { skin: 'kaaba' }, 'kaaba'));
+
+// Taps up to 25 buttons in every screen and fails on any JS error.
+test('screens: tapping buttons inside every screen causes no errors', async (b, base) => {
+  const fails = [];
+  const parts = [0, 1, 2, 3].map(k => VIEWS.filter((_, i) => i % 4 === k));
+  await Promise.all(parts.map(async list => {
+    const { ctx } = await L.phone(b, {});
+    for (const v of list) {
+      const { p, errs } = await L.open(ctx, base, v, 3500);
+      const n = await p.evaluate(v => { const r = document.getElementById('v-' + v); const els = [...r.querySelectorAll('button,summary,.chip,[role=tab],select,[onclick]')].filter(e => e.getClientRects().length); els.forEach((e, i) => e.setAttribute('data-cw', i)); return els.length; }, v).catch(() => 0);
+      for (let i = 0; i < Math.min(n, 25); i++) {
+        await p.evaluate(i => { const e = document.querySelector('[data-cw="' + i + '"]'); if (!e || !e.getClientRects().length) return;
+          if (/حذف|مسح|تصفير|إعادة ضبط|سجّل صوتك|تسجيل|Delete|Reset|Clear/i.test(e.textContent)) return;
+          if (e.tagName === 'SELECT') { if (e.options.length > 1) { e.selectedIndex = e.options.length - 1; e.dispatchEvent(new Event('change', { bubbles: true })); } } else e.click(); }, i).catch(() => {});
+        await p.waitForTimeout(250);
+      }
+      if (errs.length) fails.push(`${v}: ${errs[0]}`);
+      await p.close();
+    }
+    await ctx.close();
+  }));
+  must(!fails.length, fails.slice(0, 8).join(' | '));
+});
+
+// Quran text drawn in a font that lacks its marks shows empty boxes. Hafs text needs the Hafs font;
+// the converted marks (U+08F0-08F2) must not be drawn in the Hafs font.
+async function glyphs(b, base, qf) {
+  const { ctx } = await L.phone(b, { qf });
+  const bad = new Set();
+  for (const v of [...VIEWS, 'mushaf']) {
+    const { p } = await L.open(ctx, base, v, 3000);
+    const scan = () => p.evaluate(() => { const r = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { const t = n.nodeValue, h = /[\u065E\u0657\u0656]/.test(t), a = /[\u08F0-\u08F2]/.test(t); if (!h && !a) continue;
+        const e = n.parentElement; if (!e.getClientRects().length) continue; const ff = getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
+        const isH = /Hafs/i.test(ff); if ((h && !isH) || (a && isH)) r.push(`${(e.className || e.tagName).toString().slice(0, 30)} in ${ff}`); } return r; }).catch(() => []);
+    (await scan()).forEach(x => bad.add(v + ': ' + x));
+    if (v === 'mushaf') { await p.evaluate(() => document.querySelector('#v-mushaf [data-s="112"]').click()); await p.waitForTimeout(2500); (await scan()).forEach(x => bad.add('reader: ' + x)); }
+    await p.close();
+  }
+  await ctx.close();
+  must(!bad.size, [...bad].slice(0, 6).join(' | '));
+}
+test('quran text: no empty-box marks with the Madinah (Hafs) font', (b, base) => glyphs(b, base, 'hafs'));
+test('quran text: no empty-box marks with the Amiri font', (b, base) => glyphs(b, base, 'amiri'));
+
+/* ---------------- features ---------------- */
+test('mushaf: surah, juz and page lists, opening a surah', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mushaf');
+  must(await p.evaluate(() => document.querySelectorAll('#v-mushaf [data-s]').length) === 114, 'surah list is not 114');
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-m="j"]').click()); await p.waitForTimeout(400);
+  must(await p.evaluate(() => document.querySelectorAll('#v-mushaf [data-j]').length) === 30, 'juz list is not 30');
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-j="29"]').click()); await p.waitForTimeout(2500);
+  must(await p.evaluate(() => !document.querySelector('#reader').hidden && document.querySelectorAll('#reader [data-g]').length > 20), 'juz 30 did not open');
+  await p.evaluate(() => { location.hash = '#mushaf'; }); await p.waitForTimeout(600);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-m="p"]').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-m="s"]').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="1"]').click()); await p.waitForTimeout(2500);
+  must(await p.evaluate(() => document.querySelectorAll('#reader [data-g]').length > 20), 'Al-Baqarah did not open');
+  noErrs(errs); await ctx.close();
+});
+
+test('mushaf: Madina page view shows pages and turns', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mp/1', 6000);
+  must(await p.evaluate(() => document.querySelectorAll('#mpW .mpa').length > 20), 'page 1 has no words');
+  await p.evaluate(() => { location.hash = '#mp/604'; }); await p.waitForTimeout(2500);
+  must(await p.evaluate(() => document.querySelectorAll('#mpW .mpa').length > 40), 'page 604 has no words');
+  noErrs(errs); await ctx.close();
+});
+
+test('tafsir: long press opens the sheet with Muyassar and Saadi', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mushaf');
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="0"]').click()); await p.waitForTimeout(2500);
+  const xy = await p.evaluate(() => { const r = document.querySelector('#reader [data-g]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await p.mouse.move(xy[0], xy[1]); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await p.waitForTimeout(2000);
+  must(await p.evaluate(() => document.querySelector('#sheet').classList.contains('on')), 'tafsir sheet did not open');
+  for (const t of ['الميسر', 'السعدي (مفصّل)', 'غريب الكلمات']) {
+    await p.evaluate(t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.trim() === t).click(), t); await p.waitForTimeout(1500);
+    must(!(await p.evaluate(() => /تعذّر/.test(document.querySelector('#sheet').innerText))), t + ' did not load');
+  }
+  noErrs(errs); await ctx.close();
+});
+
+test('audio: reciter question, recitation plays and moves ayah by ayah', async (b, base) => {
+  const { ctx, audio } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mushaf');
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="111"]').click()); await p.waitForTimeout(2500);
+  await p.evaluate(() => document.querySelector('#playHere').click()); await p.waitForTimeout(800);
+  must(await p.evaluate(() => { const d = document.querySelector('#rqDlg'); return !!d && !!d.getClientRects().length; }), 'reciter question did not show');
+  await p.evaluate(() => [...document.querySelectorAll('#rqDlg button')].find(b => b.textContent.includes('شغّل')).click());
+  await p.waitForTimeout(9000);
+  const files = audio.filter(u => /everyayah/.test(u)).map(u => u.split('/').pop());
+  must(files.includes('112001.mp3') && files.includes('112003.mp3'), 'did not advance through the ayat: ' + files.join(','));
+  noErrs(errs); await ctx.close();
+});
+
+test('prayer: times for Cairo, adhan fires on time, countdown passes the prayer', async (b, base) => {
+  const { ctx, audio } = await L.phone(b, {});
+  const p = await ctx.newPage(); const errs = L.watch(p);
+  await p.clock.install({ time: new Date('2026-12-21T09:52:00Z') });
+  await p.goto(base + 'index.html#prayer'); await p.clock.runFor(6000);
+  await p.evaluate(() => [...document.querySelectorAll('#v-prayer button')].find(b => b.textContent.includes('استخدم موقعي')).click()); await p.clock.runFor(3000);
+  const txt = await p.evaluate(() => document.querySelector('#v-prayer').innerText);
+  must(/الظهر الساعة ١١:٥٤/.test(txt), 'next prayer should be Dhuhr 11:54 in Cairo');
+  await p.clock.runFor(3 * 60 * 1000);
+  must(audio.some(u => /adhan-mp3/.test(u)), 'adhan sound was not played at Dhuhr');
+  must(/العصر/.test(await p.evaluate(() => document.querySelector('#v-prayer').innerText.match(/الصلاة القادمة[^\n]*/)[0])), 'countdown did not move to Asr');
+  noErrs(errs); await ctx.close();
+});
+
+test('qibla: compass arrow points to Makkah (136° from Cairo)', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'qibla');
+  await p.evaluate(() => [...document.querySelectorAll('#v-qibla button')].find(b => /موقعي/.test(b.textContent)).click()); await p.waitForTimeout(2000);
+  await p.evaluate(() => [...document.querySelectorAll('#v-qibla button')].find(b => /البوصلة/.test(b.textContent)).click()); await p.waitForTimeout(800);
+  const turn = async alpha => { await p.evaluate(a => { const e = new Event('deviceorientationabsolute'); Object.defineProperty(e, 'alpha', { value: a }); Object.defineProperty(e, 'absolute', { value: true }); dispatchEvent(e); }, alpha); await p.waitForTimeout(200);
+    return p.evaluate(() => document.querySelector('#cmpHint').textContent); };
+  must(!/✅/.test(await turn(0)), 'says facing qibla while facing north');
+  must(/✅/.test(await turn(224)), 'does not say facing qibla at 136°');
+  noErrs(errs); await ctx.close();
+});
+
+test('microphone: record, then check recitation words', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'rec');
+  await p.evaluate(() => document.querySelector('#rcRec').click()); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.querySelector('#rcRec').click()); await p.waitForTimeout(1200);
+  must(await p.evaluate(() => document.querySelectorAll('#v-rec audio').length) >= 1, 'recording was not saved');
+  await p.evaluate(() => { window.__say = ['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر غاسق إذا وقب', 'ومن شر النفاثات في العقد', 'ومن شر حاسد إذا حسد']; document.querySelector('#rcChk').click(); });
+  await p.waitForTimeout(3500);
+  const res = await p.evaluate(() => document.querySelector('#rcRes').innerText);
+  must(/١٠٠٪/.test(res), 'correct recitation not scored 100%: ' + res.slice(0, 40));
+  noErrs(errs); await ctx.close();
+});
+
+for (const where of ['reader', 'mp']) test(`صحّحني: follows recitation and catches a wrong word (${where})`, async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, where === 'mp' ? 'mp/604' : 'mushaf', 6000);
+  if (where === 'reader') { await p.evaluate(() => document.querySelector('#v-mushaf [data-s="112"]').click()); await p.waitForTimeout(2500); }
+  await p.evaluate(() => { window.__say = ['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر قاسم إذا وقب', 'ومن شر النفاثات في العقد']; [...document.querySelectorAll('#rLv,#mpLv')].find(x => x.getClientRects().length).click(); });
+  await p.waitForTimeout(3000);
+  const m = await p.evaluate(() => [...LV.mk.entries()].map(([k, v]) => [LV.seq[k].w, v.s]));
+  const ok = m.filter(x => x[1]).length, wrong = m.filter(x => !x[1]).map(x => x[0]);
+  must(ok >= 15, `only ${ok} words followed`);
+  must(wrong.length === 1 && /غَاسِقٍ/.test(wrong[0]), 'wrong-word detection: ' + wrong.join(','));
+  noErrs(errs); await ctx.close();
+});
+
+test('offline: app and a surah open with no internet after the first visit', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mushaf', 4000);
+  await p.evaluate(() => navigator.serviceWorker.register('sw.js'));
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.reload(); await p.waitForTimeout(5000);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="0"]').click()); await p.waitForTimeout(2500);
+  await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(5000);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="0"]').click()); await p.waitForTimeout(2500);
+  must(await p.evaluate(() => document.querySelectorAll('#reader [data-g]').length > 5), 'Al-Fatiha did not open offline');
+  noErrs(errs.filter(e => !/HTTP/.test(e))); await ctx.close();
+});
+
+test('language: English stays after reopening the app', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'profile');
+  await p.evaluate(() => document.querySelector('[data-uil="en"]').click()); await p.waitForTimeout(3000);
+  await p.reload(); await p.waitForTimeout(5000);
+  must(await p.evaluate(() => document.documentElement.lang === 'en' && /Home|Mushaf|Prayer/.test(document.querySelector('#nav').innerText)), 'English was not kept');
+  noErrs(errs); await ctx.close();
+});
+
+/* ---------------- runner ---------------- */
+(async () => {
+  const { srv, base } = await L.serve();
+  const b = await L.browser();
+  const t0 = Date.now();
+  for (const [name, fn] of T) {
+    if (only && !only.test(name)) continue;
+    const s = Date.now();
+    try { await Promise.race([fn(b, base), sleep(8 * 60e3).then(() => { throw new Error('timed out'); })]); results.push([name, null]); console.log(`✔ ${name} (${((Date.now() - s) / 1000).toFixed(0)}s)`); }
+    catch (e) { results.push([name, e.message]); console.log(`✘ ${name}\n    ${e.message}`); }
+  }
+  await b.close(); srv.close();
+  const bad = results.filter(r => r[1]);
+  console.log(`\n${results.length - bad.length}/${results.length} passed in ${((Date.now() - t0) / 60e3).toFixed(1)} min`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, results.map(r => `- ${r[1] ? '❌' : '✅'} ${r[0]}${r[1] ? ' — ' + r[1] : ''}`).join('\n') + '\n');
+  process.exit(bad.length ? 1 : 0);
+})();

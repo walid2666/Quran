@@ -1,0 +1,19 @@
+name: Weekly audio links check
+# Checks that the outside audio the app plays still exists: every reciter folder on everyayah.com,
+# Sheikh Refaat on mp3quran, every adhan and adhkar clip. Not tied to deploys: a site outage
+# should not block app updates, but a red run here means a link needs replacing.
+on:
+  schedule:
+    - cron: '0 6 * * 5'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node tests/links.cjs

@@ -1,0 +1,27 @@
+name: App health tests
+# Opens every screen of the app in a phone-sized browser and tries the main features
+# (mushaf, tafsir, recitation, adhan, qibla, microphone, offline, English, skins).
+# main is protected: a change can only go live when this check is green.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install Playwright
+        working-directory: tests
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Run tests
+        run: node tests/run.cjs

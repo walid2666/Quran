@@ -1,0 +1,6 @@
+{
+  "name": "quran-app-tests",
+  "private": true,
+  "description": "Health tests for the Quran web app (node run.cjs)",
+  "devDependencies": { "playwright": "1.63.0" }
+}
