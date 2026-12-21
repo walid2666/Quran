@@ -1892,7 +1892,7 @@ function ptView(){clearInterval(prTick);const O=$('#ptOut');let hj='';try{hj=new
   $('#ptNight').onchange=e=>{PR.night=e.target.checked?1:0;prSave();nightAuto()};
   O.querySelectorAll('[data-bell]').forEach(b=>b.onclick=()=>{const k=b.dataset.bell;PR.on[k]=PR.on[k]?0:1;prSave();ptView();schedAdhan()});
   $('#cmpBtn').onclick=startCompass;
-  const cd=()=>{const e=$('#ptCd');if(!e||!nx){clearInterval(prTick);return}let s=Math.max(0,Math.round((nx[1]-Date.now())/1000));if(s===0){ptView();return}const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;e.textContent=`${ar(String(h).padStart(2,'0'))}:${ar(String(m).padStart(2,'0'))}:${ar(String(s).padStart(2,'0'))}`};cd();prTick=setInterval(cd,1000);try{prExtra()}catch(e){console.error(e)}}
+  const cd=()=>{const e=$('#ptCd');if(!e||!nx){clearInterval(prTick);return}if(Date.now()>=nx[1]){clearInterval(prTick);setTimeout(ptView,300);return}let s=Math.max(0,Math.ceil((nx[1]-Date.now())/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;e.textContent=`${ar(String(h).padStart(2,'0'))}:${ar(String(m).padStart(2,'0'))}:${ar(String(s).padStart(2,'0'))}`};cd();prTick=setInterval(cd,1000);try{prExtra()}catch(e){console.error(e)}}
 function bindLoc(){const g=$('#ptGeo');if(g)g.onclick=()=>{if(!navigator.geolocation)return toast('تحديد الموقع غير متاح');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{PR.loc=['موقعي الحالي',+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)];prSave();ptView();schedAdhan()},()=>toast('تعذّر تحديد الموقع، اختر مدينتك من القائمة'),{timeout:15000})};
   const c=$('#ptCity');if(c)c.onchange=()=>{if(c.value==='')return;const x=CITIES[+c.value];PR.loc=[x[0],x[1],x[2]];prSave();ptView();schedAdhan()}}
 function startCompass(){const h=e=>{let a=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(a==null)return;heading=a;const q=qibla(PR.loc[1],PR.loc[2]);const el=$('#qArr');if(el)el.style.transform=`rotate(${q-a}deg)`;const c=$('#cmp');if(c)c.style.setProperty('--n',(-a)+'deg');const hint=$('#cmpHint');if(hint){const diff=Math.abs(((q-a)%360+540)%360-180);hint.textContent=diff<6?'✅ أنت متّجه إلى القبلة':'استدر حتى تصبح الكعبة في الأعلى'}};
@@ -3386,8 +3386,8 @@ function rcCheck(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=' '+e.results[i][0].transcript;else it+=' '+e.results[i][0].transcript}rcMark(fin+' '+it)};
   r.onerror=e=>{toast(e.error==='not-allowed'?'اسمح للتطبيق باستخدام الميكروفون':'توقف التعرف على الصوت')};
   r.onend=()=>{RC.sr=null;b.classList.remove('recon');b.textContent='✅ سمّع وتحقق من الكلمات';rcMark(fin,true)};try{r.start()}catch(e){RC.sr=null}}
-function rcMark(said,done){const sw=normA(said).replace(/[^ء-ي ]/g,' ').split(/\s+/).filter(Boolean);const ws=[...$$('#rcTxt .w')];const ex=ws.map(w=>normA(w.dataset.t).replace(/[^ء-ي]/g,'').replace(/^ٱ/,'ا'));
-  const n=ex.length,m=sw.length,D=Array.from({length:n+1},()=>new Int16Array(m+1));const eq=(x,y)=>x===y||(x.length>3&&y.length>3&&(x.includes(y)||y.includes(x)));
+function rcMark(said,done){const sw=normA(said).replace(/[^ء-ي ]/g,' ').split(/\s+/).filter(Boolean);const ws=[...$$('#rcTxt .w')];const ex=ws.map(w=>[normA(w.dataset.t),normB(w.dataset.t)].map(x=>x.replace(/[^ء-ي]/g,'').replace(/^ٱ/,'ا')));
+  const n=ex.length,m=sw.length,D=Array.from({length:n+1},()=>new Int16Array(m+1));const eq1=(x,y)=>x===y||(x.length>3&&y.length>3&&(x.includes(y)||y.includes(x)));const eq=(e,y)=>eq1(e[0],y)||eq1(e[1],y);
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=eq(ex[i-1],sw[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
   const ok=new Set();for(let i=n,j=m;i>0&&j>0;){if(eq(ex[i-1],sw[j-1])&&D[i][j]===D[i-1][j-1]+1){ok.add(i-1);i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
   let last=-1;ok.forEach(i=>last=Math.max(last,i));ws.forEach((w,i)=>{w.classList.toggle('ok',ok.has(i));w.classList.toggle('miss',!ok.has(i)&&(done||i<last))});
@@ -3423,14 +3423,14 @@ function lvEq(x,y){if(x===y)return true;const a=x.replace(/[اوي]/g,''),b=y.re
 function lvTok(g,i,w,el){const n=lvN(w),s=FL[g][0]+1,a=FL[g][1];let sub=n?[n]:[];
   if(i===0&&LVMQ.has(s)&&(a===1||(s===42&&a===2))&&n.length<=5&&[...n].every(c=>LVL[c]))sub=[...n].map(c=>LVL[c]);return {g,i,w,el,sub,mq:sub.length>1?n:''}}
 function lvMp(){return /^#mp\//.test(location.hash)}
-function lvSeq(){const S=[];
-  if(lvMp()){const by=new Map();$$('#mpW .mpa').forEach(e=>{const g=+e.dataset.g;if(!by.has(g))by.set(g,[]);by.get(g).push(e)});const gs=[...by.keys()].sort((a,b)=>a-b);
+function lvSeq(){const S=[];const rq=!lvMp()&&$('#rPage.rq .mpa');
+  if(lvMp()||rq){const by=new Map();$$(rq?'#rPage .mpa':'#mpW .mpa').forEach(e=>{const g=+e.dataset.g;if(!by.has(g))by.set(g,[]);by.get(g).push(e)});const gs=[...by.keys()].sort((a,b)=>a-b);
     gs.forEach((g,gi)=>{const ws=FL[g][2].split(' '),els=by.get(g);let off=0;if(els.length<ws.length&&gi===0&&gs.length>1)off=ws.length-els.length;
       ws.forEach((w,i)=>{const k=i-off;if(k<0||k>=els.length&&els.length>=ws.length)return;if(k>=els.length)return;S.push(lvTok(g,i,w,els[k]))})})}
   else $$('#rPage .ay').forEach(a=>{const g=+a.dataset.g,els=[...a.querySelectorAll('.w')];FL[g][2].split(' ').forEach((w,i)=>S.push(lvTok(g,i,w,els[i]||null)))});
   return S}
 function lvStartIdx(){const S=LV.seq;let g=null;
-  if(lvMp()){for(const e of $$('#mpW .mpa')){const r=e.getBoundingClientRect();if(r.bottom>120){g=+e.dataset.g;break}}}else g=firstVisible();
+  if(lvMp()||$('#rPage.rq .mpa')){for(const e of $$(lvMp()?'#mpW .mpa':'#rPage .mpa')){const r=e.getBoundingClientRect();if(r.bottom>120){g=+e.dataset.g;break}}}else g=firstVisible();
   const k=S.findIndex(x=>x.g===g);return k<0?0:k}
 function lvSaid(e){let t='';for(let i=LV.skip;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;return t.split(/\s+/).map(lvN).filter(Boolean)}
 function lvAlign(W,done){const S=LV.seq,E=[];for(let k=LV.b0;k<S.length&&E.length<260;k++)S[k].sub.forEach(t=>E.push([t,k]));
