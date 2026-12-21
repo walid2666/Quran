@@ -1304,7 +1304,7 @@ function renderIdx(){
   const f=normA($('#sFilter').value.trim());let h='';
   if(idxMode==='s'){Q.s.forEach((s,i)=>{if(f&&!normA(s[0]).includes(f)&&String(i+1)!==f&&ar(i+1)!==$('#sFilter').value.trim())return;
     h+=`<button class="sitem" data-s="${i}"><span class="star">${ar(i+1)}</span><span><span class="sname">${esc(s[0])}</span><br><span class="mute">${s[1]==='m'?'مكية':'مدنية'} · ${ar(s[2].length)} آية · ص ${ar(PGof[ST[i]]+1)}</span></span></button>`})}
-  else if(idxMode==='j'){Q.jz.forEach((st,j)=>{const g=st-1;h+=`<button class="sitem" data-j="${j}"><span class="star">${ar(j+1)}</span><span><span class="sname">الجزء ${ar(j+1)}</span><br><span class="mute">يبدأ من ${esc(SN[FL[g][0]])} ${ar(FL[g][1])}</span></span></button>`})}
+  else if(idxMode==='j'){Q.jz.slice(0,30).forEach((st,j)=>{const g=st-1;h+=`<button class="sitem" data-j="${j}"><span class="star">${ar(j+1)}</span><span><span class="sname">الجزء ${ar(j+1)}</span><br><span class="mute">يبدأ من ${esc(SN[FL[g][0]])} ${ar(FL[g][1])}</span></span></button>`})}
   else{const n=parseInt(f.replace(/[٠-٩]/g,d=>AD.indexOf(d)))||0;
     h=`<div class="card" style="grid-column:1/-1"><div class="row"><label>رقم الصفحة (١ - ٦٠٤)</label><input type="number" id="pgIn" min="1" max="604" value="${n||store.get('lastPage',1)}" style="width:110px"><button class="btn" id="pgGo">افتح الصفحة</button></div></div>`;
     for(let p=0;p<604;p+=20){const g=Q.pg[p]-1;h+=`<button class="sitem" data-p="${p}"><span class="star">${ar(p+1)}</span><span><span class="sname">${esc(SN[FL[g][0]])}</span><br><span class="mute">آية ${ar(FL[g][1])}</span></span></button>`}}
