@@ -35,6 +35,21 @@ new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => url
       if (!(st >= 200 && st < 300)) bad.push(`${st} ${decodeURIComponent(u)}`);
     }
   }));
+  // live radio: a station is fine when any of its streams answers; only the first bytes are read
+  const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/radio.json'), 'utf8')).s;
+  await Promise.all(R.map(async s => {
+    const why = [];
+    for (const u of s.u) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+      try {
+        const r = await fetch(u, { signal: c.signal }), v = r.ok && (await r.body.getReader().read()).value, m3 = /m3u8/.test(u);
+        if (v && v.length && (!m3 || Buffer.from(v).toString().startsWith('#EXTM3U'))) { console.log(`  radio ${s.id}: ${r.headers.get('content-type')} ${r.headers.get('icy-br') || ''} ${new URL(r.url).protocol}`); clearTimeout(t); c.abort(); n++; return; }
+        why.push(r.status);
+      } catch (e) { why.push(e.name); }
+      clearTimeout(t); c.abort();
+    }
+    n++; bad.push(`radio ${s.id}: ${why.join(', ')}`);
+  }));
   console.log(`${n - bad.length}/${n} audio links OK`);
   bad.forEach(b => console.log('✘ ' + b));
   process.exit(bad.length ? 1 : 0);

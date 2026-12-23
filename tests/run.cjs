@@ -248,6 +248,75 @@ test('language: English stays after reopening the app', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- batch 12: inheritance, hadith, funeral guide, radio ---------------- */
+test('inheritance: known cases give the known shares', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mirath', 4000);
+  const bad = await p.evaluate(() => [
+    [{ hus: 1, fa: 1, mo: 1 }, 'hus 1/2 mo 1/6 fa 1/3'], [{ wif: 1, fa: 1, mo: 1 }, 'wif 1/4 mo 1/4 fa 1/2'],
+    [{ wif: 1, dau: 2, fa: 1, mo: 1 }, 'wif 1/9 dau 16/27 mo 4/27 fa 4/27'], [{ hus: 1, fs: 2 }, 'hus 3/7 fs 4/7'],
+    [{ dau: 1, sd: 1, fs: 1 }, 'dau 1/2 sd 1/6 fs 1/3'], [{ mo: 1, dau: 1 }, 'mo 1/4 dau 3/4'], [{ son: 2, dau: 3 }, 'son 4/7 dau 3/7'],
+    [{ hus: 1, mo: 1, mb: 2, fb: 1 }, 'hus 1/2 mo 1/6 mb 2/9 fb 1/9'], [{ gf: 1, fb: 6 }, 'gf 1/6 fb 5/6'], [{ fa: 1, mo: 1, fb: 2 }, 'mo 1/6 fa 5/6'],
+    [{ wif: 1, mo: 1, dau: 1 }, 'wif 1/8 mo 7/32 dau 21/32'], [{ wif: 1, fn: 1, fu: 1 }, 'wif 1/4 fn 3/4']
+  ].filter(([h, e]) => mrCalc(h).rows.map(r => r.k + ' ' + r.s.join('/')).sort().join() !== e.match(/\w+ \S+/g).sort().join()).map(x => JSON.stringify(x[0])));
+  must(!bad.length, 'wrong shares: ' + bad.join(' '));
+  await p.evaluate(() => { for (const k of ['fa', 'mo']) document.querySelector(`[data-mrt="${k}"]`).click(); document.querySelector('[data-mri="son"]').click(); });
+  await p.fill('[data-mrm="est"]', '٦٠٠٠'); await p.waitForTimeout(300);
+  const t = await p.evaluate(() => { document.querySelectorAll('#mrRes details').forEach(d => d.open = true); return document.querySelector('#mrRes').innerText; });
+  must(/١٬?'?[^\d]?٠٠٠/.test(t) && t.includes('سورة النساء'), 'amounts or evidence missing');
+  noErrs(errs); await ctx.close();
+});
+test('hadith: today, Nawawi, Riyad chapter, explanation and search; Back steps back', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(1200); return p.evaluate(() => document.querySelector('#rsOut').innerText); };
+  must(await p.evaluate(() => !!document.querySelector('#tdCard a[href="#riyad"]')), 'no hadith of the day on the home card');
+  must(/الشرح المبسّط/.test(await go('#riyad')), 'today has no explanation');
+  must(/الشرح المبسّط/.test(await go('#riyad/nawawi/42')), 'Nawawi 42 has no explanation');
+  await go('#riyad/book/0'); must(/باب الصبر/.test(await go('#riyad/bab/2')), 'chapter did not open');
+  await p.evaluate(() => document.querySelector('#rsOut [data-rso]').click()); await p.waitForTimeout(1500);
+  must(await p.evaluate(() => document.querySelector('#hsheet').classList.contains('on') && document.querySelector('#hBody').innerText.length > 200), 'explanation sheet did not open');
+  await p.goBack(); await p.waitForTimeout(600);
+  must(await p.evaluate(() => !document.querySelector('#hsheet').classList.contains('on') && location.hash === '#riyad/bab/2'), 'Back did not close the sheet only');
+  await p.goBack(); await p.waitForTimeout(600); must(await p.evaluate(() => location.hash === '#riyad/book/0'), 'Back did not return to the book');
+  await go('#riyad/book'); await p.fill('#rsQ', 'المسلم أخو المسلم'); await p.evaluate(() => document.querySelector('#rsF button').click()); await p.waitForTimeout(2500);
+  must(await p.evaluate(() => document.querySelectorAll('#rsL .rsH mark').length > 0), 'search found nothing');
+  noErrs(errs); await ctx.close();
+});
+test('funeral guide: eight parts, steps can be ticked, duas have sources', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'janaza', 4000);
+  for (let i = 1; i <= 8; i++) { await p.evaluate(i => { location.hash = '#janaza/' + i; }, i); await p.waitForTimeout(250); must(await p.evaluate(() => document.querySelectorAll('#jnOut .jnL label').length >= 4), 'part ' + i + ' is empty'); }
+  await p.evaluate(() => { location.hash = '#janaza/3'; }); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('[data-jnk]').click()); await p.reload(); await p.waitForTimeout(4000);
+  must(await p.evaluate(() => document.querySelector('[data-jnk]').checked), 'tick was not kept');
+  await p.evaluate(() => { location.hash = '#janaza/duas'; }); await p.waitForTimeout(300);
+  must(await p.evaluate(() => { const d = [...document.querySelectorAll('#jnOut .hjdua')]; return d.length >= 10 && d.every(x => x.querySelector('small').textContent.length > 8); }), 'a dua has no source');
+  noErrs(errs); await ctx.close();
+});
+test('radio: every station has its country, a stream the service worker leaves alone', () => {
+  const R = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')), sw = fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8');
+  const re = new RegExp(sw.match(/live radio[\s\S]*?if\(\/(.*?)\/\.test\(u\.hostname\)\)return/)[1]);
+  must(R.s.length >= 10 && new Set(R.s.map(s => s.id)).size === R.s.length, 'station list');
+  R.s.forEach(s => { must(R.c[s.c] && R.c[s.c][1] && R.c[s.c][2], s.id + ' has no country'); must(s.u.length && s.u.every(u => /^https:/.test(u) && re.test(new URL(u).hostname)), s.id + ' stream host missing in sw.js or not https'); });
+});
+test('radio: plays with the country shown, goes on across screens, gives way to recitation, stops', async (b, base) => {
+  const { ctx, audio } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'radio', 4000);
+  const mp3 = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.find(s => !/m3u8/.test(s.u[0]));
+  const click = q => p.evaluate(q => document.querySelector(q).click(), q);
+  await click(`[data-rdp="${mp3.id}"]`); await p.waitForTimeout(1500);
+  must(audio.includes(mp3.u[0]), 'the stream was not requested');
+  await p.evaluate(() => { location.hash = '#adhkar'; }); await p.waitForTimeout(800);
+  const bar = () => p.evaluate(() => { const m = document.querySelector('#radMini'); return m.hidden ? '' : m.innerText; });
+  must(/بث مباشر|جاري الاتصال/.test(await bar()) && /مصر|السعودية/.test(await bar()), 'radio bar or country missing: ' + await bar());
+  await p.evaluate(() => { const a = new Audio('https://everyayah.com/data/x/001001.mp3'); a.play().catch(() => {}); }); await p.waitForTimeout(500);
+  must(/متوقفة/.test(await bar()), 'radio did not give way to recitation');
+  await click('#rdmP'); await p.waitForTimeout(500); must(!/متوقفة/.test(await bar()), 'radio did not start again');
+  await click('#rdmX'); await p.waitForTimeout(300); must(await bar() === '', 'radio did not stop');
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
