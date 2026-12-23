@@ -248,6 +248,64 @@ test('language: English stays after reopening the app', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+// Ramadan and Eid themes follow the Hijri date by themselves. Opens the app on a given day (Cairo noon).
+async function onDay(b, base, day, seed = {}, hash = 'more') {
+  const { ctx } = await L.phone(b, { skin: 'madina' });
+  await ctx.addInitScript(o => { if (sessionStorage.getItem('__seed')) return; sessionStorage.setItem('__seed', '1'); for (const k in o) localStorage.setItem('qa_' + k, JSON.stringify(o[k])); }, seed);
+  const p = await ctx.newPage(); const errs = L.watch(p);
+  await p.clock.install({ time: new Date(day + 'T10:00:00Z') });
+  await p.goto(base + 'index.html#' + hash);
+  const splash = await p.evaluate(() => document.querySelector('#splash h2').textContent);
+  await p.waitForFunction(() => !document.querySelector('#boot')); await p.clock.runFor(9000);
+  const look = () => p.evaluate(() => ({ season: document.documentElement.dataset.season || '', skin: document.documentElement.dataset.skin, cards: document.querySelectorAll('.seaBar').length, text: (document.querySelector('#v-more .seaBar') || {}).innerText || '' }));
+  return { ctx, p, errs, splash, look };
+}
+test('seasons: right Hijri days turn the themes on and off', async (b, base) => {
+  const { ctx, p, errs } = await onDay(b, base, '2026-12-23');
+  const got = await p.evaluate(() => ['2027-02-07', '2027-02-08', '2027-03-08', '2027-03-09', '2027-03-11', '2027-03-12', '2027-05-15', '2027-05-16', '2027-05-19', '2027-05-20'].map(d => (seaNow(new Date(d + 'T10:00:00Z')) || { k: '-' }).k).join(' '));
+  must(got === '- ramadan ramadan fitr fitr - - adha adha -', 'season days: ' + got);
+  must(await p.evaluate(() => SEAI.ramadan.concat(SEAI.fitr, SEAI.adha).join() === SPL.map((x, i) => i).slice(SPLN).join()), 'splash list and season list differ');
+  // every ayah on the season splash screens must match the mushaf text
+  const q = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/quran.json'), 'utf8')).s;
+  const say = await p.evaluate(() => SPL.slice(SPLN).map(x => [x[6], x[7]]));
+  const clean = t => t.normalize('NFC').replace(/[\u06D6-\u06DB]/g, '').replace(/\s+/g, ' ').trim();
+  say.forEach(([t, s]) => { const all = clean(q.find(x => 'سورة ' + x[0] === s)[2].join(' ')); must(all.includes(clean(t.replace(/﴿[^﴾]*﴾/g, ' '))), 'ayah differs from the mushaf: ' + s); });
+  noErrs(errs); await ctx.close();
+});
+test('seasons: nothing changes on an ordinary day', async (b, base) => {
+  const { ctx, errs, splash, look } = await onDay(b, base, '2026-12-23'); const v = await look();
+  must(!v.season && !v.cards && /القرآن الكريم/.test(splash), JSON.stringify([v, splash])); noErrs(errs); await ctx.close();
+});
+for (const [day, k, t] of [['2027-02-12', 'ramadan', /رمضان مبارك/], ['2027-03-09', 'fitr', /عيد فطر مبارك/], ['2027-05-16', 'adha', /عيد أضحى مبارك/]])
+  test(`seasons: ${k} opens with its splash, colours and card`, async (b, base) => {
+    const { ctx, p, errs, splash, look } = await onDay(b, base, day, { splash: 3 }); let v = await look();
+    must(v.season === k && v.cards === 2 && t.test(splash) && t.test(v.text), JSON.stringify([v, splash]));
+    if (k === 'ramadan') must(/اليوم ٥ من رمضان/.test(v.text), 'day number: ' + v.text);
+    must(v.skin === 'madina', 'the saved colour was changed');
+    await p.evaluate(() => document.querySelector('#skinList [data-k="coffee"]').click()); v = await look();
+    must(!v.season && v.skin === 'coffee' && v.cards === 2, 'picking a colour should win: ' + JSON.stringify(v));
+    await p.evaluate(() => document.querySelector('#setSea').click()); v = await look();
+    must(!v.season && !v.cards, 'switching off should remove the theme');
+    noErrs(errs); await ctx.close();
+  });
+test('seasons: Hijri day fix moves the start, and the season ends while the app is open', async (b, base) => {
+  let x = await onDay(b, base, '2027-02-07', { hAdj: 1 }); must((await x.look()).season === 'ramadan', '+1 day should start Ramadan a day early'); await x.ctx.close();
+  x = await onDay(b, base, '2027-02-08', { hAdj: -1 }); must(!(await x.look()).season, '-1 day should delay Ramadan'); await x.ctx.close();
+  x = await onDay(b, base, '2027-03-11'); must((await x.look()).season === 'fitr', 'third day of Eid');
+  await x.p.clock.fastForward(13 * 3600e3); await x.p.clock.runFor(61000);
+  const v = await x.look(); must(!v.season && !v.cards, 'the theme stayed after Eid: ' + JSON.stringify(v)); await x.ctx.close();
+});
+test('seasons: preview from Settings starts and ends', async (b, base) => {
+  const { ctx, p, errs, look } = await onDay(b, base, '2026-12-23');
+  for (const k of ['ramadan', 'fitr', 'adha']) {
+    await p.evaluate(k => document.querySelector(`[data-seapv="${k}"]`).click(), k); const v = await look();
+    must(v.season === k && v.cards === 2 && await p.evaluate(() => !!document.querySelector('#splash .zsea')), k + ' preview: ' + JSON.stringify(v));
+    await p.evaluate(() => document.querySelector('#splash').remove());
+  }
+  await p.evaluate(() => document.querySelector('#seaPv').click()); const v = await look();
+  must(!v.season && !v.cards, 'preview did not end'); noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
