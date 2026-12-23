@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1e5b43">
 <title>القرآن الكريم</title>
@@ -985,6 +985,27 @@ html[data-uz]:not(.bigui) body{zoom:var(--uz)}
 #seaPv{position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--gold);background:var(--hd2);color:var(--hink);box-shadow:0 6px 20px #0006;font-weight:600;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.seaBar .zh>span{animation:none}}
 
+/* batch 12: inheritance, daily hadith, funeral guide, radio */
+.mrG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrT{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;padding:6px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;text-align:start;line-height:1.35}
+.mrT.on{border-color:var(--gold);background:var(--soft);font-weight:700}.mrS{display:flex;align-items:center;gap:4px;flex:none}.mrS b{min-width:18px;text-align:center}.mrS button{width:34px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:20px}.mrT.on .mrS button{background:var(--paper)}.mrS button:disabled{opacity:.35}
+@media(max-width:430px){div.mrT{flex-direction:column;align-items:stretch;gap:4px}.mrS{justify-content:space-between}.mrS button{flex:1;max-width:56px}}
+.mrR{padding:12px 0;border-bottom:1px solid var(--line)}.mrA{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}.mrV{font-weight:700;color:var(--lap);white-space:nowrap}.mrV small{color:var(--mute);font-weight:400}.mrf{unicode-bidi:isolate;font-size:19px}
+.mrB{height:8px;border-radius:99px;background:var(--soft);margin:6px 0;overflow:hidden}.mrB i{display:block;height:100%;background:var(--gold);border-radius:99px}.mrM{font-weight:700;font-size:17px}.mrM span{color:var(--mute);font-weight:400;font-size:14.5px}.mrR p{margin:4px 0;font-size:15px;line-height:1.8}
+.mrR details summary,.mrO summary{cursor:pointer;color:var(--lap);font-weight:700;min-height:40px;display:flex;align-items:center;font-size:14.5px}.mrq{font-size:21px;line-height:2.1;text-align:center;padding:6px 8px;background:var(--soft);border-radius:12px}.mrr{display:block;text-align:center;margin:4px 0 8px}
+.mrh{background:var(--soft);border-radius:12px;padding:8px 12px;line-height:1.9}.mrh small{display:block;color:var(--mute)}.mrw{background:var(--soft);border-inline-start:4px solid var(--gold);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:14.5px;line-height:1.8}.mrw .seg{margin:6px 0;display:flex}.mrw .seg button{flex:1 1 140px;font-size:14px}.mrO .zkrow{font-size:14.5px}.mrO .zkrow b{flex:none;max-width:45%}.mrO .zkrow span{text-align:end}
+a.chip{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.rsn{justify-content:space-between;margin-bottom:8px}.rsn .chip{min-width:46px;font-size:20px}.rst{text-align:center;color:var(--lap);margin:4px 0 8px;font-size:19px;line-height:1.7}.rsD .htx{font-size:22px;line-height:2.15;white-space:pre-line}.rsv{color:var(--lap)}
+.rsw{display:block;margin:8px 0;font-size:14px;line-height:1.7}.rsb{gap:8px;margin-top:8px}.rsx{white-space:pre-line;line-height:2;font-size:17px}.rsH .htx{white-space:pre-line;margin-top:8px}.rsH.hit{outline:3px solid var(--gold)}.rsi{font-size:18px;background:var(--soft);white-space:pre-line}.rsk{display:inline-flex;align-items:center;min-height:44px}a.hrow{text-decoration:none;color:inherit}.rsH .lnk{min-height:40px;padding:0 6px}
+.jnG{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:0 0 14px}.jnG a{display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 10px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--paper);font-size:14.5px;line-height:1.35}.jnG a b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:14px}.jnG a.on{border-color:var(--gold);background:var(--soft);font-weight:700}.jnG a.on b{background:var(--gold);color:#1b1b1b}
+.jnL label{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line);font-size:16.5px;line-height:1.95;cursor:pointer}.jnL input{flex:none;width:22px;height:22px;margin-top:6px;accent-color:#1f9d55}.jnL label.dn{opacity:.62}
+html[dir=ltr] .jnL,html[dir=ltr] #v-janaza .hjdua,html[dir=ltr] #v-janaza .hjn,html[dir=ltr] #v-riyad [data-noi18n],html[dir=ltr] .mrh{direction:rtl;text-align:right}html[dir=ltr] #v-riyad .rst{text-align:center}
+.rdG{display:grid;gap:8px}.rdH{font-size:17px;margin:18px 0 8px}.rdR{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);padding:8px 10px}.rdR.on{border-color:var(--gold);background:var(--soft)}
+.rdP{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--hd1),var(--hd2,var(--hd1)));color:var(--hink);font-size:19px}.rdT{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:4px 0}.rdT b{flex:1 1 100%;font-size:16.5px;line-height:1.5}.rdCn{font-size:15px;font-weight:700;color:var(--lap)}.rdK{font-size:12.5px;color:var(--mute);border:1px solid var(--gold);border-radius:99px;padding:1px 8px}.rdK.lo{border-color:var(--line)}.rdT small{flex:1 1 100%;color:var(--mute);display:flex;align-items:center;gap:6px}.rdF{flex:none;width:44px;height:44px;border:0;background:none;color:var(--gold);font-size:24px}
+.rdD{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute)}.rdD.on{background:#1f9d55;animation:rdp 1.4s infinite}.rdD.wait{background:#d9a21b;animation:rdp .7s infinite}.rdD.err{background:#c0392b}@keyframes rdp{50%{opacity:.35}}
+.rdNow{border:2px solid var(--gold)}.rdNt{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rdNt b{display:block;font-size:18px}.rdNt span{color:var(--mute);font-size:14.5px}
+#radMini{position:fixed;z-index:31;inset-inline-start:10px;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 10px);display:flex;gap:6px;align-items:center;max-width:min(330px,calc(100% - 20px));background:linear-gradient(135deg,var(--hd1),var(--hd2,var(--hd1)));border:1.5px solid var(--gold);border-radius:999px;padding:5px;box-shadow:0 6px 18px #0005}#radMini[hidden]{display:none}
+#radMini button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--gold);color:#1b1206;font-size:17px}#radMini #rdmX{background:#ffffff22;color:#fff}#radMini a{min-width:0;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:0 6px;min-height:42px}#radMini a span{min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radMini small{display:block;font-weight:400;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+body.radon{padding-bottom:calc(var(--bnh) + 90px + env(safe-area-inset-bottom))!important}body.radon #pMini{display:none!important}.rdNow{margin-bottom:12px!important}html.fsr #radMini,body.lvon #radMini{display:none}body.radon:has(#rbBtn:not([hidden])) #radMini{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 64px)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#v-mirath .card,#v-riyad .card,#v-janaza .card{margin-bottom:12px}#v-riyad form.row{margin-bottom:12px}#v-janaza .row .btn{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1273,6 +1294,10 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(s
   <section class="view" id="v-hajj"><h1>🕋 دليل الحج والعمرة</h1><div id="hgOut"></div></section>
   <section class="view" id="v-mosque"><h1>🕌 أقرب مسجد</h1><div id="mqOut"></div></section>
   <section class="view" id="v-ptest"><h1>🙈 اختبار الحفظ بالصفحة</h1><div id="pgtOut"></div></section>
+  <section class="view" id="v-mirath"><h1>⚖️ حاسبة المواريث</h1><div id="mrOut"></div></section>
+  <section class="view" id="v-riyad"><h1>📜 حديث كل يوم</h1><div id="rsOut"></div></section>
+  <section class="view" id="v-janaza"><h1>🕊️ دليل الجنازة</h1><div id="jnOut"></div></section>
+  <section class="view" id="v-radio"><h1>📻 الإذاعات الإسلامية</h1><div id="rdOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
     <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
@@ -4156,6 +4181,392 @@ function seaRefresh(){const s=seaPaint(),k=s?s.id+s.k+s.d:'';if(k===SEAK)return;
   $('#skinList').addEventListener('click',e=>{if(!e.target.closest('.skin'))return;const s=seaCur();if(!s||!document.documentElement.dataset.season)return;
     if(s.pv)window.__seaPv='';else{store.set('seaC',s.id);toast('تم تطبيق لونك. ويعود ثيم الموسم في المرة القادمة',4500)}SEAK='';seaRefresh()});
   seaRefresh();setInterval(seaRefresh,60000)}
+/* ===== batch 12: inheritance, forty nawawi & riyad, funeral guide, live radio ===== */
+const L2=(a,e)=>EN?e:a;
+/* --- 1) Islamic inheritance calculator: exact fractions --- */
+const mrG=(a,b)=>b?mrG(b,a%b):Math.abs(a);
+const mrF=(n,d=1)=>{if(!n)return[0,1];const g=mrG(n,d);return[n/g,d/g]};
+const mrAdd=(a,b)=>mrF(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),mrSub=(a,b)=>mrAdd(a,[-b[0],b[1]]),mrMul=(a,b)=>mrF(a[0]*b[0],a[1]*b[1]),mrDiv=(a,b)=>mrF(a[0]*b[1],a[1]*b[0]),mrCmp=(a,b)=>a[0]*b[1]-b[0]*a[1];
+const MRH={ /* key: [singular, plural, english singular, english plural, max] */
+ hus:['الزوج','الزوج','Husband','Husband',1],wif:['الزوجة','الزوجات','Wife','Wives',4],
+ fa:['الأب','الأب','Father','Father',1],mo:['الأم','الأم','Mother','Mother',1],gf:['الجد (أبو الأب)','الجد','Grandfather (father’s father)','Grandfather',1],gmM:['الجدة (أم الأم)','الجدة','Grandmother (mother’s mother)','Grandmother',1],gmP:['الجدة (أم الأب)','الجدة','Grandmother (father’s mother)','Grandmother',1],
+ son:['الابن','الأبناء','Son','Sons',30],dau:['البنت','البنات','Daughter','Daughters',30],ss:['ابن الابن','أبناء الابن','Son’s son','Son’s sons',30],sd:['بنت الابن','بنات الابن','Son’s daughter','Son’s daughters',30],
+ fb:['الأخ الشقيق','الإخوة الأشقاء','Full brother','Full brothers',30],fs:['الأخت الشقيقة','الأخوات الشقيقات','Full sister','Full sisters',30],pb:['الأخ لأب','الإخوة لأب','Paternal half-brother','Paternal half-brothers',30],ps:['الأخت لأب','الأخوات لأب','Paternal half-sister','Paternal half-sisters',30],mb:['الأخ لأم','الإخوة لأم','Maternal half-brother','Maternal half-brothers',30],ms:['الأخت لأم','الأخوات لأم','Maternal half-sister','Maternal half-sisters',30],
+ fn:['ابن الأخ الشقيق','أبناء الأخ الشقيق','Full brother’s son','Full brother’s sons',30],pn:['ابن الأخ لأب','أبناء الأخ لأب','Paternal half-brother’s son','Paternal half-brother’s sons',30],fu:['العم الشقيق','الأعمام الأشقاء','Full paternal uncle','Full paternal uncles',30],pu:['العم لأب','الأعمام لأب','Paternal half-uncle','Paternal half-uncles',30],fc:['ابن العم الشقيق','أبناء العم الشقيق','Full uncle’s son','Full uncle’s sons',30],pc:['ابن العم لأب','أبناء العم لأب','Half-uncle’s son','Half-uncle’s sons',30]};
+const mrName=(k,n)=>MRH[k][(EN?2:0)+(n>1?1:0)];
+/* evidence: [ayah of an-Nisa, first word, last word] or 'h:key' */
+const MRE={dauAll:[11,3,7],dau2:[11,8,16],dau1:[11,17,21],par6:[11,22,32],mo3:[11,33,41],moB:[11,42,47],hus2:[12,0,9],hus4:[12,10,17],wif4:[12,25,33],wif8:[12,34,41],mat1:[12,49,63],mat3:[12,64,72],sis1:[176,6,17],sis2:[176,25,31],sibs:[176,32,40]};
+const MRT={asb:['«أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهُوَ لِأَوْلَى رَجُلٍ ذَكَرٍ»','البخاري (6732)، ومسلم (1615)'],mas:['قضى النبي ﷺ: «لِلِابْنَةِ النِّصْفُ، وَلِابْنَةِ الِابْنِ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ»','البخاري (6736) عن ابن مسعود رضي الله عنه'],gm:['للجدة السدس إذا لم تكن دونها أم، وتشترك الجدتان فيه إذا اجتمعتا.','إجماع أهل العلم، نقله ابن المنذر وغيره'],umr:['للأم ثلث الباقي بعد نصيب الزوج أو الزوجة، وتسمى «المسألة العُمَرية».','قضاء عمر رضي الله عنه، وبه أخذ جمهور الصحابة والأئمة الأربعة']};
+function mrCalc(h,opt){opt=Object.assign({gf:'share',mush:1},opt||{});
+ const c=k=>+h[k]||0,rows=[],out=[],notes=[];
+ const son=c('son'),dau=c('dau'),ss=c('ss'),sd=c('sd'),fa=c('fa'),mo=c('mo'),spK=c('hus')?'hus':c('wif')?'wif':null;
+ const desc=son||dau||ss||sd,mdesc=son||ss,fdesc=!mdesc&&(dau||sd),gf=c('gf')&&!fa;
+ const sib=c('fb')+c('fs')+c('pb')+c('ps')+c('mb')+c('ms');
+ const fard=(k,f,why,ev,n)=>rows.push({k,n:n||c(k),f,s:f,t:'f',why,ev:ev||[]});
+ const blk=(k,why)=>{if(c(k))out.push({k,n:c(k),why})};
+ const BY=(a,e)=>L2('محجوب ب'+a.replace(/^ال/,'ال'),'Blocked by '+e);
+ const by=k=>L2('محجوب بوجود '+MRH[k][0],'Blocked by the '+MRH[k][2].toLowerCase());
+ /* spouse */
+ if(spK==='hus')desc?fard('hus',[1,4],L2('للزوج الربع لوجود فرع وارث (أولاد أو أولاد ابن)','A quarter, because there are descendants'),['hus4']):fard('hus',[1,2],L2('للزوج النصف لعدم وجود فرع وارث','Half, because there are no descendants'),['hus2']);
+ if(spK==='wif')desc?fard('wif',[1,8],L2('الثمن لوجود فرع وارث، ويُقسم بالتساوي إن تعددت الزوجات','An eighth, because there are descendants; shared equally between wives'),['wif8']):fard('wif',[1,4],L2('الربع لعدم وجود فرع وارث، ويُقسم بالتساوي إن تعددت الزوجات','A quarter, because there are no descendants; shared equally between wives'),['wif4']);
+ /* daughters */
+ if(dau&&!son)dau===1?fard('dau',[1,2],L2('للبنت الواحدة النصف','A single daughter takes half'),['dau1']):fard('dau',[2,3],L2('للبنتين فأكثر الثلثان بالتساوي','Two or more daughters share two thirds'),['dau2']);
+ if(son){blk('ss',by('son'));blk('sd',by('son'))}
+ else if(sd&&!ss){if(!dau)sd===1?fard('sd',[1,2],L2('لبنت الابن النصف لعدم وجود أولاد للمتوفى','Half, as there are no children of the deceased'),['dau1']):fard('sd',[2,3],L2('لبنات الابن الثلثان لعدم وجود أولاد للمتوفى','Two thirds, as there are no children of the deceased'),['dau2']);
+  else if(dau===1)fard('sd',[1,6],L2('السدس تكملة الثلثين مع البنت الواحدة','A sixth, completing two thirds with the one daughter'),['h:mas']);
+  else blk('sd',L2('محجوبة لاستكمال البنات الثلثين، ولا يوجد ابن ابن يعصّبها','Blocked: the daughters already complete two thirds'))}
+ /* mother & grandmothers */
+ if(mo){const um=fa&&!desc&&sib<2&&spK;
+  if(um)fard('mo',spK==='hus'?[1,6]:[1,4],L2('ثلث الباقي بعد نصيب '+MRH[spK][c(spK)>1?1:0]+' (المسألة العُمَرية)','A third of what remains after the spouse (the Umari case)'),['h:umr']);
+  else if(desc)fard('mo',[1,6],L2('السدس لوجود فرع وارث','A sixth, because there are descendants'),['par6']);
+  else if(sib>=2)fard('mo',[1,6],L2('السدس لوجود اثنين فأكثر من الإخوة أو الأخوات، ولو كانوا محجوبين','A sixth, because there are two or more siblings (even if they are blocked)'),['moB']);
+  else fard('mo',[1,3],L2('الثلث لعدم وجود فرع وارث ولا جمع من الإخوة','A third: no descendants and fewer than two siblings'),['mo3']);
+  blk('gmM',by('mo'));blk('gmP',by('mo'))}
+ else{const g1=c('gmM'),g2=c('gmP')&&!fa;if(fa)blk('gmP',by('fa'));
+  if(g1&&g2){fard('gmM',[1,12],L2('تشترك الجدتان في السدس بالتساوي','The two grandmothers share one sixth'),['h:gm']);fard('gmP',[1,12],L2('تشترك الجدتان في السدس بالتساوي','The two grandmothers share one sixth'),['h:gm'])}
+  else if(g1)fard('gmM',[1,6],L2('للجدة السدس لعدم وجود الأم','A sixth, as the mother is not alive'),['h:gm']);
+  else if(g2)fard('gmP',[1,6],L2('للجدة السدس لعدم وجود الأم','A sixth, as the mother is not alive'),['h:gm'])}
+ if(fa)blk('gf',by('fa'));
+ /* siblings */
+ const sB=son?'son':ss?'ss':fa?'fa':null,fpAny=c('fb')+c('fs')+c('pb')+c('ps');let gfShare=false;
+ if(sB)['fb','fs','pb','ps'].forEach(k=>blk(k,by(sB)));
+ else if(gf&&opt.gf==='block'){['fb','fs','pb','ps'].forEach(k=>blk(k,by('gf')))}
+ else if(gf&&fpAny)gfShare=true;
+ const sOk=!sB&&!(gf&&opt.gf==='block'),fb=sOk?c('fb'):0,fs=sOk?c('fs'):0,fsMaa=fs&&!fb&&fdesc;
+ let pb=sOk?c('pb'):0,ps=sOk?c('ps'):0;
+ if(fb&&(pb||ps)){blk('pb',by('fb'));blk('ps',by('fb'));pb=ps=0}
+ else if(fsMaa&&(pb||ps)){const w=L2('محجوب بالأخت الشقيقة لأنها صارت عصبة مع البنات','Blocked by the full sister, who is residuary with the daughters');blk('pb',w);blk('ps',w);pb=ps=0}
+ else if(fs>=2&&ps&&!pb){blk('ps',L2('محجوبة لاستكمال الشقيقات الثلثين، ولا يوجد أخ لأب يعصّبها','Blocked: the full sisters already complete two thirds'));ps=0}
+ const psMaa=ps&&!pb&&fdesc;
+ if(fs&&!fb&&!fsMaa)fs===1?fard('fs',[1,2],L2('للأخت الشقيقة الواحدة النصف','A single full sister takes half'),['sis1']):fard('fs',[2,3],L2('للأختين الشقيقتين فأكثر الثلثان','Two or more full sisters share two thirds'),['sis2']);
+ if(ps&&!pb&&!psMaa){if(fs===1)fard('ps',[1,6],L2('السدس تكملة الثلثين مع الأخت الشقيقة','A sixth, completing two thirds with the full sister'),['sis2']);else ps===1?fard('ps',[1,2],L2('للأخت لأب الواحدة النصف لعدم وجود أشقاء','Half, as there are no full siblings'),['sis1']):fard('ps',[2,3],L2('للأختين لأب فأكثر الثلثان لعدم وجود أشقاء','Two thirds, as there are no full siblings'),['sis2'])}
+ /* maternal siblings */
+ const mt=c('mb')+c('ms'),mB=desc?L2('محجوب بالفرع الوارث','Blocked by the descendants'):fa?by('fa'):gf?by('gf'):null;
+ if(mt){if(mB){blk('mb',mB);blk('ms',mB)}
+  else{const T=mt===1?[1,6]:[1,3];['mb','ms'].forEach(k=>c(k)&&fard(k,mrMul(T,[c(k),mt]),mt===1?L2('السدس للواحد من الإخوة لأم','A sixth for a single maternal sibling'):L2('يشترك الإخوة لأم في الثلث، الذكر والأنثى سواء','Maternal siblings share a third equally, male and female alike'),[mt===1?'mat1':'mat3']))}}
+ /* father / grandfather */
+ const up=(k)=>{if(mdesc)fard(k,[1,6],L2('السدس لوجود فرع وارث ذكر','A sixth, because there is a male descendant'),['par6']);
+  else if(fdesc){fard(k,[1,6],L2('السدس لوجود فرع وارث أنثى، ثم يأخذ الباقي تعصيبًا إن بقي شيء','A sixth because of female descendants, then whatever remains'),['par6','h:asb'])}};
+ if(fa)up('fa');else if(gf&&!gfShare)up('gf');
+ /* far relatives that are blocked */
+ const chain=[['fn','fn'],['pn','pn'],['fu','fu'],['pu','pu'],['fc','fc'],['pc','pc']];
+ let stop=son?'son':ss?'ss':fa?'fa':gf?'gf':fb?'fb':fsMaa?'fs':pb?'pb':psMaa?'ps':null,far=null;
+ chain.forEach(([k])=>{if(!c(k))return;if(stop)blk(k,by(stop));else{far=k;stop=k}});
+ const sum=()=>rows.reduce((a,r)=>mrAdd(a,r.f),[0,1]);
+ let S=sum(),awl=null,radd=null;
+ const asb=(list,rem,why,ev)=>{const U=list.reduce((a,[k,w])=>a+c(k)*w,0);list.forEach(([k,w])=>{const v=mrMul(rem,[c(k)*w,U]);const r=rows.find(x=>x.k===k);if(r){r.s=mrAdd(r.s,v);r.t='fa'}else rows.push({k,n:c(k),f:[0,1],s:v,t:'a',why:why[k]||why._,ev:ev})})};
+ const two=L2('الباقي تعصيبًا، للذكر مثل حظ الأنثيين','The remainder, each male taking twice the share of a female'),rest=L2('الباقي بعد أصحاب الفروض تعصيبًا','Whatever remains after the fixed shares'),maa=L2('تصير عصبة مع البنات فتأخذ الباقي','Residuary with the daughters, so she takes the remainder');
+ let done=false;const one=[1,1];
+ /* grandfather with siblings (Egyptian law 77/1943, art. 22) */
+ if(gfShare){const br=fb?[['fb',2]].concat(fs?[['fs',1]]:[]):fsMaa?[['fs',1]]:pb?[['pb',2]].concat(ps?[['ps',1]]:[]):psMaa?[['ps',1]]:[];
+  let rem=mrSub(one,S);if(mrCmp(rem,[0,1])<0)rem=[0,1];
+  if(br.length){const U=br.reduce((a,[k,w])=>a+c(k)*w,0)+2;let g=mrMul(rem,[2,U]);
+   if(mrCmp(g,[1,6])<0){fard('gf',[1,6],L2('السدس، لأنه أفضل له من مقاسمة الإخوة','A sixth, which is better for him than sharing with the siblings'),['par6']);S=sum();rem=mrSub(one,S);if(mrCmp(rem,[0,1])>0)asb(br,rem,{_:br.length>1?two:rest},['sibs']);else br.forEach(([k])=>blk(k,L2('لم يبقَ له شيء بعد أصحاب الفروض','Nothing remains after the fixed shares')));if(mrCmp(rem,[0,1])>=0)done=true}
+   else{rows.push({k:'gf',n:1,f:[0,1],s:g,t:'a',why:L2('يقاسم الإخوة كأنه أخ منهم','Shares with the siblings as if he were a brother'),ev:['h:asb']});asb(br,mrSub(rem,g),{_:br.length>1?two:rest},['sibs']);done=true}}
+  else if(mrCmp(rem,[1,6])<0){fard('gf',[1,6],L2('السدس، ولا ينقص عنه','A sixth, his minimum share'),['par6']);S=sum()}
+  else{rows.push({k:'gf',n:1,f:[0,1],s:rem,t:'a',why:rest,ev:['h:asb']});done=true}
+  notes.push('gf')}
+ if(!done){const rem=mrSub(one,S),z=mrCmp(rem,[0,1]);
+  const res=son?[['son',2]].concat(dau?[['dau',1]]:[]):ss?[['ss',2]].concat(sd?[['sd',1]]:[]):fa?[['fa',1]]:gf&&!gfShare?[['gf',1]]:gfShare?null:fb?[['fb',2]].concat(fs?[['fs',1]]:[]):fsMaa?[['fs',1]]:pb?[['pb',2]].concat(ps?[['ps',1]]:[]):psMaa?[['ps',1]]:far?[[far,1]]:null;
+  if(z>0&&res)asb(res,rem,{fs:fsMaa?maa:two,ps:psMaa?maa:two,_:res.length>1?two:rest},son||ss?['dauAll'].concat(res.length>1?[]:['h:asb']):fsMaa||psMaa?['h:mas']:res.length>1?['sibs']:['h:asb']);
+  else if(z>0){const sp=rows.find(r=>r.k===spK),ot=rows.filter(r=>r!==sp);
+   if(ot.length){const P=sp?sp.f:[0,1],D=mrSub(S,P),A=mrSub(one,P);ot.forEach(r=>r.s=mrDiv(mrMul(r.f,A),D));radd='others'}
+   else if(sp){sp.s=one;radd='spouse'}}
+  else{if(z===0&&fb&&mt>=2&&spK==='hus'&&(mo||c('gmM')||c('gmP'))){notes.push('mush');
+    if(opt.mush){const m=rows.filter(r=>r.k==='mb'||r.k==='ms'),H=mt+fb+fs,w=L2('المسألة المشتركة: يشترك الأشقاء مع الإخوة لأم في الثلث بالتساوي','The “shared” case: full siblings join the maternal siblings in the third, equally');m.forEach(r=>{r.f=r.s=mrMul([1,3],[c(r.k),H]);r.why=w});['fb','fs'].forEach(k=>c(k)&&rows.push({k,n:c(k),f:[0,1],s:mrMul([1,3],[c(k),H]),t:'f',why:w,ev:['mat3']}));done=true}}
+   if(!done&&res)res.forEach(([k])=>{if(!rows.find(r=>r.k===k))blk(k,L2('عصبة لم يبقَ له شيء بعد أصحاب الفروض','Residuary heir, but nothing remains after the fixed shares'))});
+   if(z<0){rows.forEach(r=>r.s=mrDiv(r.f,S));let b=1;rows.forEach(r=>b=b*r.f[1]/mrG(b,r.f[1]));awl=[b,S[0]*b/S[1]]}}}
+ if((c('ss')||c('sd'))&&out.some(o=>o.k==='ss'||o.k==='sd'))notes.push('wasiya');
+ let base=1;rows.forEach(r=>{r.p=mrDiv(r.s,[r.n,1]);base=base*r.p[1]/mrG(base,r.p[1])});
+ return{rows:rows.filter(r=>r.s[0]>0),out,notes,awl,radd,base,total:rows.reduce((a,r)=>mrAdd(a,r.s),[0,1])}}
+window.mrCalc=mrCalc;
+let MR=Object.assign({g:'m',h:{},est:'',fun:'',debt:'',wil:'',gf:'share',mush:1},store.get('mr',{})||{});
+const mrSave=()=>store.set('mr',MR);
+const mrQ=e=>{if(typeof e==='string'){const t=MRT[e.slice(2)];return `<p class="mrh note" data-noi18n>${esc(t[0])}<small>📚 ${esc(ar(t[1]))}</small></p>`}
+ const x=MRE[e]||e,g=ST[3]+x[0]-1,w=FL[g][2].split(' ').slice(x[1],x[2]+1).join(' ').replace(/۞/g,'');return `<div class="qtext mrq">﴿${esc(w)}﴾</div><small class="mute mrr">${L2('سورة النساء، الآية ','Surah An-Nisa, verse ')}${ar(x[0])}</small>`};
+const mrEv=e=>e.startsWith('h:')?mrQ(e):mrQ(MRE[e]);
+const mrFr=f=>f[1]===1?ar(f[0]):`<span class="mrf" dir="ltr">${ar(f[0])}/${ar(f[1])}</span>`;
+function mrStep(k){const n=+MR.h[k]||0,m=MRH[k][4];
+ return m===1?`<button class="mrT ${n?'on':''}" data-mrt="${k}" aria-pressed="${!!n}"><span>${mrName(k,1)}</span><b>${n?'✓':'＋'}</b></button>`
+ :`<div class="mrT ${n?'on':''}"><span>${mrName(k,n>1?2:1)}</span><span class="mrS"><button data-mrd="${k}" aria-label="${L2('أنقص','Fewer')}: ${mrName(k,1)}" ${n?'':'disabled'}>−</button><b>${ar(n)}</b><button data-mri="${k}" aria-label="${L2('زد','More')}: ${mrName(k,1)}" ${n>=m?'disabled':''}>＋</button></span></div>`}
+function mirathView(){const O=$('#mrOut'),h=MR.h;$('#v-mirath h1').textContent=L2('⚖️ حاسبة المواريث','⚖️ Inheritance calculator');
+ const inp=(k,l)=>`<label class="zkf"><span>${l}</span><span class="zki"><input type="text" inputmode="decimal" data-mrm="${k}" value="${esc(MR[k]||'')}" placeholder="${ar(0)}" autocomplete="off"></span></label>`;
+ const grp=(t,ks,s)=>`<div class="card zkc"><h3>${t}</h3>${s?`<p class="mute" style="margin:0 0 6px">${s}</p>`:''}<div class="mrG">${ks.map(mrStep).join('')}</div></div>`;
+ const farOn=['fn','pn','fu','pu','fc','pc','gf','gmM','gmP','ss','sd'].some(k=>h[k]);
+ O.innerHTML=`<p class="mute" style="margin:0 0 10px">${L2('اختر من كان حيًّا من أقارب المتوفى وقت وفاته، فيقسم التطبيق التركة ويذكر دليل كل نصيب من سورة النساء والسنة.','Choose the relatives who were alive when the person died. The app divides the estate and shows the evidence for each share from Surah An-Nisa and the Sunnah.')}</p>
+ <div class="card zkc"><h3>${L2('👤 المتوفى','👤 The deceased')}</h3><div class="seg"><button data-mrg="m" class="${MR.g==='m'?'on':''}">${L2('رجل','A man')}</button><button data-mrg="f" class="${MR.g==='f'?'on':''}">${L2('امرأة','A woman')}</button></div></div>
+ ${grp(L2('💍 '+(MR.g==='m'?'الزوجات':'الزوج'),'💍 Spouse'),[MR.g==='m'?'wif':'hus'])}
+ ${grp(L2('👨‍👩‍👧 الأولاد','👨‍👩‍👧 Children'),['son','dau'])}
+ ${grp(L2('🧓 الوالدان','🧓 Parents'),['fa','mo'])}
+ ${grp(L2('👥 الإخوة والأخوات','👥 Brothers and sisters'),['fb','fs','pb','ps','mb','ms'],L2('الشقيق من الأب والأم، ولأب من الأب فقط، ولأم من الأم فقط.','Full: same father and mother. Paternal: same father only. Maternal: same mother only.'))}
+ <details class="card zkd" id="mrFar" ${farOn?'open':''}><summary>${L2('➕ أقارب آخرون: الأجداد وأولاد الابن والأعمام','➕ Other relatives: grandparents, son’s children, uncles')}</summary><div class="mrG">${['gf','gmM','gmP','ss','sd','fn','pn','fu','pu','fc','pc'].map(mrStep).join('')}</div></details>
+ <div class="card zkc"><h3>${L2('💰 التركة (اختياري)','💰 The estate (optional)')}</h3>${inp('est',L2('كل ما تركه المتوفى من مال وعقار بسعر اليوم','Everything left behind, at today’s value'))}${inp('fun',L2('تكاليف الغسل والكفن والدفن','Funeral costs'))}${inp('debt',L2('ديون عليه (ومنها مؤخر الصداق والزكاة الواجبة)','Debts (including deferred dowry and unpaid zakat)'))}${inp('wil',L2('وصية أوصى بها لغير الورثة','A bequest to non-heirs'))}</div>
+ <div id="mrRes" aria-live="polite"></div>
+ <details class="card zkd"><summary>${L2('📌 قبل التقسيم: أحكام مهمة','📌 Before dividing: important rules')}</summary><ul class="zkul">
+ <li>${L2('يُبدأ من التركة بتجهيز الميت، ثم سداد ديونه، ثم تنفيذ وصيته، ثم يُقسم الباقي على الورثة.','From the estate come, in order: funeral costs, debts, the bequest, then the heirs’ shares.')}</li>
+ <li>${L2('لا تزيد الوصية على الثلث إلا بموافقة الورثة: «الثلث، والثلث كثير» (البخاري ٢٧٤٢، ومسلم ١٦٢٨)، ولا وصية لوارث (أبو داود ٢٨٧٠، والترمذي ٢١٢٠).','A bequest may not exceed one third unless the heirs agree (Bukhari 2742, Muslim 1628), and may not go to an heir (Abu Dawud 2870, Tirmidhi 2120).')}</li>
+ <li>${L2('لا يرث القاتل من قتله (الترمذي ٢١٠٩)، و«لا يرث المسلم الكافر، ولا الكافر المسلم» (البخاري ٦٧٦٤، ومسلم ١٦١٤).','A killer does not inherit from the person killed (Tirmidhi 2109), and there is no inheritance between a Muslim and a non-Muslim (Bukhari 6764, Muslim 1614).')}</li>
+ <li>${L2('المطلقة طلاقًا رجعيًّا ترث ما دامت في العدة، وكذلك يرثها زوجها.','A revocably divorced wife still inherits during her waiting period, and so does her husband from her.')}</li>
+ <li>${L2('لا تحسب الأداة هذه الحالات: الحمل، والمفقود، والخنثى، وذوي الأرحام (كأولاد البنت والخال والعمة)، ومن مات بعد المورّث قبل القسمة، فارجع فيها إلى دار الإفتاء.','Not covered: an unborn child, a missing person, distant kindred (such as a daughter’s children, or uncles and aunts on the mother’s side) and heirs who died before the division. Ask a fatwa office about these.')}</li></ul></details>
+ <p class="mute" style="font-size:12.5px">${L2('أداة تعليمية تساعد على الحساب، وليست فتوى ولا إعلام وراثة. راجع دار الإفتاء أو المحكمة قبل أي تقسيم فعلي. وما تكتبه هنا يبقى على جهازك فقط.','A learning aid, not a fatwa or a court certificate. Check with a fatwa office or a court before actually dividing an estate. What you enter stays on your device.')}</p>`;
+ mrShow()}
+function mrMoney(){const e=b9N(MR.est),a=Math.max(0,e-b9N(MR.fun)-b9N(MR.debt)),w=Math.min(b9N(MR.wil),a/3);return{e,a,w,cut:b9N(MR.wil)>a/3+.005,net:a-w,over:e>0&&b9N(MR.fun)+b9N(MR.debt)>=e}}
+function mrShow(){const R=$('#mrRes');if(!R)return;const h=Object.assign({},MR.h);delete h[MR.g==='m'?'hus':'wif'];
+ if(!Object.values(h).some(Boolean)){R.innerHTML=`<div class="card zkout"><p class="mute" style="margin:0">${L2('اختر الورثة بالأعلى لتظهر القسمة هنا.','Choose the heirs above and the division will appear here.')}</p></div>`;return}
+ const r=mrCalc(h,{gf:MR.gf,mush:MR.mush}),M=mrMoney(),mny=x=>fmt(Math.round(x*100)/100);
+ const opt=(k,v,t)=>`<button data-mro="${k}:${v}" class="${String(MR[k])===String(v)?'on':''}">${t}</button>`;
+ const gfAsk=h.gf&&!h.fa&&!h.son&&!h.ss&&(h.fb||h.fs||h.pb||h.ps);
+ R.innerHTML=`<div class="card zkout ok"><h3 style="margin:0 0 8px">${L2('📊 قسمة التركة','📊 The division')}</h3>
+ ${M.e?`<div class="zkrow"><span>${L2('الباقي للورثة بعد التجهيز والديون والوصية','Left for the heirs after costs, debts and bequest')}</span><b>${mny(M.net)}</b></div>${M.over?`<p class="mrw">${L2('⚠️ استغرقت الديون والتكاليف التركة كلها، فلا يبقى للورثة شيء.','⚠️ Costs and debts use up the whole estate, so nothing is left for the heirs.')}</p>`:''}${M.cut?`<p class="mrw">${L2('⚠️ الوصية أكثر من الثلث، فحُسبت بالثلث فقط ('+mny(M.w)+'). وما زاد يحتاج إلى موافقة الورثة.','⚠️ The bequest is over one third, so only one third ('+mny(M.w)+') was counted. The rest needs the heirs’ consent.')}</p>`:''}`:''}
+ ${r.rows.map(x=>`<div class="mrR" data-mrk="${x.k}"><div class="mrA"><b>${mrName(x.k,x.n)}${x.n>1?` (${ar(x.n)})`:''}</b><span class="mrV">${mrFr(x.s)} <small>${ar((x.s[0]/x.s[1]*100).toFixed(2).replace(/\.?0+$/,''))}${WD?'%':'٪'}</small></span></div><div class="mrB"><i style="width:${(x.s[0]/x.s[1]*100).toFixed(1)}%"></i></div>
+  ${M.net>0?`<div class="mrM">${mny(M.net*x.s[0]/x.s[1])}${x.n>1?` · <span>${L2('لكل واحد','each')} ${mny(M.net*x.p[0]/x.p[1])}</span>`:''}</div>`:x.n>1?`<div class="mrM"><span>${L2('لكل واحد','each')} ${mrFr(x.p)}</span></div>`:''}
+  <p>${esc(x.why)}</p><details><summary>${L2('📖 الدليل','📖 Evidence')}</summary>${[...new Set(x.ev)].map(mrEv).join('')}</details></div>`).join('')||`<p>${L2('لا يوجد وارث من أصحاب الفروض أو العصبات بين من اخترتهم. ينتقل الميراث إلى ذوي الأرحام على تفصيل عند العلماء، فراجع دار الإفتاء.','None of these is an heir by fixed share or residue. The estate passes to distant kindred, so ask a fatwa office.')}</p>`}
+ ${r.rows.length?`<p class="mute" style="margin:8px 0 0">${L2('تُقسم التركة إلى','The estate is divided into')} ${ar(r.base)} ${L2('سهمًا: ','parts: ')}${r.rows.map(x=>`${mrName(x.k,x.n)} ${ar(x.s[0]*r.base/x.s[1])}`).join(L2('، ',', '))}.</p>`:''}
+ ${r.awl?`<p class="mrw">${L2(`في المسألة عَوْل: زادت الفروض على التركة، فعالت من ${ar(r.awl[0])} إلى ${ar(r.awl[1])}، ونقص نصيب كل وارث بنسبته. وبه قضى عمر رضي الله عنه وأخذ جمهور العلماء.`,`The fixed shares add up to more than the estate, so every share is reduced in proportion (awl, from ${r.awl[0]} to ${r.awl[1]}), as Umar ruled and most scholars hold.`)}</p>`:''}
+ ${r.radd==='others'?`<p class="mrw">${L2('في المسألة رَدّ: بقي جزء من التركة ولا عصبة، فيُرد على أصحاب الفروض بنسبة فروضهم ما عدا الزوجين. وهو قول الحنفية والحنابلة، وعليه القانون المصري.','A remainder is left with no residuary heir, so it returns to the fixed-share heirs in proportion, except the spouse (radd). This is the Hanafi and Hanbali view and Egyptian law.')}</p>`:''}
+ ${r.radd==='spouse'?`<p class="mrw">${L2('لا وارث غيره، فيأخذ فرضه ويُرد عليه الباقي إذا لم يوجد أحد من ذوي الأرحام. وعليه القانون المصري، وعند جمهور العلماء يكون الباقي لذوي الأرحام أو بيت المال.','With no other heir, the spouse takes the fixed share and the remainder too, if there are no distant kindred (Egyptian law). Most scholars give the remainder to distant kindred or the public treasury.')}</p>`:''}
+ ${gfAsk?`<div class="mrw">${L2('⚖️ الجد مع الإخوة مسألة اختلف فيها الصحابة:','⚖️ The Companions differed on a grandfather with siblings:')}<div class="seg">${opt('gf','share',L2('يقاسمهم (القانون المصري)','He shares (Egyptian law)'))}${opt('gf','block',L2('يحجبهم كالأب (أبو حنيفة)','He blocks them (Abu Hanifa)'))}</div><small>${L2('وللمالكية والشافعية والحنابلة تفصيل آخر في المقاسمة، فراجع أهل العلم.','The Maliki, Shafi‘i and Hanbali schools have further detail on sharing, so ask a scholar.')}</small></div>`:''}
+ ${r.notes.includes('mush')?`<div class="mrw">${L2('⚖️ هذه هي «المسألة المشتركة»:','⚖️ This is the “shared” case:')}<div class="seg">${opt('mush',1,L2('يشترك الأشقاء (مالك والشافعي والقانون المصري)','Full siblings share (Malik, Shafi‘i, Egyptian law)'))}${opt('mush',0,L2('لا يشتركون (أبو حنيفة وأحمد)','They do not (Abu Hanifa, Ahmad)'))}</div></div>`:''}
+ ${r.notes.includes('wasiya')?`<p class="mrw">${L2('💡 لا يرث أولاد الابن هنا شرعًا، لكن في القانون المصري (رقم ٧١ لسنة ١٩٤٦) قد تجب لهم «وصية واجبة» في حدود الثلث إذا مات أبوهم قبل المورّث. وهذه الأداة لا تحسبها، فاسأل المحكمة أو دار الإفتاء.','💡 The son’s children inherit nothing here, but Egyptian law (71/1946) may grant them an “obligatory bequest” of up to one third if their father died first. This tool does not calculate it, so ask the court or a fatwa office.')}</p>`:''}
+ ${r.out.length?`<details class="mrO"><summary>${L2('🚫 من لا يرث في هذه الحالة','🚫 Who does not inherit here')} (${ar(r.out.length)})</summary>${r.out.map(o=>`<div class="zkrow"><b>${mrName(o.k,o.n)}</b><span>${esc(o.why)}</span></div>`).join('')}</details>`:''}
+ <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" id="mrSh">${L2('📤 شارك القسمة','📤 Share')}</button><button class="btn ghost" id="mrRs">${L2('🗑️ امسح الكل','🗑️ Clear all')}</button></div></div>`;
+ $('#mrSh').onclick=()=>shTxt(L2('قسمة الميراث','Inheritance division'),r.rows.map(x=>`• ${mrName(x.k,x.n)}${x.n>1?` (${ar(x.n)})`:''}: ${ar(x.s[0])}/${ar(x.s[1])}${M.net>0?' = '+mny(M.net*x.s[0]/x.s[1]):''}`).join('\n')+'\n\n'+L2('حساب تقريبي للمساعدة، ويُراجع مع دار الإفتاء.','A calculation aid only; confirm with a fatwa office.'));
+ $('#mrRs').onclick=()=>{MR={g:MR.g,h:{},est:'',fun:'',debt:'',wil:'',gf:'share',mush:1};mrSave();mirathView();scrollTo(0,0)}}
+async function shTxt(t,x){try{if(navigator.share){await navigator.share({title:t,text:t+'\n\n'+x});return}throw 0}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(t+'\n\n'+x);toast(L2('✓ نُسخ النص','✓ Copied'))}catch(_){toast(L2('المشاركة غير متاحة هنا','Sharing is not available here'))}}}
+$('#mrOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,H=MR.h;let k;
+ if(D.mrg){MR.g=D.mrg;delete H.hus;delete H.wif}
+ else if(k=D.mrt){H[k]?delete H[k]:H[k]=1}
+ else if(k=D.mri)H[k]=Math.min(MRH[k][4],(+H[k]||0)+1);
+ else if(k=D.mrd){H[k]=(+H[k]||0)-1;if(H[k]<=0)delete H[k]}
+ else if(D.mro){const[a,v]=D.mro.split(':');MR[a]=a==='mush'?+v:v;mrSave();mrShow();return}
+ else return;
+ mrSave();const y=scrollY,far=$('#mrFar').open;mirathView();if(far)$('#mrFar').open=true;scrollTo(0,y)});
+$('#mrOut').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.mrm;if(!k)return;MR[k]=e.target.value;mrSave();mrShow()});
+/* --- 2) a hadith every day, forty Nawawi, Riyad as-Salihin. Screens are addresses, so Back works step by step --- */
+let RSI=null,RSN=null,RSQ='',RSAll=null;const RSC={};
+const rsJ=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+async function rsLoad(){if(!RSI||!RSN)[RSI,RSN]=await Promise.all([rsJ('data/rs/index.json'),rsJ('data/rs/nw.json')]);return RSI}
+const rsChunk=k=>RSC[k]||(RSC[k]=rsJ(`data/rs/${k}.json`).catch(e=>{delete RSC[k];throw e}));
+const rsGet=async n=>(await rsChunk(Math.floor((n-1)/100)))[(n-1)%100];
+async function rsSharh(id){await hLoad();const i=HD.byId[id],k=Math.floor(i/100);if(!HCH[k])HCH[k]=rsJ(`data/h/d/${k}.json`).catch(e=>{delete HCH[k];throw e});return{h:HD.h[i],d:(await HCH[k])[id]}}
+const rsBab=n=>RSI.b.findIndex(b=>b[3]&&n>=b[2]&&n<b[2]+b[3]);
+const rsDaily=d=>RSI.d[((d%RSI.d.length)+RSI.d.length)%RSI.d.length];
+/* Arabic counting: 1, 2, 3-10 plural, 11+ singular accusative */
+const rsCt=(n,o,t,p,s)=>n===1?o:n===2?t:ar(n)+' '+(n%100>=3&&n%100<=10?p:n%100>=11?s:o.split(' ')[0]);
+const rsHN=n=>EN?n+(n===1?' hadith':' hadiths'):rsCt(n,'حديث واحد','حديثان','أحاديث','حديثًا'),rsBN=n=>EN?n+(n===1?' chapter':' chapters'):rsCt(n,'باب واحد','بابان','أبواب','بابًا');
+const rsTx=(t,q)=>(q?hlite(t,q):esc(t)).replace(/﴿[^﴾]*﴾/g,m=>`<span class="rsv">${m}</span>`);
+const rsTidy=t=>(t||'').trim();
+const rsSec=(t,x)=>rsTidy(x)&&!/^[.…\s]+$/.test(x)?`<span class="hsec">${t}</span><div class="rsx">${esc(rsTidy(x))}</div>`:'';
+const RSSRC=()=>`<p class="src">${L2('الشرح والفوائد من موسوعة الأحاديث النبوية','Explanation (in Arabic) from the Encyclopedia of Prophetic Hadiths,')} <a href="https://hadeethenc.com/ar" target="_blank" rel="noopener">HadeethEnc.com</a>${L2('، منقولة دون تعديل.',', unedited.')}</p>`;
+const rsBtns=id=>`<div class="row rsb"><button class="btn ghost" data-rsc>${L2('📋 انسخ','📋 Copy')}</button><button class="btn ghost" data-rss>${L2('📤 شارك','📤 Share')}</button><button class="btn ghost" data-rsv>${L2('🔊 استمع','🔊 Listen')}</button>${id?`<button class="btn" data-rso="${id}">${L2('📖 الشرح كاملًا','📖 Full explanation')}</button>`:''}</div>`;
+let rsCur='',rsTok=0;
+async function riyadView(){const O=$('#rsOut'),[,t='',x='']=location.hash.slice(1).split('/'),tk=++rsTok;$('#v-riyad h1').textContent=L2('📜 حديث كل يوم','📜 A hadith every day');
+ try{SY&&SY.cancel()}catch(e){}
+ const T=t==='nawawi'?'n':/^(book|bab)$/.test(t)?'r':'d';
+ const bar=`<div class="hjtabs">${[['d','',L2('🌟 حديث اليوم','🌟 Today’s hadith')],['n','/nawawi',L2('الأربعون النووية','Forty Nawawi')],['r','/book',L2('رياض الصالحين','Riyad as-Salihin')]].map(([k,p,l])=>`<a class="chip ${T===k?'on':''}" href="#riyad${p}">${l}</a>`).join('')}</div>`;
+ if(!O.children.length)O.innerHTML=bar+`<p class="load">${L2('جاري التحميل…','Loading…')}</p>`;
+ const put=h=>{if(tk===rsTok){O.innerHTML=bar+h;return true}};
+ try{await rsLoad();
+  if(T==='d')await rsDayView(put,+x||0,t);
+  else if(T==='n')await rsNwView(put,+x||0);
+  else if(t==='bab')await rsBabView(put,+x||0);
+  else rsBookView(put,x===''?null:+x);
+ }catch(e){put(`<div class="card"><p>${L2('تعذّر تحميل الأحاديث. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.','Could not load the hadiths. Check your connection and try again.')}</p><button class="btn" data-rsr>${L2('حاول مرة أخرى','Try again')}</button></div>`)}}
+async function rsDayView(put,_,off){const o=/^-?\d+$/.test(off)?+off:0,d=todayK()+o,it=rsDaily(d),nw=it[0]===0,{h,d:D}=await rsSharh(it[2]);
+ const day=new Date();day.setDate(day.getDate()+o);const nm=o===0?L2('حديث اليوم','Today’s hadith'):o===-1?L2('حديث الأمس','Yesterday’s hadith'):day.toLocaleDateString(EN?'en-GB':(WD?'ar-EG-u-nu-latn':'ar-EG'),{weekday:'long',day:'numeric',month:'long'});
+ const b=nw?-1:rsBab(it[1]);rsCur=h[2]+'\n['+h[3]+']';
+ put(`<div class="card rsD"><div class="row rsn"><a class="chip" href="#riyad/${o-1}" aria-label="${L2('اليوم السابق','Previous day')}">${EN?'‹':'›'}</a><b>${nm}</b>${o<0?`<a class="chip" href="#riyad${o===-1?'':'/'+(o+1)}" aria-label="${L2('اليوم التالي','Next day')}">${EN?'›':'‹'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}</div>
+ <h3 class="rst" data-noi18n>${esc(nw?RSN[it[1]-1][1]:h[1])}</h3><div class="htx" data-noi18n>${rsTx(h[2])}</div><div class="hmeta"><span class="grade" data-noi18n>${esc(h[3])}</span></div>
+ <a class="mute rsw" href="${nw?'#riyad/nawawi/'+it[1]:'#riyad/bab/'+b+'/'+it[1]}">${nw?L2('الحديث رقم ','Hadith ')+ar(it[1])+L2(' من الأربعين النووية',' of the Forty Nawawi'):L2('ورد في رياض الصالحين برقم ','In Riyad as-Salihin, no. ')+ar(it[1])+(EN?'':'، '+esc(RSI.b[b][0]))} ${EN?'›':'‹'}</a>${rsBtns(0)}</div>
+ <div class="card note" data-noi18n>${rsSec('الشرح المبسّط',D[0])}${rsSec('من فوائد الحديث',D[2])}${rsSec('معاني الكلمات',D[1])}</div>${RSSRC()}`)}
+async function rsNwView(put,n){if(n>=1&&n<=42){const x=RSN[n-1],{d:D}=await rsSharh(x[3]);rsCur=x[2]+'\n['+x[4]+' — الأربعون النووية]';
+  return put(`<a class="lnk rsk" href="#riyad/nawawi">${L2('‹ كل الأحاديث','‹ All hadiths')}</a><div class="card rsD"><div class="row rsn">${n>1?`<a class="chip" href="#riyad/nawawi/${n-1}" aria-label="${L2('السابق','Previous')}">${EN?'‹':'›'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}<b>${L2('الحديث ','Hadith ')}${ar(n)} ${L2('من','of')} ${ar(42)}</b>${n<42?`<a class="chip" href="#riyad/nawawi/${n+1}" aria-label="${L2('التالي','Next')}">${EN?'›':'‹'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}</div>
+  <h3 class="rst" data-noi18n>${esc(x[1])}</h3><div class="htx" data-noi18n>${rsTx(x[2])}</div><div class="hmeta" data-noi18n><span class="grade">${esc(ar(x[4]))}</span></div>${rsBtns(0)}</div>
+  <div class="card note" data-noi18n>${rsSec('الشرح المبسّط',D[0])}${rsSec('من فوائد الحديث',D[2])}${rsSec('معاني الكلمات',D[1])}</div>${RSSRC()}`)}
+ put(`<p class="mute">${L2('جمع الإمام النووي (ت ٦٧٦هـ) في هذا الكتاب ٤٢ حديثًا عليها مدار الإسلام. اضغط على أي حديث لقراءته مع شرح مبسّط.','Imam an-Nawawi (d. 676 AH) gathered 42 hadiths on which Islam turns. Tap one to read it with a simple explanation.')}</p><div class="hlist">${RSN.map(x=>`<a class="hrow" href="#riyad/nawawi/${x[0]}"><span class="hn">${ar(x[0])}</span><span class="ht" data-noi18n>${esc(x[1])}</span><span class="hg" data-noi18n>${esc(ar(x[4]).split(/[(،:]/)[0].trim())}</span></a>`).join('')}</div>`)}
+function rsBookView(put,k){const list=k==null?RSI.k.map((n,i)=>{const L=RSI.b.filter(b=>b[1]===i);return `<a class="hrow" href="#riyad/book/${i}"><span class="hn">${ar(i+1)}</span><span class="ht" data-noi18n>${esc(n)}</span><span class="hg">${rsBN(L.length)} · ${rsHN(L.reduce((a,b)=>a+b[3],0))}</span></a>`}):RSI.b.map((b,i)=>b[1]!==k?'':`<a class="hrow" href="#riyad/bab/${i}"><span class="hn">${ar(i+1)}</span><span class="ht" data-noi18n>${esc(b[0])}</span><span class="hg">${b[3]?rsHN(b[3]):L2('آيات','Verses')}</span></a>`);
+ if(!put(`${k==null?`<p class="mute">${L2('كتاب الإمام النووي في الآداب والأخلاق والعبادات، وفيه ١٨٩٦ حديثًا. اختر كتابًا ثم بابًا، أو ابحث بكلمة.','Imam an-Nawawi’s book of manners, character and worship: 1896 hadiths. Choose a book then a chapter, or search in Arabic.')}</p><form class="row" id="rsF"><input type="search" id="rsQ" placeholder="${L2('ابحث في رياض الصالحين…','Search in Arabic…')}" value="${esc(RSQ)}" style="flex:1;min-width:0" autocomplete="off"><button class="btn">${L2('بحث','Search')}</button></form>`:`<a class="lnk rsk" href="#riyad/book">${L2('‹ كل الكتب','‹ All books')}</a><h2 data-noi18n>${esc(RSI.k[k]||'')}</h2>`}<div id="rsL"><div class="hlist">${list.join('')}</div></div>`))return;
+ const f=$('#rsF');if(!f)return;const L0=$('#rsL').innerHTML;f.onsubmit=e=>{e.preventDefault();$('#rsQ').blur();rsFind(L0)};$('#rsQ').oninput=()=>{RSQ=$('#rsQ').value;if(!RSQ.trim())$('#rsL').innerHTML=L0};if(RSQ.trim())rsFind(L0)}
+async function rsFind(L0){const q=RSQ=$('#rsQ').value.trim(),L=$('#rsL');if(!q){L.innerHTML=L0;return}const nq=normA(q);if(nq.length<2){toast(L2('اكتب حرفين على الأقل','Type at least two letters'));return}
+ L.innerHTML=`<p class="load">${L2('جاري البحث…','Searching…')}</p>`;try{if(!RSAll){const c=await Promise.all([...Array(19).keys()].map(rsChunk));RSAll=c.flat().map(x=>[x,normA(x[1])])}}catch(e){L.innerHTML=`<p class="load">${L2('تعذّر البحث، تحقق من اتصالك بالإنترنت.','Search failed, check your connection.')}</p>`;return}
+ const R=RSAll.filter(x=>x[1].includes(nq)).map(x=>x[0]);if(!$('#rsL'))return;
+ $('#rsL').innerHTML=`<p class="mute">${R.length?rsHN(R.length):ar(0)} ${L2('فيها','with')} «${esc(q)}»${R.length>60?L2('، وهذه أول ٦٠',', first 60 shown'):''}</p>`+(R.slice(0,60).map(x=>rsCard(x,q)).join('')||`<p class="load">${L2('لا توجد نتائج. جرّب كلمة أخرى.','No results. Try another word.')}</p>`)}
+const rsCard=(x,q)=>`<div class="card rsH" id="rs${x[0]}"><div class="row" style="justify-content:space-between"><span class="hjno" style="width:auto;min-width:36px;padding:0 10px;border-radius:99px">${ar(x[0])}</span>${x[2]?`<button class="chip" data-rso="${x[2]}">📖 ${L2('الشرح','Explanation')}</button>`:''}</div><div class="htx" data-noi18n>${rsTx(x[1],q)}</div><div class="row rsb"><button class="lnk" data-rsc="${x[0]}">${L2('انسخ','Copy')}</button><button class="lnk" data-rss="${x[0]}">${L2('شارك','Share')}</button></div></div>`;
+async function rsBabView(put,i){const b=RSI.b[i];if(!b)return rsBookView(put,null);const n=+location.hash.split('/')[3]||0,L=await Promise.all([...Array(b[3]).keys()].map(j=>rsGet(b[2]+j)));
+ if(!put(`<a class="lnk rsk" href="#riyad/book/${b[1]}">‹ <span data-noi18n>${esc(RSI.k[b[1]])}</span></a><h2 data-noi18n>${esc(b[0])}</h2>${b[4]?`<div class="card htx rsi" data-noi18n>${rsTx(ar(b[4]))}</div>`:''}${L.map(x=>rsCard(x)).join('')}
+ <div class="row" style="justify-content:space-between;gap:8px">${i?`<a class="btn ghost" href="#riyad/bab/${i-1}">${L2('الباب السابق','Previous')}</a>`:'<span></span>'}${i<RSI.b.length-1?`<a class="btn ghost" href="#riyad/bab/${i+1}">${L2('الباب التالي','Next')}</a>`:''}</div><p class="src">${L2('زر «الشرح» يظهر على الأحاديث المشروحة في موسوعة الأحاديث النبوية.','“Explanation” appears where the hadith is explained in HadeethEnc.')}</p>`))return;
+ const c=n&&$('#rs'+n);if(c){c.classList.add('hit');c.scrollIntoView({block:'center'})}else scrollTo(0,0)}
+$('#rsOut').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if('rsr'in D)return riyadView();
+ if(D.rso){try{await hLoad();openHadith(D.rso)}catch(_){toast(L2('الشرح يحتاج إلى الإنترنت أول مرة','The explanation needs internet the first time'))}return}
+ if('rsv'in D){if(SY&&SY.speaking){SY.cancel();b.textContent=L2('🔊 استمع','🔊 Listen');return}b.textContent=L2('⏹ إيقاف','⏹ Stop');speak(rsCur.split('\n[')[0],()=>{b.textContent=L2('🔊 استمع','🔊 Listen')});return}
+ if('rsc'in D||'rss'in D){const n=D.rsc||D.rss,t=n?(await rsGet(+n))[1]+'\n[رياض الصالحين، حديث '+ar(n)+']':rsCur;
+  if('rss'in D)return shTxt(L2('📜 حديث شريف','📜 Hadith'),t);try{await navigator.clipboard.writeText(t);toast(L2('نُسخ الحديث','Copied'))}catch(_){toast(L2('النسخ غير متاح هنا','Copying is not available here'))}}});
+/* --- 3) funeral guide, step by step --- */
+const JD={dua:{
+ talq:['لَا إِلَهَ إِلَّا اللَّهُ','يُلقَّنها المحتضر برفق','«لقّنوا موتاكم لا إله إلا الله» رواه مسلم (٩١٦)'],
+ salama:['اللَّهُمَّ اغْفِرْ لِفُلَانٍ، وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ','بعد خروج الروح وإغماض العينين، ويُذكر اسم الميت مكان «فلان»','رواه مسلم (٩٢٠)، دعا به النبي ﷺ لأبي سلمة'],
+ mus:['إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا','يقوله أهل الميت','رواه مسلم (٩١٨)'],
+ fat:['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ','الصلاة على النبي ﷺ بعد التكبيرة الثانية','رواه البخاري (٣٣٧٠)'],
+ d1:['اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ وَمِنْ عَذَابِ النَّارِ','الدعاء للميت بعد التكبيرة الثالثة. ويقال للمرأة: «اغفر لها وارحمها…»','رواه مسلم (٩٦٣) عن عوف بن مالك رضي الله عنه'],
+ d2:['اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا، اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ، اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ، وَلَا تُضِلَّنَا بَعْدَهُ','دعاء جامع للميت وللمسلمين','رواه أبو داود (٣٢٠١)، والترمذي (١٠٢٤)، وابن ماجه (١٤٩٨)، وصححه الألباني'],
+ tifl:['اللَّهُمَّ اجْعَلْهُ لَنَا فَرَطًا وَسَلَفًا وَأَجْرًا','إذا كان الميت طفلًا، ويُدعى لوالديه بالمغفرة والرحمة','أثر عن الحسن البصري، ذكره البخاري معلقًا قبل الحديث (١٣٣٥)'],
+ qabr:['بِسْمِ اللَّهِ، وَعَلَى سُنَّةِ رَسُولِ اللَّهِ','يقوله من يضع الميت في قبره','رواه أبو داود (٣٢١٣)، والترمذي (١٠٤٦)، وصححه الألباني'],
+ thab:['اللَّهُمَّ اغْفِرْ لَهُ، اللَّهُمَّ ثَبِّتْهُ','بعد الفراغ من الدفن يقف الحاضرون قليلًا ويدعون','معنى حديث: «استغفروا لأخيكم، وسلوا له بالتثبيت، فإنه الآن يُسأل» رواه أبو داود (٣٢٢١)، وصححه الألباني'],
+ azza:['إِنَّ لِلَّهِ مَا أَخَذَ، وَلَهُ مَا أَعْطَى، وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمًّى، فَلْتَصْبِرْ وَلْتَحْتَسِبْ','تعزية النبي ﷺ لابنته رضي الله عنها','متفق عليه: البخاري (١٢٨٤)، ومسلم (٩٢٣)'],
+ ziy:['السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ','عند زيارة القبور','رواه مسلم (٩٧٥)']},
+ s:[
+ ['🤍',['عند الاحتضار','At the time of death'],[
+  'اجلسوا عنده بهدوء، وذكّروه برحمة الله ليحسن الظن به: «لا يموتن أحدكم إلا وهو يحسن بالله الظن» (مسلم ٢٨٧٧).',
+  'لقّنوه الشهادة برفق مرة، فإن قالها فلا تعيدوها عليه إلا أن يتكلم بعدها بكلام آخر، لتكون آخر كلامه: «من كان آخر كلامه لا إله إلا الله دخل الجنة» (أبو داود ٣١١٦، وصححه الألباني).',
+  'لا تقولوا عنده إلا خيرًا: «فإن الملائكة يؤمّنون على ما تقولون» (مسلم ٩١٩).',
+  'توجيهه إلى القبلة على جنبه الأيمن مستحب عند أكثر العلماء إن تيسّر بلا مشقة عليه.'],['talq']],
+ ['🕊️',['بعد خروج الروح','Right after death'],[
+  'أغمضوا عينيه: «إن الروح إذا قُبض تبعه البصر»، وادعوا له (مسلم ٩٢٠).',
+  'اربطوا لحييه برباط عريض ليبقى الفم مغلقًا، وليّنوا مفاصله برفق، وانزعوا ثيابه، ذكره الفقهاء حفظًا لهيئته.',
+  'غطّوا بدنه كله بثوب، فقد سُجّي النبي ﷺ حين توفي ببُرد (البخاري ٥٨١٤، ومسلم ٩٤٢). ويجوز كشف وجهه وتقبيله (البخاري ٥٧٠٩).',
+  'استخرجوا شهادة الوفاة وتصريح الدفن من الجهة الصحية المختصة قبل نقله.',
+  'أسرعوا في تجهيزه: «أسرعوا بالجنازة» (البخاري ١٣١٥، ومسلم ٩٤٤).',
+  'بادروا بسداد ديونه: «نفس المؤمن معلقة بدَينه حتى يُقضى عنه» (الترمذي ١٠٧٨، وصححه الألباني)، ثم تنفيذ وصيته.'],['salama','mus']],
+ ['💧',['غسل الميت','Washing the body'],[
+  'من يغسّله؟ الرجل يغسّله الرجال، والمرأة تغسّلها النساء، ولكل من الزوجين أن يغسّل الآخر، والطفل الصغير يغسّله الرجال أو النساء. ويكون الغاسل أمينًا عارفًا بأحكام الغسل، ولا يحضر إلا من يُحتاج إليه.',
+  'جهّزوا ماءً، وسدرًا أو صابونًا، وكافورًا، وقفازين أو خرقتين، ومناشف، ومقصًّا. والأفضل أن يكون الموضع مستورًا، وتُستر عورته من السرة إلى الركبة طوال الغسل.',
+  'يرفع الغاسل رأسه قليلًا ويعصر بطنه برفق ليخرج ما فيه، ثم ينظّف موضع النجاسة بخرقة أو قفاز وهو مستور.',
+  'ينوي الغسل ويسمّي الله، ثم يوضّئه وضوء الصلاة، ويمسح أسنانه ومنخريه بخرقة مبلولة ولا يُدخل الماء فيهما: «ابدأن بميامنها ومواضع الوضوء منها» (البخاري ١٦٧، ومسلم ٩٣٩).',
+  'يغسل رأسه بالماء والسدر، ثم شقّه الأيمن، ثم الأيسر، ويعمّ بدنه كله بالماء.',
+  'يكرر الغسل ثلاثًا أو خمسًا أو أكثر عند الحاجة، وترًا، ويجعل في الأخيرة كافورًا: «اغسلنها ثلاثًا أو خمسًا أو أكثر من ذلك إن رأيتن ذلك، بماء وسدر، واجعلن في الآخرة كافورًا» (البخاري ١٢٥٣، ومسلم ٩٣٩). والواجب غسلة واحدة تعمّ البدن.',
+  'يُضفر شعر المرأة ثلاث ضفائر وتُجعل خلفها (البخاري ١٢٦٣).',
+  'ينشّفه بثوب نظيف. ومن تعذّر غسله لحريق أو نحوه يُيمَّم.',
+  'يستر الغاسل ما يراه من الميت ولا يحدّث به أحدًا.'],[]],
+ ['🤲',['التكفين','Shrouding'],[
+  'يُكفَّن الرجل في ثلاث لفائف بيضاء تُبسط بعضها فوق بعض: «كُفّن رسول الله ﷺ في ثلاثة أثواب بيض، ليس فيها قميص ولا عمامة» (البخاري ١٢٦٤، ومسلم ٩٤١).',
+  'وتُكفَّن المرأة عند جمهور العلماء في خمسة أثواب: إزار، وخمار، وقميص، ولفافتين. والواجب للرجل والمرأة ثوب واحد يستر جميع البدن.',
+  'يُختار الأبيض النظيف: «البسوا من ثيابكم البياض… وكفّنوا فيها موتاكم» (أبو داود ٣٨٧٨، والترمذي ٩٩٤)، ويُحسَن الكفن بلا إسراف: «إذا كفّن أحدكم أخاه فليحسّن كفنه» (مسلم ٩٤٣).',
+  'تُطيَّب اللفائف، ويوضع الميت عليها على ظهره، ويُجعل الطيب على مواضع سجوده.',
+  'يُردّ طرف اللفافة العليا من جهة على شقه، ثم الطرف الآخر فوقه، وكذلك الثانية والثالثة، ثم تُعقد من عند الرأس والرجلين والوسط، وتُحلّ العُقد في القبر.',
+  'المُحرم بحج أو عمرة يُغسل بماء وسدر ويُكفن في ثوبيه، ولا يُطيَّب ولا يُغطى رأسه (البخاري ١٢٦٥).'],[]],
+ ['🕌',['صلاة الجنازة','The funeral prayer'],[
+  'هي فرض كفاية، بلا أذان ولا إقامة، ولا ركوع فيها ولا سجود، ويُشترط لها الوضوء واستقبال القبلة. ومن شهدها حتى يُصلَّى عليها فله قيراط، ومن شهدها حتى تُدفن فله قيراطان، والقيراط كالجبل العظيم (البخاري ١٣٢٥، ومسلم ٩٤٥).',
+  'يقف الإمام عند رأس الرجل، وعند وسط المرأة (أبو داود ٣١٩٤، والبخاري ٣٣٢)، ويصفّ الناس خلفه.',
+  '«التكبيرة الأولى» يرفع يديه ويكبّر، ثم يتعوّذ ويقرأ الفاتحة سرًّا: صلى ابن عباس على جنازة فقرأ بفاتحة الكتاب وقال: «ليعلموا أنها سنة» (البخاري ١٣٣٥).',
+  '«التكبيرة الثانية» يكبّر ويصلي على النبي ﷺ بالصلاة الإبراهيمية.',
+  '«التكبيرة الثالثة» يكبّر ويدعو للميت بإخلاص: «إذا صليتم على الميت فأخلصوا له الدعاء» (أبو داود ٣١٩٩، وحسّنه الألباني).',
+  '«التكبيرة الرابعة» يكبّر ويقف قليلًا يدعو، ثم يسلّم تسليمة واحدة عن يمينه، وإن سلّم تسليمتين جاز.',
+  'من فاته بعض التكبيرات دخل مع الإمام، ثم أتمّ ما فاته متتابعًا بعد سلامه قبل رفع الجنازة. ومن فاتته الصلاة صلى على القبر، كما صلى النبي ﷺ على قبر من كان يقمّ المسجد (البخاري ٤٥٨، ومسلم ٩٥٦).',
+  'كثرة المصلين شفاعة له: «ما من رجل مسلم يموت، فيقوم على جنازته أربعون رجلًا لا يشركون بالله شيئًا، إلا شفّعهم الله فيه» (مسلم ٩٤٨).'],['fat','d1','d2','tifl']],
+ ['🌿',['الدفن','Burial'],[
+  'يُسرَع بالجنازة إسراعًا معتدلًا، ويسير المشيّعون معها بسكينة بلا رفع صوت.',
+  'يُعمَّق القبر، واللحد أفضل إن صلحت الأرض، وهو شقّ في جانب القبر من جهة القبلة، ويجوز الشقّ في وسطه: «الحدوا لي لحدًا، وانصبوا عليّ اللبن نصبًا» (مسلم ٩٦٦).',
+  'يُدخَل الميت من جهة رجلي القبر إن تيسّر (أبو داود ٣٢١١)، ويقول واضعه الدعاء الوارد.',
+  'يوضع على جنبه الأيمن ووجهه إلى القبلة، وتُحلّ عُقد الكفن، ثم يُسدّ عليه باللبن أو نحوه.',
+  'يحثو الحاضر ثلاث حثيات من التراب من جهة رأسه (ابن ماجه ١٥٦٥، وصححه الألباني)، ثم يُهال التراب.',
+  'يُرفع القبر عن الأرض نحو شبر مسنّمًا (البخاري ١٣٩٠)، ولا يُبنى عليه ولا يُجصَّص ولا يُجلس عليه (مسلم ٩٧٠، ٩٧٢).',
+  'لا يُدفن الميت عند طلوع الشمس حتى ترتفع، ولا عند توسّطها السماء حتى تزول، ولا عند غروبها، إلا لضرورة (مسلم ٨٣١).'],['qabr','thab']],
+ ['🫂',['التعزية والحداد','Condolence and mourning'],[
+  'تُستحب تعزية أهل الميت بما يصبّرهم، قبل الدفن وبعده، وبأي لفظ طيب.',
+  'يُصنع الطعام لأهل الميت ولا يُكلَّفون صنعه للناس: «اصنعوا لآل جعفر طعامًا، فقد أتاهم ما يشغلهم» (أبو داود ٣١٣٢، وحسّنه الألباني).',
+  'البكاء بلا نياحة جائز ورحمة: «إن العين تدمع، والقلب يحزن، ولا نقول إلا ما يرضي ربنا» (البخاري ١٣٠٣). ويحرم النواح ولطم الخدود وشق الجيوب (البخاري ١٢٩٤، ومسلم ١٠٣).',
+  'لا تحدّ امرأة على ميت فوق ثلاثة أيام إلا على زوجها أربعة أشهر وعشرًا (البخاري ٥٣٤٢، ومسلم ٩٣٨)، والحامل عدتها حتى تضع حملها (الطلاق: ٤).'],['azza','mus']],
+ ['🎁',['ما ينفع الميت بعد موته','What benefits the deceased'],[
+  'الدعاء له، والصدقة الجارية: «إذا مات الإنسان انقطع عنه عمله إلا من ثلاثة: إلا من صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له» (مسلم ١٦٣١).',
+  'الصدقة عنه: قال رجل: إن أمي افتُلتت نفسها، فهل لها أجر إن تصدقت عنها؟ قال النبي ﷺ: «نعم» (البخاري ١٣٨٨).',
+  'الحج عمن نذر الحج أو وجب عليه ولم يحج (البخاري ١٨٥٢)، والصيام عنه إن مات وعليه صيام: «من مات وعليه صيام صام عنه وليّه» (البخاري ١٩٥٢، ومسلم ١١٤٧)، وللعلماء تفصيل في نوع هذا الصيام.',
+  'زيارة القبور للرجال سنة تذكّر بالآخرة: «نهيتكم عن زيارة القبور فزوروها» (مسلم ٩٧٧)، واختلف العلماء في زيارة النساء.'],['ziy']]],
+ n:[
+ ['السقط والطفل','الطفل يُغسل ويُكفن ويُصلى عليه (الترمذي ١٠٣١). والسِّقط إذا تم له أربعة أشهر يُغسل ويُكفن ويُصلى عليه عند الحنابلة وبعض أهل العلم: «والسقط يُصلى عليه ويُدعى لوالديه بالمغفرة والرحمة» (أبو داود ٣١٨٠). وإن كان دون أربعة أشهر فإنه يُلفّ في خرقة ويُدفن.'],
+ ['الشهيد','شهيد المعركة يُدفن بدمه وثيابه ولا يُغسَّل (البخاري ١٣٤٣). أما من سُمّي شهيدًا في الأجر كالغريق والمبطون وصاحب الهدم، فيُغسل ويُكفن ويُصلى عليه كغيره.'],
+ ['اتباع النساء الجنازة','قالت أم عطية رضي الله عنها: «نُهينا عن اتباع الجنائز، ولم يُعزم علينا» (البخاري ١٢٧٨، ومسلم ٩٣٨). ويجوز للمرأة أن تصلي على الجنازة مع الناس.'],
+ ['حرمة الميت','«كسر عظم الميت ككسره حيًّا» (أبو داود ٣٢٠٧، وصححه الألباني). و«لا تسبّوا الأموات، فإنهم قد أفضوا إلى ما قدّموا» (البخاري ١٣٩٣).'],
+ ['أمور لم تثبت في السنة','• رفع الصوت بالذكر أو القراءة أثناء السير بالجنازة.<br>• الأذان والإقامة داخل القبر.<br>• البناء على القبور وتجصيصها والكتابة عليها تفاخرًا.<br>• جعل القبور مساجد (البخاري ١٣٣٠).<br>• إقامة أهل الميت الولائم من التركة، وخاصة إذا كان في الورثة قاصر.<br>• تخصيص يوم الأربعين أو الذكرى السنوية بعزاء جديد.'],
+ ['مسائل فيها خلاف بين العلماء','• قراءة القرآن وإهداء ثوابها للميت: أجازها كثير من العلماء، ومنعها آخرون.<br>• قراءة سورة يس عند المحتضر: استحبها جمهور الفقهاء، والحديث الوارد فيها ضعيف.<br>• تلقين الميت بعد الدفن: استحبه بعض الفقهاء، وحديثه ضعيف.<br>• رفع اليدين في كل تكبيرات الجنازة أو في الأولى فقط، وعدد التسليمات: كله واسع.<br>واتبع في هذه المسائل ما عليه أهل العلم في بلدك، ولا تجعلها سببًا للنزاع في وقت المصيبة.']]};
+let JNT=0;const jnD2=t=>WD?t.replace(/[٠-٩]/g,d=>AD.indexOf(d)):t;
+const jnDua=k=>{const d=JD.dua[k];return `<div class="hjdua" data-noi18n><div class="hjdt">${esc(d[0])}</div><div class="hjdm"><b>${esc(d[1])}</b><small>📚 ${esc(jnD2(d[2]))}</small></div></div>`};
+function janazaView(){const O=$('#jnOut'),h=location.hash.split('/')[1],N=JD.s.length,D=store.get('jnD',{})||{};$('#v-janaza h1').textContent=L2('🕊️ دليل الجنازة','🕊️ Funeral guide');
+ JNT=h==='duas'?'d':h==='rules'?'n':Math.min(N-1,Math.max(0,(parseInt(h)||1)-1));
+ const nav=`<div class="jnG">${JD.s.map((s,i)=>`<a class="${JNT===i?'on':''}" href="#janaza/${i+1}"><b>${ar(i+1)}</b><span>${EN?s[1][1]:s[1][0]}</span></a>`).join('')}<a class="${JNT==='d'?'on':''}" href="#janaza/duas"><b>🤲</b><span>${L2('كل الأدعية','All duas')}</span></a><a class="${JNT==='n'?'on':''}" href="#janaza/rules"><b>📋</b><span>${L2('أحكام وتنبيهات','Rules and notes')}</span></a></div>`;
+ let b;
+ if(JNT==='d')b=Object.keys(JD.dua).map(jnDua).join('');
+ else if(JNT==='n')b=JD.n.map(([t,x])=>`<details class="card hjn" data-noi18n><summary>${esc(t)}</summary><div>${jnD2(x)}</div></details>`).join('');
+ else{const s=JD.s[JNT];b=`<div class="card hjst"><div class="hjh"><span class="hjic">${s[0]}</span><h3>${ar(JNT+1)}. ${EN?s[1][1]:s[1][0]}</h3></div>
+  <div class="jnL" data-noi18n>${s[2].map((x,i)=>{const k=JNT+'_'+i;return `<label class="${D[k]?'dn':''}"><input type="checkbox" data-jnk="${k}" ${D[k]?'checked':''}><span>${esc(jnD2(x)).replace(/^«(التكبيرة [^»]+)»/,'<b>$1:</b>')}</span></label>`}).join('')}</div>${s[3].map(jnDua).join('')}</div>
+  <div class="row" style="justify-content:space-between;gap:8px">${JNT?`<a class="btn ghost" href="#janaza/${JNT}">${L2('السابق','Previous')}</a>`:'<span></span>'}${JNT<N-1?`<a class="btn" href="#janaza/${JNT+2}">${L2('التالي: ','Next: ')}${EN?JD.s[JNT+1][1][1]:JD.s[JNT+1][1][0]}</a>`:`<a class="btn" href="#mirath">${L2('⚖️ حاسبة المواريث','⚖️ Inheritance calculator')}</a>`}</div>`}
+ O.innerHTML=`<p class="mute" style="margin:0 0 10px">${L2('خطوات تجهيز الميت كما وردت في السنة، مع مصدر كل حديث. علّم على كل خطوة بعد إتمامها.','How to prepare the deceased according to the Sunnah, with sources. The steps are in Arabic. Tick each one when done.')}${Object.keys(D).length?` <button class="lnk" id="jnR">${L2('ابدأ من جديد','Start over')}</button>`:''}</p>${nav}${b}<p class="mute" style="font-size:12.5px;margin-top:14px">${L2('دليل تعليمي مختصر. وفي المسائل الخاصة اسأل أهل العلم، والأَولى أن يتولى الغسل من له خبرة به.','A short learning guide. Ask a scholar about special cases, and let someone experienced do the washing.')}</p>`;
+ $$('[data-jnk]').forEach(c=>c.onchange=()=>{const d=store.get('jnD',{})||{};if(c.checked)d[c.dataset.jnk]=1;else delete d[c.dataset.jnk];store.set('jnD',d);c.parentNode.classList.toggle('dn',c.checked)});
+ const r=$('#jnR');if(r)r.onclick=()=>{store.set('jnD',{});janazaView()}}
+let jnH='';addEventListener('hashchange',()=>{const h=location.hash;if(/^#janaza\//.test(h)&&h!==jnH)scrollTo(0,0);jnH=h});
+/* --- 4) live Islamic radio: one player for the whole app, with the country beside each station --- */
+let RDS=null;const RAD={id:null,u:0,st:'off',hold:0,tr:0,tok:0,fav:store.get('radFav',[])||[],q:'',c:''},radAu=new Audio(),radOth=new Set();radAu.preload='none';
+let radHls=null,radTO=0,radRT=0,radSl=0,radSlAt=0,radLib=null;
+const radLoad=async()=>RDS||(RDS=await rsJ('data/radio.json'));
+const radBy=id=>RDS&&RDS.s.find(x=>x.id===id);
+const radN=s=>EN?s.e:s.n,radC=s=>RDS.c[s.c][EN?2:1],radF=s=>RDS.c[s.c][0];
+const radOn=()=>RAD.st==='on'||RAD.st==='wait';
+const radHQ=s=>s.k>=(s.a?96:128);
+function radCut(){clearTimeout(radTO);clearTimeout(radRT);if(radHls){try{radHls.destroy()}catch(e){}radHls=null}RAD.tok++;radAu.pause();if(radAu.getAttribute('src')!=null){radAu.removeAttribute('src');radAu.load()}}
+function radHlsLib(){return radLib||(radLib=new Promise((ok,no)=>{if(window.Hls)return ok(window.Hls);const s=document.createElement('script');s.src='lib/hls/hls.light.min.js';s.onload=()=>ok(window.Hls);s.onerror=()=>{radLib=null;no()};document.head.append(s)}))}
+async function radPlay(id,again){await radLoad();const s=radBy(id);if(!s)return;if(!again){RAD.tr=0;if(RAD.id!==id)RAD.u=0}
+ radCut();const tk=RAD.tok;RAD.id=id;RAD.st='wait';RAD.hold=0;store.set('radL',id);
+ radOth.forEach(a=>{if(!a.paused)a.pause()});radOth.clear();$$('audio').forEach(a=>{if(!a.paused)a.pause()});if(P.on)$('#pStop').click();try{SY&&SY.cancel()}catch(e){}
+ radUi();radMs(s);const u=s.u[RAD.u%s.u.length],nx=()=>{if(tk===RAD.tok)radFail()};
+ radTO=setTimeout(nx,15000);
+ const nat=()=>{radAu.src=u;radAu.play().catch(e=>{if(tk!==RAD.tok)return;if(e&&e.name==='NotAllowedError'){radPause();toast(L2('اضغط زر التشغيل لبدء البث','Tap play to start'))}else if(!e||e.name!=='AbortError')nx()})};
+ if(/\.m3u8/.test(u)){let H=null;try{H=await radHlsLib()}catch(e){}if(tk!==RAD.tok)return;
+  if(H&&H.isSupported()){radHls=new H({lowLatencyMode:false,backBufferLength:30,maxBufferLength:40,startLevel:-1});radHls.on(H.Events.MANIFEST_PARSED,()=>{if(tk!==RAD.tok)return;const L=radHls.levels;let b=0;L.forEach((l,i)=>{if((l.audioCodec||!l.videoCodec)&&(l.audioCodec&&!l.videoCodec?1e9:0)+l.bitrate>(L[b].audioCodec&&!L[b].videoCodec?1e9:0)+L[b].bitrate)b=i});if(L.length>1&&!L[b].videoCodec)radHls.currentLevel=b;radAu.play().catch(()=>{})});
+   radHls.on(H.Events.ERROR,(_,d)=>{if(!d.fatal||tk!==RAD.tok)return;if(d.type===H.ErrorTypes.NETWORK_ERROR&&d.response&&d.response.code===0&&radAu.canPlayType('application/vnd.apple.mpegurl')){try{radHls.destroy()}catch(e){}radHls=null;nat()}else nx()});radHls.loadSource(u);radHls.attachMedia(radAu);return}}
+ nat()}
+function radFail(){const s=radBy(RAD.id);if(!s||!radOn())return;RAD.tr++;RAD.u++;if(RAD.tr>=Math.max(4,s.u.length*2)){const n=radN(s);radCut();RAD.st='err';radUi();toast(navigator.onLine===false?L2('لا يوجد اتصال بالإنترنت','You are offline'):L2(`${n} لا تبث الآن، جرّب إذاعة أخرى`,`${n} is not on air now, try another`));return}
+ radCut();RAD.st='wait';radUi();radRT=setTimeout(()=>radPlay(RAD.id,1),RAD.tr<=s.u.length?300:2500*RAD.tr)}
+function radPause(){if(RAD.st==='off')return;radCut();RAD.st='pause';RAD.hold=0;radUi()}
+function radStop(){radCut();RAD.st='off';RAD.hold=0;radTimer(0);radUi();radMs(null)}
+radAu.addEventListener('playing',()=>{clearTimeout(radTO);RAD.st='on';RAD.tr=0;radUi()});
+radAu.addEventListener('waiting',()=>{if(RAD.st!=='on')return;RAD.st='wait';radUi();clearTimeout(radTO);radTO=setTimeout(radFail,15000)});
+radAu.addEventListener('ended',()=>radOn()&&radFail());
+radAu.addEventListener('error',()=>{if(radOn()&&!radHls&&radAu.getAttribute('src'))radFail()});
+addEventListener('online',()=>{if(RAD.st==='err'){RAD.tr=0;radPlay(RAD.id)}});
+/* anything else that plays (recitation, adhan) silences the radio; after the adhan it comes back */
+{const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==radAu){radOth.add(this);if(radOn()){const ad=this===adAu;radPause();if(ad)RAD.hold=1}}return _p.apply(this,arguments)};
+ const back=()=>{if(RAD.hold&&RAD.st==='pause'){RAD.hold=0;setTimeout(()=>RAD.st==='pause'&&adAu.paused&&radPlay(RAD.id),1200)}};adAu.addEventListener('ended',back);adAu.addEventListener('pause',back);
+ if(SY)try{const _s=SY.speak.bind(SY);SY.speak=u=>{if(radOn())radPause();_s(u)}}catch(e){}}
+function radMs(s){if(!('mediaSession'in navigator))return;const m=navigator.mediaSession,set=(k,f)=>{try{m.setActionHandler(k,f)}catch(e){}};
+ if(s){try{m.metadata=new MediaMetadata({title:radN(s),artist:radC(s)+L2(' · بث مباشر',' · Live'),artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]})}catch(e){}
+  set('play',()=>radPlay(RAD.id));set('pause',radPause);set('stop',radStop);set('nexttrack',()=>radStep(1));set('previoustrack',()=>radStep(-1))}
+ else{set('play',()=>au.play());set('pause',()=>au.pause());set('stop',null);set('nexttrack',()=>$('#pNext').click());set('previoustrack',()=>$('#pPrev').click());try{m.metadata=null}catch(e){}}}
+au.addEventListener('play',()=>radMs(null));
+function radStep(d){const L=RDS.s,i=L.findIndex(x=>x.id===RAD.id);radPlay(L[(i+d+L.length)%L.length].id)}
+function radTimer(m){clearTimeout(radSl);radSlAt=m?Date.now()+m*6e4:0;if(m)radSl=setTimeout(()=>{radStop();toast(L2('تصبح على خير 🌙','Good night 🌙'))},m*6e4)}
+document.body.insertAdjacentHTML('beforeend','<div id="radMini" hidden><button id="rdmP"></button><a href="#radio" id="rdmT" data-noi18n></a><button id="rdmX">✕</button></div>');
+$('#rdmP').onclick=()=>radOn()?radPause():radPlay(RAD.id);$('#rdmX').onclick=radStop;$('#rdmX').setAttribute('aria-label',L2('أغلق الإذاعة','Close radio'));
+const RADST=()=>({wait:L2('جاري الاتصال…','Connecting…'),on:L2('بث مباشر الآن','Live now'),pause:L2('متوقفة','Paused'),err:L2('لا تبث الآن','Not on air')});
+function radUi(){const s=radBy(RAD.id),M=$('#radMini'),show=!!s&&RAD.st!=='off';M.hidden=!show;document.body.classList.toggle('radon',show);
+ if(show){$('#rdmP').textContent=radOn()?'⏸':'▶';$('#rdmP').setAttribute('aria-label',radOn()?L2('أوقف الإذاعة','Pause radio'):L2('شغّل الإذاعة','Play radio'));$('#rdmT').innerHTML=`<i class="rdD ${RAD.st}"></i><span>${esc(radN(s))}<small>${radF(s)} ${esc(radC(s))} · ${RADST()[RAD.st]}</small></span>`}
+ if($('#v-radio').classList.contains('on')&&RDS)radList()}
+async function radioView(){const O=$('#rdOut');$('#v-radio h1').textContent=L2('📻 الإذاعات الإسلامية','📻 Islamic radio');
+ try{await radLoad()}catch(e){O.innerHTML=`<p class="load">${L2('تعذّر تحميل قائمة الإذاعات، تحقق من اتصالك بالإنترنت.','Could not load the stations, check your connection.')}</p>`;return}
+ const cs=[...new Set(RDS.s.map(s=>s.c))];
+ O.innerHTML=`<p class="mute" style="margin:0 0 10px">${L2('بث مباشر من إذاعات القرآن والإذاعات الإسلامية العربية، ومع كل إذاعة دولتها. يستمر الصوت وأنت تتنقل في التطبيق، ويتوقف وقت الأذان ثم يعود.','Live Quran and Islamic stations from the Arab world, each with its country. It keeps playing as you move around the app, pauses for the adhan, then resumes.')}</p>
+ <div id="rdNow"></div><div class="row" style="gap:8px;margin-bottom:10px"><input type="search" id="rdQ" placeholder="${L2('ابحث باسم الإذاعة أو الدولة…','Search by station or country…')}" value="${esc(RAD.q)}" autocomplete="off" style="flex:1;min-width:0"><select id="rdC" aria-label="${L2('الدولة','Country')}" style="max-width:45%" data-noi18n><option value="">${L2('كل الدول','All countries')}</option>${cs.map(c=>`<option value="${c}" ${RAD.c===c?'selected':''}>${RDS.c[c][0]} ${esc(RDS.c[c][EN?2:1])}</option>`).join('')}</select></div><div id="rdL" data-noi18n></div>
+ <p class="mute" style="font-size:12.5px">${L2('«جودة عالية» تعني أن الإذاعة نفسها تبث بنقاء مرتفع. يستهلك البث نحو ٦٠ ميجابايت في الساعة. البث وحقوقه للإذاعات نفسها، وقد يتوقف بعضها مؤقتًا من مصدره.','“High quality” means the station itself broadcasts at a high bitrate. Streaming uses about 60 MB an hour. Broadcasts and rights belong to the stations, and some may pause at the source.')}</p>`;
+ $('#rdQ').oninput=()=>{RAD.q=$('#rdQ').value;radList()};$('#rdC').onchange=()=>{RAD.c=$('#rdC').value;radList()};radList()}
+function radList(){const L=$('#rdL');if(!L)return;const q=normA(RAD.q.trim()).toLowerCase(),M=s=>(!RAD.c||s.c===RAD.c)&&(!q||normA([s.n,s.e,...RDS.c[s.c].slice(1),s.d||''].join(' ')).toLowerCase().includes(q));
+ const row=s=>{const me=RAD.id===s.id&&RAD.st!=='off',on=me&&radOn();return `<div class="rdR ${me?'on':''}" data-rid="${s.id}"><button class="rdP" data-rdp="${s.id}" aria-label="${on?L2('أوقف','Pause'):L2('شغّل','Play')} ${esc(radN(s))}">${on?'⏸':'▶'}</button><button class="rdT" data-rdp="${s.id}" tabindex="-1"><b>${esc(radN(s))}</b><span class="rdCn">${radF(s)} ${esc(radC(s))}</span>${radHQ(s)?`<span class="rdK">✨ ${L2('جودة عالية','High quality')} ${ar(s.k)}k</span>`:s.k?`<span class="rdK lo">${ar(s.k)}k</span>`:''}${me?`<small><i class="rdD ${RAD.st}"></i>${RADST()[RAD.st]}</small>`:''}</button><button class="rdF" data-rdf="${s.id}" aria-label="${L2('المفضلة','Favourite')}" aria-pressed="${RAD.fav.includes(s.id)}">${RAD.fav.includes(s.id)?'★':'☆'}</button></div>`};
+ const A=RDS.s.filter(M),F=A.filter(s=>RAD.fav.includes(s.id)),G=[[L2('⭐ إذاعاتي المفضلة','⭐ My favourites'),F],[L2('📖 إذاعات القرآن الكريم في الدول العربية','📖 Quran radio stations of the Arab countries'),A.filter(s=>s.g==='q')],[L2('🕌 إذاعات إسلامية متنوعة','🕌 Islamic talk stations'),A.filter(s=>s.g==='i')],[L2('📚 إذاعات متخصصة: تفسير وحديث وسيرة وأذكار','📚 Themed: tafsir, hadith, seerah, adhkar'),A.filter(s=>s.g==='t')]];
+ L.innerHTML=G.filter(g=>g[1].length).map(g=>`<h2 class="rdH">${g[0]}</h2><div class="rdG">${g[1].map(row).join('')}</div>`).join('')||`<p class="load">${L2('لا توجد إذاعة بهذا الاسم.','No station matches.')}</p>`;
+ const s=radBy(RAD.id),N=$('#rdNow');N.innerHTML=s&&RAD.st!=='off'?`<div class="card rdNow" data-noi18n><div class="rdNt"><i class="rdD ${RAD.st}"></i><div><b>${esc(radN(s))}</b><span>${radF(s)} ${esc(radC(s))} · ${RADST()[RAD.st]}</span></div></div><div class="row" style="gap:6px"><span class="mute">🌙 ${L2('أوقفها بعد:','Stop after:')}</span>${[15,30,60].map(m=>`<button class="chip ${radSlAt&&RAD.slm===m?'on':''}" data-rds="${m}">${ar(m)} ${L2('دقيقة','min')}</button>`).join('')}${radSlAt?`<button class="chip" data-rds="0">${L2('ألغِ','Cancel')}</button>`:''}</div></div>`:''}
+$('#rdOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.rdp){RAD.id===D.rdp&&radOn()?radPause():radPlay(D.rdp)}
+ else if(D.rdf){const i=RAD.fav.indexOf(D.rdf);i<0?RAD.fav.push(D.rdf):RAD.fav.splice(i,1);store.set('radFav',RAD.fav);radList()}
+ else if(D.rds!=null){RAD.slm=+D.rds;radTimer(+D.rds);radList();toast(+D.rds?L2('تتوقف الإذاعة بعد ','Radio stops in ')+ar(D.rds)+L2(' دقيقة',' minutes'):L2('أُلغي المؤقت','Timer cancelled'))}});
+/* --- registration --- */
+views.push('mirath','riyad','janaza','radio');Object.assign(a11y,{mirath:()=>mirathView(),riyad:()=>riyadView(),janaza:()=>janazaView(),radio:()=>radioView()});
+FEATS.push(['📻',L2('الإذاعات الإسلامية','Islamic radio'),L2('بث مباشر لإذاعات القرآن العربية، ودولة كل إذاعة','Live Arabic Quran stations with their countries'),'radio'],['📜',L2('حديث كل يوم','A hadith every day'),L2('مع الشرح، والأربعون النووية ورياض الصالحين','With explanation, Forty Nawawi and Riyad as-Salihin'),'riyad'],['⚖️',L2('حاسبة المواريث','Inheritance calculator'),L2('تقسيم التركة بالدليل من سورة النساء','Divide an estate with evidence from An-Nisa'),'mirath'],['🕊️',L2('دليل الجنازة','Funeral guide'),L2('الغسل والتكفين والصلاة والدفن والدعاء','Washing, shrouding, prayer, burial and duas'),'janaza']);
+HM_G[0][3].splice(4,0,'radio');HM_G[2][3].push('mirath','janaza');HM_G[3][3].unshift('riyad');
+{const f=todayCard;todayCard=function(){f();const c=$('#tdCard .chips');if(!c||c.querySelector('.rsChip'))return;c.insertAdjacentHTML('beforeend',`<a class="chip rsChip" href="#riyad">📜 ${L2('حديث اليوم','Today’s hadith')}</a>`)}}
+HELP.push([L2('📻 الإذاعات الإسلامية','📻 Islamic radio'),L2('إذاعات القرآن والإذاعات الإسلامية العربية بث مباشر، ومع كل إذاعة دولتها. يستمر الصوت وأنت تتنقل في التطبيق من الشريط الصغير بالأسفل، ويمكنك وضع الإذاعة في المفضلة أو إيقافها تلقائيًا بعد مدة. يحتاج البث إلى الإنترنت.','Live Quran and Islamic Arabic stations, each with its country. Sound continues while you use the app, from the small bar below. Add favourites or set a sleep timer. Needs internet.')],
+ [L2('📜 حديث كل يوم','📜 A hadith every day'),L2('حديث جديد كل يوم مع شرح مبسّط وفوائده، والأربعون النووية كاملة بشرحها، ورياض الصالحين كاملًا بأبوابه مع البحث فيه.','A new hadith each day with its explanation, all forty Nawawi hadiths, and the complete Riyad as-Salihin with search. Hadiths and explanations are in Arabic.')],
+ [L2('⚖️ حاسبة المواريث','⚖️ Inheritance calculator'),L2('اختر الورثة واكتب قيمة التركة والديون والوصية، فيظهر نصيب كل وارث بالكسر والمبلغ مع دليله من سورة النساء أو السنة، ومن لا يرث وسبب ذلك. الأداة للمساعدة، ويُرجع إلى دار الإفتاء قبل القسمة الفعلية.','Choose the heirs and enter the estate, debts and bequest to see each share as a fraction and an amount, with evidence, plus who is blocked and why. A learning aid: ask a fatwa office before dividing.')],
+ [L2('🕊️ دليل الجنازة','🕊️ Funeral guide'),L2('خطوات تجهيز الميت من الاحتضار إلى الدفن والتعزية، وصفة صلاة الجنازة، والأدعية الثابتة ومصدر كل منها.','Every step from the time of death to burial and condolence, the funeral prayer, and authentic duas with sources.')]);
+CRED.push([L2('رياض الصالحين والأربعون النووية','Riyad as-Salihin and Forty Nawawi'),L2('نص رياض الصالحين من مشروع OpenITI (نسخة المكتبة الشاملة، تحقيق شعيب الأرنؤوط)، ونص الأربعين من مشروع hadith-json، والشروح من موسوعة الأحاديث النبوية HadeethEnc.com دون تعديل.','Riyad text from OpenITI (Shamela copy, ed. Shuayb al-Arnaut), Forty Nawawi text from hadith-json, explanations from HadeethEnc.com, unedited.')],
+ [L2('الإذاعات الإسلامية','Islamic radio'),L2('يشغّل التطبيق روابط البث العامة للإذاعات مباشرة من مصدرها دون تسجيل أو تعديل، والحقوق لأصحابها. ومكتبة hls.js لتشغيل البث (رخصة Apache 2.0).','The app plays the stations’ public streams directly from the source, without recording or changes. Rights belong to the broadcasters. Playback uses hls.js (Apache 2.0).')]);
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQT)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
