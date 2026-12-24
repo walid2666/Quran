@@ -309,7 +309,7 @@ test('radio: plays with the country shown, goes on across screens, gives way to 
   must(audio.includes(mp3.u[0]), 'the stream was not requested');
   await p.evaluate(() => { location.hash = '#adhkar'; }); await p.waitForTimeout(800);
   const bar = () => p.evaluate(() => { const m = document.querySelector('#radMini'); return m.hidden ? '' : m.innerText; });
-  must(/بث مباشر|جاري الاتصال/.test(await bar()) && /مصر|السعودية/.test(await bar()), 'radio bar or country missing: ' + await bar());
+  must(await p.evaluate(() => /أوقف/.test(document.querySelector('#rdmP').getAttribute('aria-label'))) && /مصر|السعودية/.test(await bar()), 'radio bar or country missing: ' + await bar());
   await p.evaluate(() => { const a = new Audio('https://everyayah.com/data/x/001001.mp3'); a.play().catch(() => {}); }); await p.waitForTimeout(500);
   must(/متوقفة/.test(await bar()), 'radio did not give way to recitation');
   await click('#rdmP'); await p.waitForTimeout(500); must(!/متوقفة/.test(await bar()), 'radio did not start again');
@@ -396,7 +396,7 @@ test('radio bar: drags anywhere, resizes by handle and pinch, stays put, taps st
   await drag([[a.cx, a.cy]], [[a.cx, 300]]);
   const c = await box(); must(Math.abs(c.cy - 300) < 12, 'bar did not follow the finger: ' + c.cy);
   must(await p.evaluate(() => scrollY) === sy, 'the page scrolled while dragging');
-  must(/بث مباشر|جاري الاتصال/.test(await p.evaluate(() => document.querySelector('#radMini').innerText)), 'dragging pressed a button');
+  must(await p.evaluate(() => /أوقف/.test(document.querySelector('#rdmP').getAttribute('aria-label'))), 'dragging pressed a button');
   const z = await box('#rdmZ'); await drag([[z.cx, z.cy]], [[c.cx + (z.cx - c.cx) * 1.35, z.cy]]);
   const big = await box(); must(big.h > c.h * 1.15, `handle did not enlarge it (${c.h} to ${big.h})`); must(inside(big), 'big bar leaves the screen');
   await drag([[big.cx - 60, big.cy], [big.cx + 60, big.cy]], [[big.cx - 30, big.cy], [big.cx + 30, big.cy]]);
@@ -436,7 +436,22 @@ test('radio: a shared link opens its station, sharing gives that link, on-air ma
   await p.evaluate(() => { scrollTo(0, 0); document.querySelector('#rdSv').click(); }); audio.length = seen.length = 0;
   await p.evaluate(() => document.querySelector('[data-rdp="r-maher"]').click()); await p.waitForTimeout(1200);
   must(seen.some(u => /listen\/maher/.test(u)) && !audio.some(u => /radio\/maher/.test(u)), 'data saver did not use the lighter stream');
+  await p.evaluate(() => document.querySelector('[data-rdg="r"]').click()); must(await p.evaluate(() => { const r = [...document.querySelectorAll('#rdL [data-rid]')]; return r.length > 100 && r.every(e => /^r-/.test(e.dataset.rid)); }), 'reciters button does not show the reciters only');
   noErrs(errs); await ctx.close();
+});
+test('update: new data shows on the first opening after an update, saved copy still works offline', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p } = await L.open(ctx, base, 'more', 3000);
+  await p.evaluate(async () => { const old = await (await fetch('data/radio.json')).json(); old.s = old.s.slice(0, 31).map(({ d, x, ...s }) => s); delete old.sn;
+    const c = await caches.open('quran-data'); await c.put(new URL('data/radio.json', location.href).href, new Response(JSON.stringify(old), { headers: { 'content-type': 'application/json' } }));
+    await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+  await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
+  const q = await ctx.newPage(); await q.goto(base + 'index.html#radio'); await q.waitForSelector('#rdL [data-rid]', { state: 'attached', timeout: 20000 });
+  const all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.length;
+  const n = await q.evaluate(() => [document.querySelectorAll('#rdL [data-rid]').length, document.querySelectorAll('#rdL .rdDs').length]);
+  must(n[0] === all && n[1] === all, `the old station list is still shown: ${n} of ${all}`);
+  await ctx.setOffline(true); must(await q.evaluate(() => fetch('data/radio.json').then(r => r.json()).then(j => j.s.length)) === all, 'saved copy is not used offline');
+  await ctx.close();
 });
 test('radio alarm: rings at the set time and before Fajr, night screen opens and closes with Back', async (b, base) => {
   const pray = { meth: 'egypt', asr: 1, loc: ['القاهرة', 30.0444, 31.2357], adh: 0, on: { f: 0, d: 0, a: 0, m: 0, i: 0 }, night: 0 };
