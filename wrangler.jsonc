@@ -1,0 +1,7 @@
+{
+  // Cloudflare builds this repository as the Worker "quran": only the radio title reader, not the app (GitHub Pages serves the app)
+  "name": "quran",
+  "main": "relay/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+}
