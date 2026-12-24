@@ -471,12 +471,30 @@ test('radio: every row says what is on now, from the station itself or its publi
   let s = await row('doha'); must(/حسب جدول الإذاعة: في رحاب التفسير$/.test(s), 'Doha at 15:40 Thursday local time: ' + s);
   s = await row('abudhabi'); must(/حسب جدول الإذاعة: وقف الإمارات$/.test(s), 'Abu Dhabi at 16:40 Thursday local time: ' + s);
   s = await row('refaat'); must(/يُذاع الآن: محمود خليل الحصري · سورة مريم$/.test(s), 'station that announces its programme: ' + s);
-  must(await row('cairo') === null && await row('r-maher') === null, 'a station that announces nothing has a line');
+  must(await row('cairo') === null && await row('sharjah') === null, 'a station that announces nothing has a line');
   s = await row('casablanca'); must(/يُذاع الآن: سعود الشريم · سورة التغابن$/.test(s), 'reciter and surah in Arabic, once: ' + s);
   s = await row('sabratha'); must(/يُذاع الآن: سورة الملك$/.test(s), 'surah name: ' + s); must(await row('mareth') === '', 'an empty title is shown');
   await p.evaluate(() => document.querySelector('[data-rdg="np"]').click()); await p.clock.runFor(500);
-  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.np || s.sc).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
+  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.sc || (s.np && !/^qr:/.test(s.np))).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
   for (const [d, why] of [['2026-12-29T14:35:00Z', 'two programmes at one time'], ['2027-02-08T09:00:00Z', 'schedule has expired']]) { await p.clock.setSystemTime(new Date(d)); await p.clock.runFor(40000); s = await row('doha'); must(s === '', why + ', but shown: ' + s); }
+  noErrs(errs); await ctx.close();
+});
+test('radio: the title reader takes the title out of a channel, only from its own server, and the rows show surah or lesson', async (b, base) => {
+  const http = require('http'), W = await import(require('url').pathToFileURL(path.join(L.ROOT, 'relay/src/index.js')).href), text = Buffer.from("StreamTitle='Maher - Al-Fath';StreamUrl='';"), box = Buffer.alloc(Math.ceil(text.length / 16) * 16); text.copy(box);
+  const srv = http.createServer((q, r) => { if (q.headers['icy-metadata'] !== '1') { r.writeHead(200); return r.end('x'); } r.writeHead(200, { 'icy-metaint': '1000' }); r.write(Buffer.alloc(700, 65)); setTimeout(() => { r.write(Buffer.concat([Buffer.alloc(300, 65), Buffer.from([box.length / 16]), box.subarray(0, 9)])); setTimeout(() => r.write(Buffer.concat([box.subarray(9), Buffer.alloc(5000, 66)])), 30); }, 30); });
+  await new Promise(k => srv.listen(0, k)); const t = await W.title('http://127.0.0.1:' + srv.address().port + '/'); srv.closeAllConnections(); srv.close(); must(t === 'Maher - Al-Fath', 'title read: ' + t);
+  const real = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(String(u)); return new Response('', { status: 404 }); };
+  try { for (const u of ['/now/maher', '/now/..%2f..%2fx', '/now/https://example.com/', '/']) await W.default.fetch(new Request('https://x.dev' + u)); } finally { globalThis.fetch = real; }
+  must(asked.length === 2 && asked.every(u => /^https:\/\/(backup\.)?qurango\.net\/radio\/maher$/.test(u)), 'asked other servers: ' + asked);
+  const T = { maher: 'Maher Al-Muaiqly - Al-Fath', mahmoud_khalil_alhussary: 'x - 011', khalifa_altunaiji: 'Khalifah At-Tonaeijy - Hood', 'saheh-bokharee': 'www.alssunnah.com - كتاب التفسير - قراءة من كتاب صحيح الامام البخاري', 'saheh-muslim': '015sa7e7moslm_khajj', 'Surah_Al-Mulk': 'Abdulrasheed Soufi -  عبدالرشيد صوفي - 067 - Al-Mulk ( Dominion ) سورة الملك' };
+  const { ctx } = await radioPhone(b); const H = { 'access-control-allow-origin': '*' };
+  await ctx.route(/qurango\.net/, r => r.fulfill({ status: 200, headers: H, contentType: 'audio/mpeg', body: fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')) }));
+  await ctx.route(/reader\.workers\.dev/, r => r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ t: T[r.request().url().split('/').pop()] || '' }) }));
+  await ctx.route(/data\/radio\.json/, r => { const d = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')); d.rl = 'https://reader.workers.dev/now/'; r.fulfill({ json: d }); });
+  const { p, errs } = await L.open(ctx, base, 'radio', 4000); await noSplash(p);
+  for (const [id, w] of [['r-maher', 'سورة الفتح'], ['r-mahmoud_khalil_alhussary', 'سورة هود'], ['r-khalifa_altunaiji', 'سورة هود'], ['t-saheh-bokharee', 'كتاب التفسير · قراءة من كتاب صحيح الامام البخاري'], ['t-Surah_Al-Mulk', 'عبد الرشيد صوفي · سورة الملك'], ['t-saheh-muslim', '']]) {
+    await p.evaluate(i => document.querySelector(`[data-rid="${i}"]`).scrollIntoView({ block: 'center' }), id); await p.waitForTimeout(1500);
+    const s = await p.evaluate(i => document.querySelector(`[data-rid="${i}"] .rdNp`).innerText.trim(), id); must(s === (w && '🎙 يُذاع الآن: ' + w), id + ': ' + s); }
   noErrs(errs); await ctx.close();
 });
 test('radio alarm: rings at the set time and before Fajr, night screen opens and closes with Back', async (b, base) => {
