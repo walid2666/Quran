@@ -576,6 +576,18 @@ test('seasons: preview from Settings starts and ends', async (b, base) => {
   must(!v.season && !v.cards, 'preview did not end'); noErrs(errs); await ctx.close();
 });
 
+test('store: privacy policy is linked from Sources and rights in both languages and names what is sent online', async (b, base) => {
+  const pol = fs.readFileSync(path.join(L.ROOT, 'privacy.html'), 'utf8');
+  for (const w of ['OpenStreetMap', 'Nominatim', 'سياسة الخصوصية', 'Privacy Policy']) must(pol.includes(w), 'privacy.html lacks ' + w);
+  for (const lang of ['ar', 'en']) {
+    const { ctx } = await L.phone(b, { lang }); const { p, errs } = await L.open(ctx, base, 'credits', 4000);
+    const a = await p.evaluate(() => { const x = document.querySelector('#credPriv a'); return x && [x.getAttribute('href'), x.textContent]; });
+    must(a && a[0] === 'privacy.html' && (lang === 'en' ? /policy/.test(a[1]) : /السياسة/.test(a[1])), lang + ': ' + JSON.stringify(a));
+    const r = await p.request.get(base + 'privacy.html'); must(r.ok(), 'privacy.html not served');
+    noErrs(errs); await ctx.close();
+  }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
