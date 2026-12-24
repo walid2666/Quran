@@ -1,4 +1,4 @@
-const C='quran-v112';
+const C='quran-v114';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -7,7 +7,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
   if(u.hostname==='cdn.mp3quran.net')return;
   /* live radio: endless streams must never go through the cache */
-  if(/(^|\.)(ercdn\.net|itworkscdn\.net|kwikmotion\.com|mangomolo\.com|munir\.ly|qurango\.net|radio\.co|radiojar\.com|radioquran\.tn|radiotunisienne\.tn|starzplayarabia\.com|streamlock\.net)$/.test(u.hostname))return;
+  if(/(^|\.)(ercdn\.net|itworkscdn\.net|kwikmotion\.com|mangomolo\.com|mp3islam\.com|munir\.ly|qurango\.net|radio\.co|radiojar\.com|radioquran\.tn|radiotunisienne\.tn|starzplayarabia\.com|streamlock\.net|surfernetwork\.com|zeno\.fm)$/.test(u.hostname))return;
   if(/(^|\.)(gold-api\.com|openstreetmap\.org|overpass-api\.de|private\.coffee|mail\.ru|kumi\.systems|currency-api\.pages\.dev)$/.test(u.hostname)||u.pathname.includes('currency-api'))return;
   if(u.hostname==='everyayah.com'){e.respondWith(caches.open(AC).then(c=>c.match(u.href,{ignoreVary:true})).then(r=>r||fetch(e.request)));return}
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){

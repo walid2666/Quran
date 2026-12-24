@@ -298,7 +298,7 @@ test('radio: every station has its country, a stream the service worker leaves a
   const R = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')), sw = fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8');
   const re = new RegExp(sw.match(/live radio[\s\S]*?if\(\/(.*?)\/\.test\(u\.hostname\)\)return/)[1]);
   must(R.s.length >= 10 && new Set(R.s.map(s => s.id)).size === R.s.length, 'station list');
-  R.s.forEach(s => { must(R.c[s.c] && R.c[s.c][1] && R.c[s.c][2], s.id + ' has no country'); must(s.u.length && s.u.every(u => /^https:/.test(u) && re.test(new URL(u).hostname)), s.id + ' stream host missing in sw.js or not https'); });
+  R.s.forEach(s => { must(R.c[s.c] && R.c[s.c][1] && R.c[s.c][2], s.id + ' has no country'); must(s.d && s.x, s.id + ' has no short description'); must(s.u.length && [...s.u, ...(s.lo ? [s.lo] : [])].every(u => /^https:/.test(u) && re.test(new URL(u).hostname)), s.id + ' stream host missing in sw.js or not https'); });
 });
 test('radio: plays with the country shown, goes on across screens, gives way to recitation, stops', async (b, base) => {
   const { ctx, audio } = await L.phone(b, {});
@@ -346,6 +346,54 @@ test('radio bar: drags anywhere, resizes by handle and pinch, stays put, taps st
   const pb = await box('#rdmP'); await p.touchscreen.tap(pb.cx, pb.cy); await p.waitForTimeout(400);
   must(/متوقفة/.test(await p.evaluate(() => document.querySelector('#radMini').innerText)), 'pause does not work after moving');
   await p.evaluate(() => document.querySelector('[data-rdb]').click()); must(await p.evaluate(() => !document.querySelector('#radMini').style.left), 'reset did not work');
+  noErrs(errs); await ctx.close();
+});
+
+// Radio extras: fake stations' servers, so that each feature is checked without the network.
+async function radioPhone(b, seed = {}) {
+  const { ctx, audio } = await L.phone(b, {}); const seen = [];
+  await ctx.addInitScript(o => { if (sessionStorage.getItem('__rs')) return; sessionStorage.setItem('__rs', '1'); for (const k in o) localStorage.setItem('qa_' + k, JSON.stringify(o[k])); }, seed);
+  await ctx.addInitScript(() => { window.__sh = []; Object.defineProperty(navigator, 'share', { value: async d => { window.__sh.push(d); }, configurable: true }); });
+  const mp3 = fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')), H = { 'access-control-allow-origin': '*' };
+  await ctx.route(/mp3islam\.com|zeno\.fm/, r => { const u = r.request().url(); seen.push(u);
+    if (/nowplaying/.test(u)) return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ now_playing: { song: { text: 'Mahmoud Khalil Al-Hussary - Maryam' } } }) });
+    if (/w1ucgdzcg1euv$/.test(u) && !/metadata/.test(u)) return r.fulfill({ status: 404, headers: H, body: '' });
+    return r.fulfill({ status: 200, headers: H, contentType: 'audio/mpeg', body: mp3 }); });
+  return { ctx, audio, seen };
+}
+const noSplash = p => p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
+test('radio: a shared link opens its station, sharing gives that link, on-air marks, what is playing, data saver', async (b, base) => {
+  const { ctx, audio, seen } = await radioPhone(b);
+  const { p, errs } = await L.open(ctx, base, 'radio/refaat', 4000); await noSplash(p);
+  must(/محمد رفعت/.test(await p.innerText('.rdSd')), 'shared station is not shown first');
+  await p.click('.rdSd .btn'); await p.waitForFunction(() => /الحصري/.test(document.querySelector('#rdNow').innerText), null, { timeout: 8000 });
+  must(/محمود خليل الحصري · سورة مريم/.test(await p.innerText('#rdNow')), 'now playing is not shown in Arabic');
+  await p.evaluate(() => document.querySelector('[data-rdsh="settat"]').click());
+  const sh = await p.evaluate(() => window.__sh[0]); must(/#radio\/settat$/.test(sh.url) && /المغرب/.test(sh.text), 'share link: ' + JSON.stringify(sh));
+  await p.evaluate(() => document.querySelector('[data-rid="settat"]').scrollIntoView({ block: 'center' }));
+  await p.waitForFunction(() => /لا تبث/.test(document.querySelector('[data-rid="settat"] .rdS').textContent) && /^تبث/.test(document.querySelector('[data-rid="casablanca"] .rdS').textContent), null, { timeout: 15000 });
+  await p.evaluate(() => { scrollTo(0, 0); document.querySelector('#rdSv').click(); }); audio.length = seen.length = 0;
+  await p.evaluate(() => document.querySelector('[data-rdp="r-maher"]').click()); await p.waitForTimeout(1200);
+  must(seen.some(u => /listen\/maher/.test(u)) && !audio.some(u => /radio\/maher/.test(u)), 'data saver did not use the lighter stream');
+  noErrs(errs); await ctx.close();
+});
+test('radio alarm: rings at the set time and before Fajr, night screen opens and closes with Back', async (b, base) => {
+  const pray = { meth: 'egypt', asr: 1, loc: ['القاهرة', 30.0444, 31.2357], adh: 0, on: { f: 0, d: 0, a: 0, m: 0, i: 0 }, night: 0 };
+  const { ctx } = await radioPhone(b, { pray });
+  const p = await ctx.newPage(); const errs = L.watch(p);
+  await p.clock.install({ time: new Date('2026-12-24T00:00:00Z') }); await p.goto(base + 'index.html#radio'); await p.clock.runFor(9000);
+  await p.waitForSelector('#rdA details', { state: 'attached' });
+  await p.evaluate(() => { document.querySelector('.rdA').open = true; document.querySelector('[data-ram="t"]').click(); const h = document.querySelector('#raH'); h.value = '02:10'; document.querySelector('#raS').value = 'refaat'; document.querySelector('[data-raon="1"]').click(); });
+  must(/محمد رفعت/.test(await p.innerText('.rdA summary')), 'alarm was not saved');
+  await p.evaluate(() => { location.hash = '#radio/night'; }); await p.clock.runFor(1500);
+  must(await p.evaluate(() => !document.querySelector('#raNt').hidden), 'night screen did not open');
+  const st = () => p.evaluate(() => { const m = document.querySelector('#radMini'); return m.hidden ? '' : m.innerText; });
+  await p.clock.runFor(5 * 60e3); must(await st() === '', 'rang too early');
+  await p.clock.runFor(5 * 60e3); must(/محمد رفعت/.test(await st()), 'did not ring at its time');
+  await p.evaluate(() => { document.querySelector('#raNs').click(); history.back(); }); await p.waitForTimeout(400); await p.clock.runFor(500);
+  must(await p.evaluate(() => document.querySelector('#raNt').hidden), 'Back did not close the night screen'); must(/متوقفة/.test(await st()), 'stop did not work');
+  await p.evaluate(() => { document.querySelector('#rdmX').click(); document.querySelector('.rdA').open = true; document.querySelector('[data-ram="f"]').click(); document.querySelector('#raB').value = '10'; document.querySelector('[data-raon="1"]').click(); });
+  const [at, fajr] = await p.evaluate(() => [JSON.parse(localStorage.getItem('qa_radAl')).at, +window.PRX.tt(0).f]); must(Math.abs(fajr - 10 * 60e3 - at) < 1000, 'not 10 minutes before Fajr');
   noErrs(errs); await ctx.close();
 });
 
