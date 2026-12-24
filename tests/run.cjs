@@ -453,6 +453,14 @@ test('update: new data shows on the first opening after an update, saved copy st
   await ctx.setOffline(true); must(await q.evaluate(() => fetch('data/radio.json').then(r => r.json()).then(j => j.s.length)) === all, 'saved copy is not used offline');
   await ctx.close();
 });
+test('home: the radio button stays in the main icons whatever is used most, and opens the stations', async (b, base) => {
+  const hmUse = { qibla: 9, tafsir: 8, adhkar: 7, tasbih: 6, khatma: 5, duas: 4, mp: 3, zakat: 3, riyad: 3, quiz: 3 };
+  const { ctx } = await radioPhone(b, { hmUse }); const { p, errs } = await L.open(ctx, base, 'more', 4000); await noSplash(p);
+  const go = await p.evaluate(() => [...document.querySelectorAll('.hmTop [data-go]')].map(e => e.dataset.go));
+  must(go.length === 8 && go[0] === 'radio' && go[1] === 'qibla' && new Set(go).size === 8, 'main icons: ' + go);
+  await p.click('.hmTop [data-go="radio"]'); await p.waitForSelector('#v-radio.on #rdL [data-rid]', { state: 'attached', timeout: 10000 });
+  noErrs(errs); await ctx.close();
+});
 test('radio alarm: rings at the set time and before Fajr, night screen opens and closes with Back', async (b, base) => {
   const pray = { meth: 'egypt', asr: 1, loc: ['القاهرة', 30.0444, 31.2357], adh: 0, on: { f: 0, d: 0, a: 0, m: 0, i: 0 }, night: 0 };
   const { ctx } = await radioPhone(b, { pray });

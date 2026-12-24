@@ -4084,7 +4084,8 @@ const HM_G=[
 function hmNorm(s){return String(s||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
 function hmUse(){return store.get('hmUse',{})||{}}
 addEventListener('hashchange',()=>{const v=location.hash.slice(1).split('/')[0];if(!v||HM_BN.has(v)||!featOf(v))return;const u=hmUse();u[v]=(u[v]||0)+1;store.set('hmUse',u)});
-function hmTop(){const u=hmUse(),ks=Object.keys(u).filter(k=>!HM_BN.has(k)&&featOf(k)&&u[k]>=2).sort((a,b)=>u[b]-u[a]).slice(0,8);
+/* the radio always keeps the first place here; the other seven follow what is used most */
+function hmTop(){const u=hmUse(),ks=['radio',...Object.keys(u).filter(k=>k!=='radio'&&!HM_BN.has(k)&&featOf(k)&&u[k]>=2).sort((a,b)=>u[b]-u[a]).slice(0,7)];
   for(const k of HM_DEF){if(ks.length>=8)break;if(!ks.includes(k)&&featOf(k))ks.push(k)}return ks.map(featOf)}
 moreView=function(){
   const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
