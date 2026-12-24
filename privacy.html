@@ -23,18 +23,29 @@ h1{color:#11694d;font-size:26px;margin:0 0 6px}h2{color:#11694d;font-size:19px;m
 <h2>الموقع</h2>
 <p>تحديد الموقع اختياري، ويمكنك اختيار مدينتك يدويًا بدلًا منه.</p>
 <ul>
-<li>مواقيت الصلاة واتجاه القبلة تُحسب على جهازك، ولا يُرسل الموقع لأجلها إلى أي جهة.</li>
-<li>عند استعمال «أقرب مسجد منك» فقط، يُرسَل الموقع التقريبي إلى خدمات خرائط OpenStreetMap العامة (Overpass وخرائط OpenStreetMap) لجلب المساجد القريبة وعرض الخريطة، ولا يُرفق به أي شيء يعرّف بك. وعند البحث عن مدينة بالاسم يُرسَل النص الذي تكتبه إلى خدمة Nominatim التابعة لـ OpenStreetMap.</li>
-<li>زر «الاتجاهات» يفتح خرائط Google خارج التطبيق، وتنطبق عليها سياسة Google.</li>
+<li>مواقيت الصلاة واتجاه القبلة تُحسب على جهازك، ولا يُرسل موقعك لأجلها إلى أي جهة.</li>
+<li>عند استعمال «أقرب مسجد منك»، يُرسَل المكان الذي تبحث حوله، وهو موقعك كما يحدده هاتفك وقد يكون دقيقًا، إلى خدمات Overpass العامة التي تبحث في بيانات OpenStreetMap (overpass-api.de وprivate.coffee وmail.ru وkumi.systems). وتُحمَّل صور الخريطة لهذه المنطقة من OpenStreetMap. ولا نرسل معه اسمك ولا أي شيء آخر يعرّف بك.</li>
+<li>إذا كتبت عنوانًا للبحث حوله، يُرسَل النص الذي تكتبه ورمز دولتك إلى خدمة Nominatim التابعة لـ OpenStreetMap.</li>
+<li>عند الضغط على «ما حالة الجو عندي الآن؟» فقط، يُرسَل موقعك التقريبي (برقم عشري واحد، أي في حدود عدة كيلومترات) إلى خدمة Open-Meteo.</li>
+<li>زر «الاتجاهات» ورابط البحث في خرائط Google يفتحان خرائط Google خارج التطبيق. يرسل الأول مكان المسجد، ويرسل الثاني المكان الذي تبحث حوله، وتنطبق عليهما سياسة Google.</li>
 </ul>
+<h2>الميكروفون</h2>
+<p>يُستخدم الميكروفون فقط عندما تبحث بصوتك، أو تسجّل تلاوتك، أو تطلب التحقق منها. تبقى التسجيلات على جهازك وتُمسح عند إغلاق التطبيق ما لم تحفظها. أما تحويل الكلام إلى نص فتقوم به خدمة التعرّف على الكلام في متصفحك أو هاتفك (مثل خدمة Google)، وقد يُرسَل الصوت إليها، وتنطبق عليها سياستها.</p>
 <h2>الإشعارات</h2>
 <p>الإشعارات (مثل الأذان وتذكير الصيام) اختيارية، وتعمل على جهازك فقط.</p>
 <h2>المحتوى من الإنترنت</h2>
-<p>تُحمَّل التلاوات والتفاسير والترجمة والخطوط من مصادرها الأصلية (مثل everyayah.com وmp3quran.net وGitHub وGoogle Fonts)، وتُشغَّل الإذاعات مباشرة من خوادم بثّها، ويُجلب سعر الذهب لحاسبة الزكاة من خدمة أسعار عامة. وترى هذه الخوادم عنوان IP الخاص بك كأي موقع تزوره، لكن التطبيق لا يرسل إليها أي بيانات شخصية عنك. ولمعرفة التلاوة المذاعة الآن في بعض الإذاعات، يسأل التطبيق خادمًا صغيرًا خاصًا بنا عن رقم الإذاعة فقط، ولا يحفظ هذا الخادم أي بيانات.</p>
+<p>تُحمَّل التلاوات والتفاسير والترجمة والخطوط من مصادرها الأصلية (مثل everyayah.com وmp3quran.net وGitHub وGoogle Fonts)، وتُشغَّل الإذاعات مباشرة من خوادم بثّها، ويُجلب سعر الذهب لحاسبة الزكاة من خدمة أسعار عامة. وترى هذه الخوادم عنوان IP الخاص بك كأي موقع تزوره، لكن التطبيق لا يرسل إليها اسمك ولا موقعك. ولمعرفة التلاوة المذاعة الآن في بعض الإذاعات، يسأل التطبيق خادمًا صغيرًا خاصًا بنا عن رقم الإذاعة فقط، ولا يحفظ هذا الخادم أي بيانات.</p>
 <h2>الأطفال</h2>
-<p>التطبيق مناسب لجميع الأعمار، ولا يجمع بيانات شخصية من أي أحد.</p>
+<p>التطبيق مناسب لجميع الأعمار، ولا نجمع بيانات شخصية من أي أحد.</p>
+<h2>حذف بياناتك</h2>
+<p>بياناتك محفوظة على جهازك، فاحذفها بمسح بيانات التطبيق من إعدادات الهاتف أو المتصفح. ولأي سؤال عن الحذف راسلنا على <a href="mailto:privacy@nilenation.com">privacy@nilenation.com</a>.</p>
 <h2>التواصل</h2>
-<p>لأي استفسار، افتح طلبًا (Issue) في صفحة المشروع: <a href="https://github.com/walid2666/Quran/issues">github.com/walid2666/Quran/issues</a>، أو راسلنا على البريد المذكور في صفحة التطبيق على Google Play.</p>
+<p>المطوّر: NileNation Technologies</p>
+<ul>
+<li>الخصوصية وحذف البيانات: <a href="mailto:privacy@nilenation.com">privacy@nilenation.com</a></li>
+<li>الدعم والمساعدة: <a href="mailto:support@nilenation.com">support@nilenation.com</a></li>
+<li>التواصل العام: <a href="mailto:info@nilenation.com">info@nilenation.com</a></li>
+</ul>
 </div>
 <div class="card en" dir="ltr">
 <h1>Privacy Policy</h1>
@@ -47,16 +58,27 @@ h1{color:#11694d;font-size:26px;margin:0 0 6px}h2{color:#11694d;font-size:19px;m
 <p>Using your location is optional; you can pick your city manually instead.</p>
 <ul>
 <li>Prayer times and the qibla are calculated on your device; your location is not sent anywhere for them.</li>
-<li>Only when you use "Nearest mosque", your approximate location is sent to public OpenStreetMap services (Overpass and the OpenStreetMap map tiles) to find nearby mosques and show the map, with nothing that identifies you. When you search for a city by name, the text you type is sent to OpenStreetMap's Nominatim service.</li>
-<li>The "Directions" button opens Google Maps outside the app, where Google's policy applies.</li>
+<li>When you use "Nearest mosque", the place you search around, which is your location as your phone reports it and may be precise, is sent to public Overpass services that search OpenStreetMap data (overpass-api.de, private.coffee, mail.ru and kumi.systems). Map images for that area are loaded from OpenStreetMap. We do not send your name or anything else that identifies you with it.</li>
+<li>If you type an address to search around, the text you type and your country code are sent to OpenStreetMap's Nominatim service.</li>
+<li>Only when you tap "What's the weather here now?", your approximate location (one decimal place, within several kilometres) is sent to Open-Meteo.</li>
+<li>The "Directions" button and the Google Maps search link open Google Maps outside the app. The first sends the mosque's place, the second sends the place you are searching around, and Google's policy applies to both.</li>
 </ul>
+<h2>Microphone</h2>
+<p>The microphone is used only when you search by voice, record your recitation, or ask the app to check it. Recordings stay on your device and are erased when you close the app unless you save them. Turning speech into text is done by the speech service of your browser or phone (such as Google's); your voice may be sent to it, and its own policy applies.</p>
 <h2>Notifications</h2>
 <p>Notifications (such as adhan and fasting reminders) are optional and run on your device only.</p>
 <h2>Online content</h2>
-<p>Recitations, tafsir, the translation and fonts are loaded from their original sources (such as everyayah.com, mp3quran.net, GitHub and Google Fonts); radio stations play directly from their broadcasters' servers; the gold price for the zakat calculator comes from a public price service. Those servers see your IP address like any website you visit, but the app does not send them any personal data about you. To show what is on air on some stations, the app asks a small server of ours for that station's number only; it stores nothing.</p>
+<p>Recitations, tafsir, the translation and fonts are loaded from their original sources (such as everyayah.com, mp3quran.net, GitHub and Google Fonts); radio stations play directly from their broadcasters' servers; the gold price for the zakat calculator comes from a public price service. Those servers see your IP address like any website you visit, but the app does not send them your name or location. To show what is on air on some stations, the app asks a small server of ours for that station's number only; it stores nothing.</p>
 <h2>Children</h2>
-<p>The app is suitable for all ages and does not collect personal data from anyone.</p>
+<p>The app is suitable for all ages and we do not collect personal data from anyone.</p>
+<h2>Deleting your data</h2>
+<p>Your data is stored on your device, so you can delete it by clearing the app's data in your phone or browser settings. For any question about deletion, write to <a href="mailto:privacy@nilenation.com">privacy@nilenation.com</a>.</p>
 <h2>Contact</h2>
-<p>For any question, open an issue at <a href="https://github.com/walid2666/Quran/issues">github.com/walid2666/Quran/issues</a>, or write to the email shown on the app's Google Play page.</p>
+<p>Developer: NileNation Technologies</p>
+<ul>
+<li>Privacy and data deletion: <a href="mailto:privacy@nilenation.com">privacy@nilenation.com</a></li>
+<li>Support and help: <a href="mailto:support@nilenation.com">support@nilenation.com</a></li>
+<li>General contact: <a href="mailto:info@nilenation.com">info@nilenation.com</a></li>
+</ul>
 </div>
 </main></body></html>
