@@ -4559,22 +4559,30 @@ function radMs(s){if(!('mediaSession'in navigator))return;const m=navigator.medi
  else{set('play',()=>au.play());set('pause',()=>au.pause());set('stop',null);set('nexttrack',()=>$('#pNext').click());set('previoustrack',()=>$('#pPrev').click());try{m.metadata=null}catch(e){}}}
 au.addEventListener('play',()=>radMs(null));
 /* what is on now, for the stations whose own server announces it */
-const RNPQ={rc:a=>rnJ('https://public.radio.co/stations/'+a+'/status').then(j=>j.current_track&&j.current_track.title),cc:a=>rnJ(a).then(j=>j.data[0].song),az:a=>rnJ(a).then(j=>j.now_playing.song.text),rj:a=>rnJ('https://proxy.radiojar.com/api/stations/'+a+'/now_playing/').then(j=>[j.artist,j.title].filter(Boolean).join(' - ')),
+const RNPQ={qr:a=>rnJ(RDS.rl+a).then(j=>j.t),rc:a=>rnJ('https://public.radio.co/stations/'+a+'/status').then(j=>j.current_track&&j.current_track.title),cc:a=>rnJ(a).then(j=>j.data[0].song),az:a=>rnJ(a).then(j=>j.now_playing.song.text),rj:a=>rnJ('https://proxy.radiojar.com/api/stations/'+a+'/now_playing/').then(j=>[j.artist,j.title].filter(Boolean).join(' - ')),
  zn:a=>new Promise((ok,no)=>{const e=new EventSource('https://api.zeno.fm/mounts/metadata/subscribe/'+a),x=setTimeout(()=>{e.close();no()},9000);e.onmessage=m=>{clearTimeout(x);e.close();try{ok(JSON.parse(m.data).streamTitle)}catch(_){no()}};e.onerror=()=>{clearTimeout(x);e.close();no()}})};
 const rnJ=u=>{const c=new AbortController();setTimeout(()=>c.abort(),9000);return fetch(u,{signal:c.signal,cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject())};
 const rnK=x=>x.toLowerCase().normalize('NFD').replace(/\b(sheikh|shaikh|surat|surah|sura)\b/g,'').replace(/\b(al|an|as|ar|at|ad|ash|az|adh)[- ]/g,'').replace(/[^a-z]/g,'').replace(/[aeiouwy]/g,'').replace(/(.)\1+/g,'$1').replace(/q/g,'k').replace(/dh|z/g,'d');
 /* servers write names in Latin letters: show the reciter and the surah in Arabic when they are known for sure */
 function rnAr(t){if(EN)return t;const A=/[\u0600-\u06ff]/,one=p=>{p=p.replace(/^[\d\s.-]+(?=\D)/,'').replace(/^(surat|surah|sura)[\s-]+/i,'');const k=rnK(p);if(!k)return p;let i=RDS.sn.findIndex(n=>rnK(n)===k&&n[0].toLowerCase()===p[0].toLowerCase());if(i<0)i=RDS.sn.findIndex(n=>n.toLowerCase().replace(/[^a-z]/g,'')===p.toLowerCase().replace(/[^a-z]/g,''));if(i>=0)return 'سورة '+SN[i];if(k.length<4)return p;const s=RDS.s.find(s=>s.g==='r'&&rnK(s.e.split('(')[0])===k);return s?s.n.split(' (')[0]:p};
  let L=t.replace(/(\d) - (\d)/g,'$1-$2').split(/ [-–|] /).map(p=>p.trim()).filter(Boolean).map(p=>A.test(p)?p.replace(/\d*\s*[A-Za-z][A-Za-z'’.-]*/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–]+|[\s\-–]+$/g,''):one(p));
- if(L.some(p=>A.test(p)))L=L.filter(p=>A.test(p));L=L.map(p=>SN.some(n=>normA(n)===normA(p))?'سورة '+p:p);return [...new Set(L)].join(' · ')}
+ if(L.some(p=>A.test(p)))L=L.filter(p=>A.test(p));L=L.map(p=>SN.some(n=>normA(n)===normA(p))?'سورة '+p:p.replace(/\(\s*\)/g,'').trim());const sp=p=>normA(p).replace(/\s/g,'');L=L.filter((p,i)=>p&&L.findIndex(q=>sp(q)===sp(p))===i);return [...new Set(L)].join(' · ')}
 function rnClean(t,s){t=String(t||'').replace(/[\u00ad\u200b]/g,'').replace(/\b(www\.)?\S+\.(com|net|org)\b/gi,'').replace(/\(?\d+ ?kbps\)?|~/gi,' ').replace(/_/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–|]+|[\s\-–|]+$/g,'').trim();
  if(t.length<3||t.length>140||/https?:|www\.|\.(com|net|fm|mp3)\b|unknown|untitled|undefined|\bn\/a\b|airtime|offline|autodj|silence|jingle|advert|zeno/i.test(t)||[s.n,s.e].some(n=>normA(n)===normA(t)))return '';return rnAr(t)}
+/* a reciter's own channel: only the surah matters, from its Arabic or Latin name or its number; a themed channel: its Arabic title */
+const rnSi=p=>{if(/^hood$/i.test(p))p='Hud';const a=normA(p.replace(/^.*سورة\s+/,'').trim()),k=rnK(p);let i=/[\u0600-\u06ff]/.test(p)?SN.findIndex(n=>normA(n)===a):-1;if(i<0&&k&&!/[\u0600-\u06ff]/.test(p)){const m=RDS.sn.map((n,j)=>rnK(n)===k?j:-1).filter(j=>j>=0),x=p.toLowerCase().replace(/[^a-z]/g,'');i=m.length===1?m[0]:RDS.sn.findIndex(n=>n.toLowerCase().replace(/[^a-z]/g,'')===x)}return i};
+function rnQr(t,s){t=String(t||'').replace(/[\u00ad¬\u200b]/g,'').replace(/_/g,' ').trim();if(/[ØÙ][^\u0600-\u06ff]/.test(t))return '';
+ if(s.g!=='r'){const x=rnClean(t.replace(/^\d+\s*[-–]\s*/,''),s);return /[\u0600-\u06ff]/.test(x)||(EN&&/ [-–] /.test(t)&&t.split(/ [-–] /).some(p=>rnSi(p)>=0))?x:''}
+ const P=t.split(/ [-–] | (?=\d{3}\b)|(?<=^\d{3})-/).map(p=>p.replace(/\(.*?\)/g,'').trim()).filter(Boolean);let i=-1;
+ for(const p of P.slice(P.length>1?1:0)){const q=p.replace(/^\d+[\s.-]*/,'').replace(/^(surat|surah)\s+/i,'');for(const w of [q,q.replace(/[\u0600-\u06ff].*/,'').trim(),(q.match(/[\u0600-\u06ff].*/)||[''])[0]])if(w&&(i=rnSi(w))>=0)break;if(i>=0)break}
+ if(i<0){const m=t.match(/(?:^|\s)(\d{3})(?=\D|$)/);if(m&&+m[1]>0&&+m[1]<115)i=m[1]-1}
+ return i<0?'':EN?'Surah '+RDS.sn[i]:'سورة '+SN[i]}
 /* the station's own published weekly schedule, read in the station's local time; nothing is shown once the published period is over */
 function rnSc(s,now=Date.now()){const c=s.sc;if(!c)return '';const d=new Date(now+c.z*6e4);if(d.toISOString().slice(0,10)>c.e)return '';const m=d.getUTCHours()*60+d.getUTCMinutes(),a=c.d[d.getUTCDay()];let i=-1;for(let k=0;k<a.length&&a[k]<=m;k+=2)i=a[k+1];return i<0?'':c.n[i][EN?1:0]}
-const rnAsk=async s=>{if(s.sc)return rnSc(s);try{const i=s.np.indexOf(':');return rnClean(await RNPQ[s.np.slice(0,i)](s.np.slice(i+1)),s)}catch(e){return ''}};
+const rnAsk=async s=>{if(s.sc)return rnSc(s);try{const i=s.np.indexOf(':');const x=await RNPQ[s.np.slice(0,i)](s.np.slice(i+1));return s.np[0]==='q'?rnQr(x,s):rnClean(x,s)}catch(e){return ''}};
 /* the same line on every station in view that announces it, asked again every minute while the list is on screen */
 const RNP={},rnVis=new Set(),rnBusy=new Set();
-const rnHas=s=>!!(s.np||s.sc),rnLbl=s=>s.sc?L2('الآن حسب جدول الإذاعة:','Now, by the station’s schedule:'):L2('يُذاع الآن:','Now playing:');
+const rnHas=s=>!!(s.sc||s.np&&(s.np[0]!=='q'||RDS.rl)),rnLbl=s=>s.sc?L2('الآن حسب جدول الإذاعة:','Now, by the station’s schedule:'):L2('يُذاع الآن:','Now playing:');
 const rnTxt=s=>{const o=RLV[s.id];if(RAD.id===s.id&&RAD.st==='on'&&RAD.np)return RAD.np;return (o&&o.v===0)||!RNP[s.id]?'':RNP[s.id].x};
 const rnHtml=s=>{const x=rnTxt(s);return x?`🎙 ${rnLbl(s)} <b>${esc(x)}</b>`:''};
 const rnDraw=id=>{const s=radBy(id);if(s)$$(`#rdL [data-rid="${id}"] .rdNp`).forEach(e=>{e.innerHTML=rnHtml(s)})};
