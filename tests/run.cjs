@@ -378,6 +378,38 @@ test('jump: a screen opens at its top; Back returns to the old place; opening an
   noErrs(errs); await ctx.close();
 });
 
+test('radio bar: drags anywhere, resizes by handle and pinch, stays put, taps still work', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'radio', 4000);
+  const play = async () => { await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 }); await p.evaluate(() => document.querySelector('[data-rdp="t-mix"]').click()); };
+  await play(); await p.waitForTimeout(800);
+  const cdp = await ctx.newCDPSession(p);
+  const box = q => p.evaluate(q => { const r = document.querySelector(q || '#radMini').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, q);
+  const inside = r => r.x >= 0 && r.y >= 0 && r.x + r.w <= 390 && r.y + r.h <= 844 - 60;
+  const drag = async (from, to) => { // each argument: list of finger positions
+    const pts = k => from.map((f, i) => ({ x: f[0] + (to[i][0] - f[0]) * k, y: f[1] + (to[i][1] - f[1]) * k, id: i }));
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(0) });
+    for (let k = 1; k <= 8; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(k / 8) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(500);
+  };
+  const a = await box(), sy = await p.evaluate(() => scrollY);
+  await drag([[a.cx, a.cy]], [[a.cx, 300]]);
+  const c = await box(); must(Math.abs(c.cy - 300) < 12, 'bar did not follow the finger: ' + c.cy);
+  must(await p.evaluate(() => scrollY) === sy, 'the page scrolled while dragging');
+  must(/بث مباشر|جاري الاتصال/.test(await p.evaluate(() => document.querySelector('#radMini').innerText)), 'dragging pressed a button');
+  const z = await box('#rdmZ'); await drag([[z.cx, z.cy]], [[c.cx + (z.cx - c.cx) * 1.35, z.cy]]);
+  const big = await box(); must(big.h > c.h * 1.15, `handle did not enlarge it (${c.h} to ${big.h})`); must(inside(big), 'big bar leaves the screen');
+  await drag([[big.cx - 60, big.cy], [big.cx + 60, big.cy]], [[big.cx - 30, big.cy], [big.cx + 30, big.cy]]);
+  const small = await box(); must(small.h < big.h * .75, `pinch did not shrink it (${big.h} to ${small.h})`);
+  await drag([[small.cx, small.cy]], [[389, 843]]); must(inside(await box()), 'bar left the screen or covered the bottom buttons');
+  const last = await box(); await p.reload(); await p.waitForTimeout(4000); await play(); await p.waitForTimeout(800);
+  const again = await box(); must(Math.abs(again.cy - last.cy) < 6 && Math.abs(again.h - last.h) < 6, 'place or size was not kept');
+  const pb = await box('#rdmP'); await p.touchscreen.tap(pb.cx, pb.cy); await p.waitForTimeout(400);
+  must(/متوقفة/.test(await p.evaluate(() => document.querySelector('#radMini').innerText)), 'pause does not work after moving');
+  await p.evaluate(() => document.querySelector('[data-rdb]').click()); must(await p.evaluate(() => !document.querySelector('#radMini').style.left), 'reset did not work');
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- seasons ---------------- */
 // Ramadan and Eid themes follow the Hijri date by themselves. Opens the app on a given day (Cairo noon).
 async function onDay(b, base, day, seed = {}, hash = 'more') {
