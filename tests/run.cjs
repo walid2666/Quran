@@ -492,7 +492,7 @@ test('radio: every row says what is on now, from the station itself or its publi
   s = await row('casablanca'); must(/يُذاع الآن: سعود الشريم · سورة التغابن$/.test(s), 'reciter and surah in Arabic, once: ' + s);
   s = await row('sabratha'); must(/يُذاع الآن: سورة الملك$/.test(s), 'surah name: ' + s); must(await row('mareth') === '', 'an empty title is shown');
   await p.evaluate(() => document.querySelector('[data-rdg="np"]').click()); await p.clock.runFor(500);
-  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.sc || (s.np && !/^qr:/.test(s.np))).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
+  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.sc || s.np).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
   for (const [d, why] of [['2026-12-29T14:35:00Z', 'two programmes at one time'], ['2027-02-08T09:00:00Z', 'schedule has expired']]) { await p.clock.setSystemTime(new Date(d)); await p.clock.runFor(40000); s = await row('doha'); must(s === '', why + ', but shown: ' + s); }
   noErrs(errs); await ctx.close();
 });
