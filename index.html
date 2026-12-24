@@ -1007,7 +1007,7 @@ html[dir=ltr] .jnL,html[dir=ltr] #v-janaza .hjdua,html[dir=ltr] #v-janaza .hjn,h
 .rdHint .lnk{color:var(--lap);min-height:40px}.rdI{width:1.15em;height:1.15em;fill:currentColor;display:block}.rdP{display:grid;place-items:center}.rdHint{margin:10px 0 0;font-size:13.5px;line-height:1.8}
 body.radon{padding-bottom:calc(var(--bnh) + 90px + env(safe-area-inset-bottom))!important}body.radon #pMini{display:none!important}.rdNow{margin-bottom:12px!important}
 /* radio: blurb, on-air mark, share, alarm, data saver */
-.rdBs{flex:none;display:flex;flex-direction:column;align-self:stretch;justify-content:center}.rdSh{color:var(--mute);display:grid;place-items:center;font-size:19px}.rdS{font-size:12.5px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}.rdS:empty{display:none}.rdS.v1{color:var(--ink)}.rdD.ok{background:#1f9d55}.rdDs{flex:1 1 100%;font-size:13.5px;line-height:1.7;color:var(--mute)}.rdNp{color:var(--ink)!important;line-height:1.7}span.rdNp{flex:1 1 100%;font-size:14px}span.rdNp:empty{display:none}p.rdNp{margin:0 0 6px}.rdMb{margin:0 0 8px;font-size:13.5px}
+.rdBs{flex:none;display:flex;flex-direction:column;align-self:stretch;justify-content:center}.rdSh{color:var(--mute);display:grid;place-items:center;font-size:19px}.rdS{font-size:12.5px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}.rdS:empty{display:none}.rdS.v1{color:var(--ink)}.rdD.ok{background:#1f9d55}.rdDs{flex:1 1 100%;font-size:13.5px;line-height:1.7;color:var(--mute)}.rdNp{color:var(--ink)!important;line-height:1.7}span.rdNp{flex:1 1 100%;font-size:14px}span.rdNp:empty{display:none}#radMini{margin:0!important}p.rdNp{margin:0 0 6px}.rdMb{margin:0 0 8px;font-size:13.5px}
 .rdDt>summary{cursor:pointer;min-height:48px;display:list-item;padding:10px 0}.rdSd b{display:block;font-size:19px}.rdSd .btn{width:100%;margin-top:8px}.rdA,.rdSv{margin:0 0 10px}.rdSv small,.rdA summary small{display:block;font-weight:400;color:var(--mute);font-size:13.5px;line-height:1.7}.rdA summary{cursor:pointer;font-weight:700;color:var(--lap);min-height:44px}.rdA label:not(.tgrow){display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700}.rdA label select,.rdA label input[type=time]{width:100%;min-height:46px;font-size:16px}.rdA .row{margin:10px 0}.rdA a.btn{text-decoration:none}
 #raNt{position:fixed;inset:0;z-index:9990;background:#000;color:#8d8061;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}#raNt[hidden]{display:none}#raNt b{font-size:clamp(54px,19vw,120px);font-weight:300;line-height:1.2}#raNt p{font-size:18px;margin:0 0 30px}#raNt .btn{background:#15120b;color:#b7a476;border:1px solid #4a4028}#raNt .btn[hidden]{display:none}html.fsr #radMini,body.lvon #radMini{display:none}body.radon:has(#rbBtn:not([hidden])) #radMini{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 64px)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#v-mirath .card,#v-riyad .card,#v-janaza .card{margin-bottom:12px}#v-riyad form.row{margin-bottom:12px}#v-janaza .row .btn{margin-top:4px}
@@ -4645,9 +4645,11 @@ let RBP=store.get('radBar',null);
 const rbTip=()=>L2('اسحب الشريط بإصبعك إلى أي مكان. ولتغيير حجمه اسحب علامة ⤡ أو باعد بين إصبعين عليه.','Drag the bar anywhere with your finger. To resize it, drag the ⤡ mark or pinch it.');
 function radBar(){const M=$('#radMini');if(M.hidden)return;const z=RBP?RBP.z:1;M.style.setProperty('--rz',z);M.classList.toggle('big',z>1.2);
  if(!RBP||RBP.x==null){M.style.left=M.style.top=M.style.right=M.style.bottom='';return}
- const w=M.offsetWidth,h=M.offsetHeight,W=document.documentElement.clientWidth,nav=$('#bnav'),B=nav&&nav.offsetHeight&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().top:innerHeight;
+ M.style.right='auto';M.style.left='0px';
+ /* the text size setting zooms the whole page: measure on screen, then turn back into the bar's own pixels */
+ const r=M.getBoundingClientRect(),w=r.width,h=r.height,k=M.currentCSSZoom||w/M.offsetWidth||1,W=document.documentElement.clientWidth,nav=$('#bnav'),B=nav&&nav.offsetHeight&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().top:innerHeight;
  const cl=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
- M.style.right=M.style.bottom='auto';M.style.left=cl(RBP.x*W-w/2,6,W-w-6)+'px';M.style.top=cl(RBP.y*innerHeight-h/2,6,B-h-6)+'px'}
+ M.style.right=M.style.bottom='auto';M.style.left=cl(RBP.x*W-w/2,6,W-w-6)/k+'px';M.style.top=cl(RBP.y*innerHeight-h/2,6,B-h-6)/k+'px'}
 {const M=$('#radMini'),pt=new Map();let m='',s0=null,ate=0;
  const mid=()=>{const r=M.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])||1;
  const put=(x,y,z)=>{RBP={x:x/document.documentElement.clientWidth,y:y/innerHeight,z:Math.max(.75,Math.min(1.7,z))};radBar()};
@@ -4667,7 +4669,10 @@ function radBar(){const M=$('#radMini');if(M.hidden)return;const z=RBP?RBP.z:1;M
  M.addEventListener('click',e=>{if(ate&&Date.now()-ate<400){e.preventDefault();e.stopPropagation();ate=0}},true);
  M.addEventListener('contextmenu',e=>e.preventDefault());M.addEventListener('dragstart',e=>e.preventDefault());
  $('#rdmZ').onclick=()=>{const z=zNow(),c=mid();put(c[0],c[1],z<.99?1:z<1.3?1.35:z<1.65?1.7:.8);keep()};
- addEventListener('resize',()=>radBar())}
+ addEventListener('resize',()=>radBar());
+ /* the bottom buttons can hide, come back or grow (full screen, bigger text, the phone's own bar): keep the bar above them */
+ const nav=$('#bnav'),fit=()=>{if(nav.offsetHeight)document.documentElement.style.setProperty('--bnh',Math.ceil(nav.offsetHeight-Math.max(0,(parseFloat(getComputedStyle(nav).paddingBottom)||4)-4))+'px');if(!m||m.endsWith('?'))radBar()};
+ if(window.ResizeObserver){const O=new ResizeObserver(fit);O.observe(nav,{box:'border-box'});O.observe(M)}}
 function radHint(){const H=$('#rdHint');if(!H)return;H.innerHTML=rbTip()+(RBP?` <button class="lnk" data-rdb>${L2('أعده إلى مكانه وحجمه الأول','Reset place and size')}</button>`:'')}
 async function radioView(){const O=$('#rdOut');$('#v-radio h1').textContent=L2('📻 الإذاعات الإسلامية','📻 Islamic radio');
  try{await radLoad()}catch(e){O.innerHTML=`<p class="load">${L2('تعذّر تحميل قائمة الإذاعات، تحقق من اتصالك بالإنترنت.','Could not load the stations, check your connection.')}</p>`;return}
