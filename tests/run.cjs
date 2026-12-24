@@ -605,6 +605,48 @@ test('store: privacy policy is linked from Sources and rights in both languages 
   }
 });
 
+/* ---------------- design and wording audit ---------------- */
+test('audit: no broken letters in the data, surah and book names are spelled right', () => {
+  const bad = [], walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.json') && fs.readFileSync(f, 'utf8').includes('\uFFFD')) bad.push(f); });
+  walk(path.join(L.ROOT, 'data')); must(!bad.length, 'broken letters in ' + bad.slice(0, 5).join(', '));
+  const n = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/quran.json'), 'utf8')).s.map(s => s[0]);
+  must(n[13] === 'إبراهيم' && n[75] === 'الإنسان' && n[81] === 'الانفطار' && n[83] === 'الانشقاق', [n[13], n[75], n[81], n[83]].join(' '));
+  must(!/(الوحى|النبى|المغازى|التمنى|الأضاحى|المهدى| فى )/.test(fs.readFileSync(path.join(L.ROOT, 'data/k/index.json'), 'utf8')), 'book titles');
+});
+test('audit: counted nouns, tafsir headings and Quran marks, map names, page buttons', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'map', 5000);
+  const html = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8'), src = html.slice(html.indexOf('const CNW='), html.indexOf("const AD='")) + "const ar=n=>String(n).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),fmt=ar,WD=0,esc=s=>s.replace(/</g,'&lt;');";
+  const c = await p.evaluate(src => new Function(src + "return [cn(1, 'aya'), cn(2, 'aya'), cn(2, 'day', 1), cn(7, 'aya'), cn(11, 'hadith'), cn(100, 'hadith'), cn(103, 'aya'), cn(286, 'aya')].join('|')")(), src);
+  must(c === 'آية واحدة|آيتان|يومين|٧ آيات|١١ حديثًا|١٠٠ حديث|١٠٣ آيات|٢٨٦ آية', c);
+  const t = await p.evaluate(src => { const d = document.createElement('div'); d.innerHTML = new Function('t', src + 'return tfx(t)')('تسمية السورة\n\n• سميت <b>\n\n[التفسير]\n\nقال ﴿ٱلرَّحۡمَٰنِ﴾ نص'); return [[...d.querySelectorAll('.tfh')].map(x => x.textContent.trim()).join(), d.querySelector('.qm').textContent.length > 5, d.textContent.includes('<b>') && !d.textContent.includes('[')]; }, src);
+  must(t[0] === 'تسمية السورة,التفسير' && t[1] && t[2], JSON.stringify(t));
+  const m = await p.evaluate(() => { const g = document.querySelectorAll('.mapsvg [data-bab]').length, x = [...document.querySelectorAll('.mapleg [data-bab]')]; x[2].click(); return [g, x.length, x.some(e => /…/.test(e.textContent)), !!document.querySelector('.mapleg .on') && !!document.querySelector('.ttree')]; });
+  must(m[0] === m[1] && !m[2] && m[3], 'topics map ' + JSON.stringify(m));
+  await p.evaluate(() => { location.hash = '#pmap'; }); await p.waitForSelector('#pmOut svg text.sea');
+  const s = await p.evaluate(() => [...document.querySelectorAll('[data-pm]')].map((_, i) => { document.querySelectorAll('[data-pm]')[i].click(); const v = document.querySelector('.pmw svg'), q = v.viewBox.baseVal; return [...v.querySelectorAll('.sea')].filter(e => { const r = e.getBBox(); return r.x < q.x - 1 || r.x + r.width > q.x + q.width + 1 || r.y < q.y - 1 || r.y + r.height > q.y + q.height + 1; }).map(e => i + e.textContent); }).flat());
+  must(!s.length, 'sea names cut: ' + s.join(', '));
+  await p.evaluate(() => { location.hash = '#mp/50'; }); await p.waitForSelector('#mpN');
+  must(await p.evaluate(() => document.querySelector('#mpN').getBoundingClientRect().x < document.querySelector('#mpPv').getBoundingClientRect().x), 'next page should be on the left');
+  await p.click('#mpN'); await p.waitForFunction(() => /51/.test(location.hash) || document.querySelector('#mpSel').value === '51' || /٥١/.test(document.querySelector('#mpSel').selectedOptions[0].textContent), null, { timeout: 8000 });
+  noErrs(errs); await ctx.close();
+});
+test('audit: settings have no stray titles and big tick boxes; search stays on one line; Hijri fix on its own line', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'search', 5000);
+  must(await p.evaluate(() => { const B = document.querySelector('#skinDlg .shbody'); return ![...B.children].some(e => e.matches('h3.seth')); }), 'stray settings title');
+  const y = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), f = document.querySelector('#sForm'), m = f.querySelector('.btn:last-of-type'), c = r(document.querySelector('#exact')); return [Math.abs(r(document.querySelector('#q')).y + r(document.querySelector('#q')).height / 2 - r(m).y - r(m).height / 2), c.width]; });
+  must(y[0] < 8 && y[1] >= 20, 'search row ' + y);
+  await p.evaluate(() => { location.hash = '#hijri'; }); await p.waitForSelector('[data-hadj]');
+  must(await p.evaluate(() => !document.querySelector('[data-hadj]').closest('p') && document.querySelector('[data-hadj]').parentElement.matches('.row')), 'Hijri fix is inside the note');
+  must(await p.evaluate(() => document.querySelector('#hjOut input[type=checkbox]').getBoundingClientRect().width >= 22), 'tick box size');
+  noErrs(errs); await ctx.close();
+});
+test('audit: English shows ayah numbers in a ring', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); const { p, errs } = await L.open(ctx, base, 'tafsir', 6000);
+  must(await p.evaluate(() => { const n = document.querySelector('#v-tafsir .num .ayc'); return n && n.textContent === '1' && !n.parentElement.textContent.includes('۝'); }), 'ayah ring');
+  must(/286 verses/.test(await p.evaluate(async () => { location.hash = '#mushaf'; await new Promise(r => setTimeout(r, 1500)); return document.querySelector('#idx').innerText; })), 'verse counts in English');
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
