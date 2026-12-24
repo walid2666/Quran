@@ -561,7 +561,7 @@ test('seasons: right Hijri days turn the themes on and off', async (b, base) => 
 });
 test('seasons: nothing changes on an ordinary day', async (b, base) => {
   const { ctx, errs, splash, look } = await onDay(b, base, '2026-12-23'); const v = await look();
-  must(!v.season && !v.cards && /القرآن الكريم/.test(splash), JSON.stringify([v, splash])); noErrs(errs); await ctx.close();
+  must(!v.season && !v.cards && /الذكر الحكيم/.test(splash), JSON.stringify([v, splash])); noErrs(errs); await ctx.close();
 });
 for (const [day, k, t] of [['2027-02-12', 'ramadan', /رمضان مبارك/], ['2027-03-09', 'fitr', /عيد فطر مبارك/], ['2027-05-16', 'adha', /عيد أضحى مبارك/]])
   test(`seasons: ${k} opens with its splash, colours and card`, async (b, base) => {

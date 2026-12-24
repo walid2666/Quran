@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1e5b43">
-<title>القرآن الكريم</title>
+<title>الذكر الحكيم</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="data/quran.json" as="fetch" crossorigin>
@@ -47,6 +47,7 @@ button{cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);border-bottom:3px solid var(--gold);box-shadow:0 4px 18px #0003}
 .top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);max-width:1100px;margin:auto}
 .brand{font-family:"Amiri Quran",serif;color:var(--hink);font-size:26px;line-height:1.2;flex:1;white-space:nowrap}
+.blogo{width:34px;height:34px;border-radius:9px;vertical-align:middle;margin-inline-end:9px}
 .brand small{font:12px "Readex Pro";opacity:.7;margin-inline-start:8px}
 .iconb{background:#ffffff14;border:1px solid #ffffff2e;border-radius:10px;min-width:44px;height:44px;color:var(--hink);font-size:14px;padding:0 12px}
 nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,14px) 8px;max-width:1100px;margin:auto;scrollbar-width:none}
@@ -313,6 +314,7 @@ section.card{margin-bottom:16px}
 :root[data-style=royal] body{font-family:"El Messiri","Readex Pro",sans-serif}
 :root[data-style=royal] header{border-bottom:3px solid var(--gold);box-shadow:0 6px 26px #0004}
 :root[data-style=royal] .brand{font-size:30px;text-shadow:0 2px 10px #0006}
+@media(max-width:600px){:root[data-style=royal] .brand{font-size:26px}html[dir=ltr] .brand,html[dir=ltr][data-style=royal] .brand{font-size:16px}}
 :root[data-style=royal] .card,:root[data-style=royal] .sitem{border:1.5px solid color-mix(in srgb,var(--gold) 65%,transparent);border-radius:16px;background:linear-gradient(180deg,var(--paper),var(--soft));box-shadow:0 4px 18px color-mix(in srgb,var(--gold) 22%,transparent)}
 :root[data-style=royal] .sname{font-size:23px;color:var(--lap)}
 :root[data-style=royal] .btn{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 80%,#fff),var(--gold));color:var(--hd2);font-weight:700}
@@ -1048,7 +1050,7 @@ input[type=checkbox]:not(.sw),input[type=radio]{width:22px;height:22px;flex:none
 </style>
 </head>
 <body>
-<div id="splash" role="img" aria-label="القرآن الكريم"></div>
+<div id="splash" role="img" aria-label="الذكر الحكيم"></div>
 <script>(function(){var A=function(){try{return +JSON.parse(localStorage.getItem('qa_hAdj')||'0')||0}catch(e){return 0}};var O=Intl.DateTimeFormat,isl=function(l,o){return /islamic/.test(String(l||''))||!!(o&&/islamic/.test(o.calendar||''))},sh=function(d){var a=A(),t=d==null?Date.now():+d;return a?new Date(t+a*864e5):(d==null?new Date(t):d)};
 function W(l,o){var f=new O(l,o);if(!isl(l,o))return f;return {format:function(d){return f.format(sh(d))},formatToParts:function(d){return f.formatToParts(sh(d))},resolvedOptions:function(){return f.resolvedOptions()}}}
 W.prototype=O.prototype;W.supportedLocalesOf=O.supportedLocalesOf;Intl.DateTimeFormat=W;
@@ -1096,7 +1098,7 @@ return '<div class="zsx" aria-hidden="true"><i class="zvig"></i>'+pts+(e?'':'<sp
 +'<div class="spin" style="color:'+p[4]+'">'+(p[2]=='f'?'<div class="sfr" style="border-color:'+g+'"></div>':'')
 +'<div class="zbsm" style="color:'+((SPLC[i]||{}).zbsm||g)+'" dir="ltr" aria-label="بسم الله الرحمن الرحيم">#"!</div>'
 +'<div class="zorn"><i class="zrays"></i><i class="zhalo"></i><svg class="zmand'+(/^(mosque|domes|kaaba|crescent|sky|lantern)$/.test(p[1])?' zfl':'')+'" viewBox="0 0 300 300" aria-hidden="true">'+splOrn(p[1],g)+'</svg>'+(e&&e.c?'<span class="zart'+(e.c==='kaaba'?' zk':'')+'">'+seaArt(e.c,g)+'</span>':splBook(p,lt))+'</div>'
-+'<h2 style="color:'+((SPLC[i]||{}).h2||p[4])+'">'+(e?e.t:'القرآن الكريم')+'</h2>'
++'<h2 style="color:'+((SPLC[i]||{}).h2||p[4])+'">'+(e?e.t:'الذكر الحكيم')+'</h2>'
 +'<div class="zdv"><i></i><svg viewBox="0 0 20 20"><g fill="none" stroke="'+g+'" stroke-width="1.3"><rect x="5" y="5" width="10" height="10"/><rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)"/></g><circle cx="10" cy="10" r="2" fill="'+g+'"/></svg><i></i></div>'
 +'<div class="say" style="color:'+((SPLC[i]||{}).say||g)+'">'+fixQ(p[6])+'</div><div class="sref" style="color:'+((SPLC[i]||{}).sref||p[4])+'">'+p[7]+'</div></div>'
 +'<small class="ztap" style="color:'+p[4]+'">المس الشاشة للمتابعة</small>'};
@@ -1157,7 +1159,7 @@ if(localStorage.getItem("qa_splv")!="2"){localStorage.setItem("qa_splash","-1");
 if(sessionStorage.getItem("qa_spl"))el.remove();else{el.style.background=splBg(si);el.innerHTML=splHTML(si);splDress(el,si)}}catch(e){}window.__t0=Date.now();</script>
 <header>
   <div class="top">
-    <div class="brand">القرآن الكريم<small>مصحف وتفسير وتلاوة</small></div>
+    <div class="brand"><img class="blogo" src="icon-192.png" alt="" width="34" height="34">الذكر الحكيم<small>مصحف وتفسير وتلاوة</small></div>
     <button class="iconb" id="fontM" aria-label="تصغير الخط" hidden>ا-</button>
     <button class="iconb" id="fontP" aria-label="تكبير الخط" hidden>ا+</button><button class="iconb" id="bigBtn" aria-label="وضع الخط الكبير" aria-pressed="false" title="تكبير كل الخطوط والأزرار"><span class="bbI">أ<sup>+</sup></span><span class="bbL">خط كبير</span></button><button class="iconb" id="profBtn" aria-label="الملف الشخصي"><svg class="pfi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.5c.8-4.4 4-6.6 8.2-6.6s7.4 2.2 8.2 6.6"/></svg></button>
     <button class="iconb" id="night" aria-label="الإعدادات">⚙️ الإعدادات</button>
@@ -1874,7 +1876,7 @@ async function drawCard(g,i){try{await document.fonts.load('48px "Amiri Quran"')
   try{const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="380" height="380">'+splOrnU(p[1],p[5],'cd')+'</svg>';const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();x.drawImage(im,(W-380)/2,90,380,380)}catch(e){}
   x.direction='rtl';x.textAlign='center';x.fillStyle=p[4];x.font=`${fsz}px "Amiri Quran",serif`;const y0=540+fsz*.6;lines.forEach((l,k)=>x.fillText(l,W/2,y0+k*lh));
   const yr=y0+lines.length*lh+30;x.fillStyle=p[5];x.font='38px "Readex Pro",sans-serif';x.fillText(ref(g),W/2,yr);
-  x.globalAlpha=.7;x.fillStyle=p[4];x.font='26px "Readex Pro",sans-serif';x.fillText('القرآن الكريم',W/2,H-80);x.globalAlpha=1;
+  x.globalAlpha=.7;x.fillStyle=p[4];x.font='26px "Readex Pro",sans-serif';x.fillText('الذكر الحكيم',W/2,H-80);x.globalAlpha=1;
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
 async function renderCard(){const i=cardD,g=curG;$('#dlgBody').innerHTML=`<div class="cardnav"><button class="btn ghost" id="cdN">◀</button><b id="cdName">${esc(SPL[i][0])} · ${ar(i+1)}/${ar(SPLN)}</b><button class="btn ghost" id="cdP">▶</button></div><p class="load" id="cdWait">جاري تجهيز الصورة…</p>`;
   $('#cdN').onclick=()=>{cardD=(cardD+1)%SPLN;store.set('cardD',cardD);renderCard()};$('#cdP').onclick=()=>{cardD=(cardD-1+SPLN)%SPLN;store.set('cardD',cardD);renderCard()};
@@ -2265,7 +2267,7 @@ views.push('names','duas','mt','hijri');Object.assign(a11y,{names:nmView,duas:du
 
 /* ===== in-app guide: tour, tips, help ===== */
 const TOUR=[
- [null,'👋 أهلًا بك!','هذا تطبيق القرآن الكريم. سنعرض لك في دقيقة أهم ما فيه حتى لا يفوتك شيء. ويمكنك تخطي الجولة في أي وقت.'],
+ [null,'👋 أهلًا بك!','هذا تطبيق «الذكر الحكيم». سنعرض لك في دقيقة أهم ما فيه حتى لا يفوتك شيء. ويمكنك تخطي الجولة في أي وقت.'],
  ['#idx','📖 المصحف','اختر أي سورة من هنا لفتحها وقراءتها. ويمكنك الفتح بالجزء أو بالصفحة من الأزرار في الأعلى.'],
  ['#idx','👆 أهم حركة: الضغطة الطويلة','أثناء القراءة، اضغط ضغطة طويلة على أي آية (أو اضغط عليها مرتين). ستظهر نافذة فيها: التفسير الميسر والسعدي، والتفاسير المطولة (ابن كثير والطبري والقرطبي)، وغريب الكلمات، وسبب النزول، والمتشابهات، والترجمة، وزر للاستماع إلى الآية، وحفظها ⭐، وتشاركها كصورة.','hand'],
  ['#idx','💬 اضغط على أي كلمة','داخل نافذة الآية، إذا ضغطت على أي كلمة فسترى «رحلة الكلمة»: جذرها وجميع الآيات التي وردت فيها.'],
@@ -2660,7 +2662,7 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
  const fname=()=>'quran-backup-'+new Date().toISOString().slice(0,10)+'.json';
  const info=t=>{const e=$('#bkInfo');if(e)e.textContent=t};
  $('#bkSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob());a.download=fname();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);store.set('bkAt',Date.now());info('✓ تم حفظ النسخة في مجلد التنزيلات باسم '+fname())};
- $('#bkShare').onclick=async()=>{const f=new File([blob()],fname(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'نسخة احتياطية — القرآن الكريم'});store.set('bkAt',Date.now());info('✓ تمت مشاركة النسخة')}catch(e){}}else{toast('المشاركة غير متاحة على هذا الجهاز، فاستخدم «حفظ نسخة في ملف»');$('#bkSave').click()}};
+ $('#bkShare').onclick=async()=>{const f=new File([blob()],fname(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'نسخة احتياطية — الذكر الحكيم'});store.set('bkAt',Date.now());info('✓ تمت مشاركة النسخة')}catch(e){}}else{toast('المشاركة غير متاحة على هذا الجهاز، فاستخدم «حفظ نسخة في ملف»');$('#bkSave').click()}};
  $('#bkLoad').onclick=()=>$('#bkFile').click();
  $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){return toast('هذا الملف ليس نسخة احتياطية صالحة')}
    if(!d||d.app!=='quran-walid2666'||!d.data)return toast('هذا الملف ليس نسخة احتياطية من هذا التطبيق');
@@ -3650,7 +3652,7 @@ function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();
   O.insertAdjacentHTML('afterbegin',`<div class="twaC ${done&&!dirty?'ok':''}" id="twaCard"><b>🔔 الأذان والتطبيق مغلق</b>
-  <p>${done&&!dirty?'الأذان مفعّل في التطبيق، وسيُرفع في وقته حتى لو كان التطبيق مغلقًا. وأضف «ودجت القرآن الكريم» إلى الشاشة الرئيسية لترى الصلاة القادمة وآية اليوم.':(done?'غيّرت إعدادات الصلاة، فاضغط الزر لتحديث الأذان في التطبيق.':'اضغط الزر مرة واحدة ليُرفع الأذان في وقته حتى لو كان التطبيق مغلقًا، ثم اسمح بالإشعارات والمنبّهات إن طُلب منك.')}</p>
+  <p>${done&&!dirty?'الأذان مفعّل في التطبيق، وسيُرفع في وقته حتى لو كان التطبيق مغلقًا. وأضف «ودجت الذكر الحكيم» إلى الشاشة الرئيسية لترى الصلاة القادمة وآية اليوم.':(done?'غيّرت إعدادات الصلاة، فاضغط الزر لتحديث الأذان في التطبيق.':'اضغط الزر مرة واحدة ليُرفع الأذان في وقته حتى لو كان التطبيق مغلقًا، ثم اسمح بالإشعارات والمنبّهات إن طُلب منك.')}</p>
   <button class="btn" id="twaBtn">${done&&!dirty?'🔄 تحديث إعدادات الأذان':'🔔 فعّل الأذان والتطبيق مغلق'}</button></div>`);
   $('#twaBtn').onclick=twaSync}}
 /* the native app raises the adhan itself once synced: don't play it twice while open */

@@ -229,7 +229,7 @@
 
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
 
-        <receiver android:name=".QuranWidget" android:exported="false" android:label="القرآن الكريم">
+        <receiver android:name=".QuranWidget" android:exported="false" android:label="الذكر الحكيم">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
