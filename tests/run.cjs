@@ -416,8 +416,10 @@ async function radioPhone(b, seed = {}) {
   await ctx.addInitScript(o => { if (sessionStorage.getItem('__rs')) return; sessionStorage.setItem('__rs', '1'); for (const k in o) localStorage.setItem('qa_' + k, JSON.stringify(o[k])); }, seed);
   await ctx.addInitScript(() => { window.__sh = []; Object.defineProperty(navigator, 'share', { value: async d => { window.__sh.push(d); }, configurable: true }); });
   const mp3 = fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')), H = { 'access-control-allow-origin': '*' };
-  await ctx.route(/mp3islam\.com|zeno\.fm/, r => { const u = r.request().url(); seen.push(u);
+  await ctx.route(/mp3islam\.com|zeno\.fm|kwikmotion\.com|starzplayarabia\.com/, r => { const u = r.request().url(); seen.push(u);
     if (/nowplaying/.test(u)) return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ now_playing: { song: { text: 'Mahmoud Khalil Al-Hussary - Maryam' } } }) });
+    if (/m3u8/.test(u)) return r.fulfill({ status: 200, headers: H, contentType: 'application/vnd.apple.mpegurl', body: '#EXTM3U\n#EXT-X-TARGETDURATION:5\n' });
+    if (/metadata\/subscribe/.test(u)) return r.fulfill({ status: 200, headers: H, contentType: 'text/event-stream', body: 'data:' + JSON.stringify({ streamTitle: /oobq2gpmaqmuv/.test(u) ? 'Saud Al-Shuraim - At-Taghabun - التغابن' : /qcvd55b6mp8uv/.test(u) ? '067-1-Surat Al Molk' : ' - ' }) + '\n\n' });
     if (/w1ucgdzcg1euv$/.test(u) && !/metadata/.test(u)) return r.fulfill({ status: 404, headers: H, body: '' });
     return r.fulfill({ status: 200, headers: H, contentType: 'audio/mpeg', body: mp3 }); });
   return { ctx, audio, seen };
@@ -459,6 +461,22 @@ test('home: the radio button stays in the main icons whatever is used most, and 
   const go = await p.evaluate(() => [...document.querySelectorAll('.hmTop [data-go]')].map(e => e.dataset.go));
   must(go.length === 8 && go[0] === 'radio' && go[1] === 'qibla' && new Set(go).size === 8, 'main icons: ' + go);
   await p.click('.hmTop [data-go="radio"]'); await p.waitForSelector('#v-radio.on #rdL [data-rid]', { state: 'attached', timeout: 10000 });
+  noErrs(errs); await ctx.close();
+});
+test('radio: every row says what is on now, from the station itself or its published schedule, and nothing when unknown', async (b, base) => {
+  const { ctx } = await radioPhone(b); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.clock.install({ time: new Date('2026-12-24T12:40:00Z') }); await p.goto(base + 'index.html#radio'); await p.clock.runFor(6000);
+  await p.waitForSelector('#rdL [data-rid]', { state: 'attached', timeout: 20000 });
+  const row = async id => { await p.evaluate(i => document.querySelector(`[data-rid="${i}"]`).scrollIntoView({ block: 'center' }), id); for (let i = 0; i < 20; i++) { await p.clock.runFor(500); await p.waitForTimeout(60); } return p.evaluate(i => { const e = document.querySelector(`[data-rid="${i}"] .rdNp`); return e ? e.innerText.trim() : null; }, id); };
+  let s = await row('doha'); must(/حسب جدول الإذاعة: في رحاب التفسير$/.test(s), 'Doha at 15:40 Thursday local time: ' + s);
+  s = await row('abudhabi'); must(/حسب جدول الإذاعة: وقف الإمارات$/.test(s), 'Abu Dhabi at 16:40 Thursday local time: ' + s);
+  s = await row('refaat'); must(/يُذاع الآن: محمود خليل الحصري · سورة مريم$/.test(s), 'station that announces its programme: ' + s);
+  must(await row('cairo') === null && await row('r-maher') === null, 'a station that announces nothing has a line');
+  s = await row('casablanca'); must(/يُذاع الآن: سعود الشريم · سورة التغابن$/.test(s), 'reciter and surah in Arabic, once: ' + s);
+  s = await row('sabratha'); must(/يُذاع الآن: سورة الملك$/.test(s), 'surah name: ' + s); must(await row('mareth') === '', 'an empty title is shown');
+  await p.evaluate(() => document.querySelector('[data-rdg="np"]').click()); await p.clock.runFor(500);
+  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.np || s.sc).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
+  for (const [d, why] of [['2026-12-29T14:35:00Z', 'two programmes at one time'], ['2027-02-08T09:00:00Z', 'schedule has expired']]) { await p.clock.setSystemTime(new Date(d)); await p.clock.runFor(40000); s = await row('doha'); must(s === '', why + ', but shown: ' + s); }
   noErrs(errs); await ctx.close();
 });
 test('radio alarm: rings at the set time and before Fajr, night screen opens and closes with Back', async (b, base) => {
