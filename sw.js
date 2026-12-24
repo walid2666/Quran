@@ -1,4 +1,4 @@
-const C='quran-v114';
+const C='quran-v115';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','data/quran.json','data/stats.json','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -15,7 +15,12 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')).then(hit=>{if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net.catch(()=>caches.match('./'))}));return}
   if(u.origin===location.origin&&(u.pathname.includes('/fonts/q/')||u.pathname.includes('/fonts/qpc2/'))){e.respondWith(caches.open(FC).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
   if(u.origin===location.origin&&u.pathname.includes('/data/')){
-    e.respondWith(caches.open(DC).then(c=>caches.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res});if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net})));return}
+    /* the first time each file is asked for after an app update, wait for the new copy (saved copy if offline or slow); after that show the saved copy and refresh behind it */
+    e.respondWith((async()=>{const c=await caches.open(DC),v=await caches.open(C),mk=u.origin+'/__fresh'+u.pathname,hit=await c.match(e.request)||await caches.match(e.request);
+      const net=fetch(u.href,{cache:'no-cache'}).then(async r=>{if(r.ok){await c.put(e.request,r.clone());await v.put(mk,new Response('1'))}return r});
+      if(!hit)return net;try{e.waitUntil(net.catch(()=>{}))}catch(_){}
+      if(await v.match(mk))return hit;
+      return Promise.race([net.then(r=>r.ok?r:hit),new Promise(ok=>setTimeout(()=>ok(hit),6000))]).catch(()=>hit)})());return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if('focus'in w){w.navigate&&w.navigate(url);return w.focus()}}return clients.openWindow(url)}))});
 self.addEventListener('periodicsync',e=>{if(e.tag!=='ayah-day')return;e.waitUntil((async()=>{const h=new Date().getHours();if(h<6||h>22)return;
