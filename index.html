@@ -1006,6 +1006,20 @@ html[dir=ltr] .jnL,html[dir=ltr] #v-janaza .hjdua,html[dir=ltr] #v-janaza .hjn,h
 #radMini button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--gold);color:#1b1206;font-size:17px}#radMini #rdmX{background:#ffffff22;color:#fff}#radMini a{min-width:0;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:0 6px;min-height:42px}#radMini a span{min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#radMini small{display:block;font-weight:400;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 body.radon{padding-bottom:calc(var(--bnh) + 90px + env(safe-area-inset-bottom))!important}body.radon #pMini{display:none!important}.rdNow{margin-bottom:12px!important}html.fsr #radMini,body.lvon #radMini{display:none}body.radon:has(#rbBtn:not([hidden])) #radMini{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 64px)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#v-mirath .card,#v-riyad .card,#v-janaza .card{margin-bottom:12px}#v-riyad form.row{margin-bottom:12px}#v-janaza .row .btn{margin-top:4px}
+/* ===== batch 13: jump to the result after tapping a box + raised boxes ===== */
+html{scroll-padding-top:calc(var(--hh,76px) + 8px)}html.fsr{scroll-padding-top:8px}
+:root{--upB:color-mix(in srgb,var(--paper) 72%,#fff);--upE:color-mix(in srgb,var(--soft) 72%,#000);--upH:#fffc;--upS:#0003}
+:root[data-theme=dark]{--upB:color-mix(in srgb,var(--soft) 84%,#fff);--upE:color-mix(in srgb,var(--soft) 45%,#000);--upH:#ffffff2e;--upS:#0009}
+.chip,.sgseg button:not(.on),.rmday button,.rec,.kb,.btn.ghost{transition:transform .09s,box-shadow .09s}
+.chip,.rec,.kb,.rmday button,.btn.ghost{box-shadow:inset 0 1px 0 var(--upH),0 3px 0 var(--upE),0 5px 10px var(--upS)}
+.chip:not(.on):not(.ok){background-image:linear-gradient(180deg,var(--upB),var(--soft))}
+.chips{gap:9px 8px}.chip.on{box-shadow:inset 0 1px 0 #ffffff55,0 3px 0 color-mix(in srgb,var(--lap) 60%,#000),0 5px 12px var(--upS)}
+.sgseg button.on,.seg button.on{box-shadow:inset 0 1px 0 var(--upH),0 2px 0 var(--upE),0 4px 8px var(--upS)}
+.rmday button.now{box-shadow:0 0 0 2px var(--gold) inset,0 3px 0 var(--upE),0 5px 10px var(--upS)}
+button.chip:active,a.chip:active,.rec:active,.kb:active,.rmday button:active,.btn.ghost:active{transform:translateY(3px);box-shadow:inset 0 1px 0 var(--upH),0 0 0 var(--upE),0 1px 3px var(--upS)}
+:root[data-style=minimal] .chip,:root[data-style=minimal] .btn.ghost{box-shadow:0 2px 0 var(--upE),0 3px 6px var(--upS)}
+.hsubs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -2px 4px;padding:3px 2px 11px}.hsubs:empty{display:none}.hsubs::-webkit-scrollbar{display:none}.hsubs .chip{flex:none;white-space:nowrap}
+.hsubs .hsTop{border-color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
@@ -4567,6 +4581,45 @@ HELP.push([L2('📻 الإذاعات الإسلامية','📻 Islamic radio'),L
  [L2('🕊️ دليل الجنازة','🕊️ Funeral guide'),L2('خطوات تجهيز الميت من الاحتضار إلى الدفن والتعزية، وصفة صلاة الجنازة، والأدعية الثابتة ومصدر كل منها.','Every step from the time of death to burial and condolence, the funeral prayer, and authentic duas with sources.')]);
 CRED.push([L2('رياض الصالحين والأربعون النووية','Riyad as-Salihin and Forty Nawawi'),L2('نص رياض الصالحين من مشروع OpenITI (نسخة المكتبة الشاملة، تحقيق شعيب الأرنؤوط)، ونص الأربعين من مشروع hadith-json، والشروح من موسوعة الأحاديث النبوية HadeethEnc.com دون تعديل.','Riyad text from OpenITI (Shamela copy, ed. Shuayb al-Arnaut), Forty Nawawi text from hadith-json, explanations from HadeethEnc.com, unedited.')],
  [L2('الإذاعات الإسلامية','Islamic radio'),L2('يشغّل التطبيق روابط البث العامة للإذاعات مباشرة من مصدرها دون تسجيل أو تعديل، والحقوق لأصحابها. ومكتبة hls.js لتشغيل البث (رخصة Apache 2.0).','The app plays the stations’ public streams directly from the source, without recording or changes. Rights belong to the broadcasters. Playback uses hls.js (Apache 2.0).')]);
+/* ===== batch 13: tapping a box goes straight to its result ===== */
+{const H=document.querySelector('header'),hh=()=>H.offsetHeight&&document.documentElement.style.setProperty('--hh',H.offsetHeight+'px');hh();new ResizeObserver(hh).observe(H);
+const near=s=>b=>b.closest(s),out=b=>{const V=b.closest('.view'),k=V.querySelector('.hsubs');return k&&k.children.length?k:V.querySelector('.hout')};
+// [box that is tapped, where its result starts]
+const JMP=[
+ ['.hroots [data-c],.hsubs [data-s],.hform button',out],
+ ['#duC [data-du]','#duL'],['#favOut [data-ff]','#favOut .chips'],
+ ['#tKind button,#tGo','#tOut'],['#sForm [type=submit]','#sOut'],['#sOut [data-w]','#sList'],
+ ['#wList [data-wl]','#wOut'],['#wMode button,#wForms [data-wf]','#wOut .pass'],
+ ['#prTabs button','#prTabs'],['#prVer button','#prVer'],['#sgOut [data-sgg]','#sgOut .sgseg'],['#sgOut .prtabs button','#sgOut .prtabs'],
+ ['#pmOut [data-pm]','#pmOut .pmw'],['#rmOut [data-rd]','#rmOut .rmday+h3'],['#recs [data-r]','#recs+.row'],
+ ['#ckGo','#ckRes'],['#rsF button','#rsL'],
+ ['[data-sip]',near('.chips')],['[data-rup]',near('.chips')]];
+let tok=0;const stop=()=>{tok++};['touchstart','wheel','keydown'].forEach(t=>addEventListener(t,stop,{passive:true,capture:true}));
+const slow=matchMedia('(prefers-reduced-motion:reduce)');
+function jumpTo(find){const me=++tok,t0=Date.now();let went=0,last=-1,same=0;
+ const go=el=>{const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+  if(Math.abs(el.getBoundingClientRect().top-top)>4)el.scrollIntoView({behavior:slow.matches?'auto':'smooth',block:'start'})};
+ const tick=()=>{if(me!==tok)return;const el=find(),dt=Date.now()-t0;
+  if(el&&el.getClientRects().length){const h=document.documentElement.scrollHeight;same=h===last?same+1:0;last=h;
+   const ready=same>1&&!el.querySelector('.load');
+   if(ready&&(!went||dt-went>700)){go(el);return}
+   if(!went&&dt>600){went=dt;go(el)}}
+  if(dt<9000)setTimeout(tick,50)};
+ setTimeout(tick,0)}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.target.closest('.hsTop');
+ if(top){e.stopPropagation();const c=top.closest('.view').querySelector('.hroots');jumpTo(()=>c);return}
+ for(const [s,t] of JMP){const b=e.target.closest(s);if(!b)continue;const el=typeof t==='function'?t(b):null,V=b.closest('.view');
+  if(el&&s[0]==='[')jumpTo(()=>el);else jumpTo(typeof t==='function'?()=>out(V.firstElementChild):()=>document.querySelector(t));return}},true);
+// Hadith sub-topics: one swipeable row right above the hadiths, so they stay in reach after the jump
+{const V=$('#v-hadith'),K=V.querySelector('.hsubs');V.insertBefore(K,V.querySelector('.hout'));
+ const f=hView;hView=async function(v){await f(v);if(v!=='hadith'||!K.children.length)return;
+  K.insertAdjacentHTML('afterbegin',`<button class="chip hsTop">⬆ ${L2('المواضيع','Topics')}</button>`);
+  const on=K.querySelector('.on');if(on){const a=on.getBoundingClientRect(),b=K.getBoundingClientRect();K.scrollLeft+=a.left+a.width/2-b.left-b.width/2}}}
+// A screen opened from a box starts at its top, not where the last screen was left. Going back keeps the old place.
+{let was=location.hash.slice(1).split('/')[0]||'more';addEventListener('hashchange',()=>{const v=location.hash.slice(1).split('/')[0]||'more',st=history.state||{};
+ if(st.seen&&st.seen===v){was=v;return}try{history.replaceState({...st,seen:v},'')}catch(e){}
+ if(v===was)return;was=v;stop();if(v==='mushaf'&&!$('#reader').hidden)return;scrollTo(0,0)})}
+}
 /* ===== boot ===== */
 (async()=>{try{Q=await load('quran');Q.s.forEach(s=>{s[2]=s[2].map(fixQT)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});

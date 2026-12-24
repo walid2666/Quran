@@ -317,6 +317,67 @@ test('radio: plays with the country shown, goes on across screens, gives way to 
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- batch 13: a tapped box goes to its result ---------------- */
+// Distance (px) between the bottom of the header and the top of the result, once scrolling stops.
+async function landed(p, sel) {
+  let prev = null;
+  for (let i = 0; i < 50; i++) { await sleep(150);
+    const y = await p.evaluate(s => { const e = document.querySelector(s); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom) : null; }, sel);
+    if (y !== null && y === prev && y >= 0 && y < 40) return y; prev = y; }
+  return prev;
+}
+test('jump: tapping a box goes straight to its result, in every screen that has boxes', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const cases = [
+    ['hadith', '.hroots [data-c="1"], .hroots .chip:nth-child(4)', '#v-hadith .hsubs'], ['hadith', '.hsubs [data-s]:nth-child(3)', '#v-hadith .hsubs'], ['hadith', '.hroots [data-c=""]', '#v-hadith .hout'],
+    ['qudsi', '[data-c="q40"]', '#v-qudsi .hout'], ['akhira', '[data-c="83"]', '#v-akhira .hout'], ['duas', '[data-du="3"]', '#duL'],
+    ['tafsir', '#tGo', '#tOut'], ['tafsir', '#tKind [data-k="s"]', '#tOut'], ['signs', '[data-sgg="1"]', '#sgOut .sgseg'], ['prophets', '#prTabs [data-t="l"]', '#prTabs'],
+    ['pmap', '[data-pm="5"]', '#pmOut .pmw'], ['rmd', '[data-rd="9"]', '#rmOut .rmday+h3'], ['listen', '[data-r]:nth-child(6)', '#recs+.row'], ['sira', '[data-sip="2"]', '#sip2']];
+  const fails = [];
+  await Promise.all([0, 1, 2].map(async k => { let at = '', p, errs;
+    for (const [v, box, res] of cases.filter((c, i) => ['hadith', 'qudsi', 'akhira', 'duas', 'tafsir', 'signs', 'prophets', 'pmap', 'rmd', 'listen', 'sira'].indexOf(c[0]) % 3 === k)) {
+      if (at !== v) { if (p) await p.close(); ({ p, errs } = await L.open(ctx, base, v, 4000)); at = v; }
+      const ok = await p.evaluate(([v, q]) => { const e = document.querySelector('#v-' + v).querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, [v, box]);
+      if (!ok) { fails.push(`${v}: no box ${box}`); continue; }
+      const y = await landed(p, res), end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2), max = v === 'sira' || end ? 200 : 40; // a short page can only scroll to its end
+      if (y === null || y < 0 || y >= max) fails.push(`${v} ${box}: result is ${y}px from the header`);
+      if (errs.length) fails.push(`${v}: ${errs[0]}`);
+    } await p.close(); }));
+  must(!fails.length, fails.join(' | '));
+  await ctx.close();
+});
+test('jump: hadith sub-topics stay in reach, the first hadith is on screen, a touch stops the jump', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'hadith', 4000);
+  await p.evaluate(() => [...document.querySelectorAll('.hroots .chip')].find(x => /العقيدة/.test(x.textContent)).click()); await landed(p, '#v-hadith .hsubs');
+  const vis = () => p.evaluate(() => { const r = document.querySelector('#v-hadith .hrow').getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 80; });
+  must(await vis(), 'first hadith is not on screen after a topic');
+  await p.evaluate(() => [...document.querySelectorAll('.hsubs .chip')].find(x => /الصحابة/.test(x.textContent)).click()); await sleep(1500);
+  must(await vis(), 'first hadith is not on screen after a sub-topic');
+  must(await p.evaluate(() => { const r = document.querySelector('.hsubs .on').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'chosen sub-topic is not visible in the row');
+  await p.evaluate(() => document.querySelector('.hsTop').click());
+  const y = await landed(p, '#v-hadith .hroots'); must(y >= 0 && y < 40, 'topics button did not go back up: ' + y);
+  const y0 = await p.evaluate(() => { document.querySelector('.hroots .chip').click(); dispatchEvent(new Event('touchstart')); return scrollY; });
+  await sleep(1500); must(await p.evaluate(() => scrollY) === y0, 'the page moved although the person was touching it');
+  noErrs(errs); await ctx.close();
+});
+
+test('jump: a screen opens at its top; Back returns to the old place; opening an ayah still lands on it', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const Y = () => p.evaluate(() => Math.round(scrollY)), bad = [];
+  for (const v of ['duas', 'signs', 'rmd', 'names', 'mushaf', 'adhkar']) { await p.evaluate(() => scrollTo(0, 500)); await sleep(80); await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(900); if (await Y() > 5) bad.push(v + ' ' + await Y()); }
+  must(!bad.length, 'opened in the middle: ' + bad.join(', '));
+  await p.evaluate(() => { location.hash = '#duas'; }); await sleep(900);
+  await p.evaluate(() => document.querySelector('#duL [data-xo]:last-child').click()); await sleep(2500);
+  const g = await p.evaluate(() => { const e = document.querySelector('#rPage .ay.flash') || document.querySelector('#rPage .ay'), r = e.getBoundingClientRect(); return [location.hash, r.top < innerHeight && r.bottom > 0, !document.querySelector('#reader').hidden]; });
+  must(g[0] === '#mushaf' && g[1] && g[2], 'the ayah is not on screen: ' + g);
+  await p.evaluate(() => { location.hash = '#names'; }); await sleep(900); await p.evaluate(() => scrollTo(0, 700)); await sleep(200);
+  await p.evaluate(() => { location.hash = '#duas'; }); await sleep(900); await p.goBack(); await sleep(1200);
+  must(await p.evaluate(() => location.hash) === '#names' && await Y() > 300, 'Back lost the old place: ' + await Y());
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- seasons ---------------- */
 // Ramadan and Eid themes follow the Hijri date by themselves. Opens the app on a given day (Cairo noon).
 async function onDay(b, base, day, seed = {}, hash = 'more') {
