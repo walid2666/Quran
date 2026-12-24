@@ -410,6 +410,23 @@ test('radio bar: drags anywhere, resizes by handle and pinch, stays put, taps st
   noErrs(errs); await ctx.close();
 });
 
+test('radio bar: never rests behind the bottom buttons, wherever it was left and however tall they get', async (b, base) => {
+  for (const [seed, big] of [[null, 1], [{ x: .5, y: .99, z: 1 }, 0], [{ x: .9, y: .99, z: 1 }, 1], [{ x: .5, y: 1.4, z: 1.7 }, 0]]) {
+    const { ctx } = await L.phone(b, {}); await ctx.addInitScript(o => { if (o) localStorage.setItem('qa_radBar', JSON.stringify(o)); }, seed);
+    const { p, errs } = await L.open(ctx, base, 'radio', 3500); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
+    await p.evaluate(() => document.querySelector('[data-rdp="t-mix"]').click()); await p.waitForTimeout(500);
+    if (big) await p.evaluate(() => document.documentElement.classList.add('bigui')); // the «larger text» button zooms the page
+    const clear = async when => { await p.waitForTimeout(300); const g = await p.evaluate(() => document.querySelector('#bnav').getBoundingClientRect().top - document.querySelector('#radMini').getBoundingClientRect().bottom); must(g >= 4, `${when}, start ${JSON.stringify(seed)}, larger text ${big}: ${g}px above the buttons`); };
+    await clear('at first');
+    await p.evaluate(() => { document.querySelector('#bnav').style.paddingTop = '44px'; }); await clear('taller buttons');
+    await p.evaluate(() => { document.querySelector('#bnav').style.paddingTop = ''; document.documentElement.classList.add('fsr'); document.body.classList.add('ptOn'); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.documentElement.classList.remove('fsr'); dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.body.classList.remove('ptOn')); await clear('buttons hidden, then back');
+    await p.evaluate(() => { document.querySelectorAll('#bnav a span').forEach(e => { e.style.fontSize = '24px'; }); }); await clear('bigger text');
+    noErrs(errs); await ctx.close();
+  }
+});
+
 // Radio extras: fake stations' servers, so that each feature is checked without the network.
 async function radioPhone(b, seed = {}) {
   const { ctx, audio } = await L.phone(b, {}); const seen = [];
@@ -475,7 +492,7 @@ test('radio: every row says what is on now, from the station itself or its publi
   s = await row('casablanca'); must(/يُذاع الآن: سعود الشريم · سورة التغابن$/.test(s), 'reciter and surah in Arabic, once: ' + s);
   s = await row('sabratha'); must(/يُذاع الآن: سورة الملك$/.test(s), 'surah name: ' + s); must(await row('mareth') === '', 'an empty title is shown');
   await p.evaluate(() => document.querySelector('[data-rdg="np"]').click()); await p.clock.runFor(500);
-  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.sc || (s.np && !/^qr:/.test(s.np))).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
+  const n = await p.evaluate(() => document.querySelectorAll('#rdL [data-rid]').length), all = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.filter(s => s.sc || s.np).length; must(n === all && n > 10, 'the button shows ' + n + ' of ' + all);
   for (const [d, why] of [['2026-12-29T14:35:00Z', 'two programmes at one time'], ['2027-02-08T09:00:00Z', 'schedule has expired']]) { await p.clock.setSystemTime(new Date(d)); await p.clock.runFor(40000); s = await row('doha'); must(s === '', why + ', but shown: ' + s); }
   noErrs(errs); await ctx.close();
 });
