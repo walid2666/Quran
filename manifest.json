@@ -1,12 +1,12 @@
 {
- "name": "القرآن الكريم",
- "short_name": "القرآن",
+ "name": "الذكر الحكيم",
+ "short_name": "الذكر الحكيم",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f4ecda",
+ "background_color": "#0e162b",
  "theme_color": "#11694d",
  "icons": [
   {
