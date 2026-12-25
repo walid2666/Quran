@@ -142,7 +142,7 @@ test('devices: mushaf lines fit every width, also after turning or unfolding', a
   const chk = (root, z) => p.evaluate(([root, z]) => {
     const l = [...document.querySelectorAll(root + ' .mpl')]; if (l.length < 10) return z + ': page not shown';
     const full = l.map(x => [...x.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0) / x.clientWidth);
-    const i = l.findIndex((x, i) => full[i] > 1 || x.scrollWidth > x.clientWidth + 1); if (i >= 0) return `${z}: line ${i + 1} is wider than the page`;
+    const i = l.findIndex((x, i) => full[i] > 1 || x.scrollWidth > x.clientWidth + 1); if (i >= 0) return `${z}: line ${i + 1} is wider than the page (${full[i].toFixed(3)}, ${l[i].scrollWidth} in ${l[i].clientWidth}, font ${getComputedStyle(l[i]).fontSize}, window ${innerWidth})`;
     return Math.max(...full) < .8 && parseFloat(getComputedStyle(l[0]).fontSize) < 43 ? z + ': text did not grow with the page' : ''; }, [root, z]);
   const fails = [], sizes = [[360, 780], [280, 653], [320, 568], [844, 390], [673, 841], [390, 844], [1024, 1366]];
   const all = async (root, name) => { for (const z of sizes) { await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(500); fails.push(await chk(root, name + ' ' + z.join('x'))); } };
@@ -225,7 +225,7 @@ test('mushaf: one tap fills the screen at once and leaves no dark spot; a double
   const go = async mp => {
     const { ctx } = await L.phone(b, { skin: 'night_green' }); await ctx.addInitScript(() => { localStorage.setItem('qa_fsTip', '1'); });
     const { p, errs } = await L.open(ctx, base, mp ? 'mp/6' : 'mushaf', 4500);
-    if (!mp) { await p.evaluate(() => openPage(5)); await p.waitForTimeout(2500); }
+    if (!mp) { await p.evaluate(() => __t.openPage(5)); await p.waitForTimeout(2500); }
     await p.evaluate(() => { document.querySelector('#ctip')?.remove(); document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); });
     const root = mp ? '#mpW' : '#rPage', H = 'document.documentElement.classList.contains("fsr")';
     const word = await p.evaluate(r => { const e = document.querySelectorAll(r + ' .mpa')[45], q = e.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2, g: +e.dataset.g }; }, root);
@@ -337,7 +337,7 @@ for (const where of ['reader', 'mp']) test(`صحّحني: follows recitation and
   if (where === 'reader') { await p.evaluate(() => document.querySelector('#v-mushaf [data-s="112"]').click()); await p.waitForTimeout(2500); }
   await p.evaluate(() => { window.__say = ['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر قاسم إذا وقب', 'ومن شر النفاثات في العقد']; [...document.querySelectorAll('#rLv,#mpLv')].find(x => x.getClientRects().length).click(); });
   await p.waitForTimeout(3000);
-  const m = await p.evaluate(() => [...LV.mk.entries()].map(([k, v]) => [LV.seq[k].w, v.s]));
+  const m = await p.evaluate(() => [...__t.LV.mk.entries()].map(([k, v]) => [__t.LV.seq[k].w, v.s]));
   const ok = m.filter(x => x[1]).length, wrong = m.filter(x => !x[1]).map(x => x[0]);
   must(ok >= 15, `only ${ok} words followed`);
   must(wrong.length === 1 && /غَاسِقٍ/.test(wrong[0]), 'wrong-word detection: ' + wrong.join(','));
@@ -691,7 +691,7 @@ test('splash: a failed start shows its message instead of staying on the picture
 });
 test('splash: Settings previews the main picture and keeps another choice', async (b, base) => {
   const { ctx, p, errs } = await (async () => { const { ctx } = await L.phone(b); return { ctx, ...(await L.open(ctx, base, 'more', 500)) }; })(); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
-  must(await p.evaluate(() => { renderSpl(); return document.querySelector('#splList .on').dataset.sp === '-2'; }), 'main picture is not the chosen one');
+  must(await p.evaluate(() => { __t.renderSpl(); return document.querySelector('#splList .on').dataset.sp === '-2'; }), 'main picture is not the chosen one');
   await p.evaluate(() => document.querySelector('#splList [data-sp="-2"]').click()); must(await p.evaluate(() => !!document.querySelector('#splash.zmn')), 'no preview');
   await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 6000 });
   await p.evaluate(() => { document.querySelector('#splList [data-sp="3"]').click(); document.querySelector('#splash').remove(); sessionStorage.removeItem('qa_spl'); });

@@ -3524,7 +3524,10 @@ function opnFitT(root){const o=root&&root.querySelector('.onx');if(!o||!o.client
     if(![...g.getClientRects()].some(r=>r.width>1&&Math.hypot(Math.max(X-r.left,r.right-X),(r.top+r.bottom)/2-Y)>R))break}}
 {const W=$('#rPage'),f=()=>opnFitT(W);if(W){new MutationObserver(f).observe(W,{childList:true});addEventListener('resize',f);if(document.fonts)document.fonts.addEventListener('loadingdone',f)}}
 function mpFit(L){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
-  const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*.97/mx);const lh=op?fs*OPLH:0;
+  const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*.97/mx);
+  /* letter widths are rounded on some screens, so check the real line at the chosen size and shrink again if it is too wide */
+  if(!op)for(let k=0;k<4;k++){L.style.fontSize=fs.toFixed(2)+'px';let r=0;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;r=Math.max(r,w/W)});if(r<=.99)break;fs*=.975/r}
+  const lh=op?fs*OPLH:0;
   L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(lh||fs*1.9).toFixed(1)+'px'});
   L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"QF Hafs","Amiri",serif'});
   L.querySelectorAll('.mpb').forEach(b=>{const q2=b.classList.contains('q2');b.style.height=(lh||fs*1.9).toFixed(1)+'px';b.style.fontSize=(q2?Math.min(fs*(op?1.02:1.45),W*.6/6.8):fs*1.05).toFixed(1)+'px';b.style.fontFamily=q2?'QPC2BSML,"Amiri Quran",serif':'"Amiri Quran","Amiri",serif';b.style.lineHeight=(lh||fs*1.9).toFixed(1)+'px'})}
@@ -4907,6 +4910,8 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.ta
   splDone(()=>{try{sessionStorage.setItem('qa_spl','1')}catch(e){}});
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
+/* for tests/run.cjs: names inside this function are not reachable from outside */
+window.__t={get LV(){return LV},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl()};
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{})});let rl=!navigator.serviceWorker.controller,tch=false;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{tch=true},{once:true,capture:true}));navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;return}rl=true;if(document.getElementById('splash')){window.__swPend=1;return}if(!tch)location.reload()})}</script>
