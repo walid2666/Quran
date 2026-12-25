@@ -21,7 +21,7 @@ plugins {
 }
 
 def twaManifest = [
-    applicationId: 'io.github.walid2666.quran',
+    applicationId: 'com.nilenation.aldhikr',
     hostName: 'walid2666.github.io', // The domain being opened in the TWA.
     launchUrl: '/Quran/?twa=1', // The start path for the TWA. Must be relative to the domain.
     name: 'الذكر الحكيم', // The application name.
@@ -54,7 +54,7 @@ android {
     compileSdkVersion 36
     namespace "io.github.walid2666.quran"
     defaultConfig {
-        applicationId "io.github.walid2666.quran"
+        applicationId "com.nilenation.aldhikr"
         minSdkVersion 24
         targetSdkVersion 36
         versionCode 5
