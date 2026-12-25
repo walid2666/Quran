@@ -265,6 +265,33 @@ test('mushaf: the two opening pages have the illuminated frame and the text stay
   await Promise.all([go({}, 390), go({ tj: 1 }, 320), go({ tj: 1, qf: 'kufi' }, 390), go({ lang: 'en' }, 412)]);
 });
 
+const STYLES = ['amiri', 'color', 'sch', 'lateef', 'kufi'];
+test('writing styles: every page keeps the full Quran text, word for word', async (b, base) => {
+  for (const qf of ['hafs', 'amiri']) { const { ctx } = await L.phone(b, { qf }); const { p, errs } = await L.open(ctx, base, 'mp/50', 4000);
+    await p.evaluate(() => __t.ws.pick('amiri'));
+    const r = await p.evaluate(async () => { const got = {}, bad = [], d = document.createElement('div');
+      for (let n = 1; n <= 604; n += 40) (await Promise.all(Array.from({ length: Math.min(40, 605 - n) }, (_, i) => fetch(`data/mq/${n + i}.json`).then(x => x.json())))).forEach(L => __t.ws.lines(L).forEach(l => { if (typeof l[0] !== 'string') l.forEach(w => { if (!w[1]) bad.push('empty word in ' + w[0]); (got[w[0]] = got[w[0]] || []).push(w[1]); }); }));
+      for (let g = 0; g < 6236; g++) { d.innerHTML = (got[g] || []).join(' '); const num = d.querySelectorAll('.wsn').length; d.querySelectorAll('.wsn').forEach(e => e.remove()); if (num !== 1 || d.textContent.replace(/\s/g, '') !== __t.ws.text(g).replace(/\s/g, '')) bad.push(g); }
+      return bad; });
+    must(!r.length, `${qf}: ${r.length} ayat differ: ${r.slice(0, 5)}`); noErrs(errs); await ctx.close(); }
+});
+test('writing styles: lines fit the page and the round frame in each style, in both page views', async (b, base) => {
+  await Promise.all(STYLES.map(async (id, k) => { const w = [320, 360, 390, 412, 768][k]; const { ctx } = await L.phone(b, { size: [w, 844] }); const { p, errs } = await L.open(ctx, base, 'mp/50', 4500);
+    await p.click('#mpOut [data-wsopen]'); await p.waitForTimeout(400); must(await p.evaluate(() => document.querySelectorAll('#wsL .wsC').length) === 6, 'six choices expected');
+    await p.click(`#wsL [data-ws=${id}]`); await p.waitForTimeout(1500);
+    const fit = root => p.evaluate(root => { const W = document.querySelector(root), L = W.querySelector('#mpL,.mpLx'), B = L.getBoundingClientRect(), op = !!W.querySelector('.opn'), out = [];
+      if (!document.documentElement.dataset.ws || !L.querySelector('.wsn')) return 'style not shown';
+      L.querySelectorAll('.mpl').forEach((l, i) => { const c = [...l.children].map(e => e.getBoundingClientRect()); c.forEach((r, j) => { if (r.left < B.left - 1.5 || r.right > B.right + 1.5) out.push('line ' + i + ' too wide'); if (j && r.right > c[j - 1].left + 1) out.push('line ' + i + ' words overlap'); if (op) { const R = B.width / 2 + 1, y = (r.top + r.bottom) / 2 - B.top - B.height / 2, X = B.left + B.width / 2; if (Math.max(Math.hypot(r.left - X, y), Math.hypot(r.right - X, y)) > R) out.push('outside the circle'); } }); });
+      return out.slice(0, 3).join(); }, root);
+    for (const n of [50, 1, 2, 3, 187, 262, 340, 482, 586, 600, 604]) { await p.evaluate(n => { location.hash = '#mp/' + n; }, n); await p.waitForTimeout(700); const r = await fit('#mpW'); must(!r, `${id} ${w}px page ${n}: ${r}`); }
+    await p.evaluate(() => { location.hash = '#mushaf'; }); await p.waitForTimeout(500);
+    for (const n of [0, 1, 49]) { await p.evaluate(n => __t.openPage(n), n); await p.waitForTimeout(900); const r = await fit('#rPage'); must(!r, `${id} reader page ${n + 1}: ${r}`); }
+    await p.reload(); await p.waitForTimeout(4000); must(await p.evaluate(() => document.documentElement.dataset.ws) === id, id + ' was not kept');
+    await p.evaluate(() => { __t.openPage(49); __t.ws.pick('madina'); }); await p.waitForTimeout(1500);
+    must(await p.evaluate(() => !document.documentElement.dataset.ws && !document.querySelector('.wsn') && document.querySelectorAll('#rPage .mpa').length > 40), 'could not go back to the Madinah style');
+    noErrs(errs); await ctx.close(); }));
+});
+
 test('tafsir: long press opens the sheet with Muyassar and Saadi', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'mushaf');
