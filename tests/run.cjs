@@ -100,6 +100,64 @@ test('screens: tapping buttons inside every screen causes no errors', async (b, 
   must(!fails.length, fails.slice(0, 8).join(' | '));
 });
 
+/* ---------------- every device: sizes and old phones ---------------- */
+// The narrowest and widest phones and tablets, upright and sideways: nothing may stick out of the screen
+// or be drawn over its neighbour in the header, and the two fixed bars must leave most of the screen free.
+const SIZES = [[280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
+test('devices: every screen fits phones and tablets of all sizes, upright and sideways', async (b, base) => {
+  const fails = [], q = SIZES.slice();
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let z; (z = q.shift());) {
+      const { ctx } = await L.phone(b, { size: z });
+      const { p, errs } = await L.open(ctx, base, 'more', 5000);
+      for (const v of VIEWS) {
+        errs.length = 0;
+        await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(500);
+        const r = await p.evaluate(v => {
+          const W = innerWidth, o = [], el = document.getElementById('v-' + v);
+          if (!el.classList.contains('on')) o.push('did not open');
+          if (document.documentElement.scrollWidth > W + 1) o.push('wider than the screen');
+          for (const e of el.querySelectorAll('*')) {
+            if (e.closest('svg')) continue; const R = e.getBoundingClientRect(); if (!R.width || !R.height || (R.right <= W + 2 && R.left >= -2)) continue;
+            let c = e.parentElement; while (c && c !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(c).overflowX)) c = c.parentElement;
+            if (!c || c === document.body) { o.push('sticks out: ' + (e.id || e.className || e.tagName)); break; }
+          }
+          const nav = document.getElementById('bnav'), hd = document.querySelector('header');
+          if (nav.offsetHeight + hd.offsetHeight > innerHeight * .4) o.push('the bars cover too much of the screen');
+          const B = [...hd.querySelectorAll('.top > *')].filter(x => x.getClientRects().length), br = B[0], g = document.createRange(); g.selectNodeContents(br);
+          const t = g.getBoundingClientRect(); if (B.slice(1).some(x => { const R = x.getBoundingClientRect(); return R.left < t.right - 1 && R.right > t.left + 1; })) o.push('a header button covers the app name');
+          return o; }, v);
+        r.concat(errs).forEach(x => fails.push(`${z.join('x')} ${v}: ${x}`));
+      }
+      await ctx.close();
+    }
+  }));
+  must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
+});
+
+// iPhones that stop at iOS 12-16.3 refuse the whole script when it holds one of these, and the app never opens.
+test('devices: the scripts hold nothing that old iPhones cannot read', () => {
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
+  const js = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).concat(fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8'));
+  const BAD = { 'lookbehind (?<= or (?<!': /\(\?<[=!]/, 'optional chaining ?.': /[\w$)\]]\?\.[A-Za-z_$([]/, '?? operator': /[^?\s(\[]\s*\?\?=?\s*[\w'"`([]/, '||= or &&=': /(\|\||&&)=/,
+    '.at() / replaceAll / structuredClone': /\.at\(|\.replaceAll\(|structuredClone/, 'private #field': /this\.#/, 'main script as a bare block': /^\s*(\/\*(?:(?!\*\/)[\s\S])*\*\/\s*)?\{/ };
+  js.forEach((t, i) => Object.entries(BAD).forEach(([n, r]) => { const m = r.exec(t); must(!m, `script #${i}: ${n} near «${m && t.slice(Math.max(0, m.index - 40), m.index + 40)}»`); }));
+});
+
+// Pretends the browser is an old one, so the stylesheet is rewritten as it is on an old phone.
+test('devices: the page is laid out properly when the browser lacks new CSS', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [360, 640] });
+  await ctx.addInitScript(() => { CSS.supports = () => false; });
+  const { p, errs } = await L.open(ctx, base, 'more', 5000);
+  const r = await p.evaluate(() => { const n = document.getElementById('bnav').getBoundingClientRect(), c = document.querySelector('head style').textContent;
+    return { nav: [n.left, n.right, n.bottom], left: (c.match(/color-mix\(|[;{\s]inset(-inline)?:|[;{\s]aspect-ratio:(?!390|1[;}])|\dcqw|overflow-x:clip/g) || []).join(), wide: document.documentElement.scrollWidth, h: innerHeight }; });
+  must(!r.left, 'not rewritten: ' + r.left); must(r.nav[0] === 0 && r.nav[1] === 360 && r.nav[2] === r.h, 'bottom bar is not across the screen: ' + r.nav); must(r.wide <= 361, 'page is wider than the screen');
+  await p.evaluate(() => { location.hash = '#mp'; }); await p.waitForTimeout(2500);
+  const f = await p.evaluate(() => { const o = document.querySelector('#v-mp .opn').getBoundingClientRect(); return o.height / o.width; });
+  must(Math.abs(f - 1180 / 720) < .03, 'opening page frame is out of shape: ' + f);
+  noErrs(errs); await ctx.close();
+});
+
 // Quran text drawn in a font that lacks its marks shows empty boxes. Hafs text needs the Hafs font;
 // the converted marks (U+08F0-08F2) must not be drawn in the Hafs font.
 async function glyphs(b, base, qf) {
