@@ -24,6 +24,8 @@ new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => url
 // short outage at a source does not turn the run red.
 const TRIES = 10, PAUSE = +(process.env.LINKS_PAUSE_MS || 30000), TIMEOUT = 15000;
 
+// the real reason of a network failure (timeout, refused, DNS, certificate) is in the cause
+const reason = e => (e.cause && (e.cause.code || e.cause.message)) || e.name;
 // each check returns '' when the link works, otherwise the reason it failed
 async function checkFile(u) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), TIMEOUT);
@@ -32,7 +34,7 @@ async function checkFile(u) {
     if (!r.ok) return String(r.status);
     await r.body.getReader().read();
     return '';
-  } catch (e) { return e.name; } finally { clearTimeout(t); c.abort(); }
+  } catch (e) { return reason(e); } finally { clearTimeout(t); c.abort(); }
 }
 // live radio: a station is fine when any of its streams answers; only the first bytes are read
 async function checkRadio(s) {
@@ -43,7 +45,7 @@ async function checkRadio(s) {
       const r = await fetch(u, { signal: c.signal }), v = r.ok && (await r.body.getReader().read()).value, m3 = /m3u8/.test(u);
       if (v && v.length && (!m3 || Buffer.from(v).toString().startsWith('#EXTM3U'))) { console.log(`  radio ${s.id}: ${r.headers.get('content-type')} ${r.headers.get('icy-br') || ''} ${new URL(r.url).protocol}`); return ''; }
       why.push(r.status);
-    } catch (e) { why.push(e.name); } finally { clearTimeout(t); c.abort(); }
+    } catch (e) { why.push(reason(e)); } finally { clearTimeout(t); c.abort(); }
   }
   return why.join(', ');
 }
