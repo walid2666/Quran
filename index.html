@@ -147,6 +147,11 @@ section.card{margin-bottom:16px}
 .pin select option{color:#1f1a14}.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
 .rec{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:start;min-height:80px}
 .rec.on{border-color:var(--gold);background:var(--soft)}
+.rec b,.rec .mute{display:block}.rec .mute{font-size:13px;line-height:1.7;margin-top:2px}.rec .mute i{display:block;font-style:normal;font-weight:700;color:var(--lap)}
+.rkB{margin:12px 0}.rkB .rkQ,.rkB .rkS{display:block;width:100%;min-height:46px;margin:0}
+.rkF{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding:2px 0 4px;scrollbar-width:none}.rkF::-webkit-scrollbar{display:none}
+.rkF .chip{flex:none;min-height:44px;white-space:nowrap}.rkB .rkS.on{border-color:var(--gold)}
+.rkC{grid-column:1/-1;margin:12px 2px 2px;font-size:16px;color:var(--lap)}.rkNo{grid-column:1/-1;margin:12px 2px;line-height:1.9}
 .rec b{display:block;font-size:17px;color:var(--lap)}
 .player{position:fixed;bottom:0;inset-inline:0;z-index:30;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);border-top:2px solid var(--gold);display:none;box-shadow:0 -4px 18px #0004}
 .player.on{display:block}
@@ -1411,8 +1416,9 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{var tc=document.querySelect
   <section class="view" id="v-radio"><h1>📻 الإذاعات الإسلامية</h1><div id="rdOut"></div></section>
   <section class="view" id="v-listen">
     <h1>التلاوة</h1>
-    <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها.</p>
-    <div class="recs" id="recs"></div>
+    <p class="mute">اختر القارئ والسورة، وستمضي التلاوة آيةً آية مع تلوين الآية أثناء قراءتها. اضغط على أي آية للبدء منها. أما القارئ الذي كُتب عنده «السورة كاملة» فتُتلى السورة معه من أولها دون تلوين.</p>
+    <div class="rkB" id="recBar" data-noi18n></div>
+    <div class="recs" id="recs" data-noi18n></div>
     <div class="row">
       <select id="lSurah" style="flex:1 1 220px" aria-label="السورة"></select>
       <div class="seg" id="lStyle"><button data-s="t" class="on">مرتّل</button><button data-s="j">مجوّد</button></div>
@@ -1806,14 +1812,353 @@ svg.addEventListener('pointermove',e=>{const r=e.target.closest('rect[data-i]'),
 svg.addEventListener('pointerleave',()=>$('#stTip').style.display='none');
 svg.addEventListener('click',e=>{const r=e.target.closest('rect[data-i]');if(r){location.hash='#mushaf';openSurah(+r.dataset.i)}});
 /* ===== audio ===== */
-const RECS=[{id:"husary",n:"الشيخ محمود خليل الحصري",t:"Husary_128kbps",j:"Husary_128kbps_Mujawwad"},{id:"minshawi",n:"الشيخ محمد صديق المنشاوي",t:"Minshawy_Murattal_128kbps",j:"Minshawy_Mujawwad_192kbps"},{id:"basit",n:"الشيخ عبد الباسط عبد الصمد",t:"Abdul_Basit_Murattal_192kbps",j:"Abdul_Basit_Mujawwad_128kbps"},{id:"refaat",n:"الشيخ محمد رفعت",t:"@refaat",full:"https://cdn.mp3quran.net/audio/muhammad-refaat/r1/",sl:[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]},{id:"husaryM",n:"الشيخ محمود خليل الحصري (المصحف المعلّم)",t:"Husary_Muallim_128kbps"},{id:"alafasy",n:"الشيخ مشاري راشد العفاسي",t:"Alafasy_128kbps"},{id:"sudais",n:"الشيخ عبد الرحمن السديس",t:"Abdurrahmaan_As-Sudais_192kbps"},{id:"shuraim",n:"الشيخ سعود الشريم",t:"Saood_ash-Shuraym_128kbps"},{id:"maher",n:"الشيخ ماهر المعيقلي",t:"MaherAlMuaiqly128kbps"},{id:"hudhaify",n:"الشيخ علي الحذيفي",t:"Hudhaify_128kbps"},{id:"budair",n:"الشيخ صلاح البدير",t:"Salah_Al_Budair_128kbps"},{id:"tablawi",n:"الشيخ محمد محمود الطبلاوي",t:"Mohammad_al_Tablaway_128kbps"},{id:"mustafa",n:"الشيخ مصطفى إسماعيل",t:"Mustafa_Ismail_48kbps"},{id:"banna",n:"الشيخ محمود علي البنا",t:"mahmoud_ali_al_banna_32kbps"},{id:"neana",n:"الشيخ أحمد نعينع",t:"Ahmed_Neana_128kbps"},{id:"ghamdi",n:"الشيخ سعد الغامدي",t:"Ghamadi_40kbps"},{id:"ajamy",n:"الشيخ أحمد بن علي العجمي",t:"ahmed_ibn_ali_al_ajamy_128kbps"},{id:"shatri",n:"الشيخ أبو بكر الشاطري",t:"Abu_Bakr_Ash-Shaatree_128kbps"},{id:"dosari",n:"الشيخ ياسر الدوسري",t:"Yasser_Ad-Dussary_128kbps"},{id:"qatami",n:"الشيخ ناصر القطامي",t:"Nasser_Alqatami_128kbps"},{id:"rifai",n:"الشيخ هاني الرفاعي",t:"Hani_Rifai_192kbps"},{id:"ayyoub",n:"الشيخ محمد أيوب",t:"Muhammad_Ayyoub_128kbps"},{id:"jibreel",n:"الشيخ محمد جبريل",t:"Muhammad_Jibreel_128kbps"},{id:"abbad",n:"الشيخ فارس عباد",t:"Fares_Abbad_64kbps"}];const WSET=new Set(["Abdul_Basit_Mujawwad_128kbps", "Abdul_Basit_Murattal_192kbps", "Abu_Bakr_Ash-Shaatree_128kbps", "Alafasy_128kbps", "Hani_Rifai_192kbps", "Husary_128kbps", "Husary_Muallim_128kbps", "Minshawy_Mujawwad_192kbps", "Minshawy_Murattal_128kbps", "Mohammad_al_Tablaway_128kbps", "Saood_ash-Shuraym_128kbps"]);
+const RECS=[{id:"husary",c:"EG",n:"الشيخ محمود خليل الحصري",e:"Mahmoud Khalil Al-Husary",t:"Husary_128kbps",j:"Husary_128kbps_Mujawwad"},{id:"minshawi",c:"EG",n:"الشيخ محمد صديق المنشاوي",e:"Muhammad Siddiq Al-Minshawi",t:"Minshawy_Murattal_128kbps",j:"Minshawy_Mujawwad_192kbps"},{id:"basit",c:"EG",n:"الشيخ عبد الباسط عبد الصمد",e:"Abdul Basit Abdul Samad",t:"Abdul_Basit_Murattal_192kbps",j:"Abdul_Basit_Mujawwad_128kbps"},{id:"refaat",c:"EG",n:"الشيخ محمد رفعت",e:"Muhammad Refaat",t:"@refaat",full:"https://cdn.mp3quran.net/audio/muhammad-refaat/r1/",sl:[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]},{id:"husaryM",c:"EG",n:"الشيخ محمود خليل الحصري (المصحف المعلّم)",e:"Mahmoud Khalil Al-Husary (teaching Mushaf)",t:"Husary_Muallim_128kbps"},{id:"alafasy",c:"KW",n:"الشيخ مشاري راشد العفاسي",e:"Mishary Rashid Alafasy",t:"Alafasy_128kbps"},{id:"sudais",c:"SA",n:"الشيخ عبد الرحمن السديس",e:"Abdulrahman Al-Sudais",t:"Abdurrahmaan_As-Sudais_192kbps"},{id:"shuraim",c:"SA",n:"الشيخ سعود الشريم",e:"Saud Al-Shuraim",t:"Saood_ash-Shuraym_128kbps"},{id:"maher",c:"SA",n:"الشيخ ماهر المعيقلي",e:"Maher Al-Muaiqly",t:"MaherAlMuaiqly128kbps"},{id:"hudhaify",c:"SA",n:"الشيخ علي الحذيفي",e:"Ali Al-Hudhaifi",t:"Hudhaify_128kbps"},{id:"budair",c:"SA",n:"الشيخ صلاح البدير",e:"Salah Al-Budair",t:"Salah_Al_Budair_128kbps"},{id:"tablawi",c:"EG",n:"الشيخ محمد محمود الطبلاوي",e:"Muhammad Mahmoud Al-Tablawi",t:"Mohammad_al_Tablaway_128kbps"},{id:"mustafa",c:"EG",n:"الشيخ مصطفى إسماعيل",e:"Mustafa Ismail",t:"Mustafa_Ismail_48kbps"},{id:"banna",c:"EG",n:"الشيخ محمود علي البنا",e:"Mahmoud Ali Al-Banna",t:"mahmoud_ali_al_banna_32kbps"},{id:"neana",c:"EG",n:"الشيخ أحمد نعينع",e:"Ahmad Nuaina",t:"Ahmed_Neana_128kbps"},{id:"ghamdi",c:"SA",n:"الشيخ سعد الغامدي",e:"Saad Al-Ghamdi",t:"Ghamadi_40kbps"},{id:"ajamy",c:"SA",n:"الشيخ أحمد بن علي العجمي",e:"Ahmad ibn Ali Al-Ajmi",t:"ahmed_ibn_ali_al_ajamy_128kbps"},{id:"shatri",c:"SA",n:"الشيخ أبو بكر الشاطري",e:"Abu Bakr Al-Shatri",t:"Abu_Bakr_Ash-Shaatree_128kbps"},{id:"dosari",c:"SA",n:"الشيخ ياسر الدوسري",e:"Yasser Al-Dosari",t:"Yasser_Ad-Dussary_128kbps"},{id:"qatami",c:"SA",n:"الشيخ ناصر القطامي",e:"Nasser Al-Qatami",t:"Nasser_Alqatami_128kbps"},{id:"rifai",c:"SA",n:"الشيخ هاني الرفاعي",e:"Hani Al-Rifai",t:"Hani_Rifai_192kbps"},{id:"ayyoub",c:"SA",n:"الشيخ محمد أيوب",e:"Muhammad Ayyub",t:"Muhammad_Ayyoub_128kbps"},{id:"jibreel",c:"EG",n:"الشيخ محمد جبريل",e:"Muhammad Jibreel",t:"Muhammad_Jibreel_128kbps"},{id:"abbad",c:"YE",n:"الشيخ فارس عباد",e:"Fares Abbad",t:"Fares_Abbad_64kbps"},
+{id:"basfar",c:"SA",n:"الشيخ عبد الله بصفر",e:"Abdullah Basfar",t:"Abdullah_Basfar_192kbps"},
+{id:"akhdar",c:"SA",n:"الشيخ إبراهيم الأخضر",e:"Ibrahim Al-Akhdar",t:"Ibrahim_Akhdar_32kbps"},
+{id:"jaber",c:"SA",n:"الشيخ علي جابر",e:"Ali Jaber",t:"Ali_Jaber_64kbps"},
+{id:"juhany",c:"SA",n:"الشيخ عبد الله عواد الجهني",e:"Abdullah Awwad Al-Juhany",t:"Abdullaah_3awwaad_Al-Juhaynee_128kbps"},
+{id:"qasim",c:"SA",n:"الشيخ عبد المحسن القاسم",e:"Abdul Muhsin Al-Qasim",t:"Muhsin_Al_Qasim_192kbps"},
+{id:"bukhatir",c:"AE",n:"الشيخ صلاح بو خاطر",e:"Salah Bukhatir",t:"Salaah_AbdulRahman_Bukhatir_128kbps"},
+{id:"matroud",c:"SA",n:"الشيخ عبد الله المطرود",e:"Abdullah Al-Matroud",t:"Abdullah_Matroud_128kbps"},
+{id:"qahtani",c:"SA",n:"الشيخ خالد القحطاني",e:"Khalid Al-Qahtani",t:"Khaalid_Abdullaah_al-Qahtaanee_192kbps"},
+{id:"tunaiji",c:"AE",n:"الشيخ خليفة الطنيجي",e:"Khalifa Al-Tunaiji",t:"khalefa_al_tunaiji_64kbps"},
+{id:"sowaid",c:"SY",n:"الشيخ أيمن رشدي سويد",e:"Ayman Rushdi Suwaid",t:"Ayman_Sowaid_64kbps"},
+{id:"suesy",c:"EG",n:"الشيخ علي حجاج السويسي",e:"Ali Hajjaj Al-Suesy",t:"Ali_Hajjaj_AlSuesy_128kbps"},
+{id:"yassin",c:"SA",n:"الشيخ سهل ياسين",e:"Sahl Yassin",t:"Sahl_Yassin_128kbps"},
+{id:"salamah",c:"EG",n:"الشيخ ياسر سلامة",e:"Yasser Salamah",t:"Yaser_Salamah_128kbps"},
+{id:"alaqimy",c:"",n:"الشيخ أكرم العلاقمي",e:"Akram Al-Alaqimy",t:"Akram_AlAlaqimy_128kbps"},
+{id:"abdulkareem",c:"SD",n:"الشيخ محمد عبد الكريم",e:"Muhammad Abdulkareem",t:"Muhammad_AbdulKareem_128kbps"},
+{id:"parhizgar",c:"IR",n:"الشيخ شهريار برهيزكار",e:"Shahriar Parhizgar",t:"Parhizgar_48kbps"},
+{id:"mansoori",c:"IR",n:"الشيخ كريم منصوري",e:"Karim Mansoori",t:"Karim_Mansoori_40kbps"},
+{id:"alili",c:"MK",n:"الشيخ عزيز عليلي",e:"Aziz Alili",t:"aziz_alili_128kbps"}];
+/* more reciters, one row per recitation: [id, name, English name, country, narration, source, surahs]. They play whole surahs.
+   source "m:" = cdn.mp3quran.net/audio/, "a:" = archive.org/download/; narration is a key of RIW ('' = Hafs, '?' = not known); surahs is left out when all 114 are there */
+const XR=[
+["m205","الشيخ أحمد الحذيفي","Ahmad Alhuthaifi","SA","","m:ahmad-hudhaifi/r1","1-32,34-36,38-39,41-45,47-114"],
+["m6","الشيخ أحمد الحواشي","Ahmad Al-Hawashi","SA","","m:ahmad-hawashi/r1"],
+["m252","الشيخ أحمد السويلم","Ahmed Al-Swailem","","","m:ahmad-suwailem/r1"],
+["m201","الشيخ أحمد الطرابلسي","Ahmed Al-trabulsi","KW","","m:ahmad-tarabulsi/r2"],
+["m199","الشيخ أحمد الطرابلسي","Ahmed Al-trabulsi","KW","q","m:ahmad-tarabulsi/r1"],
+["m259","الشيخ أحمد النفيس","Ahmad Al Nufais","KW","","m:ahmad-nufais/r1"],
+["m256","الشيخ أحمد خليل شاهين","Ahmad Shaheen","","","m:ahmad-shaheen/r1"],
+["m265","الشيخ أحمد ديبان","Ahmad Deban","SA","","m:ahmad-deeban/r1"],
+["m279","الشيخ أحمد ديبان","Ahmad Deban","SA","b","m:ahmad-deeban/r4"],
+["m285","الشيخ أحمد ديبان","Ahmad Deban","SA","d","m:ahmad-deeban/r6"],
+["m278","الشيخ أحمد ديبان","Ahmad Deban","SA","n","m:ahmad-deeban/r3"],
+["m280","الشيخ أحمد ديبان","Ahmad Deban","SA","q","m:ahmad-deeban/r5"],
+["m276","الشيخ أحمد ديبان","Ahmad Deban","SA","s","m:ahmad-deeban/r2"],
+["m301","الشيخ أحمد ديبان","Ahmad Deban","SA","w","m:ahmad-deeban/r7"],
+["m308","الشيخ أحمد ديبان","Ahmad Deban","SA","z","m:ahmad-deeban/r8","1-9,13,77,83,85-86,88,90,92-97,99-101,103,105,107-109,112-114"],
+["a33","الشيخ أحمد رضا كابيلوف","Ahmed Reza Kabilov","UZ","","a:ahmed-reza-kabilov/"],
+["m7","الشيخ أحمد سعود","Ahmad Saud","BH","","m:ahmad-saud/r1","85-114"],
+["m8","الشيخ أحمد صابر","Ahmad Saber","EG","","m:ahmad-saber/r1"],
+["m137","الشيخ أحمد طالب بن حميد","Ahmad Talib bin Humaid","SA","","m:ahmad-humaid/r1","1-8,10-13,15,18-22,25-32,34-114"],
+["m203","الشيخ أحمد عامر","Ahmed Amer","EG","","m:ahmad-amer/r1"],
+["m289","الشيخ أحمد عيسى المعصراوي","Ahmad Issa Al Maasaraawi","EG","","m:ahmad-masarawi/r1"],
+["m290","الشيخ أحمد عيسى المعصراوي","Ahmad Issa Al Maasaraawi","EG","y","m:ahmad-masarawi/r2","51-114"],
+["a40","الشيخ أحمد محمد طاهر","Ahmed Mohammed Tahir","SD","","a:853685368356853683568356853683568/"],
+["m153","الشيخ أخيل عبد الحي روا","Akhil Abdulhayy Rawa","MY","","m:akhil-rawa/r1","50-52,56"],
+["a38","الشيخ أدين شهزاد رحمن","Adeen Shahzad Rahman","US","w","a:adeen-shahzad-rahman/"],
+["m314","الشيخ أنس العمادي","Anas Alemadi","BH","","m:anas-emadi/r1"],
+["m10928","الشيخ أنس المالك","Anas Al-Malik","","","m:anas-almalik/r1","2-19,22-114"],
+["m2","الشيخ إبراهيم الجبرين","Ibrahim Al-Jebreen","SA","","m:ibrahim-jibreen/r1","1-4,6-8,10,12-27,30-41,44-114"],
+["m164","الشيخ إبراهيم الجرمي","Ibrahim Aljormy","JO","","m:ibrahim-jormy/r1"],
+["m232","الشيخ إبراهيم الدوسري","Ibrahim Aldosari","","","m:ibrahim-dosari/r2"],
+["m178","الشيخ إبراهيم الدوسري","Ibrahim Aldosari","","w","m:ibrahim-dosari/r1"],
+["m204","الشيخ إبراهيم السعدان","Ibrahem Assadan","SA","","m:ibrahim-saadan/r1","1,4-9,11-12,15-16,19-20,78-114"],
+["m10911","الشيخ إبراهيم الشهري","Ibrahim Al-Shahri","SA","","m:ibrahim-shahri/r1"],
+["m3","الشيخ إبراهيم العسيري","Ibrahim Al-Asiri","SA","","m:ibrahim-asiri/r1"],
+["m291","الشيخ إبراهيم كشيدان","Ibrahim Kshidan","LY","q","m:ibrahim-kshidan/r1"],
+["m12","الشيخ إدريس أبكر","Idrees Abkr","","","m:idrees-abkar/r1"],
+["m253","الشيخ إسلام صبحي","Islam Sobhi","EG","","m:islam-sobhi/r1","1-36,38,41-44,46-64,66-114"],
+["a28","الشيخ إلهان توك","Ilhan Tok","TR","","a:kquran.com__Elhan-Tok/kquran.com_"],
+["a4","الشيخ الحسن ولد حبيب الله","Al-Hassan Ould Habibullah","MR","q","a:ould-habibullah-qalon/"],
+["m11","الشيخ الحسيني العزازي","Alhusayni Al-Azazi","EG","T","m:husayni-azazi/r1","58-114"],
+["m208","الشيخ الدوكالي محمد العالم","Addokali Mohammad Alalim","LY","q","m:dokali-alim/r1"],
+["a7","الشيخ الراجل ولد عثمان","Ar-Rajil Ould Othman","MR","w","a:alraajil-weld-othman/"],
+["m13","الشيخ الزين محمد أحمد","Alzain Mohammad Ahmad","SD","","m:zain-ahmad/r1"],
+["m15","الشيخ العشري عمران","Alashri Omran","EG","","m:ashri-omran/r1","1-64,66-114"],
+["m16","الشيخ العيون الكوشي","Aloyoon Al-Koshi","MA","w","m:laayoun-kouchi/r1"],
+["m211","الشيخ الفاتح محمد الزبير","Alfateh Alzubair","SD","d","m:fateh-zubair/r1"],
+["a3","الشيخ الناجي ولد بلال","An-Naji Ould Bilal","MR","q","a:alfirdwsiy2018_gmail_002_2018066666666666666666464446/"],
+["m10910","الشيخ الوليد الشمسان","Alwaleed Alshamsan","SA","","m:waleed-shamsan/r1","1,8,17,19-20,24-26,29-33,35-37,41-45,47-60,62-68,70,75-76,81-82,85-86,93-114"],
+["m254","الشيخ بدر التركي","Bader Alturki","SA","","m:badr-turki/r1"],
+["m217","الشيخ بندر بليله","Bandar Balilah","SA","","m:bandar-baleela/r1"],
+["a23","الشيخ بنيامين طوبتشو أوغلو","Bunyamin Topcuoglu","TR","","a:bunyamin_topcuoglu/"],
+["m268","الشيخ بيشه وا قادر الكردي","Peshawa Qadr Al-Kurdi","IQ","","m:peshawa-kurdi/r1"],
+["m17","الشيخ توفيق الصايغ","Tawfeeq As-Sayegh","ER","","m:tawfeeq-sayegh/r1"],
+["a1","الشيخ جعفر محمود آدم","Jaafar Mahmoud Adam","NG","","a:jaafar-mahmoud-adam/"],
+["m18","الشيخ جمال شاكر عبد الله","Jamal Shaker Abdullah","","","m:jamal-abdullah/r1"],
+["m181","الشيخ جمعان العصيمي","Jamaan Alosaimi","SA","","m:jamaan-osaimi/r1"],
+["m10908","الشيخ جنيد آدم عبد الله","Junaid Adam Abdullah","TD","","m:junaid-abdullah/r1"],
+["m163","الشيخ حاتم فريد الواعر","Hatem Fareed Alwaer","","","m:hatem-waer/r1"],
+["a31","الشيخ حامد شاكر نجاد","Hamed Shakernejad","IR","","a:hamed-shaker-nejad/"],
+["m10905","الشيخ حسن الدغريري","Hassan Aldaghriri","SA","","m:hassan-daghriri/r1"],
+["m299","الشيخ حسن صالح","Hasan Saleh","EG","","m:hassan-saleh/r1"],
+["m162","الشيخ حسين آل الشيخ","Hussain Alshaik","SA","","m:hussain-sheikh/r1","1-17,19-26,29-32,34-83,85-114"],
+["m19","الشيخ حمد الدغريري","Hamad Al Daghriri","SA","","m:hamad-daghriri/r1","1-2,12-13,19,21,23,27,29,31,36,38-114"],
+["a24","الشيخ حمزة بيلغيتشي","Hamza Bilgici","TR","","a:hamza-bilgitchi/"],
+["a10","الشيخ خاجيل ولد عبد الرحمن","Khajeel Ould Abdul Rahman","MR","w","a:khajeel-ould-abd-al-rahman/"],
+["m20","الشيخ خالد الجليل","Khalid Al-Jileel","SA","","m:khalid-jalil/r1"],
+["m10909","الشيخ خالد الزيادي","Khalid Alziyadi","","","m:khalid-ziyadi/r1"],
+["m247","الشيخ خالد الشارخ","Khalid Alsharekh","","","m:khalid-sharekh/r1","2-19,68-98,100-114"],
+["m218","الشيخ خالد الشريمي","Khalid Al-Shoraimy","","","m:khalid-shuraimi/r1","1,43-114"],
+["m226","الشيخ خالد الغامدي","Khalid Algamdi","SA","","m:khalid-ghamdi/r1","1-37,39-43,45-47,49-55,57-71,73,75-77,80,82-83,85-95,97-99,101-114"],
+["m159","الشيخ خالد المهنا","Khalid Almohana","SA","","m:khalid-mohanna/r1"],
+["m23","الشيخ خالد الوهيبي","Khalid Al-Wehabi","","","m:khalid-wahaibi/r1","1,3-20,24-25,29-32"],
+["m22","الشيخ خالد عبد الكافي","Khalid Abdulkafi","SA","","m:khalid-abdulkafi/r1"],
+["m295","الشيخ خالد كريم محمدي","Khalid Mohammadi","IR","","m:khalid-mohammadi/r1"],
+["a44","الشيخ خليل ديدي","Khalil Didi","MA","w","a:002_2t0200331_202003t/"],
+["m25","الشيخ داود حمزة","Dawood Hamza","LY","","m:dawood-hamza/r1"],
+["a27","الشيخ داود كايا","Davut Kaya","TR","","a:hafiz-dafot-kiya/"],
+["m230","الشيخ رامي الدعيس","Rami Aldeais","SA","","m:rami-duais/r1"],
+["m26","الشيخ رشيد إفراد","Rasheed Ifrad","MA","w","m:rachid-ifrad/r1","1,12-14,18,20,22-23,25-31,33,35-43,46-49,67-71,74-75,79,82,86-89,93-94,104,109,112"],
+["m27","الشيخ رشيد بلعالية","Rachid Belalya","DZ","w","m:rachid-belalia/r1"],
+["m183","القارئة رضية عبد الرحمن","Rodziah Abdulrahman","MY","","m:rodziah-abdulrahman/r1","3,8,33,35"],
+["m221","الشيخ رعد محمد الكردي","Raad Al Kurdi","IQ","","m:raad-kurdi/r1"],
+["m184","القارئة رقية سولونق","Rogayah Sulong","MY","","m:rogayah-sulong/r1","36"],
+["m227","الشيخ رمضان شكور","Ramadan Shakoor","IQ","","m:ramadan-shakoor/r1","1-3,9-10,12-14,23-24,26,29,35-36,39-40,42-43,47-51,57-60,63,68-72,82-109,111-114"],
+["m154","الشيخ زامري","Zamri","MY","","m:zamri-abdullah/r1","32,44,55-56,61,67,76"],
+["m33","الشيخ زكي داغستاني","Zaki Daghistani","SA","","m:zaki-daghistani/r1"],
+["m185","القارئة سابينة مامات","Sapinah Mamat","MY","","m:sapinah-mamat/r1","3,14,21-22"],
+["a12","الشيخ سالم ولد محمد الأمين «الداهن»","Salem Ould Mohammed Al-Amin (Ad-Dahin)","MR","q","a:SalemWeldMoammed/"],
+["m34","الشيخ سامي الحسن","Sami Al-Hasn","KW","","m:sami-hassan/r1","1,19-20,24,26-27,32,34,50,55,81-82,86-88,91-95,97,102,104-105,109-112"],
+["m35","الشيخ سامي الدوسري","Sami Al-Dosari","SA","","m:sami-dosari/r1","2,8-9,12-14,29-35,39-41,78-114"],
+["m257","الشيخ سعد المقرن","Saad Almqren","","","m:saad-muqrin/r1"],
+["m298","الشيخ سلمان الصديق","Salman Alsadeiq","","","m:salman-siddiq/r1","1-41,43-114"],
+["m240","الشيخ سلمان العتيبي","Salman Alotaibi","","","m:salman-otaibi/r1","1-3,10-11,14,19,23,25,32,36,38-40,46,48,50,52,55-56,58-59,61-64,66-114"],
+["a43","الشيخ سليمان المالي","Sulaiman Al-Mali","","?","a:002_20260622/","1-77"],
+["a11","الشيخ سليمان ولد الرباني","Sulaiman Ould Ar-Rabbani","MR","w","a:alfirdwsiy1433_35686535653683658668356566586356gmail_002/"],
+["m294","الشيخ سيد أحمد هاشمي","Sayed Ahmad Hashemi","","","m:sayed-hashemi/r1"],
+["m36","الشيخ سيد رمضان","Sayeed Ramadan","","","m:sayed-ramadan/r1"],
+["m187","الشيخ سيدين عبد الرحمن","Saidin Abdulrahman","MY","","m:saidin-abdulrahman/r1","17,23,56,75"],
+["a45","الشيخ سيرت الله رؤوفوف","Siratulloh Raupov","TJ","","a:quran-siratulloh-raupov/","48-114"],
+["a19","الشيخ شاكر قاسمي","Shakir Qasmi","PK","","a:shaker-qasimQuran/"],
+["m37","الشيخ شعبان الصياد","Shaban Al-Sayiaad","EG","","m:shaban-sayyad/r1","2-7,9-13,16-17,19-22,24,26-29,32-33,35,38,40-43,45-47,52-54,59-60,67-69,77-82,87-92,94-105"],
+["a8","الشيخ شيخنا ولد سيد الحاج","Sheikhna Ould Sid Al-Haj","MR","q","a:sheikhna-walad-al-haj/"],
+["m38","الشيخ شيرزاد عبد الرحمن طاهر","Shirazad Taher","IQ","","m:shirzad-taher/r1"],
+["m39","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","","m:saber-abdulhakam/r1"],
+["m325","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","J","m:saber-abdulhakam/r5"],
+["m326","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","T","m:saber-abdulhakam/r6"],
+["m324","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","d","m:saber-abdulhakam/r4"],
+["m328","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","dJ","m:saber-abdulhakam/r8"],
+["m323","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","q","m:saber-abdulhakam/r3"],
+["m329","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","qJ","m:saber-abdulhakam/r9"],
+["m327","الشيخ صابر عبد الحكم","Saber Abdulhakm","EG","sJ","m:saber-abdulhakam/r7"],
+["m41","الشيخ صالح آل طالب","Saleh Al-Talib","SA","","m:saleh-talib/r1","1,25,34,38-39,44-47,55-61,70,72-86"],
+["m300","الشيخ صالح الشمراني","Saleh Alshamrani","","","m:saleh-shamrani/r1","1-78,80-114"],
+["m40","الشيخ صالح الصاهود","Saleh Alsahood","SA","","m:saleh-sahood/r1"],
+["m306","الشيخ صالح القريشي","Saleh Alquraishi","","","m:saleh-quraishi/r1"],
+["m42","الشيخ صالح الهبدان","Saleh Al-Habdan","","","m:saleh-habdan/r1"],
+["a17","الشيخ صداقت علي","Sadaqat Ali","PK","","a:Sadaqat-Ali-kz/"],
+["m44","الشيخ صلاح الهاشم","Salah Alhashim","KW","","m:salah-hashim/r1"],
+["m246","الشيخ صلاح مصلي","Salah Musali","","","m:salah-musalli/r1","50,67-114"],
+["a18","الشيخ صهيب أحمد مير محمدي","Suhaib Ahmed Mir Mohammadi","PK","","a:suhaib-ahmed-mir-mohammadi/","1-29,31-75,77-78,81-114"],
+["m212","الشيخ طارق عبد الغني دعوب","Tareq Abdulgani daawob","LY","q","m:tareq-daawob/r1"],
+["a26","الشيخ طيار ألتي قولاج","Tayyar Altikulac","TR","","a:tahir-al-tak-oulj/"],
+["m160","الشيخ عادل الكلباني","Adel Al-Khalbany","SA","","m:adel-kalbani/r1"],
+["m48","الشيخ عادل ريان","Adel Ryyan","SA","","m:adel-rayyan/r1"],
+["m10922","الشيخ عاصم اللحيدان","Asim Al-Luhaidan","","","m:asim-luhaidan/r1"],
+["m136","الشيخ عبد الإله بن عون","Abdulelah bin Aoun","","","m:abdulelah-aoun/r1"],
+["m49","الشيخ عبد البارئ الثبيتي","Abdelbari Al-Toubayti","SA","","m:abdulbari-thubaiti/r1"],
+["m50","الشيخ عبد البارئ محمد","Abdulbari Mohammad","","","m:abdulbari-muhammad/r1"],
+["m169","الشيخ عبد البارئ محمد","Abdulbari Mohammad","","T","m:abdulbari-muhammad/r2","1,3,5,27-114"],
+["m52","الشيخ عبد الباسط عبد الصمد","Abdul Basit Abdul Samad","EG","w","m:abdulbasit-abdulsamad/r2"],
+["a32","الشيخ عبد الباسط قاري قابلوف","Abdul Basit Qori Qobilov","UZ","","a:abdul-basit-qori-qabilov/"],
+["m10915","الشيخ عبد البديع غيلان","Abdulbadi Ghailan","","","m:abdulbadi-ghailan/r1"],
+["m135","الشيخ عبد الرحمن السويّد","Abdulrahman Alsuwayid","","","m:abdulrahman-suwayid/r1","1-9,11-114"],
+["m302","الشيخ عبد الرحمن الشحات","Abdulrahman Alshahhat","EG","","m:abdulrahman-shahat/r1"],
+["m225","الشيخ عبد الرحمن العوسي","Abdulrahman Aloosi","SA","","m:abdulrahman-oosi/r1"],
+["m236","الشيخ عبد الرحمن الماجد","Abdulrahman Al-Majed","","","m:abdulrahman-majed/r1"],
+["m10913","الشيخ عبد الرحمن بن عبد الرزاق البدر","Abdul Rahman bin Abdul Razzaq Al Badr","","","m:abdulrahman-badr/r1"],
+["a9","الشيخ عبد الرحمن ولد عبد القادر","Abdul Rahman Ould Abdul Qadir","MR","q","a:abdul-rahman-ould-abdul-qadir/"],
+["m258","الشيخ عبد الرشيد صوفي","Abdulrasheed Soufi","SO","","m:abdulrasheed-sufi/r3"],
+["m65","الشيخ عبد الرشيد صوفي","Abdulrasheed Soufi","SO","u","m:abdulrasheed-sufi/r2"],
+["m64","الشيخ عبد الرشيد صوفي","Abdulrasheed Soufi","SO","x","m:abdulrasheed-sufi/r1"],
+["m55","الشيخ عبد العزيز الأحمد","Abdul Aziz Al-Ahmad","SA","","m:abdulaziz-ahmad/r1"],
+["m282","الشيخ عبد العزيز التركي","Abdulaziz Alturki","","","m:abdulaziz-turki/r1"],
+["m56","الشيخ عبد العزيز الزهراني","Abdulaziz Az-Zahrani","SA","","m:abdulaziz-zahrani/r1"],
+["m263","الشيخ عبد العزيز العسيري","Abdulaziz Alasiri","","","m:abdulaziz-asiri/r1","1-28,30-32,35-37,39-41,45,49-57,63,66-67,69-73,75-78,80-81,83,86-89,93,99,101,107,110,112"],
+["m319","الشيخ عبد العزيز سحيم","Abdelaziz Suhaim","","w","m:abdelaziz-sheim/r1","1,18-19,31,49-51,55-56,66-67,72,75,87,89,112"],
+["m188","الشيخ عبد الغني عبد الله","Abdulghani Abdullah","MY","","m:abdulghani-abdullah/r1","1-2,5-6,9,67,87,91-92,94-95,97,114"],
+["a21","الشيخ عبد الكبير حيدري","Abdul Kabir Haidari","AF","","a:abdul-kabir-haidari/"],
+["m316","الشيخ عبد الكريم الحازمي","Abdulkareem Alhazmi","","","m:abdulkareem-hazmi/r1"],
+["a2","الشيخ عبد الله أبا زاريا","Abdullah Aba Zaria","NG","?","a:abdullah-aba-zaria/"],
+["m57","الشيخ عبد الله البريمي","Abdullah Al-Burimi","AE","","m:abdullah-buraimi/r1","1,19,23-25,31-32,36,49-50,55,57-114"],
+["m58","الشيخ عبد الله البعيجان","Abdullah Albuajan","SA","","m:abdullah-buaijan/r1"],
+["m244","الشيخ عبد الله الخلف","Abdullah Al-Khalaf","","","m:abdullah-khalaf/r1"],
+["m10914","الشيخ عبد الله القرافي","Abdullah Alqarafi","","","m:abdullah-qarafi/r1"],
+["m202","الشيخ عبد الله الكندري","Abdullah Al-Kandari","KW","","m:abdullah-kandari/r1"],
+["m318","الشيخ عبد الله المشعل","Abdullah Al-Mishal","","","m:abdullah-mishal/r1","8,14,41,49-56"],
+["m243","الشيخ عبد الله الموسى","Abdullah Al-Mousa","","","m:abdullah-mousa/r1"],
+["m286","الشيخ عبد الله الموسى","Abdullah Al-Mousa","","T","m:abdullah-mousa/r2","1,78-114"],
+["m281","الشيخ عبد الله بخاري","Abdullah Bukhari","","","m:abdullah-bukhari/r1","1-2,36-40,42-57,59-114"],
+["m61","الشيخ عبد الله خياط","Abdullah Khayyat","SA","","m:abdullah-khayyat/r1"],
+["m284","الشيخ عبد الله عبدل","Abdullah Abdal","","","m:abdullah-abdal/r1"],
+["m63","الشيخ عبد الله غيلان","Abdullah Qaulan","SA","","m:abdullah-ghailan/r1"],
+["m189","الشيخ عبد الله فهمي","Abdullah Fahmi","MY","","m:abdullah-fahmi/r1","1,36,53,75"],
+["m267","الشيخ عبد الله كامل","Abdullah Kamel","EG","","m:abdullah-kamel/r1"],
+["m10920","الشيخ عبد المجيب بنكيران","Abdelmoujib Benkirane","MA","w","m:abdelmoujib-benkirane/r1"],
+["m228","الشيخ عبد المجيد الأركاني","Abdulmajeed Al-Arkani","","","m:abdulmajeed-arkani/r1","1,12,14-15,18-19,21-22,40,50,56,76,78-114"],
+["m66","الشيخ عبد المحسن الحارثي","Abdulmohsin Al-Harthy","SA","","m:abdulmohsen-harthi/r1"],
+["m69","الشيخ عبد المحسن العبيكان","Abdulmohsin Al-Obaikan","SA","","m:abdulmohsen-obaikan/r1"],
+["m70","الشيخ عبد الهادي أحمد كناكري","Abdulhadi Kanakeri","SY","","m:abdulhadi-kanakeri/r1"],
+["m71","الشيخ عبد الودود حنيف","Abdulwadood Haneef","","","m:abdulwadood-haneef/r1"],
+["m72","الشيخ عبد الولي الأركاني","Abdulwali Al-Arkani","SA","","m:abdulwali-arkani/r1"],
+["m216","الشيخ عثمان الأنصاري","Othman Al-Ansary","","","m:othman-ansari/r1","1-7,40-44,46-56,58-69,74-114"],
+["m296","الشيخ عكاشة كميني","Okasha Kameny","","b","m:okasha-kameny/r2"],
+["m272","الشيخ عكاشة كميني","Okasha Kameny","","k","m:okasha-kameny/r1","17,78-114"],
+["m73","الشيخ علي أبو هاشم","Ali Abo-Hashim","SA","","m:ali-abuhashim/r1","11-12,18-19,21,25,50-57"],
+["m75","الشيخ علي الحذيفي","Ali Al-Hudhaifi","SA","q","m:ali-hudhaifi/r2"],
+["m305","الشيخ علي الحذيفي","Ali Al-Hudhaifi","SA","s","m:ali-hudhaifi/r3"],
+["a34","الشيخ علي بن فيض الله مخدوم","Ali ibn Faydullah Makhdoom","UZ","","a:ali-bin-faydullah-makhdoom/"],
+["a36","الشيخ علي يعقوبوف","Ali Yaqubov","KZ","","a:ali-yaqubov/"],
+["m10917","الشيخ عليجان قوري حمدان","Alijon Qori","UZ","","m:alijon-hamdan/r1"],
+["m78","الشيخ عماد زهير حافظ","Emad Hafez","SA","","m:imad-hafez/r1"],
+["m260","الشيخ عمر الدريويز","Omar Al Darweez","","","m:omar-duraiwiz/r1"],
+["m80","الشيخ عمر القزابري","Omar Al-Qazabri","MA","w","m:omar-kazabri/r1"],
+["m303","الشيخ عيسى عمر سناكو","Issa Omar Sanankoua","","","m:issa-sanankoua/r1"],
+["m293","الشيخ فؤاد الخامري","Fouad Alkhamery","","","m:fouad-khamiri/r1"],
+["a22","الشيخ فاتح تشولاك","Fatih Collak","TR","","a:rabieaaa2015_yahoo_002132432/"],
+["a37","الشيخ فاتح سفرجيك","Fatih Seferagic","BA","","a:fatih-sfargik/"],
+["m83","الشيخ فهد الكندري","Fahad Al-Kandari","KW","","m:fahad-kandari/r1","1-2,6,12,14,17-19,22-23,30-31,36,42,51-64,66-114"],
+["m84","الشيخ فواز الكعبي","Fawaz Alkabi","SA","","m:fawaz-kaabi/r1","1-18,21-23,25-30,33,35-36,39-41,49,54-59,62-63,66-67,73,78,87,109,112"],
+["m307","الشيخ فيصل الهاجري","Faisal Al-Hajry","KW","","m:faisal-hajri/r1"],
+["a42","الشيخ كامل البيلي","Kamel Al-Baili","SD","w","a:kamel-al-baili/"],
+["a25","الشيخ كاني كاراجا","Kani Karaca","TR","","a:Kany-Karaja/"],
+["m85","الشيخ لافي العوني","Lafi Al-Oni","KW","","m:lafi-oni/r1","3,8-24,27-33,35-45,67-114"],
+["m139","الشيخ ماجد الزامل","Majed Al-Zamil","SA","","m:majed-zamil/r1"],
+["m100","الشيخ ماجد العنزي","Majed Al-Enezi","KW","","m:majed-anazi/r1","1,3-114"],
+["m297","الشيخ مال الله عبد الرحمن الجابر","Mal-Allah Abdulrhman Aljaber","QA","","m:malallah-jaber/r1"],
+["a16","الشيخ مالك ضاو","Malik Daw","GN","","a:malik-daw/"],
+["m133","الشيخ ماهر المعيقلي","Maher Al-Muaiqly","SA","J","m:maher-muaiqly/r3"],
+["m149","الشيخ ماهر شخاشيرو","Maher Shakhashero","SY","","m:maher-shakhashiro/r1"],
+["m274","الشيخ محمد أبو سنينة","Muhammad Abu Sneina","LY","q","m:muhammad-abusnaina/r1"],
+["a20","الشيخ محمد الأفغاني","Mohammed Al-Afghani","AF","","a:mohammed-al-afghani/"],
+["m275","الشيخ محمد الأمين قنيوة","Mohammed Al-Amin Qeniwa","LY","q","m:muhammad-qeniwa/r1"],
+["m104","الشيخ محمد الأيراوي","Mohammad Al-Airawy","MA","w","m:muhammad-iraoui/r1","1-4,7-40,42-114"],
+["m250","الشيخ محمد البخيت","Mohammad Albukheet","","","m:muhammad-bukhait/r1"],
+["m105","الشيخ محمد البراك","Mohammed Al-Barrak","KW","","m:muhammad-barrak/r1","1,12,14,36-37,44-45,50-57,67-114"],
+["m190","الشيخ محمد الحافظ","Muhammad Al-Hafiz","MY","","m:muhammad-hafiz/r1","1,19,31"],
+["a5","الشيخ محمد الراضي ولد امليح","Mohammed Al-Radi Ould Imlih","MR","w","a:mohammed-al-radi-imlih/"],
+["m10918","الشيخ محمد الزبيدي","Mohammed Al-Zubaidi","YE","","m:muhammad-zubaidi/r1"],
+["m10906","الشيخ محمد الفقيه","Muhammad Al Faqih","YE","","m:muhammad-faqih/r1"],
+["m107","الشيخ محمد اللحيدان","Mohammed Al-Lohaidan","SA","","m:muhammad-luhaidan/r1"],
+["m108","الشيخ محمد المحيسني","Mohammed Al-Muhasny","SA","","m:muhammad-muhaisni/r1"],
+["m150","الشيخ محمد المنشد","Mohammad AlMonshed","","","m:muhammad-monshed/r1","1-77,80-88,90-99,101-114"],
+["a15","الشيخ محمد الهادي توري","Mohamed El Hadi Toure","SN","","a:hadi-turi/"],
+["m340","الشيخ محمد برهجي","Muhammad Burhaji","","","m:muhammad-burhaji/r1"],
+["m191","الشيخ محمد حفص علي","Mohammed Hafas Ali","MY","","m:muhammad-ali/r1","1,9,11,13,67"],
+["m229","الشيخ محمد خليل القارئ","Mohammad Khalil Al-Qari","SA","","m:muhammad-khalil/r1"],
+["m192","الشيخ محمد خير النور","Muhammed Khairul Anuar","MY","","m:muhammad-anuar/r1","1,12,19,31"],
+["m10921","الشيخ محمد ديبيروف","Mohammad Dibirov","","","m:muhammad-dibirov/r1","2,12-13,17-20,24,26-27,31-32,36-37,41,44,53,55-56,67,70,72,76,79"],
+["m198","الشيخ محمد رشاد الشريف","Mohammad Rashad Alshareef","PS","","m:muhammad-shareef/r1"],
+["m134","الشيخ محمد سايد","Mohammad Saayed","MA","w","m:muhammad-saayed/r1"],
+["m110","الشيخ محمد صالح عالم شاه","Mohammad Saleh Alim Shah","","","m:muhammad-shah/r1"],
+["m10924","الشيخ محمد صديق المنشاوي","Muhammad Siddiq Al-Minshawi","EG","R","m:muhammad-minshawi/r4"],
+["m114","الشيخ محمد صديق المنشاوي","Muhammad Siddiq Al-Minshawi","EG","T","m:muhammad-minshawi/r3"],
+["m116","الشيخ محمد عبد الحكيم سعيد العبدالله","Mohammad Al-Abdullah","","bq","m:muhammad-abdullah/r1"],
+["m117","الشيخ محمد عبد الحكيم سعيد العبدالله","Mohammad Al-Abdullah","","k","m:muhammad-abdullah/r2"],
+["m210","الشيخ محمد عبد الكريم","Muhammad Abdulkareem","SD","w","m:muhammad-abdulkareem/r2"],
+["m206","الشيخ محمد عثمان خان","Mohammed Osman Khan","IN","","m:muhammad-khan/r1"],
+["a35","الشيخ محمد لائق البخاري","Muhammad Laiq Al-Bukhari","UZ","","a:muhammad-laiq-al-bukhari/"],
+["a6","الشيخ محمد لغظف ولد محمد سيدي","Mohammed Laghdaf Ould Mohammed Sidi","MR","w","a:mohammed-laghdaf/"],
+["m10912","الشيخ محمد محمود الطبلاوي","Muhammad Mahmoud Al-Tablawi","EG","J","m:muhammad-tablawi/r2"],
+["a41","الشيخ محمد نور الإسلام","Muhammad Nur Al-Islam","SD","u","a:muhammad-nur-al-islam/"],
+["a14","الشيخ محمد ولد السالك","Muhammad Ould As-Salek","MR","?","a:muhammad-ould-al-salek/","1-25,33,50"],
+["m165","الشيخ محمود الرفاعي","Mahmood Al rifai","","","m:mahmoud-rifai/r1"],
+["m151","الشيخ محمود الشيمي","Mahmood AlSheimy","KW","k","m:mahmoud-sheimy/r1"],
+["m10923","الشيخ محمود حرفوش","Mahmoud Harfoush","","","m:mahmoud-harfoush/r1"],
+["m269","الشيخ محمود خليل الحصري","Mahmoud Khalil Al-Husary","EG","d","m:mahmoud-husary/r4"],
+["m270","الشيخ محمود خليل الحصري","Mahmoud Khalil Al-Husary","EG","q","m:mahmoud-husary/r5"],
+["m120","الشيخ محمود خليل الحصري","Mahmoud Khalil Al-Husary","EG","w","m:mahmoud-husary/r3"],
+["m277","الشيخ محمود عبد الحكم","Mahmoud Abdul Hakam","EG","","m:mahmoud-abdulhakam/r1"],
+["m122","الشيخ محمود علي البنا","Mahmoud Ali Al-Banna","EG","J","m:mahmoud-banna/r2"],
+["m283","الشيخ مختار الحاج","Mukhtar Al-Haj","","","m:mukhtar-haj/r1"],
+["m287","الشيخ مروان العكري","Marwan Alakri","","q","m:marwan-akri/r1"],
+["a30","الشيخ مزمل حسب الله","Muzammil Hasballah","ID","","a:muzammil-hasaballah/","1,18,25,36,55,67,75,78-91,93-97,99-114"],
+["m288","الشيخ مصطفى إسماعيل","Mustafa Ismail","EG","J","m:mustafa-ismail/r2"],
+["m126","الشيخ مصطفى اللاهوني","Mustafa Al-Lahoni","","","m:mustafa-lahouni/r1"],
+["m127","الشيخ مصطفى رعد العزاوي","Mustafa Raad Al-Azzawi","IQ","","m:mustafa-azzawi/r1"],
+["m10926","الشيخ مصطفى غربي","Mustapha Gharbi","MA","w","m:mustapha-gharbi/r1"],
+["a29","الشيخ معمر زين العاشقين","Muammar Zainal Asyikin","ID","","a:muammar-zainal-al-sakini/"],
+["m197","الشيخ معيض الحارثي","Moeedh Alharthi","SA","","m:moeedh-harthi/r1"],
+["m182","الشيخ مفتاح السلطني","Muftah Alsaltany","LY","","m:muftah-saltani/r3"],
+["m129","الشيخ مفتاح السلطني","Muftah Alsaltany","LY","d","m:muftah-saltani/r1"],
+["m180","الشيخ مفتاح السلطني","Muftah Alsaltany","LY","k","m:muftah-saltani/r2"],
+["m195","الشيخ مفتاح السلطني","Muftah Alsaltany","LY","s","m:muftah-saltani/r4","1-77"],
+["m196","الشيخ مفتاح السلطني","Muftah Alsaltany","LY","z","m:muftah-saltani/r5"],
+["m245","الشيخ منصور السالمي","Mansour Al-Salemi","","","m:mansour-salimi/r1"],
+["m161","الشيخ موسى بلال","Mousa Bilal","NG","","m:musa-bilal/r1"],
+["m166","الشيخ ناصر العبيد","Nasser Al obaid","SA","","m:nasser-obaid/r1","3,7,10,13-15,19,21,25-27,32,35-41,67-114"],
+["m248","الشيخ ناصر العصفور","Nasser Alosfor","","","m:nasser-asfour/r1"],
+["m251","الشيخ ناصر الماجد","Nasser Almajed","","","m:nasser-majed/r1"],
+["m87","الشيخ نبيل الرفاعي","Nabil Al Rifay","SA","","m:nabil-rifai/r1"],
+["m271","الشيخ نذير المالكي","Nathier Almalki","IN","","m:nadhir-maliki/r1"],
+["m88","الشيخ نعمة الحسان","Neamah Al-Hassan","IQ","","m:neama-hassan/r1"],
+["m10927","الشيخ نور الدين المسلاتي","Nour Al-Din Al-Maslati","","q","m:nour-al-din-al-maslati/r1"],
+["m138","الشيخ نورين محمد صديق","Noreen Mohammad Siddiq","SD","d","m:noreen-siddiq/r1"],
+["m304","الشيخ هارون بقائي","Haroon Baqai","US","","m:haroon-baqai/r1","1,56,62,67-114"],
+["a13","الشيخ هارون ممادو صو","Haroun Mamadou So","MR","w","a:haroun-mamadou-so/","1-12,15-77,87-114"],
+["m292","الشيخ هاشم أبو دلال","Hashim Abu Dalal","JO","","m:hashim-abudalal/r1"],
+["m231","الشيخ هزاع البلوشي","Hazza Al-Balushi","OM","","m:hazza-balushi/r1","1,6,8,12-15,17-22,25,29-32,34-47,49-57,61,63,67-114"],
+["m317","الشيخ هشام الهراز","Hicham Lharraz","","w","m:hicham-lharraz/r1","1-32,34-114"],
+["m255","الشيخ هيثم الجدعاني","Hitham Aljadani","SA","","m:haitham-jadani/r1","1-4,6-17,19-21,23-41,43-57,61-64,67-70,72,75-85,87-114"],
+["m273","الشيخ هيثم الدخين","Haitham Aldukhain","YE","","m:haitham-dukhain/r1"],
+["m219","الشيخ وديع اليمني","Wadeea Al-Yamani","YE","","m:wadee-yamani/r1"],
+["a39","الشيخ وليد إدريس المنيسي","Waleed Idrees Al-Meneesey","US","","a:Walid-Almanisy/"],
+["m90","الشيخ وليد الدليمي","Walid Al-Dulaimi","IQ","","m:waleed-dulaimi/r1","1,8,11-12,17,19,31,37,39,41,45,48-54,63,70,75,78-114"],
+["m91","الشيخ وليد النائحي","Waleed Alnaehi","LY","q","m:waleed-naehi/r1"],
+["m94","الشيخ ياسر الفيلكاوي","Yasser Al-Faylakawi","","","m:yasser-faylakawi/r1","1-12,14-37,39,41,44,56,67-111,113-114"],
+["m93","الشيخ ياسر القرشي","Yasser Al-Qurashi","EG","","m:yasser-qurashi/r1"],
+["m95","الشيخ ياسر المزروعي","Yasser Al-Mazroyee","KW","y","m:yasser-mazrouei/r1"],
+["m14","القارئ ياسين","Qari Yassin","DZ","w","m:yassen-jazairi/r1"],
+["m96","الشيخ يحيى حوا","Yahya Hawwa","SY","","m:yahya-hawwa/r1"],
+["m207","الشيخ يوسف الدغوش","Youssef Edghouch","MA","","m:youssef-edghouch/r1","1,3,55,67,71,73,75,78,82,85,87-88,90-92,100,105-114"],
+["m97","الشيخ يوسف الشويعي","Yousef Alshoaey","","","m:yousef-shoaey/r1"],
+["m10904","الشيخ يوسف العيدروس","Yusuf ALaidroos","","","m:yousef-aidarous/r1"],
+["m193","الشيخ يوسف بن نوح أحمد","Yousef Bin Noah Ahmad","","","m:yousef-ahmad/r1"],
+["m264","الشيخ يونس اسويلص","Younes Souilass","","w","m:younes-souilass/r1","1-2,10-43,45-48,50-54,56-57,67,71,73,76-82,86,89-91,93,95,97,112"]
+];
+const REN=store.get('uil','ar')==='en',rT=(a,e)=>REN?e:a;
+const CTA={"EG":["مصر","Egypt"],"SA":["السعودية","Saudi Arabia"],"KW":["الكويت","Kuwait"],"YE":["اليمن","Yemen"],"SY":["سوريا","Syria"],"JO":["الأردن","Jordan"],"PS":["فلسطين","Palestine"],"IQ":["العراق","Iraq"],"LY":["ليبيا","Libya"],"SD":["السودان","Sudan"],"SO":["الصومال","Somalia"],"MR":["موريتانيا","Mauritania"],"MA":["المغرب","Morocco"],"DZ":["الجزائر","Algeria"],"AE":["الإمارات","United Arab Emirates"],"BH":["البحرين","Bahrain"],"QA":["قطر","Qatar"],"OM":["عُمان","Oman"]},CTN={"TR":["تركيا","Turkey"],"ID":["إندونيسيا","Indonesia"],"MY":["ماليزيا","Malaysia"],"PK":["باكستان","Pakistan"],"IN":["الهند","India"],"AF":["أفغانستان","Afghanistan"],"IR":["إيران","Iran"],"UZ":["أوزبكستان","Uzbekistan"],"KZ":["كازاخستان","Kazakhstan"],"TJ":["طاجيكستان","Tajikistan"],"BA":["البوسنة والهرسك","Bosnia and Herzegovina"],"MK":["مقدونيا الشمالية","North Macedonia"],"TD":["تشاد","Chad"],"NG":["نيجيريا","Nigeria"],"SN":["السنغال","Senegal"],"GN":["غينيا","Guinea"],"ER":["إريتريا","Eritrea"],"US":["الولايات المتحدة","United States"]},CTY=Object.assign({},CTA,CTN);
+const RIW={w:['ورش عن نافع',"Warsh from Nafi'"],q:['قالون عن نافع',"Qalun from Nafi'"],k:['الدوري عن الكسائي',"Al-Duri from Al-Kisa'i"],d:['الدوري عن أبي عمرو','Al-Duri from Abu Amr'],u:['السوسي عن أبي عمرو','Al-Susi from Abu Amr'],b:['البزي عن ابن كثير','Al-Bazzi from Ibn Kathir'],n:['قنبل عن ابن كثير','Qunbul from Ibn Kathir'],bq:['البزي وقنبل عن ابن كثير','Al-Bazzi and Qunbul from Ibn Kathir'],z:['ابن ذكوان عن ابن عامر','Ibn Dhakwan from Ibn Amir'],h:['هشام عن ابن عامر','Hisham from Ibn Amir'],s:['شعبة عن عاصم',"Shu'bah from Asim"],x:['خلف عن حمزة','Khalaf from Hamzah'],jz:['ابن جماز عن أبي جعفر',"Ibn Jammaz from Abu Ja'far"],y:['رويس وروح عن يعقوب',"Ruways and Rawh from Ya'qub"],'?':['الرواية غير محددة','narration not stated'],J:['مجوّد','Mujawwad'],T:['المصحف المعلّم','Teaching recitation'],R:['تسجيل ١٣٨٧هـ','1387 AH recording']};
+const TOPR=RECS.slice(0,24).map(r=>r.id);
+XR.forEach(x=>{const k=x[4].replace(/[JTR]$/,''),m=x[4].slice(k.length),sl=[];(x[6]||'1-114').split(',').forEach(p=>{const q=p.split('-');for(let i=+q[0];i<=+(q[1]||q[0]);i++)sl.push(i)});
+  RECS.push({id:x[0],n:x[1],e:x[2],c:x[3],w:[k,m].filter(Boolean).map(z=>RIW[z][REN?1:0]).join(rT('، ',', ')),t:'@'+x[0],full:(x[5][0]==='m'?'https://cdn.mp3quran.net/audio/':'https://archive.org/download/')+x[5].slice(2)+(/[\/_]$/.test(x[5])?'':'/'),sl})});
+if(REN)RECS.forEach(r=>{r.n=(/^القارئة/.test(r.n)?'Reciter ':'Sheikh ')+r.e});
+const recName=r=>r.n.replace(/^(الشيخ|القارئة) /,''),recSty=(r,s)=>r.w||(s==='j'?rT('مجوّد','Mujawwad'):rT('مرتّل','Murattal')),recLbl=(r,s)=>recName(r)+' ('+recSty(r,s)+')';
+const flagOf=c=>String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1)),recCty=r=>r.c?flagOf(r.c)+' '+CTY[r.c][REN?1:0]:'';
+const surN=n=>REN?n+(n===1?' surah':' surahs'):n===1?'سورة واحدة':ar(n)+(n%100>2&&n%100<11?' سور':' سورة');
+const recSub=r=>[recCty(r),r.w,r.full?(r.sl.length<114?surN(r.sl.length)+rT(' فقط',' only'):rT('السورة كاملة','whole surahs')):rT('آيةً آية','verse by verse')].filter(Boolean).join(' · ');
+/* finding a reciter: search by name or country, or filter by group or country */
+const recKey=s=>String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064Aa-z0-9]/g,'');
+RECS.forEach(r=>{r.k=recKey(r.n+r.e+(r.c?CTY[r.c].join(''):'')+(r.w||''))});
+const recCnt=f=>new Set(RECS.filter(f).map(r=>r.n.replace(/ \([^)]*\)$/,''))).size;
+function recFind(K){const q=recKey(K.q);if(q)return RECS.filter(r=>r.k.includes(q));
+  if(K.f==='top')return RECS.filter(r=>r.id===rec&&!TOPR.includes(rec)).concat(RECS.filter(r=>TOPR.includes(r.id)));
+  if(K.f==='ay')return RECS.filter(r=>!r.full);
+  const o=Object.keys(CTY),L=RECS.filter(r=>K.f==='all'||(K.f==='na'?CTN[r.c]:r.c===K.f));
+  return K.f.length===2&&K.f!=='na'?L:L.map((r,i)=>[r.c?o.indexOf(r.c):99,i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])}
+function recGroups(K,row){const L=recFind(K);if(!L.length)return `<p class="mute rkNo">${rT('لا يوجد قارئ بهذا الاسم. جرّب كتابة جزء من الاسم، أو اختر البلد.','No reciter with this name. Try part of the name, or choose a country.')}</p>`;
+  const by=!recKey(K.q)&&(K.f==='na'||K.f==='all');let c=null;
+  return L.map(r=>(by&&c!==(c=r.c)?`<h3 class="rkC">${recCty(r)||rT('لم يُحدَّد البلد','Country not stated')}</h3>`:'')+row(r)).join('')}
+function recBar(host,K,draw){const chip=(f,t,n)=>`<button class="chip" data-rf="${f}">${t} (${ar(n)})</button>`,opt=o=>Object.keys(o).map(c=>[c,recCnt(r=>r.c===c)]).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${c}">${flagOf(c)} ${o[c][REN?1:0]} (${ar(n)})</option>`).join('');
+  host.innerHTML=`<input type="search" class="rkQ" autocomplete="off" placeholder="${rT('ابحث باسم القارئ أو بلده','Search by reciter or country')}" aria-label="${rT('ابحث باسم القارئ أو بلده','Search by reciter or country')}"><div class="rkF">${chip('top',rT('الأشهر','Best known'),recCnt(r=>TOPR.includes(r.id)))}${chip('all',rT('كل القرّاء','All reciters'),recCnt(()=>1))}${chip('na',rT('دول غير عربية','Non-Arab countries'),recCnt(r=>CTN[r.c]))}${chip('ay',rT('آيةً آية','Verse by verse'),recCnt(r=>!r.full))}</div><select class="rkS" aria-label="${rT('اختر البلد','Choose a country')}"><option value="">🌍 ${rT('اختر البلد','Choose a country')}</option><optgroup label="${rT('دول عربية','Arab countries')}">${opt(CTA)}</optgroup><optgroup label="${rT('دول غير عربية','Non-Arab countries')}">${opt(CTN)}</optgroup></select>`;
+  const Q1=host.querySelector('.rkQ'),S=host.querySelector('.rkS'),mark=()=>{host.querySelectorAll('[data-rf]').forEach(b=>b.classList.toggle('on',!K.q&&b.dataset.rf===K.f));S.value=!K.q&&CTY[K.f]?K.f:'';S.classList.toggle('on',!!S.value)};
+  const set=f=>{K.f=f;K.q='';Q1.value='';mark();draw()};
+  host.onclick=e=>{const b=e.target.closest('[data-rf]');if(b)set(b.dataset.rf)};S.onchange=()=>set(S.value||'top');Q1.oninput=()=>{K.q=Q1.value;mark();draw()};mark()}const WSET=new Set(["Abdul_Basit_Mujawwad_128kbps", "Abdul_Basit_Murattal_192kbps", "Abu_Bakr_Ash-Shaatree_128kbps", "Alafasy_128kbps", "Hani_Rifai_192kbps", "Husary_128kbps", "Husary_Muallim_128kbps", "Minshawy_Mujawwad_192kbps", "Minshawy_Murattal_128kbps", "Mohammad_al_Tablaway_128kbps", "Saood_ash-Shuraym_128kbps"]);
 let rec=store.get('rec','husary'),style=store.get('style','t');if(!RECS.some(x=>x.id===rec))rec='husary';if(style==='j'&&!RECS.find(x=>x.id===rec).j)style='t';let _rs0,P={g:-1,bas:false,on:false,rep:false,spd:1,single:false};
 const au=$('#au'),pad=n=>String(n).padStart(3,'0');
 const url=(g,bas)=>{const r=RECS.find(x=>x.id===rec);if(r.full)return r.full+pad(FL[g][0]+1)+'.mp3';const[s,a]=bas?[0,1]:FL[g];return`https://everyayah.com/data/${r[style]||r.t}/${pad(s+1)}${pad(a)}.mp3`};
-function renderRecs(){$('#recs').innerHTML=RECS.map(r=>`<button class="rec ${r.id===rec?'on':''}" data-r="${r.id}"><b>${r.n}</b><span class="mute">${r.id===rec?'✓ مختار':'اضغط للاختيار'}${r.j?' · مرتّل ومجوّد':''}${r.full?' · '+ar(r.sl.length)+' سورة فقط، تُتلى كل سورة كاملة':''}${WSET.has(r.t)?' · ✨ إضاءة الكلمات':''}</span></button>`).join('');
+const LK={f:'top',q:''};
+function drawRecs(){$('#recs').innerHTML=recGroups(LK,r=>`<button class="rec ${r.id===rec?'on':''}" data-r="${r.id}"><b>${r.n}</b><span class="mute">${recSub(r)}${r.j?rT(' · مرتّل ومجوّد',' · Murattal and Mujawwad'):''}${WSET.has(r.t)?rT(' · ✨ إضاءة الكلمات',' · ✨ word highlighting'):''}${r.id===rec?`<i>${rT('✓ مختار','✓ Selected')}</i>`:''}</span></button>`)}
+function renderRecs(){if(!$('#recBar').firstChild)recBar($('#recBar'),LK,drawRecs);drawRecs();
   $$('#lStyle button').forEach(b=>b.classList.toggle('on',b.dataset.s===style));
-  $$('.recSel').forEach(sel=>{sel.innerHTML=RECS.flatMap(r=>[['t','مرتّل'],['j','مجوّد']].filter(([k])=>r[k]).map(([k,l])=>`<option value="${r.id}|${k}">${r.n.replace('الشيخ ','')} (${l})</option>`)).join('');sel.value=rec+'|'+style})}
-document.addEventListener('change',e=>{if(!e.target.classList.contains('recSel'))return;[rec,style]=e.target.value.split('|');if(style==='j'&&!RECS.find(x=>x.id===rec).j)style='t';store.set('rec',rec);store.set('style',style);renderRecs();if(P.on)playG(P.g,P.bas);toast('القارئ: '+RECS.find(x=>x.id===rec).n)});
+  const cur=RECS.find(x=>x.id===rec),L=RECS.filter(r=>TOPR.includes(r.id));if(!L.includes(cur))L.unshift(cur);
+  const o=L.map(r=>[['t'],['j']].filter(([k])=>r[k]).map(([k])=>`<option value="${r.id}|${k}">${recLbl(r,k)}</option>`).join('')).join('')+`<option value="*">${rT('🌍 كل القرّاء…','🌍 All reciters…')}</option>`;
+  $$('.recSel').forEach(sel=>{sel.innerHTML=o;sel.value=rec+'|'+style})}
+document.addEventListener('change',e=>{if(!e.target.classList.contains('recSel'))return;if(e.target.value==='*'){e.target.value=rec+'|'+style;pickRec();return}[rec,style]=e.target.value.split('|');if(style==='j'&&!RECS.find(x=>x.id===rec).j)style='t';store.set('rec',rec);store.set('style',style);renderRecs();if(P.on)playG(P.g,P.bas);toast('القارئ: '+RECS.find(x=>x.id===rec).n)});
 $('#recs').onclick=e=>{const b=e.target.closest('.rec');if(!b)return;rec=b.dataset.r;store.set('rec',rec);renderRecs();if(P.on)playG(P.g,P.bas)};
 $('#lStyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.s;store.set('style',style);renderRecs();if(P.on)playG(P.g,P.bas)};
 let lRendered=-1;
@@ -1823,9 +2168,9 @@ const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-
 const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ أكمل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
 $('#lPlay').onclick=()=>{const r=resumeG();if(r>=0)playG(r,false);else playFrom(ST[+$('#lSurah').value])};
 function playFrom(g,single){P.single=!!single;const a=FL[g][1],s=FL[g][0];playG(g,a===1&&s!==0&&s!==8&&!single)}
-function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+R.n.replace('الشيخ ','')+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';au.src=url(g,bas);au.playbackRate=P.spd;
+function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';au.src=url(g,bas);au.playbackRate=P.spd;
   au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});$('#player').classList.add('on');updP();markCur()}
-function updP(){$('#pNow').textContent=P.full&&P.g>=0?`سورة ${SN[FL[P.g][0]]} كاملة`:P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=RECS.find(x=>x.id===rec).n+(style==='j'?' (مجوّد)':' (مرتّل)');$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
+function updP(){$('#pNow').textContent=P.full&&P.g>=0?`سورة ${SN[FL[P.g][0]]} كاملة`:P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=(r=>r.n+' ('+recSty(r,style)+')')(RECS.find(x=>x.id===rec));$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
 function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on||P.full)return;$$(`.ay[data-g="${P.g}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
 au.onended=()=>{if(P.full){if(P.rep)return playG(P.g,false);P.on=false;updP();markCur();toast('انتهت السورة');return}if(P.bas)return playG(P.g,false);if(P.rep)return playG(P.g,false);if(P.single){P.on=false;updP();markCur();return}
   const n=P.g+1;if(n<6236&&FL[n][0]===FL[P.g][0])playG(n,false);else{P.on=false;updP();markCur();toast('انتهت السورة')}};
@@ -2007,7 +2352,7 @@ function profView(){const p=store.get('prof',{});if(!store.get('first',0))store.
     <label>الجنسية<input id="pfnat" list="ctry" value="${esc(p.nat||'')}"></label><datalist id="ctry">${COUNTRIES.map(c=>`<option value="${c}">`).join('')}</datalist>
     <label>بلد الإقامة<input id="pfcountry" list="ctry" value="${esc(p.country||'')}"></label>${inp('pfcity','المدينة')}${inp('pfjob','الوظيفة / الدراسة')}
     <label>الحالة الاجتماعية${sel('pfmar',['—','أعزب','متزوج','مطلق','أرمل'],p.mar)}</label>${inp('pflang','اللغات التي تتحدثها','text','عربي، إنجليزي…')}</div>
-    <h3 class="seth">علاقتك بالقرآن</h3><div class="pf"><label>القارئ المفضل<select id="pfrec">${RECS.map(r=>`<option value="${r.id}" ${r.id===(p.rec||rec)?'selected':''}>${esc(r.n)}</option>`).join('')}</select></label>
+    <h3 class="seth">علاقتك بالقرآن</h3><div class="pf"><label>القارئ المفضل<select id="pfrec">${(o=>['',...Object.keys(CTY),'-'].map(c=>{const L=RECS.filter(r=>c===''?TOPR.includes(r.id):!TOPR.includes(r.id)&&(r.c||'-')===c);return L.length?`<optgroup label="${c===''?rT('الأشهر','Best known'):c==='-'?rT('لم يُحدَّد البلد','Country not stated'):recCty(L[0])}">${L.map(o).join('')}</optgroup>`:''}).join(''))(r=>`<option value="${r.id}" ${r.id===(p.rec||rec)?'selected':''}>${esc(r.n)}${r.w?' ('+r.w+')':''}</option>`)}</select></label>
     <label>سورتك المفضلة<select id="pfsurah"><option value="">—</option>${Q.s.map((s,i)=>`<option value="${i}" ${String(i)===String(p.surah)?'selected':''}>${ar(i+1)}. ${esc(s[0])}</option>`).join('')}</select></label>
     ${inp('pfgoal','هدفك اليومي (عدد الصفحات)','number','مثلًا ٤')}${inp('pfhifz','محفوظك (أجزاء أو سور)','text','مثلًا جزء عمّ')}</div>
     <label style="display:block;margin-top:12px;color:var(--mute);font-size:14px">نيّتك أو كلمة عن نفسك<textarea id="pfbio">${esc(p.bio||'')}</textarea></label>
@@ -2411,7 +2756,7 @@ const CRED=[
 ['الكتب الستة والأربعون القدسية وأسباب النزول','مشروع hadith-api (fawazahmed0)، ملك عام (Unlicense): صحيحا البخاري ومسلم كاملين، ومن سنن أبي داود والترمذي والنسائي وابن ماجه الأحاديث التي حكم عليها الشيخ الألباني بالصحة أو الحُسن فقط (والأحكام من المصدر نفسه). وأسماء الكتب من مشروع hadith-json. أسباب النزول مقصورة على أحاديث الصحيحين.'],
 ['جذور الكلمات','«مدونة القرآن العربية» Quranic Arabic Corpus (جامعة ليدز، رخصة GNU GPL)، عن طريق مشروع quran-morphology (mustafa0x).'],
 ['خريطة المواضيع','«معجم مواضيع القرآن الكريم»، رقمنة مشروع QuranSubjectsIndex (رخصة MIT).'],
-['التلاوات','everyayah.com. حقوق التلاوات محفوظة للقرّاء، ويعرضها التطبيق مجانًا دون إعلانات.'],
+['التلاوات','everyayah.com وmp3quran.net وأرشيف الإنترنت archive.org. حقوق التلاوات محفوظة للقرّاء، ويعرضها التطبيق مجانًا دون إعلانات.'],
 ['تزامن التلاوة مع الكلمات','مشروع quran-align (cpfair، رخصة MIT) ومشروع quran-app (REHMANMAZHAR، CC BY 4.0).'],
 ['الأذان','مجموعة adhan-mp3 (Kiwifu). حقوق التسجيلات محفوظة لأصحابها.'],
 ['الدول والمدن والأحياء','الدول والمحافظات والمدن من قاعدة Countries States Cities (dr5hn) برخصة ODbL، وأحياء مصر وقراها من مشروع egypt-geo-navigator (رخصة MIT) المبني على GeoNames، وأحياء الدول الأخرى من GeoNames (رخصة CC BY 4.0).'],
@@ -2564,7 +2909,7 @@ async function offlineView(){const O=$('#offOut');O.innerHTML='<p class="load">�
   const folder=(RECS.find(x=>x.id===store.get('offRec',RECS.find(x=>x.id===rec).full?'husary':rec))||RECS[0])[store.get('offSty',style)]||(RECS.find(x=>x.id===store.get('offRec',RECS.find(x=>x.id===rec).full?'husary':rec))||RECS[0]).t;const st=offAudioState()[folder]||[];
   O.innerHTML=`<p class="mute" style="line-height:1.9">المصحف نفسه يعمل دون إنترنت دائمًا. ومن هنا يمكنك تحميل بقية الأقسام والتلاوات مرة واحدة لتعمل دون إنترنت. ${est}</p>
   <h2 class="hgrp">النصوص</h2>`+OFFM.map((g,i)=>`<div class="offg"><i>${g.i}</i><div><b>${esc(g.n)}</b><span>${mb(g.z)} · <span data-oc="${i}">…</span></span><div class="offbar"><i data-ob="${i}"></i></div></div><button class="btn" data-od="${i}">تحميل</button></div>`).join('')+
-  `<h2 class="hgrp">التلاوات</h2><div class="row" style="gap:8px"><select id="offRec" style="flex:1 1 200px">${RECS.filter(r=>!r.full).map(r=>['t','j'].filter(k=>r[k]).map(k=>`<option value="${r.id}|${k}" ${r[k]===folder?'selected':''}>${esc(r.n)} (${k==='j'?'مجوّد':'مرتّل'})</option>`).join('')).join('')}</select></div>
+  `<h2 class="hgrp">التلاوات</h2><div class="row" style="gap:8px"><select id="offRec" style="flex:1 1 200px">${RECS.filter(r=>!r.full).map(r=>['t','j'].filter(k=>r[k]).map(k=>`<option value="${r.id}|${k}" ${r[k]===folder?'selected':''}>${esc(r.n)} (${recSty(r,k)})</option>`).join('')).join('')}</select></div>
   <p class="mute" style="font-size:13px;margin:8px 0 0">اضغط على السورة لتحميلها، واضغط مطولًا على سورة محمّلة لحذفها. السور المحمّلة عليها علامة ✓ (${ar(st.length)} من ١١٤).</p>
   <div class="offs">${SN.map((n,s)=>`<button data-os="${s}" class="${st.includes(s)?'ok':''}">${esc(n)}</button>`).join('')}</div>`;
   OFFM.forEach(async(g,i)=>{const n=await offCount(g.f);const e=O.querySelector(`[data-oc="${i}"]`);if(e)e.textContent=n>=g.f.length?'✓ محمّل بالكامل':n?`محمّل ${ar(Math.round(n/g.f.length*100))}٪`:'غير محمّل';const b=O.querySelector(`[data-ob="${i}"]`);if(b)b.style.width=(n/g.f.length*100)+'%';if(n>=g.f.length){const bt=O.querySelector(`[data-od="${i}"]`);if(bt)bt.textContent='✓ تم'}});
@@ -4248,21 +4593,23 @@ Object.assign(a11y,{more:moreView});
 
 /* ===== b11: «استمع» asks which sheikh first ===== */
 let RQ=null;
-function rqName(r){return r.n.replace(/^الشيخ /,'')}
-function rqOk(r,g){return !r.full||r.sl.includes(FL[g][0]+1)}
+const DK={f:'top',q:''};
+function rqOk(r,g){return !r.full||g==null||r.sl.includes(FL[g][0]+1)}
 function rqRow(r,g){const ok=rqOk(r,g),on=r.id===rec;
-  const sub=!ok?'غير متاحة لهذه السورة':r.full?'السورة كاملة':'';
-  const s=r.j?`<button class="rqS ${on&&style==='t'?'on':''}" data-rq="${r.id}|t" ${ok?'':'disabled'}>مرتّل</button><button class="rqS ${on&&style==='j'?'on':''}" data-rq="${r.id}|j" ${ok?'':'disabled'}>مجوّد</button>`:'';
-  return `<div class="rqR ${on?'on':''} ${ok?'':'off'}"><button class="rqP" data-rq="${r.id}|${on&&r.j?style:'t'}" ${ok?'':'disabled'}>${on?'✓ ':''}${esc(rqName(r))}${sub?`<small>${sub}</small>`:''}</button>${s}</div>`}
-function rqRender(){const g=RQ.g,cur=RECS.find(x=>x.id===rec),ok=rqOk(cur,g);
-  $('#rqFrom').textContent='من '+(FL[g][1]===1?'أول سورة '+SN[FL[g][0]]:ref(g));
-  $('#rqBody').innerHTML=(ok?`<div class="rqLast"><div class="rqN"><small>آخر شيخ اخترته</small><b>${esc(rqName(cur))}</b>${cur.j?` <span class="mute">(${style==='j'?'مجوّد':'مرتّل'})</span>`:''}</div><button class="btn rqGo" data-rq="${rec}|${style}">▶ شغّل</button></div>`:'')
-    +`<div class="rqH">${ok?'أو اختر شيخًا آخر':'اختر الشيخ'}</div><div class="rqL">${RECS.map(r=>rqRow(r,g)).join('')}</div>`}
-function askRec(g,go){if(g==null||!FL[g]){go();return}RQ={g,go};
+  const sub=(ok?'':rT('غير متاحة لهذه السورة · ','Not available for this surah · '))+recSub(r);
+  const s=r.j?`<button class="rqS ${on&&style==='t'?'on':''}" data-rq="${r.id}|t" ${ok?'':'disabled'}>${rT('مرتّل','Murattal')}</button><button class="rqS ${on&&style==='j'?'on':''}" data-rq="${r.id}|j" ${ok?'':'disabled'}>${rT('مجوّد','Mujawwad')}</button>`:'';
+  return `<div class="rqR ${on?'on':''} ${ok?'':'off'}"><button class="rqP" data-rq="${r.id}|${on&&r.j?style:'t'}" ${ok?'':'disabled'}>${on?'✓ ':''}${esc(recName(r))}<small>${sub}</small></button>${s}</div>`}
+function rqDraw(){$('#rqList').innerHTML=recGroups(DK,r=>rqRow(r,RQ.g))}
+function rqRender(){const g=RQ.g,cur=RECS.find(x=>x.id===rec),ok=!RQ.pick&&rqOk(cur,g);
+  $('#rqFrom').textContent=g==null?'':'من '+(FL[g][1]===1?'أول سورة '+SN[FL[g][0]]:ref(g));
+  $('#rqBody').innerHTML=(ok?`<div class="rqLast"><div class="rqN"><small>آخر قارئ اخترته</small><b data-noi18n>${esc(recName(cur))}</b> <span class="mute" data-noi18n>(${recSty(cur,style)})</span></div><button class="btn rqGo" data-rq="${rec}|${style}">▶ شغّل</button></div><div class="rqH">أو اختر قارئًا آخر</div>`:'')
+    +'<div class="rkB" id="rqBar" data-noi18n></div><div class="rqL" id="rqList" data-noi18n></div>';DK.f='top';DK.q='';recBar($('#rqBar'),DK,rqDraw);rqDraw()}
+function pickRec(){askRec(P.on?P.g:null,()=>{if(P.on)playG(P.g,P.bas);else toast('القارئ: '+RECS.find(x=>x.id===rec).n)},1)}
+function askRec(g,go,pick){if(!pick&&(g==null||!FL[g])){go();return}RQ={g,go,pick};
   $$('.sheet').forEach(x=>x.classList.remove('on'));const st=history.state||{};
   if(st.sheet||st.dlg)history.replaceState({...st,sheet:1,dlg:0},'');else history.pushState({...st,sheet:1,dlg:0},'');
   rqRender();$('#veil').classList.add('on');$('#rqDlg').classList.add('on');$('#rqBody').scrollTop=0}
-document.body.insertAdjacentHTML('beforeend','<div class="sheet" id="rqDlg" role="dialog" aria-modal="true" aria-label="اختر الشيخ"><div class="shtop"><b>🎧 تحب تسمع بصوت مين؟</b><span class="mute rqFrom" id="rqFrom"></span></div><div class="shbody" id="rqBody"></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div class="sheet" id="rqDlg" role="dialog" aria-modal="true" aria-label="اختر القارئ"><div class="shtop"><b>🎧 بصوت أيّ قارئ تودّ الاستماع؟</b><span class="mute rqFrom" id="rqFrom"></span></div><div class="shbody" id="rqBody"></div></div>');
 $('#rqDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b||b.disabled||!RQ)return;
   let[r,s]=b.dataset.rq.split('|');const R=RECS.find(x=>x.id===r);if(!R)return;if(s==='j'&&!R.j)s='t';
   rec=r;style=s;store.set('rec',rec);store.set('style',style);renderRecs();const go=RQ.go;RQ=null;closeUI(go)});
