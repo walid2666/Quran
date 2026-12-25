@@ -1078,6 +1078,44 @@ test('radio: the playing station stands out above the page, the rest lie flat, a
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- premium themes ---------------- */
+const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
+test('premium: every file the ten themes need exists', () => {
+  const css = fs.readFileSync(path.join(L.ROOT, 'px/px.css'), 'utf8'), miss = [];
+  for (const m of css.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) if (!fs.existsSync(path.join(L.ROOT, 'px', m[1]))) miss.push(m[1]);
+  for (const k of PXK) { if (!css.includes(`data-px=${k}]`)) miss.push('css ' + k); for (const e of ['', '-en']) if (!fs.existsSync(path.join(L.ROOT, `px/s/${k}${e}.webp`))) miss.push(k + e); }
+  must(!miss.length, miss.join(', '));
+});
+test('premium: each theme opens every screen, fits narrow and wide phones, and loads its own icons', async (b, base) => {
+  const q = PXK.slice(), fails = [];
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let k; (k = q.shift());) {
+      const { ctx } = await L.phone(b, { size: [q.length % 2 ? 320 : 412, 780] }); await ctx.addInitScript(k => localStorage.setItem('qa_px', JSON.stringify(k)), k);
+      const { p, errs } = await L.open(ctx, base, 'more', 5000);
+      if (!await p.evaluate(k => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'PxI ' + k && f.status === 'loaded'), k)) fails.push(k + ': icons not loaded');
+      for (const v of VIEWS) {
+        errs.length = 0; await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(400);
+        const r = await p.evaluate(() => { const o = []; if (document.documentElement.scrollWidth > innerWidth + 1) o.push('wider than the screen');
+          const hd = document.querySelector('header'), B = [...hd.querySelectorAll('.top > *')].filter(x => x.getClientRects().length), g = document.createRange(); g.selectNodeContents(B[0]);
+          const t = g.getBoundingClientRect(); if (B.slice(1).some(x => { const R = x.getBoundingClientRect(); return R.left < t.right - 1 && R.right > t.left + 1; })) o.push('a header button covers the app name'); return o; });
+        r.concat(errs).forEach(x => fails.push(`${k} ${v}: ${x}`));
+      }
+      await ctx.close();
+    }
+  }));
+  must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
+});
+test('premium: chosen in the Profile, stays after reopening, goes back; a regular colour turns it off', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); let { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => { const d = document.documentElement; return { px: d.dataset.px || '', theme: d.dataset.theme, skin: d.dataset.skin, on: [...document.querySelectorAll('.pxC.on')].map(x => x.dataset.px).join(), off: document.querySelector('#pxOff').hidden, n: document.querySelectorAll('.pxC').length }; });
+  let s = await S(); must(s.n === 10 && s.px === '' && s.off, 'start ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark' && s.on === 'kiswa' && !s.off, 'chosen ' + JSON.stringify(s));
+  await p.reload(); await sleep(4000); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark', 'after reopening ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#pxOff').click()); await sleep(300); s = await S(); must(s.px === '' && s.theme === 'light' && s.skin === 'madina' && s.on === '', 'back ' + JSON.stringify(s));
+  await p.evaluate(() => { document.querySelector('.pxC[data-px=waha]').click(); document.querySelector('#skinList [data-k=othmani]').click(); }); await sleep(300); s = await S(); must(s.px === '' && s.skin === 'othmani' && s.theme === 'dark', 'regular colour ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
