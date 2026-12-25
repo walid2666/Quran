@@ -849,6 +849,19 @@ test('splash: the bar follows the loading and the app opens when it ends', async
   must(Date.now() - t0 < 5000, 'the app opened late: ' + (Date.now() - t0)); must(await p.evaluate(() => document.querySelector('#v-more').offsetHeight > 200), 'home is empty');
   noErrs(errs); await ctx.close();
 });
+test('splash: the bar never shows without the picture, and the status bar matches', async (b, base) => {
+  for (const [skin, after] of [['night', 'rgb(36, 33, 27)'], ['madina', 'rgb(17, 105, 77)']]) {
+    const { ctx } = await L.phone(b, { skin }); await ctx.route(/splash\.webp/, () => {}); // the big picture has not arrived yet
+    const p = await ctx.newPage(); await p.goto(base + 'index.html#more', { waitUntil: 'commit' }); await p.waitForSelector('#splash .zbar');
+    const bar = () => p.evaluate(() => document.querySelector('meta[name=theme-color]').content);
+    must(/^url\("data:image\/webp/.test(await p.evaluate(() => getComputedStyle(document.querySelector('#splash .zfrm'), '::before').backgroundImage)), 'no picture behind the bar');
+    must(await bar() === '#0e1a2b', 'status bar during the splash: ' + await bar());
+    await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 });
+    must(await bar() === after, skin + ' status bar: ' + await bar());
+    await p.evaluate(() => { document.documentElement.dataset.skin = 'kaaba'; }); await p.waitForTimeout(50); must(await bar() === 'rgb(28, 28, 28)', 'status bar did not follow the theme: ' + await bar());
+    await ctx.close();
+  }
+});
 test('splash: a failed start shows its message instead of staying on the picture', async (b, base) => {
   const { ctx } = await L.phone(b); await ctx.route(/data\/quran\.json/, r => r.abort()); const p = await ctx.newPage();
   await p.goto(base + 'index.html'); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 });
