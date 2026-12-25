@@ -535,6 +535,22 @@ test('language: English mode shows verse meanings and hadiths in English, and Ar
   noErrs(errs); await ctx.close();
 });
 
+test('language: stories, adhkar, signs, funeral guide, names and word window are English, only the Quran stays Arabic', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); const { p, errs } = await L.open(ctx, base, 'home', 4000);
+  const left = sel => p.evaluate(sel => { const o = [], w = document.createTreeWalker(document.querySelector(sel), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const e = n.parentElement; if (!/[\u0621-\u064A]{2}/.test(n.data) || e.closest('.qtext,.w,.jl,[lang="ar"],[data-noi18n],script,style') || !e.offsetParent) continue; o.push(n.data.trim().slice(0, 80)); } return o; }, sel);
+  const go = async (h, act) => { await p.evaluate(h => { location.hash = '#' + h; }, h); await p.waitForTimeout(2500); if (act) { await p.evaluate(act); await p.waitForTimeout(1800); } };
+  const chk = async (name, sel, re) => { const t = await p.innerText(sel); must(re.test(t), name + ': no English text, ' + t.slice(0, 100)); const l = await left(sel); must(!l.length, name + ' has Arabic: ' + l.slice(0, 3).join(' | ')); };
+  await go('prophets', () => [...document.querySelectorAll('#v-prophets button,#v-prophets a')].find(x => /Musa/.test(x.textContent)).click()); await chk('story', '#v-prophets', /Pharaoh/);
+  await go('signs', () => document.querySelectorAll('[data-sg]')[2].click()); await chk('sign', '#v-signs', /Hour/);
+  await go('janaza/rules'); await chk('funeral guide', '#v-janaza', /martyr/i);
+  await go('tasbih'); await chk('tasbih', '#v-tasbih', /Allah/);
+  await go('ruqya'); await chk('ruqya', '#v-ruqya', /Allah/);
+  // the window of a word: meaning of its verse and its grammar in English
+  await go('mushaf', () => document.querySelector('#v-mushaf [data-s="0"]').click()); await p.dblclick('#reader [data-g] >> nth=2'); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.querySelectorAll('#shAyah .wtap')[0].click()); await p.waitForSelector('#wmBody .irl'); await chk('word window', '#wmSh', /genitive|nominative/);
+  noErrs(errs); await ctx.close();
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');
@@ -1090,7 +1106,7 @@ test('premium: each theme opens every screen, fits narrow and wide phones, and l
   const q = PXK.slice(), fails = [];
   await Promise.all([0, 1, 2].map(async () => {
     for (let k; (k = q.shift());) {
-      const { ctx } = await L.phone(b, { size: [q.length % 2 ? 320 : 412, 780] }); await ctx.addInitScript(k => localStorage.setItem('qa_px', JSON.stringify(k)), k);
+      const { ctx } = await L.phone(b, { size: [q.length % 2 ? 320 : 412, 780] }); await ctx.addInitScript(k => { localStorage.setItem('qa_px', JSON.stringify(k)); localStorage.setItem('qa_pxOwn', '1'); }, k);
       const { p, errs } = await L.open(ctx, base, 'more', 5000);
       if (!await p.evaluate(k => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'PxI ' + k && f.status === 'loaded'), k)) fails.push(k + ': icons not loaded');
       for (const v of VIEWS) {
@@ -1105,14 +1121,27 @@ test('premium: each theme opens every screen, fits narrow and wide phones, and l
   }));
   must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
 });
-test('premium: chosen in the Profile, stays after reopening, goes back; a regular colour turns it off', async (b, base) => {
-  const { ctx } = await L.phone(b, { skin: 'madina' }); let { p, errs } = await L.open(ctx, base, 'profile', 4000);
+test('premium: unlocked, chosen in the Profile, stays after reopening, goes back; a regular colour turns it off', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); let { p, errs } = await L.open(ctx, base, 'profile', 4000);
   const S = () => p.evaluate(() => { const d = document.documentElement; return { px: d.dataset.px || '', theme: d.dataset.theme, skin: d.dataset.skin, on: [...document.querySelectorAll('.pxC.on')].map(x => x.dataset.px).join(), off: document.querySelector('#pxOff').hidden, n: document.querySelectorAll('.pxC').length }; });
   let s = await S(); must(s.n === 10 && s.px === '' && s.off, 'start ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark' && s.on === 'kiswa' && !s.off, 'chosen ' + JSON.stringify(s));
   await p.reload(); await sleep(4000); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark', 'after reopening ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('#pxOff').click()); await sleep(300); s = await S(); must(s.px === '' && s.theme === 'light' && s.skin === 'madina' && s.on === '', 'back ' + JSON.stringify(s));
   await p.evaluate(() => { document.querySelector('.pxC[data-px=waha]').click(); document.querySelector('#skinList [data-k=othmani]').click(); }); await sleep(300); s = await S(); must(s.px === '' && s.skin === 'othmani' && s.theme === 'dark', 'regular colour ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+
+test('premium: all ten are locked; a tap only previews, and the preview ends by its button or by closing the app', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => { if (!localStorage.getItem('qa_px')) localStorage.setItem('qa_px', '"sadaf"'); });
+  const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => ({ px: document.documentElement.dataset.px || '', theme: document.documentElement.dataset.theme, saved: localStorage.getItem('qa_px'), pill: !!document.querySelector('#pxPv'), locks: [...document.querySelectorAll('.pxC .pxK')].filter(x => x.getClientRects().length).length }));
+  let s = await S(); must(s.locks === 10 && s.px === '' && !s.pill, 'a saved theme must not open while locked ' + JSON.stringify(s));
+  const tap = k => p.evaluate(k => document.querySelector(`.pxC[data-px=${k}]`).click(), k);
+  await tap('kiswa'); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill && s.locks === 10 && s.saved === '"sadaf"', 'preview ' + JSON.stringify(s));
+  await p.evaluate(() => { location.hash = '#more'; }); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill, 'preview on another screen ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === '' && !s.pill && s.theme === 'light', 'preview ended ' + JSON.stringify(s));
+  await p.evaluate(() => { location.hash = '#profile'; }); await sleep(500); await tap('waha'); await sleep(300); await p.reload(); await sleep(4000); s = await S(); must(s.px === '' && !s.pill, 'after reopening ' + JSON.stringify(s));
   noErrs(errs); await ctx.close();
 });
 
