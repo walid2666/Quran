@@ -24,6 +24,11 @@ new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => url
 // short outage at a source does not turn the run red.
 const TRIES = 10, PAUSE = +(process.env.LINKS_PAUSE_MS || 30000), TIMEOUT = 15000;
 
+// Stations whose server never accepts a connection from GitHub's machines, though it plays elsewhere
+// (seen on 25 Dec 2026: 20 of 20 tries timed out on GitHub while the stream played from another network).
+// Only that connection timeout is a warning for them; any other failure still turns the run red.
+const NOT_FROM_GITHUB = new Set(['tunisia']);
+
 // the real reason of a network failure (timeout, refused, DNS, certificate) is in the cause
 const reason = e => (e.cause && (e.cause.code || e.cause.message)) || e.name;
 // each check returns '' when the link works, otherwise the reason it failed
@@ -53,7 +58,7 @@ async function checkRadio(s) {
 (async () => {
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/radio.json'), 'utf8')).s;
   const files = urls.map(u => ({ name: decodeURIComponent(u), check: () => checkFile(u) }));
-  const radio = R.map(s => ({ name: `radio ${s.id}`, check: () => checkRadio(s) }));
+  const radio = R.map(s => ({ name: `radio ${s.id}`, id: s.id, check: () => checkRadio(s) }));
   const run = async l => { l.why = await l.check(); };
   const total = files.length + radio.length;
   let bad = [...files, ...radio];
@@ -69,7 +74,10 @@ async function checkRadio(s) {
     ]);
     bad = bad.filter(l => l.why);
   }
-  console.log(`${total - bad.length}/${total} audio links OK`);
+  const warn = bad.filter(l => NOT_FROM_GITHUB.has(l.id) && l.why === 'UND_ERR_CONNECT_TIMEOUT');
+  bad = bad.filter(l => !warn.includes(l));
+  console.log(`${total - bad.length - warn.length}/${total} audio links OK`);
+  warn.forEach(l => console.log(`::warning::${l.name} cannot be checked from GitHub (${l.why}); try it in the app`));
   bad.forEach(l => console.log(`✘ ${l.name}: ${l.why} (failed ${TRIES} tries)`));
   process.exit(bad.length ? 1 : 0);
 })();
