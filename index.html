@@ -1080,9 +1080,10 @@ input[type=checkbox]:not(.sw),input[type=radio]{width:22px;height:22px;flex:none
 .hjtabs .chip{flex:none}
 @media(max-width:300px){.brand .blogo{display:none}}
 @media(max-width:330px){.top{gap:6px;padding-left:10px;padding-right:10px}.brand{font-size:18px}.brand .blogo{width:28px;height:28px;margin-inline-end:5px}.iconb{min-width:38px;padding:0 4px}.hjg{gap:2px}.hjg>b{font-size:11px}#bnav a{font-size:11.5px}}
-.big b{font-size:clamp(22px,2.6vw,28px)}
-@media(orientation:landscape) and (max-height:480px){.top{padding-top:4px;padding-bottom:4px}.iconb{height:40px}header{border-bottom-width:2px}
-#bnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#bnav a{flex-direction:row;gap:6px;min-height:44px;font-size:13px}#bnav a i{font-size:19px}}
+.big b{font-size:clamp(22px,2.6vw,24px)}
+@media(max-height:500px){.top{padding-top:4px;padding-bottom:4px}.iconb{height:40px}header{border-bottom-width:2px}
+#bnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#bnav a{min-height:44px}#bnav a i{font-size:19px}}
+@media(max-height:500px) and (min-width:500px){#bnav a{flex-direction:row;gap:6px;font-size:13px}}
 </style>
 <script>/* Older phones: iPhones before iOS 16.4 and Android browsers before Chrome 111 lack some CSS this page uses.
    Rewrites the stylesheet for them only; up-to-date phones leave at the first line. Keep this script ES5. */
@@ -3624,6 +3625,16 @@ openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];openPage(PGof[g
 openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;openPage(PGof[g],focus!=null?focus:null,mode)};
 function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
 addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit();else if(!$('#reader').hidden)$$('#rPage .mpLx').forEach(mpFit)});
+/* keep the reading place when a foldable opens or closes or the phone turns: the text reflows, so the same scroll distance is another place */
+{let A=null,W=innerWidth,hold=0,t=0;
+ const line=()=>{const h=$('header'),b=$('#reader .rbar');return Math.max(0,h?h.getBoundingClientRect().bottom:0,b&&b.offsetHeight?b.getBoundingClientRect().bottom:0)+14};
+ const stuck=e=>{for(;e&&!e.classList.contains('view');e=e.parentElement)if(/sticky|fixed/.test(getComputedStyle(e).position))return true;return false};
+ const pick=()=>{if(hold)return;if(scrollY<60){A=null;return}const y0=line();
+  for(const d of [0,30,70,120]){const y=y0+d,e=document.elementsFromPoint(innerWidth/2,y).find(e=>e.closest('.view.on')&&!e.closest('svg')&&!e.classList.contains('view')&&!stuck(e)&&!e.querySelector('p,.card,.mpl,section'));
+   if(e){const r=e.getBoundingClientRect();A={e,d,k:(y-r.top)/(r.height||1)};return}}A=null};
+ const back=()=>{if(!A||!A.e.isConnected||!A.e.getClientRects().length)return;const r=A.e.getBoundingClientRect(),m=r.top+A.k*r.height-(line()+A.d);if(Math.abs(m)>3)scrollTo({top:scrollY+m,behavior:'instant'})};
+ addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(pick,120)},{passive:true});addEventListener('hashchange',()=>{A=null});
+ addEventListener('resize',()=>{if(innerWidth===W)return;W=innerWidth;clearTimeout(t);clearTimeout(hold);hold=setTimeout(()=>{back();hold=0;pick()},450);requestAnimationFrame(back)})}
 {const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP)mpGo(pg,'replace')}}
 {const b=$('#mpFromR');if(b)b.onclick=()=>{const g=firstVisible();mpGo(g!=null?PGof[g]+1:1)}}
 views.push('mp');Object.assign(a11y,{mp:()=>mpView()});
