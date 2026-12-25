@@ -20,8 +20,8 @@
     "path": "./quran-upload.jks",
     "alias": "quran"
   },
-  "appVersionName": "1.3.0",
-  "appVersionCode": 4,
+  "appVersionName": "1.3.1",
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "bubblewrap-core",
   "webManifestUrl": "https://walid2666.github.io/Quran/manifest.json",

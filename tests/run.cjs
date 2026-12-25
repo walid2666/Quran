@@ -570,6 +570,36 @@ test('radio alarm: rings at the set time and before Fajr, night screen opens and
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- splash ---------------- */
+// The splash is one picture with a real loading bar: it stays while the mushaf text loads and leaves as soon as loading ends.
+test('splash: the bar follows the loading and the app opens when it ends', async (b, base) => {
+  const { ctx } = await L.phone(b); let go; const held = new Promise(r => { go = r; });
+  await ctx.route(/data\/quran\.json/, async r => { await held; await r.continue(); });
+  await ctx.addInitScript(() => { localStorage.setItem('qa_splv', '2'); localStorage.setItem('qa_splash', '7'); }); // a phone that had an old design saved
+  const p = await ctx.newPage(); const errs = L.watch(p);
+  await p.goto(base + 'index.html#more', { waitUntil: 'commit' }); await p.waitForSelector('#splash.zmn img.on');
+  await p.waitForTimeout(6000);
+  const st = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), t = r('#splash .zt'); return { v: +document.querySelector('#splash .zbar').getAttribute('aria-valuenow'), txt: document.querySelector('#splash .zbar b').textContent, inside: t.left >= 0 && t.right <= innerWidth && r('#splash .zbar b').bottom <= innerHeight, saved: localStorage.getItem('qa_splash') }; });
+  must(st.v >= 10 && st.v < 80, 'the bar must wait for the mushaf text: ' + st.v); must(st.txt === 'جارٍ التحميل…' && st.inside, JSON.stringify(st)); must(st.saved === '-2', 'old saved design was not replaced');
+  const t0 = Date.now(); go(); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 });
+  must(Date.now() - t0 < 5000, 'the app opened late: ' + (Date.now() - t0)); must(await p.evaluate(() => document.querySelector('#v-more').offsetHeight > 200), 'home is empty');
+  noErrs(errs); await ctx.close();
+});
+test('splash: a failed start shows its message instead of staying on the picture', async (b, base) => {
+  const { ctx } = await L.phone(b); await ctx.route(/data\/quran\.json/, r => r.abort()); const p = await ctx.newPage();
+  await p.goto(base + 'index.html'); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 });
+  must(/حدثت مشكلة/.test(await p.textContent('#boot')), 'no error message'); await ctx.close();
+});
+test('splash: Settings previews the main picture and keeps another choice', async (b, base) => {
+  const { ctx, p, errs } = await (async () => { const { ctx } = await L.phone(b); return { ctx, ...(await L.open(ctx, base, 'more', 500)) }; })(); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
+  must(await p.evaluate(() => { renderSpl(); return document.querySelector('#splList .on').dataset.sp === '-2'; }), 'main picture is not the chosen one');
+  await p.evaluate(() => document.querySelector('#splList [data-sp="-2"]').click()); must(await p.evaluate(() => !!document.querySelector('#splash.zmn')), 'no preview');
+  await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 6000 });
+  await p.evaluate(() => { document.querySelector('#splList [data-sp="3"]').click(); document.querySelector('#splash').remove(); sessionStorage.removeItem('qa_spl'); });
+  await p.reload(); await p.waitForSelector('#splash .zbar'); must(await p.evaluate(() => !document.querySelector('#splash.zmn') && !!document.querySelector('#splash h2')), 'the chosen design did not show');
+  await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 }); noErrs(errs); await ctx.close();
+});
+
 /* ---------------- seasons ---------------- */
 // Ramadan and Eid themes follow the Hijri date by themselves. Opens the app on a given day (Cairo noon).
 async function onDay(b, base, day, seed = {}, hash = 'more') {
@@ -578,7 +608,7 @@ async function onDay(b, base, day, seed = {}, hash = 'more') {
   const p = await ctx.newPage(); const errs = L.watch(p);
   await p.clock.install({ time: new Date(day + 'T10:00:00Z') });
   await p.goto(base + 'index.html#' + hash);
-  const splash = await p.evaluate(() => document.querySelector('#splash h2').textContent);
+  const splash = await p.evaluate(() => { const e = document.querySelector('#splash'); return e.classList.contains('zmn') ? 'main' : e.querySelector('h2').textContent; });
   await p.waitForFunction(() => !document.querySelector('#boot')); await p.clock.runFor(9000);
   const look = () => p.evaluate(() => ({ season: document.documentElement.dataset.season || '', skin: document.documentElement.dataset.skin, cards: document.querySelectorAll('.seaBar').length, text: (document.querySelector('#v-more .seaBar') || {}).innerText || '' }));
   return { ctx, p, errs, splash, look };
@@ -597,7 +627,7 @@ test('seasons: right Hijri days turn the themes on and off', async (b, base) => 
 });
 test('seasons: nothing changes on an ordinary day', async (b, base) => {
   const { ctx, errs, splash, look } = await onDay(b, base, '2026-12-23'); const v = await look();
-  must(!v.season && !v.cards && /الذكر الحكيم/.test(splash), JSON.stringify([v, splash])); noErrs(errs); await ctx.close();
+  must(!v.season && !v.cards && splash === 'main', JSON.stringify([v, splash])); noErrs(errs); await ctx.close();
 });
 for (const [day, k, t] of [['2027-02-12', 'ramadan', /رمضان مبارك/], ['2027-03-09', 'fitr', /عيد فطر مبارك/], ['2027-05-16', 'adha', /عيد أضحى مبارك/]])
   test(`seasons: ${k} opens with its splash, colours and card`, async (b, base) => {
