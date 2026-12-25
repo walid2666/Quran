@@ -743,6 +743,32 @@ test('audit: English shows ayah numbers in a ring', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+test('prophets: 25 names are equal squares in straight rows and columns, names fit, on every width and text size', async (b, base) => {
+  for (const [lang, uz, big] of [['ar'], ['en'], ['ar', 1.2], ['en', 0, 1]]) {
+    const { ctx } = await L.phone(b, { lang });
+    await ctx.addInitScript(([uz, big]) => { if (uz) localStorage.setItem('qa_uz', String(uz)); if (big) localStorage.setItem('qa_big', '1'); }, [uz, big]);
+    const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+    if (big) must(await p.evaluate(() => document.documentElement.classList.contains('bigui')), 'big mode is on');
+    if (uz) must(await p.evaluate(() => document.documentElement.hasAttribute('data-uz')), 'text size is on');
+    for (const w of [320, 360, 390, 820]) {
+      await p.setViewportSize({ width: w, height: 844 }); await sleep(400);
+      const bad = await p.evaluate(() => {
+        const bs = [...document.querySelectorAll('#prOut .prGrid [data-pr]')], R = bs.map(e => e.getBoundingClientRect()), n = Math.abs, out = [];
+        if (bs.length !== 25) return ['count ' + bs.length];
+        R.forEach((r, i) => {
+          const t = bs[i].querySelector('span').getBoundingClientRect(), name = bs[i].textContent;
+          if (n(r.width - r.height) > 1 || n(r.width - R[0].width) > 1) out.push(name + ' size ' + r.width + 'x' + r.height);
+          if (n(r.left - R[i % 5].left) > 1 || n(r.top - R[i - i % 5].top) > 1) out.push(name + ' out of line');
+          if (t.left < r.left || t.right > r.right || t.top < r.top || t.bottom > r.bottom) out.push(name + ' text outside ' + Math.round(t.width) + '/' + Math.round(r.width));
+        });
+        return out;
+      });
+      must(!bad.length, `${lang} uz${uz || 1} big${big || 0} ${w}px: ` + bad.slice(0, 4).join(', '));
+    }
+    noErrs(errs); await ctx.close();
+  }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();

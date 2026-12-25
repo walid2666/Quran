@@ -1076,6 +1076,12 @@ input[type=checkbox]:not(.sw),input[type=radio]{width:22px;height:22px;flex:none
 .sx>summary .tt{line-height:1.7}input[type=search],input[type=text]{line-height:1.7}
 .mapsvg .mn{font:700 17px "Readex Pro";fill:var(--paper)}.mapleg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.mapleg .chip{display:flex;gap:8px;align-items:center;text-align:start;white-space:normal;line-height:1.5;border-radius:12px}.mapleg b{flex:none;min-width:1.4em;color:var(--gtx)}.mapleg .on b{color:inherit}
 #credCon a,#setCon a,#credPriv a{color:var(--lap);text-decoration:underline;padding:4px 0}
+/* prophets: 25 names as equal squares, 5 by 5 (::before keeps each one as tall as it is wide, also on old browsers) */
+.prGrid{--pz:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px;max-width:500px;margin:10px auto 14px}
+html[data-uz] .prGrid{--pz:var(--uz)}html.bigui .prGrid{--pz:1.2}
+.prGrid .chip{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;padding:0;margin:0;border-radius:14px;white-space:normal;text-align:center;line-height:1.35;font-weight:500;font-size:calc(min(3.8vw,20px)/var(--pz))}
+.prGrid .chip::before{content:"";width:0;padding-bottom:100%}
+html[dir=ltr] .prGrid .chip{font-size:calc(min(3.1vw,17px)/var(--pz))}html[dir=ltr] .prGrid .chip:last-child{font-size:calc(min(2.7vw,14px)/var(--pz))}
 </style>
 </head>
 <body>
@@ -2170,7 +2176,7 @@ const pbuh=t=>esc(t).replace('ﷺ','<span style="font-family:Amiri,serif">ﷺ</s
 const qsGet=i=>QS[i]||(QS[i]=fetch('data/x/qisas/'+i+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete QS[i];throw e}));
 renderPr=async function(){const O=$('#prOut');$$('#prSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===prK));
   const L=prK==='p'?PRD.p:PRD.s;if(prSel>=L.length)prSel=0;
-  let h=`<div class="chips">${L.map((p,i)=>`<button class="chip ${i===prSel?'on':''}" data-pr="${i}">${pbuh(p[0])}</button>`).join('')}</div>`;
+  let h=`<div class="chips${prK==='p'?' prGrid':''}">${L.map((p,i)=>`<button class="chip ${i===prSel?'on':''}" data-pr="${i}"><span>${pbuh(p[0])}</span></button>`).join('')}</div>`;
   if(prK!=='p'){const [n,r]=PRD.s[prSel];const ps=[];for(let k=0;k<r.length;k+=2)ps.push([r[k],r[k+1]]);
     O.innerHTML=h+`<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">${esc(n)}</h2><span class="cnt">${cn(ps.length,'place')}</span><p class="mute" style="margin:8px 0 0">المواضع من «فهرس مواضيع القرآن الكريم» (مشروع QuranSubjectsIndex، رخصة MIT).</p></div>`+ps.map(([a,b])=>passHtml(a,b)).join('');return}
   const [n,c,ps]=PRD.p[prSel];const ns=new Set(ps.map(([a])=>sOf(a))).size;
