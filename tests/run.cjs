@@ -843,6 +843,32 @@ test('prophets: 25 names are equal squares in straight rows and columns, names f
   }
 });
 
+test('prophets: squares wear the chosen theme with a star, names stay readable in every theme', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+  const skins = [...new Set([...fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8').matchAll(/:root\[data-skin=(\w+)\]\{color-scheme/g)].map(m => m[1]))];
+  must(skins.length > 15, 'themes found ' + skins.length);
+  const r = await p.evaluate(async skins => {
+    await document.fonts.ready;
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const lum = x => { c.fillStyle = x; c.fillRect(0, 0, 1, 1); const d = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; };
+    const con = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+    const bad = [], looks = new Set(), bs = [...document.querySelectorAll('.prGrid .chip')]; bs.forEach(e => { e.style.transition = 'none'; });
+    if (![...document.fonts].some(f => /PrN/.test(f.family) && f.status === 'loaded')) bad.push('names font not loaded');
+    for (const k of skins) {
+      document.documentElement.dataset.skin = k; document.documentElement.dataset.theme = /^(madina|kaaba)$/.test(k) ? 'light' : 'dark';
+      for (const e of [bs[0], bs[1]]) {
+        const s = getComputedStyle(e), bg = s.backgroundImage.replace(/url\("[^"]*"\)/, '');
+        if (bg === s.backgroundImage) bad.push(k + ': no star');
+        if (e === bs[1]) looks.add(bg);
+        for (const col of bg.match(/(?:rgba?|color)\([^)]*\)/g)) { const v = con(s.color, col); if (v < 4.5) bad.push(k + ' ' + e.textContent + ' contrast ' + v.toFixed(1)); }
+      }
+    }
+    return { bad, looks: looks.size };
+  }, skins);
+  must(!r.bad.length, r.bad.slice(0, 8).join(', ')); must(r.looks === skins.length, 'themes with their own colour ' + r.looks);
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
