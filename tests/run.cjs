@@ -458,6 +458,23 @@ test('radio: a shared link opens its station, sharing gives that link, on-air ma
   await p.evaluate(() => document.querySelector('[data-rdg="r"]').click()); must(await p.evaluate(() => { const r = [...document.querySelectorAll('#rdL [data-rid]')]; return r.length > 100 && r.every(e => /^r-/.test(e.dataset.rid)); }), 'reciters button does not show the reciters only');
   noErrs(errs); await ctx.close();
 });
+test('radio: a tapped station gets the whole connection, a silent address is left quickly and the good one remembered', async (b, base) => {
+  const { ctx } = await radioPhone(b), mp3 = fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')), H = { 'access-control-allow-origin': '*' };
+  const S = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.find(s => s.id === 'mareth'), ask = []; let hang = true;
+  await ctx.route(/qurango\.net|workers\.dev/, () => {}); /* background checks that never end */
+  await ctx.route(u => S.u.includes(u.href), r => { ask.push([S.u.indexOf(r.request().url()), Date.now()]); if (hang && r.request().url() === S.u[0]) return; r.fulfill({ status: 200, headers: H, contentType: 'audio/mpeg', body: mp3 }); });
+  const { p, errs } = await L.open(ctx, base, 'radio', 4000); await noSplash(p);
+  const live = new Set(), bg = r => /qurango\.net|workers\.dev/.test(r.url()); p.on('request', r => bg(r) && live.add(r)); p.on('requestfailed', r => live.delete(r)); p.on('requestfinished', r => live.delete(r));
+  await p.click('[data-rdg="r"]'); await p.waitForTimeout(1500); must(live.size > 2, 'no background checks to stop: ' + live.size);
+  const playing = () => p.waitForFunction(() => /بث مباشر الآن/.test(document.querySelector('#rdNow').innerText), null, { timeout: 12000 });
+  await p.evaluate(() => document.querySelector('[data-rdg=""]').click()); ask.length = 0; const t0 = Date.now();
+  await p.evaluate(() => document.querySelector('[data-rdp="mareth"]').click()); await p.waitForTimeout(1500);
+  must(live.size === 0, live.size + ' background checks still share the connection with the sound');
+  await playing(); const got = ask.find(a => a[0] === 1); must(got && got[1] - t0 < 8000, 'the silent address was kept too long: ' + JSON.stringify(ask));
+  await p.click('#rdmP'); await p.waitForTimeout(400); ask.length = 0; await p.click('#rdmP'); await playing();
+  must(ask[0][0] === 1, 'the address that worked was not tried first');
+  noErrs(errs); await ctx.close();
+});
 test('update: new data shows on the first opening after an update, saved copy still works offline', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p } = await L.open(ctx, base, 'more', 3000);
