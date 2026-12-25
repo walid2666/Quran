@@ -692,6 +692,16 @@ html.fsr .mpbar{display:none!important}
 .mpl.c{justify-content:center;gap:.25em}
 .mpw .mpa{display:inline;padding:0 .02em;margin:0;border-radius:4px;color:inherit;font:inherit;filter:none;cursor:pointer}
 .mpw .mpa.cur,.mpw .mpa.flash{background:var(--hl)}.mpw .mjl{color:var(--red)}
+.opn{position:relative;aspect-ratio:720/1120;width:calc(100% + 12px);max-width:560px;margin:-6px -6px 0;background:url(fonts/opening.svg) center/100% 100% no-repeat;container-type:inline-size;color:#1d1a14;border-radius:4px}
+@media(min-width:600px){.opn{margin-inline:auto}}
+.opn #mpL,.opn .mpLx,.opn .onx{position:absolute;left:10.4%;right:10.4%;top:19.6%;bottom:19.6%}
+.ont{position:absolute;left:24%;right:24%;top:8.2%;height:7.2%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:24px/1 "QF Hafs","Amiri",serif;font-size:6.6cqw;color:#f8e9bd;text-shadow:0 1px 2px #0008}
+.ont.onb{top:84.6%;font-family:"Amiri",serif;font-size:18px;font-size:5cqw}html[lang=en] .ont{font-size:18px;font-size:5cqw}html[lang=en] .ont.onb{font-size:4.4cqw}
+.opn .mpl.c{gap:.22em}.opn .mpl .mpa{flex:none}
+.onx{display:flex;align-items:center;text-align:center}.onx>div{width:100%}
+.opn .onx .qtext{font-size:20px!important;font-size:5.9cqw!important;line-height:2.15!important;color:inherit;word-spacing:0;text-align:center;text-wrap:pretty;padding-inline:1.5%}.opn .on1 .qtext{font-size:18px!important;font-size:5.2cqw!important}
+.opn .onx .basm{font-size:18px!important;font-size:5.4cqw!important;margin:0 0 1cqw;line-height:1.9;color:#1f6b4a}
+.mfB .opn{opacity:.12}.mfB .opn .mpLx{opacity:1}
 .mpsh{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:10px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);margin:2px 0}
 .mpsh span{font-family:"QPCSurah","Amiri",serif}
 .mpb{text-align:center;color:var(--ink);font-family:"QPCBSML"}
@@ -1477,7 +1487,10 @@ function renderResume(){const b=store.get('mark',null);
   const r=$('#resBtn');if(r)r.onclick=()=>openAt(b);}
 /* ===== reader ===== */
 let R={kind:'s',n:0};
-function rangeHtml(a,b,hlG){let h='',lastPg=PGof[a];
+/* illuminated frame of the two opening pages (Al-Fatiha, start of Al-Baqarah); L = the text block */
+function opnHtml(s,L){return `<div class="opn"><div class="ont">سورة ${esc(SN[s])}</div>${L}<div class="ont onb">${Q.s[s][1]==='m'?'مكية':'مدنية'} · ${cn(Q.s[s][2].length,'aya')}</div></div>`}
+function rangeHtml(a,b,plain){let h='',lastPg=PGof[a];
+  if(!plain)for(const s of [0,1])if(a===Q.pg[s]-1&&b===Q.pg[s+1]-1){for(let g=a;g<b;g++)h+=ayHtml(g);return opnHtml(s,`<div class="onx on${s}"><div>${s?'<div class="basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':''}<div class="qtext">${h}</div></div></div>`)}
   for(let g=a;g<b;g++){const [s,ay]=FL[g];
     if(ay===1){if(h)h+='</div>';h+=`<div class="shead"><span class="sname">سورة ${esc(SN[s])}</span><br><span class="mute">${Q.s[s][1]==='m'?'مكية':'مدنية'} · ${cn(Q.s[s][2].length,'aya')}</span></div>`+(s!==0&&s!==8?'<div class="basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':'')+'<div class="qtext">'}
     else if(g===a)h+='<div class="qtext">';
@@ -1732,7 +1745,7 @@ document.addEventListener('change',e=>{if(!e.target.classList.contains('recSel')
 $('#recs').onclick=e=>{const b=e.target.closest('.rec');if(!b)return;rec=b.dataset.r;store.set('rec',rec);renderRecs();if(P.on)playG(P.g,P.bas)};
 $('#lStyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.s;store.set('style',style);renderRecs();if(P.on)playG(P.g,P.bas)};
 let lRendered=-1;
-function renderListen(){renderRecs();lLabel();const s=+$('#lSurah').value;if(lRendered===s)return;lRendered=s;const a=ST[s];$('#lText').innerHTML=rangeHtml(a,a+Q.s[s][2].length);markCur()}
+function renderListen(){renderRecs();lLabel();const s=+$('#lSurah').value;if(lRendered===s)return;lRendered=s;const a=ST[s];$('#lText').innerHTML=rangeHtml(a,a+Q.s[s][2].length,1);markCur()}
 $('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);renderListen()};
 const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-1);return lg>=0&&FL[lg]&&FL[lg][0]===s&&FL[lg][1]>1?lg:-1};
 const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ أكمل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
@@ -3420,12 +3433,12 @@ async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(
   [p+1,p-1].forEach(q=>{if(q>=1&&q<=604){mpData(q).catch(()=>{});mpFont(q).catch(()=>{})}});
   W.innerHTML=mpHTML(p,L);
   mpFit();markCur();rbMarkMp();scrollTo(0,0)}
-function mpHTML(p,L){const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1,ctr=p<=2;return `<div class="mphd"><span>${esc('سورة '+sn)}</span><span>الجزء ${ar(jz)}</span></div><div id="mpL" style="font-family:qp${p}">${L.map(l=>l[0]==='h'?`<div class="mpsh"><span>${esc('سورة '+SN[l[1]-1])}</span></div>`:l[0]==='b'?(l[1]?`<div class="mpb q2">${esc(l[1])}</div>`:`<div class="mpb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`):`<div class="mpl${ctr?' c':''}">${l.map(w=>`<span class="ay mpa${w[2]?' mjl':''}" data-g="${w[0]}">${esc(w[1])}</span>`).join('')}</div>`).join('')}</div><div class="mpft">${ar(p)}</div>`}
+function mpHTML(p,L){const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1,ctr=p<=2;const T=`<div id="mpL" style="font-family:qp${p}">${(ctr?L.filter(l=>l[0]!=="h"):L).map(l=>l[0]==='h'?`<div class="mpsh"><span>${esc('سورة '+SN[l[1]-1])}</span></div>`:l[0]==='b'?(l[1]?`<div class="mpb q2">${esc(l[1])}</div>`:`<div class="mpb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`):`<div class="mpl${ctr?' c':''}">${l.map(w=>`<span class="ay mpa${w[2]?' mjl':''}" data-g="${w[0]}">${esc(w[1])}</span>`).join('')}</div>`).join('')}</div>`;if(ctr)return opnHtml(p-1,T)+`<div class="mpft">${ar(p)}</div>`;return `<div class="mphd"><span>${esc('سورة '+sn)}</span><span>الجزء ${ar(jz)}</span></div>${T}<div class="mpft">${ar(p)}</div>`}
 function mpFit(L){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
-  const ls=[...L.querySelectorAll('.mpl')];let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});
-  fs=Math.min(44,fs*W*0.97/mx);L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(fs*1.9).toFixed(1)+'px'});
+  const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,op?w+(l.children.length-1)*4.4:w*(l.classList.contains('c')?1.25:1))});const lh=op?L.clientHeight/L.children.length:0;
+  fs=Math.min(44,fs*W*(op?.975:.97)/mx);L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(lh||fs*1.9).toFixed(1)+'px'});
   L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"QF Hafs","Amiri",serif'});
-  L.querySelectorAll('.mpb').forEach(b=>{const q2=b.classList.contains('q2');b.style.height=(fs*1.9).toFixed(1)+'px';b.style.fontSize=(q2?Math.min(fs*1.45,W*0.6/6.8):fs*1.05).toFixed(1)+'px';b.style.fontFamily=q2?'QPC2BSML,"Amiri Quran",serif':'"Amiri Quran","Amiri",serif';b.style.lineHeight=(fs*1.9).toFixed(1)+'px'})}
+  L.querySelectorAll('.mpb').forEach(b=>{const q2=b.classList.contains('q2');b.style.height=(lh||fs*1.9).toFixed(1)+'px';b.style.fontSize=(q2?Math.min(fs*1.45,W*(op?.52:.6)/6.8):fs*1.05).toFixed(1)+'px';b.style.fontFamily=q2?'QPC2BSML,"Amiri Quran",serif':'"Amiri Quran","Amiri",serif';b.style.lineHeight=(lh||fs*1.9).toFixed(1)+'px'})}
 /* ===== realistic page curl for #mp (RTL: next page = lift the left edge) ===== */
 const MPR={},MPFR={};
 const MF={on:false};

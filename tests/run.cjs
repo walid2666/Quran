@@ -147,6 +147,22 @@ test('mushaf: Madina page view shows pages and turns', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+test('mushaf: the two opening pages have the illuminated frame and the text stays inside it', async (b, base) => {
+  const fit = () => { const o = [...document.querySelectorAll('.opn')].find(e => e.offsetWidth); if (!o) return 'no frame'; const L = o.querySelector('#mpL,.mpLx,.onx'), B = L.getBoundingClientRect();
+    const out = [...L.querySelectorAll('.mpa,.qtext,.basm')].filter(e => { const r = e.getBoundingClientRect(); return r.left < B.left - 1 || r.right > B.right + 1 || r.top < B.top - 1 || r.bottom > B.bottom + 1; }).length;
+    const over = [...L.querySelectorAll('.mpl')].some(l => [...l.children].some((e, i, a) => i && e.getBoundingClientRect().right > a[i - 1].getBoundingClientRect().left + 1));
+    const g = new Set([...L.querySelectorAll('[data-g]')].map(e => e.dataset.g)).size; return [g, out, over].join(); };
+  const go = async (o, w) => { const { ctx } = await L.phone(b, o); await ctx.addInitScript(t => localStorage.setItem('qa_tj', t), o.tj ? '1' : '0'); const { p, errs } = await L.open(ctx, base, 'mp/1', 4500);
+    await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(500);
+    let r = await p.evaluate(fit); must(r === '7,0,false', `Fatiha at ${w}: ${r}`);
+    await p.evaluate(() => { location.hash = '#mp/2'; }); await p.waitForTimeout(2000); r = await p.evaluate(fit); must(r === '5,0,false', `Baqarah at ${w}: ${r}`);
+    await p.evaluate(() => { location.hash = '#mushaf'; }); await p.waitForTimeout(600);
+    for (const [s, n] of [[0, 7], [1, 5]]) { await p.evaluate(s => document.querySelector(`#v-mushaf [data-s="${s}"]`).click(), s); await p.waitForTimeout(2000); r = await p.evaluate(fit); must(r === n + ',0,false', `reader surah ${s + 1} at ${w}${o.tj ? ' tajweed' : ''}: ${r}`); }
+    await p.evaluate(() => { location.hash = '#mp/3'; }); await p.waitForTimeout(1500); must(await p.evaluate(() => !document.querySelector('#mpW .opn') && !!document.querySelector('#mpW .mphd')), 'page 3 should be a plain page');
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go({}, 390), go({ tj: 1 }, 320), go({ lang: 'en' }, 412)]);
+});
+
 test('tafsir: long press opens the sheet with Muyassar and Saadi', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'mushaf');
