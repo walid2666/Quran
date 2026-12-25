@@ -714,7 +714,7 @@ html.fsr .mpbar{display:none!important}
 .opn #mpL,.opn .mpLx,.opn .onx{position:absolute;left:8.75%;right:8.75%;top:24.83%;bottom:24.83%;display:flex;flex-direction:column;justify-content:center;border-radius:50%}
 .ont{position:absolute;left:28%;right:28%;top:5%;height:8.2%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:26px/1 "QF Hafs","Amiri",serif;font-size:7cqw;color:var(--opi,#0a4431)}
 .ont.onb{top:86.8%;font-family:"Amiri",serif;font-size:19px;font-size:5.2cqw}html[lang=en] .ont{font-size:18px;font-size:4.8cqw}html[lang=en] .ont.onb{font-size:4.4cqw}
-.opn .mpl.c{gap:.22em}.opn .mpl .mpa{flex:none}
+.opn .mpl.c{gap:.22em}.mpl .mpa{flex:none}/* words keep their width, so mpFit measures the true line and shrinks the font on narrow screens */
 .opn .onx{display:block;text-align:center}.onx>div{height:100%}
 .onx::before,.onx>div::before{content:"";width:50%;height:100%;float:right;shape-outside:polygon(100% 0,0 0,24% 2%,58% 12%,83% 27%,94% 43%,94% 57%,83% 73%,58% 88%,24% 98%,0 100%,100% 100%)}
 .onx>div::before{float:left;shape-outside:polygon(0 0,100% 0,76% 2%,42% 12%,17% 27%,6% 43%,6% 57%,17% 73%,42% 88%,76% 98%,100% 100%,0 100%)}
@@ -1079,10 +1079,43 @@ input[type=checkbox]:not(.sw),input[type=radio]{width:22px;height:22px;flex:none
 /* prophets: 25 names as equal squares, 5 by 5 (::before keeps each one as tall as it is wide, also on old browsers) */
 .prGrid{--pz:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px;max-width:500px;margin:10px auto 14px}
 html[data-uz] .prGrid{--pz:var(--uz)}html.bigui .prGrid{--pz:1.2}
-.prGrid .chip{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;padding:0;margin:0;border-radius:14px;white-space:normal;text-align:center;line-height:1.35;font-weight:500;font-size:calc(min(3.8vw,20px)/var(--pz))}
+.prGrid .chip{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;padding:0;margin:0;border-radius:14px;white-space:normal;text-align:center;line-height:1.35;font-weight:500;font-size:calc(3.8vw/var(--pz))}
 .prGrid .chip::before{content:"";width:0;padding-bottom:100%}
-html[dir=ltr] .prGrid .chip{font-size:calc(min(3.1vw,17px)/var(--pz))}html[dir=ltr] .prGrid .chip:last-child{font-size:calc(min(2.7vw,14px)/var(--pz))}
+html[dir=ltr] .prGrid .chip{font-size:calc(3.1vw/var(--pz))}html[dir=ltr] .prGrid .chip:last-child{font-size:calc(2.7vw/var(--pz))}
+@media(min-width:526px){.prGrid .chip{font-size:calc(20px/var(--pz))}html[dir=ltr] .prGrid .chip{font-size:calc(17px/var(--pz))}html[dir=ltr] .prGrid .chip:last-child{font-size:calc(14px/var(--pz))}}
+/* ===== every screen size: narrow folded phones, phones held sideways, big numbers in narrow boxes ===== */
+.hjtabs .chip{flex:none}
+@media(max-width:300px){.brand .blogo{display:none}}
+@media(max-width:330px){.top{gap:6px;padding-left:10px;padding-right:10px}.brand{font-size:18px}.brand .blogo{width:28px;height:28px;margin-inline-end:5px}.iconb{min-width:38px;padding:0 4px}.hjg{gap:2px}.hjg>b{font-size:11px}#bnav a{font-size:11.5px}}
+.big b{font-size:clamp(22px,2.6vw,28px)}
+@media(orientation:landscape) and (max-height:480px){.top{padding-top:4px;padding-bottom:4px}.iconb{height:40px}header{border-bottom-width:2px}
+#bnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#bnav a{flex-direction:row;gap:6px;min-height:44px;font-size:13px}#bnav a i{font-size:19px}}
 </style>
+<script>/* Older phones: iPhones before iOS 16.4 and Android browsers before Chrome 111 lack some CSS this page uses.
+   Rewrites the stylesheet for them only; up-to-date phones leave at the first line. Keep this script ES5. */
+(function(){var S=window.CSS&&CSS.supports?function(p,v){return CSS.supports(p,v)}:function(){return false},H=document.documentElement;
+window.nn=function(a,b){return a===undefined||a===null?b:a};
+if(!window.ResizeObserver)window.ResizeObserver=function(cb){var E=[],L='',me=this,f=function(){var k=E.map(function(e){return e.offsetWidth+'x'+e.offsetHeight}).join();if(k!==L){L=k;cb([],me)}};me.observe=function(e){E.push(e);setTimeout(f,0)};me.unobserve=me.disconnect=function(){E=[]};addEventListener('resize',f);setInterval(f,1000)};
+var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.innerHTML='<i></i><i></i>';H.appendChild(d);var gap=d.scrollHeight===1;H.removeChild(d);
+var mix=S('color','color-mix(in srgb,red 50%,blue)'),ins=S('inset','0')&&S('margin-inline','0'),ar=S('aspect-ratio','1'),clip=mix&&S('overflow-x','clip');/* Safari 15 knows clip but then leaves the page blank */
+if(gap&&mix&&ins&&ar&&clip)return;/* cqw is newer than aspect-ratio and older than color-mix */
+var T=document.querySelector('head style'),c=T.textContent.replace(/\/\*[\s\S]*?\*\//g,''),ltr=false,pre='',post='';
+try{ltr=JSON.parse(localStorage.getItem('qa_uil'))==='en'}catch(e){}
+var st=ltr?'left':'right',en=ltr?'right':'left';
+if(!mix)c=c.replace(/color-mix\(in srgb,((?:var\([^)]*\)|[^(),])+?) (\d+)%,((?:var\([^)]*\)|rgba\([^)]*\)|[^(),])+)\)/g,function(m,a,p,b){return b==='transparent'?(+p>=(a==='var(--g)'?50:30)?a:b):+p>=50?a:b.replace(/ \d+%$/,'')});
+if(!ins)c=c.replace(/([;{\s])inset:([^;}]+)/g,function(m,a,v){v=v.trim().split(/\s+/);return a+'top:'+v[0]+';right:'+(v[1]||v[0])+';bottom:'+(v[2]||v[0])+';left:'+(v[3]||v[1]||v[0])})
+ .replace(/([;{\s])inset-inline:([^;}]+)/g,'$1left:$2;right:$2').replace(/([;{\s])inset-inline-start:/g,'$1'+st+':').replace(/([;{\s])inset-inline-end:/g,'$1'+en+':')
+ .replace(/([;{\s])(margin|padding)-inline:([^;}]+)/g,function(m,a,k,v){var i=(v.match(/!important/)||[''])[0],w=v.replace('!important','').match(/(?:[^\s(]|\([^)]*\))+/g);return a+k+'-'+st+':'+w[0]+i+';'+k+'-'+en+':'+(w[1]||w[0])+i});
+if(!ar){c=c.replace(/([;{\s])aspect-ratio:9\/16/g,'$1width:56.25vh').replace(/([;{\s])aspect-ratio:285\/80/g,'$1height:0;padding-bottom:11.4%').replace(/([;{\s])aspect-ratio:720\/1180/g,'$1height:0;padding-bottom:calc((100% + 16px)*1.639)');
+ post+='@media(min-width:600px){.opn{padding-bottom:918px}}.sgrid button,.khgrid button{height:42px}.tsbtn{height:70vw;max-height:260px}#splash .zhalo,#splash .zrays{display:none}'}
+if(!S('width','1cqw'))c=c.replace(/([\d.]+)cqw/g,'calc(min(100vw - 8px,560px)*$1/100)');
+if(!clip){c=c.replace(/overflow-x:clip/g,'');post+='html{overflow-x:hidden}'}
+if(!gap){/* the engine of Safari 13 freezes on a conic gradient with a zero-size part (the tasbih ring) */
+ c=c.replace(/(repeating-)?conic-gradient\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g,'linear-gradient(transparent,transparent)');post+='.tsbtn{box-shadow:inset 0 0 0 9px var(--soft),0 10px 30px #0002}';
+ c.replace(/([^{}]+)\{([^{}]*)\}/g,function(m,q,b){var g=/(?:^|[;\s])gap:([^;}!]+)/.exec(b);if(!g||!/display:(inline-)?flex/.test(b)||/^\s*(from|to|\d)/.test(q))return m;g=g[1].trim().match(/(?:[^\s(]|\([^)]*\))+/g);
+ var r=g[0],k=g[1]||r,col=/flex-direction:column/.test(b),w=/flex-wrap:wrap/.test(b);if(k==='0'&&r==='0')return m;
+ q.trim().split(/,(?![^(]*\))/).forEach(function(s){pre+=s.trim()+(w?'>*{margin:calc('+r+'/2) calc('+k+'/2)}':col?'>*+*{margin-top:'+r+'}':'>*+*{margin-'+st+':'+k+'}')});return m});}
+T.textContent=pre+c+post})();</script>
 </head>
 <body>
 <div id="splash" role="img" aria-label="الذكر الحكيم"></div>
@@ -1437,7 +1470,8 @@ if(sessionStorage.getItem("qa_spl"))el.remove();else{var tc=document.querySelect
 <audio id="au" preload="auto"></audio>
 
 <script>
-{
+/* a function, not a bare {…} block: Safari 13 and older lose the block's names inside its functions */
+(function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 /* counted nouns: [one, two, 3-10, 11-99, two after a preposition, plain] */
@@ -1560,7 +1594,7 @@ function openPage(p,focus,mode){R={kind:'p',n:p};store.set('lastPage',p+1);const
 function openAt(g){openSurah(FL[g][0],g)}
 const goHome=()=>{$('#reader').hidden=true;$('#home').hidden=false;renderResume();scrollTo(0,0)};
 $('#back').onclick=()=>{if(history.state&&history.state.r)history.back();else goHome()};
-$('#playHere').onclick=()=>{const g=firstVisible()??R.a;playFrom(g)};
+$('#playHere').onclick=()=>{const g=nn(firstVisible(),R.a);playFrom(g)};
 function firstVisible(){for(const el of $$('#rPage .ay')){const r=el.getBoundingClientRect();if(r.bottom>130)return +el.dataset.g}return null}
 let saveT;addEventListener('scroll',()=>{if($('#reader').hidden||!$('#v-mushaf').classList.contains('on'))return;clearTimeout(saveT);saveT=setTimeout(()=>{const g=firstVisible();if(g!=null)store.set('mark',g)},600)},{passive:true});
 /* ===== long press -> tafsir sheet ===== */
@@ -1640,7 +1674,7 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
   const html=part.map((i,k)=>{const h=HD.h[i];return `<div class="hrow" role="button" tabindex="0" data-h="${esc(h[0])}"><span class="hn">${ar(S.n+k+1)}</span><span class="ht">${hlite(h[1],S.q)}</span><span class="hg">${esc(h[3].split(/[\n.،]/)[0])}</span></div>`}).join('');
   if(!more)O.innerHTML=`<p class="mute">${fmt(list.length)} حديث${q?' فيها "'+esc(S.q.trim())+'"':''}${q&&v==='hadith'?' في كل المواضيع':''}. اضغط على أي حديث لفتحه مع شرحه.</p><div class="hlist"></div>`;
   const HL=O.querySelector('.hlist');
-  O.querySelector('.hmore')?.remove();HL.insertAdjacentHTML('beforeend',html);S.n+=part.length;
+  {const m=O.querySelector('.hmore');if(m)m.remove()}HL.insertAdjacentHTML('beforeend',html);S.n+=part.length;
   if(S.n<list.length)O.insertAdjacentHTML('beforeend',`<button class="btn ghost hmore" style="width:100%">اعرض المزيد (المتبقي ${fmt(list.length-S.n)})</button>`);
   if(!list.length)O.insertAdjacentHTML('beforeend','<p class="load">لا توجد نتائج. جرّب كلمة أخرى.</p>')}
 ['hadith','qudsi','akhira'].forEach(v=>{const V=$('#v-'+v),S=HS[v];
@@ -1735,7 +1769,7 @@ function renderHits(more){const L=$('#sList');if(!L)return;const list=sFilterS<0
   const part=list.slice(shown,shown+60);shown+=part.length;
   L.insertAdjacentHTML('beforeend',part.map(h=>{const w=IDX[h.g].w;const hl=w.map((x,j)=>h.ws.includes(j)?`<mark>${wHtml(x)}</mark>`:wHtml(x)).join(' ');
     return `<div class="res"><div class="meta"><span class="ref">${esc(ref(h.g))}</span><button data-open="${h.g}">افتح في المصحف</button><button data-taf="${h.g}">التفسير</button></div><div class="qtext">${ayHtml(h.g,hl)}</div></div>`}).join(''));
-  $('#moreB')?.remove();if(shown<list.length)L.insertAdjacentHTML('beforeend',`<button class="btn ghost" id="moreB" style="width:100%;margin-top:10px">اعرض المزيد (المتبقي ${fmt(list.length-shown)})</button>`)}
+  {const m=$('#moreB');if(m)m.remove()}if(shown<list.length)L.insertAdjacentHTML('beforeend',`<button class="btn ghost" id="moreB" style="width:100%;margin-top:10px">اعرض المزيد (المتبقي ${fmt(list.length-shown)})</button>`)}
 $('#sOut').onclick=e=>{const t=e.target;let b;
   if(b=t.closest('[data-go]')){const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b=t.closest('[data-fs]')){sFilterS=+b.dataset.fs;renderHits();$('#sList').scrollIntoView({behavior:'smooth'})}
@@ -2118,7 +2152,7 @@ let adhT=[];
 function schedAdhan(){adhT.forEach(clearTimeout);adhT=[];const t=todayTimes(0);if(!t)return;const now=Date.now();
   ['f','d','a','m','i'].forEach(k=>{if(exOn()&&PR.exMute!==0)return;const ms=t[k]-now;if(PR.on[k]&&ms>0&&ms<864e5)adhT.push(setTimeout(()=>fireAdhan(k),ms));const pm=(PR.pre||0)*6e4;if(PR.on[k]&&pm&&ms-pm>0&&ms<864e5)adhT.push(setTimeout(()=>preAlert(k),ms-pm))});
   const mid=new Date();mid.setHours(24,0,30,0);adhT.push(setTimeout(schedAdhan,mid-now))}
-function fireAdhan(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
+function fireAdhan(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
   adAu.src=ADURL(ADH[PR.adh][1]);adAu.play().catch(()=>{});nightAuto()}
 let nightPrev=null;
 function nightAuto(){const nc=$('#setNightA');if(nc)nc.checked=!!PR.night;if(!PR.night||!PR.loc){if(skin==='warm'&&(nightPrev||store.get('skin',null)!=='warm')){skin=nightPrev||store.get('skin',null)||'madina';nightPrev=null;applyTheme()}return}const t=todayTimes(0),now=Date.now(),isN=now>=t.m||now<t.f;
@@ -2142,7 +2176,7 @@ function khView(){const O=$('#khOut');if(!KH){O.innerHTML=`<div class="card"><h2
   $('.khgrid').onclick=e=>{const b=e.target.closest('[data-kd]');if(!b)return;const i=+b.dataset.kd;KH.done=KH.done.includes(i)?KH.done.filter(x=>x!==i):[...KH.done,i];store.set('khatma',KH);khView()};
   $('#khNew').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='هل أنت متأكد؟ ستُحذف الختمة الحالية';return}KH=null;store.set('khatma',null);khView()}}
 let khTO=0;function schedKh(){clearTimeout(khTO);if(!KH)return;const [h,m]=(KH.time||'20:00').split(':').map(Number),t=new Date();t.setHours(h,m,0,0);if(t<Date.now())t.setDate(t.getDate()+1);
-  khTO=setTimeout(()=>{if(exOn())return schedKh();const cur=todayK()-KH.start-exCnt(KH.start);if(KH.done.length<=cur){toast('📖 هل تذكر وردك اليوم؟');try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification('وردك من القرآن',{body:'بقي ورد اليوم، افتح التطبيق وأكمله 🤍',tag:'khatma'}))}catch(e){}}schedKh()},t-Date.now())}
+  khTO=setTimeout(()=>{if(exOn())return schedKh();const cur=todayK()-KH.start-exCnt(KH.start);if(KH.done.length<=cur){toast('📖 هل تذكر وردك اليوم؟');try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification('وردك من القرآن',{body:'بقي ورد اليوم، افتح التطبيق وأكمله 🤍',tag:'khatma'}))}catch(e){}}schedKh()},t-Date.now())}
 /* ---------- my stats ---------- */
 function msView(){const d=todayK(),o=ACT[d]||{r:0,l:0,p:[]},days=Object.keys(ACT).map(Number),tot=days.reduce((a,k)=>a+(ACT[k].r||0),0),totL=days.reduce((a,k)=>a+(ACT[k].l||0),0),totP=days.reduce((a,k)=>a+(ACT[k].p||[]).length,0);
   const mins=s=>ar(Math.round(s/60));const bars=[...Array(30).keys()].map(i=>d-29+i).map(k=>{const x=ACT[k];return x?Math.round(((x.r||0)+(x.l||0))/60):0}),mx=Math.max(5,...bars);
@@ -2612,7 +2646,7 @@ if(!PR.adR){PR.adR=(typeof ADH!=='undefined'&&ADH[PR.adh])?ADH[PR.adh][1]:MK_R;p
 if(!PR.adF){PR.adF=MK_F||PR.adR;prSave()}
 const CC2AD={EG:'مصر',SA:'السعودية',KW:'الكويت',QA:'قطر',AE:'الإمارات',OM:'عُمان',JO:'الأردن',PS:'فلسطين',LB:'لبنان',SY:'سوريا',IQ:'العراق',DZ:'الجزائر',MA:'المغرب',TN:'تونس',TR:'تركيا',PK:'باكستان',IN:'الهند',AF:'أفغانستان',MY:'ماليزيا',ID:'إندونيسيا',BN:'بروناي',MV:'جزر المالديف',KE:'كينيا',GE:'جورجيا',CO:'كولومبيا'};
 function adOpts(sel,fajr){return ADG.map(([g,L])=>{const it=L.filter(x=>fajr?true:!x[2]);if(!it.length)return'';const o=fajr?[...it.filter(x=>x[2]),...it.filter(x=>!x[2])]:it;return `<optgroup label="${esc(g)}">${o.map(x=>`<option value="${esc(x[1])}" ${x[1]===sel?'selected':''}>${esc(x[0])}</option>`).join('')}</optgroup>`}).join('')}
-fireAdhan=function(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
+fireAdhan=function(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
   adAu.src=ADURL(k==='f'?PR.adF:PR.adR);adAu.play().catch(()=>{});nightAuto()};
 /* --- qibla card --- */
 function qbCard(){if(!PR.loc)return `<div class="qbig"><h2>🧭 القبلة</h2><p class="mute">حدّد موقعك لعرض اتجاه القبلة ومواقيت الصلاة.</p><div class="locbar"><button class="btn" data-loc="gps">📍 استخدم موقعي</button><button class="btn ghost" data-loc="pick">🗺️ اختر الدولة والمدينة</button></div><p class="mute" style="font-size:13px">🔒 يُحفظ الموقع على جهازك فقط.</p></div>`;
@@ -2647,7 +2681,7 @@ async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentH
     const fillC=()=>{const q=normA($('#lcQ').value.trim());const L=GEOI.filter(c=>!q||normA(c[1]).includes(q)||c[0].toLowerCase()===q.toLowerCase());const v0=$('#lcC').value,cur=/^[A-Z]{2}$/.test(v0)?v0:(PR.cc||'EG');$('#lcC').innerHTML=L.map(c=>`<option value="${c[0]}" ${c[0]===cur?'selected':''}>${c[2]} ${esc(c[1])}</option>`).join('');if(L.length&&!L.some(c=>c[0]===cur))$('#lcC').value=L[0][0];loadC()};
     const loadC=async()=>{const cc=$('#lcC').value;if(!cc)return;$('#lcS').innerHTML='<option>جارٍ التحميل…</option>';$('#lcT').innerHTML='';$('#lcD').innerHTML='';try{GEOC[cc]=GEOC[cc]||await geoJ(cc)}catch(e){$('#lcS').innerHTML='<option>تعذّر التحميل، تحقّق من الاتصال</option>';return}
       const S=GEOC[cc];$('#lcS').innerHTML=S.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('');$('#lcS').value=pl()[0]===cc?Math.min(pl()[1],S.length-1):0;fillT()};
-    const st=()=>GEOC[$('#lcC').value]?.[+$('#lcS').value];
+    const st=()=>(GEOC[$('#lcC').value]||[])[+$('#lcS').value];
     const fillT=()=>{const x=st();if(!x)return;const q=normA($('#lcTQ').value.trim());const L=x[3].map((c,i)=>[c,i]).filter(([c])=>!q||normA(c[0]).includes(q));
       $('#lcT').innerHTML=(x[3].length?'':`<option value="-1">${esc(x[0])}</option>`)+L.map(([c,i])=>`<option value="${i}">${esc(c[0])}${c[3]&&c[3].length?' ('+ar(c[3].length)+')':''}</option>`).join('');
       const P=pl(),cc=$('#lcC').value;const pt=P[0]===cc&&P[1]===+$('#lcS').value?P[2]:null;if(pt!=null&&L.some(([c,i])=>i===pt))$('#lcT').value=pt;$('#lcDQ').value='';fillD()};
@@ -2672,7 +2706,7 @@ HELP.push(['🧭 القبلة','افتح «القبلة» من الرئيسية 
 document.addEventListener('click',e=>{if(!e.target.closest('#kOut'))return;const bk=e.target.closest('#kBack');const st=history.state||{};
   if(bk&&(st.kb!=null)){e.stopPropagation();e.preventDefault();history.back();return}
   if(e.target.closest('[data-kb],[data-ks]'))setTimeout(()=>{const s2=history.state||{};if(s2.kb!==KS.book||s2.ks!==KS.sec)history.pushState({...s2,kb:KS.book,ks:KS.sec},'')},0)},true);
-addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.state||{},b=st.kb??null,sc=st.ks??null;if(KS.book!==b||KS.sec!==sc){KS.book=b;KS.sec=sc;KS.q='';KS.n=40;kutubView()}});
+addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.state||{},b=nn(st.kb,null),sc=nn(st.ks,null);if(KS.book!==b||KS.sec!==sc){KS.book=b;KS.sec=sc;KS.q='';KS.n=40;kutubView()}});
 {const _tw=tourShow,_te=tourEnd;let tb=false;const tOn=()=>{const o=$('#tourO');return !!(o&&o.classList.contains('on'))};
  tourShow=function(...a){const r=_tw.apply(this,a);if(tOn()&&!(history.state&&history.state.tour))history.pushState({...(history.state||{}),tour:1},'');return r};
  tourEnd=function(...a){const r=_te.apply(this,a);if(!tb&&history.state&&history.state.tour)history.back();return r};
@@ -2834,7 +2868,7 @@ function exSince(){const n=todayK()-exS().since+1;return n===1?'منذ اليو�
 function exCnt(from){let n=0;for(let d=from;d<=todayK();d++)if(exDay(d))n++;return n}
 function exToggle(v){exS();if(v){EXC.on=1;EXC.since=todayK()}else if(EXC.on){for(let d=EXC.since;d<=todayK();d++)if(!EXC.d.includes(d))EXC.d.push(d);EXC.d=EXC.d.filter(d=>d>todayK()-400);EXC.on=0}excSave();if(window.PRX)PRX.sched();try{schedKh()}catch(e){}}
 function prAdj(T){try{const a=(window.PRX&&PRX.PR.adj)||{};for(const k in a)if(a[k]&&T[k])T[k]=new Date(+T[k]+a[k]*6e4)}catch(e){}return T}
-function notif(t,b,tag){try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification(t,{body:b||'',icon:'icon-192.png',tag:tag||'q'}):new Notification(t,{body:b||''}))}catch(e){}}
+function notif(t,b,tag){try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,{body:b||'',icon:'icon-192.png',tag:tag||'q'}):new Notification(t,{body:b||''}))}catch(e){}}
 function preAlert(k){const m=PRX.PR.pre;const t='بعد '+ar(m)+' دقائق يحين أذان '+PRX.PN[k];toast('⏰ '+t);notif('⏰ '+t,PRX.PR.loc?PRX.PR.loc[0]:'','pre')}
 var PLOG;function plS(){return PLOG||(PLOG=store.get('plog',{}))}function plogSave(){store.set('plog',PLOG)}
 var PK=['f','d','a','m','i'];var PLD=null;
@@ -3206,7 +3240,7 @@ async function ckLoadHE(){if(!HE){const j=await (await fetch('data/h/index.json'
 async function ckLoadBooks(prog){if(HSH)return;const parts=await Promise.all([...Array(32).keys()].map(i=>fetch('data/x/hsh/'+i+'.json').then(r=>{if(!r.ok)throw 0;if(prog)prog();return r.json()})));HSH={};parts.forEach(p=>Object.assign(HSH,p));HSI=await (await fetch('data/x/hsh/ids.json')).json()}
 function ckShingles(n){const w=n.replace(/[0-9]/g,' ').replace(/\s+/g,' ').trim().split(' '),out=[];for(let k=0;k+3<w.length;k++){const g=w.slice(k,k+4);if(g.filter(t=>CKS.includes(t)).length>=2)continue;const h=fnv(g.join(' '));if(h%4===0)out.push(h.toString(16))}return out}
 const KBN=['صحيح البخاري','صحيح مسلم','سنن أبي داود','جامع الترمذي','سنن النسائي','سنن ابن ماجه'];
-function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.split(/\n+|(?<=[.!؟?])\s+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if(ckN(x).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
+function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.replace(/([.!؟?])\s+/g,'$1\n').split(/\n+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if(ckN(x).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
 function checkView(){const O=$('#ckOut');O.innerHTML=`<p class="mute" style="margin:0 0 8px">الصق الرسالة التي وصلتك، وسيبحث التطبيق عن الأحاديث التي فيها في المصادر الموجودة فيه، ويُنبّهك إلى الأحاديث المكذوبة المشهورة وإلى رسائل «انشرها ولك أجر».</p>
   <textarea id="ckT" dir="rtl" rows="7" placeholder="الصق الرسالة هنا…" style="width:100%"></textarea>
   <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="ckGo">🔍 افحص الرسالة</button><button class="btn ghost" id="ckPaste">📋 لصق</button></div>
@@ -3497,7 +3531,10 @@ function opnFitT(root){const o=root&&root.querySelector('.onx');if(!o||!o.client
     if(![...g.getClientRects()].some(r=>r.width>1&&Math.hypot(Math.max(X-r.left,r.right-X),(r.top+r.bottom)/2-Y)>R))break}}
 {const W=$('#rPage'),f=()=>opnFitT(W);if(W){new MutationObserver(f).observe(W,{childList:true});addEventListener('resize',f);if(document.fonts)document.fonts.addEventListener('loadingdone',f)}}
 function mpFit(L){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
-  const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*.97/mx);const lh=op?fs*OPLH:0;
+  const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*.97/mx);
+  /* letter widths are rounded on some screens, so check the real line at the chosen size and shrink again if it is too wide */
+  if(!op)for(let k=0;k<4;k++){L.style.fontSize=fs.toFixed(2)+'px';let r=0;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;r=Math.max(r,w/W)});if(r<=.99)break;fs*=.975/r}
+  const lh=op?fs*OPLH:0;
   L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(lh||fs*1.9).toFixed(1)+'px'});
   L.querySelectorAll('.mpsh').forEach(h=>{h.style.height=(fs*1.75).toFixed(1)+'px';h.style.fontSize=(fs*0.95).toFixed(1)+'px';h.querySelector('span').style.fontFamily='"QF Hafs","Amiri",serif'});
   L.querySelectorAll('.mpb').forEach(b=>{const q2=b.classList.contains('q2');b.style.height=(lh||fs*1.9).toFixed(1)+'px';b.style.fontSize=(q2?Math.min(fs*(op?1.02:1.45),W*.6/6.8):fs*1.05).toFixed(1)+'px';b.style.fontFamily=q2?'QPC2BSML,"Amiri Quran",serif':'"Amiri Quran","Amiri",serif';b.style.lineHeight=(lh||fs*1.9).toFixed(1)+'px'})}
@@ -3593,7 +3630,7 @@ function qpcRender(p0,focus){const W=$('#rPage');if(!W)return;W.classList.add('r
 openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];openPage(PGof[g],focus!=null?focus:null,mode)};
 openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;openPage(PGof[g],focus!=null?focus:null,mode)};
 function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
-addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit()});
+addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit();else if(!$('#reader').hidden)$$('#rPage .mpLx').forEach(mpFit)});
 {const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP)mpGo(pg,'replace')}}
 {const b=$('#mpFromR');if(b)b.onclick=()=>{const g=firstVisible();mpGo(g!=null?PGof[g]+1:1)}}
 views.push('mp');Object.assign(a11y,{mp:()=>mpView()});
@@ -3830,7 +3867,7 @@ function trS(t,pe){if(!t)return null;const k=t.replace(/\s+/g,' ').trim();
   if(k.length>900)return null;
   for(const p of I18P){if(k.indexOf(p.l)<0)continue;const r=p.r.exec(k);if(!r)continue;
     let bad=false;const c=r.slice(1).map((s,j)=>{const o=i18Cap(s);if(HASAR(o)&&!p.q[j])bad=true;return o});if(bad)continue;
-    let i=0;return /%\d/.test(p.e)?p.e.replace(/%(\d)/g,(_,n)=>c[n-1]??''):p.e.replace(/#/g,()=>c[i++]??'')}
+    let i=0;return /%\d/.test(p.e)?p.e.replace(/%(\d)/g,(_,n)=>nn(c[n-1],'')):p.e.replace(/#/g,()=>nn(c[i++],''))}
   x=/^(.+?) ([\d٠-٩][\d٠-٩,.٬٫]*)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' '+i18d(x[2]);
   x=/^([\d٠-٩][\d٠-٩,.٬٫]*) (.+)$/.exec(k);if(x&&I18[x[2]])return i18d(x[1])+' '+I18[x[2]];
   x=/^(.+?) \(([\d٠-٩][\d٠-٩,.٬٫]*)\)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' ('+i18d(x[2])+')';
@@ -3846,7 +3883,7 @@ function i18Start(){trTree(document.body);if(document.title){const t=trS(documen
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else trEl(m.target)}})
    .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18A});
   const oc=window.confirm.bind(window),oa=window.alert.bind(window),op=window.prompt.bind(window);
-  window.confirm=m=>oc(trS(String(m))??m);window.alert=m=>oa(trS(String(m))??m);window.prompt=(m,d)=>op(trS(String(m))??m,d)}
+  window.confirm=m=>oc(nn(trS(String(m)),m));window.alert=m=>oa(nn(trS(String(m)),m));window.prompt=(m,d)=>op(nn(trS(String(m)),m),d)}
 if(EN){document.documentElement.lang='en';document.documentElement.dir='ltr';
   let c=null;try{c=JSON.parse(localStorage.getItem('qa_enD')||'null')}catch(e){}
   if(c){i18Load(c);i18Start()}
@@ -4239,7 +4276,7 @@ $('#rqDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');i
   rec=r;style=s;store.set('rec',rec);store.set('style',style);renderRecs();const go=RQ.go;RQ=null;closeUI(go)});
 document.addEventListener('click',e=>{const t=e.target.closest('#playHere,#mpPlay,#aListen,[data-xp]');if(!t||t.closest('#rqDlg'))return;
   let g,go;
-  if(t.id==='playHere'){g=firstVisible()??R.a;go=()=>playFrom(g)}
+  if(t.id==='playHere'){g=nn(firstVisible(),R.a);go=()=>playFrom(g)}
   else if(t.id==='mpPlay'){g=Q.pg[MPP-1]-1;go=()=>{if(P.on){try{pauseP()}catch(x){}}playFrom(g)}}
   else if(t.id==='aListen'){g=curG;go=()=>playFrom(g,true)}
   else{g=+t.dataset.xp;go=()=>playFrom(g)}
@@ -4248,12 +4285,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('#playHere,#mpPla
 /* app text size steps */
 (function(){const R=document.documentElement,ap=()=>{const z=+store.get('uz',1)||1;if(z===1){delete R.dataset.uz;R.style.removeProperty('--uz')}else{R.dataset.uz=z;R.style.setProperty('--uz',z)}document.querySelectorAll('#uzSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.uz===z))};ap();
  const S=document.getElementById('uzSeg');if(S)S.onclick=e=>{const b=e.target.closest('[data-uz]');if(!b)return;store.set('uz',+b.dataset.uz);ap();if(R.classList.contains('bigui'))toast('أوقف «وضع الخط الكبير» أولًا ليظهر هذا الحجم')}})();
-document.getElementById('skinClose')?.addEventListener('click',e=>{if(e.isTrusted)toast('✓ تم حفظ إعداداتك')});
+document.getElementById('skinClose').addEventListener('click',e=>{if(e.isTrusted)toast('✓ تم حفظ إعداداتك')});
 /* ===== compact settings accordion (v87) ===== */
 (function(){const B=document.querySelector('#skinDlg .shbody');if(!B||B.dataset.cx)return;B.dataset.cx=1;
  const G=[['look','🎨','الشكل والألوان',['styleList','skinList']],['spl','🌅','الصفحة الافتتاحية',['splList']],['qf','📖','خط المصحف وحجمه',['qfGrid','sFsM']],['txt','✒️','الخط والأرقام وحجم النصوص',['fGrid','dgSeg','uzSeg','setBig']],['rec','🎧','التلاوة والتجويد',['wsyncCb','setTj']],['rem','🔔','الإشعارات والتذكيرات',['setAyN','rfCb','remK']],['bk','💾','النسخ الاحتياطي والاستعادة',['bkSave']],['help','📘','الدليل وعن التطبيق',['setTour','setCred']]];
  const secs=[];let cur=null;[...B.children].forEach(n=>{if(n.matches('h3.seth')){cur={h:n,ns:[]};secs.push(cur)}else if(cur)cur.ns.push(n);else (secs.pre=secs.pre||[]).push(n)});
- const keyOf=s=>{for(const g of G)if(g[3].some(id=>s.ns.some(n=>n.id===id||n.querySelector?.('#'+id))))return g[0];return s.ns.some(n=>n.id==='uilSeg')?'lang':'other'};
+ const keyOf=s=>{for(const g of G)if(g[3].some(id=>s.ns.some(n=>n.id===id||n.querySelector&&n.querySelector('#'+id))))return g[0];return s.ns.some(n=>n.id==='uilSeg')?'lang':'other'};
  const by={};secs.forEach(s=>{const k=keyOf(s);(by[k]=by[k]||[]).push(s)});
  const frag=document.createDocumentFragment();
  if(by.lang){const s=by.lang[0];const w=document.createElement('div');w.className='stLang';w.append(s.h,...s.ns.filter(n=>n.id==='uilSeg'));frag.append(w);s.ns.filter(n=>n.id!=='uilSeg').forEach(n=>{n.classList.add('stLangN');frag.append(n)})}
@@ -4266,12 +4303,12 @@ document.getElementById('skinClose')?.addEventListener('click',e=>{if(e.isTruste
   B.querySelectorAll('.sx').forEach(d=>{const v=d.querySelector('.vv');if(v)v.textContent=V[d.dataset.sx]||''})};
  B.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('sx')||!d.open)return;B.querySelectorAll('.sx[open]').forEach(o=>{if(o!==d)o.open=false});setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),60)},true);
  B.addEventListener('click',()=>setTimeout(vals,80));
- document.getElementById('night')?.addEventListener('click',()=>{B.querySelectorAll('.sx[open]').forEach(o=>o.open=false);B.scrollTop=0;setTimeout(vals,150)});
+ document.getElementById('night').addEventListener('click',()=>{B.querySelectorAll('.sx[open]').forEach(o=>o.open=false);B.scrollTop=0;setTimeout(vals,150)});
  setTimeout(vals,300);
  /* stay in settings across a needed reload (digits, language, Hafs font, restore) */
  addEventListener('pagehide',()=>{const D=document.getElementById('skinDlg');if(!D||!D.classList.contains('on'))return;const o=B.querySelector('.sx[open]');try{sessionStorage.setItem('qa_stRe',JSON.stringify({t:Date.now(),k:o?o.dataset.sx:'',y:B.scrollTop}))}catch(e){}});
  try{const r=JSON.parse(sessionStorage.getItem('qa_stRe')||'null');sessionStorage.removeItem('qa_stRe');
-  if(r&&Date.now()-r.t<15000)setTimeout(()=>{document.getElementById('night')?.click();setTimeout(()=>{const d=r.k&&B.querySelector('.sx[data-sx="'+r.k+'"]');if(d)d.open=true;setTimeout(()=>{B.scrollTop=r.y;vals()},350)},200)},250)}catch(e){}
+  if(r&&Date.now()-r.t<15000)setTimeout(()=>{document.getElementById('night').click();setTimeout(()=>{const d=r.k&&B.querySelector('.sx[data-sx="'+r.k+'"]');if(d)d.open=true;setTimeout(()=>{B.scrollTop=r.y;vals()},350)},200)},250)}catch(e){}
 })();
 /* ===== v97: nothing in Settings throws you to home. Links (guide, sources & credits) and the tour open their screen; Back brings Settings back at the same section ===== */
 (function(){const D=document.getElementById('skinDlg'),B=D&&D.querySelector('.shbody');if(!D||!B||D.dataset.stl)return;D.dataset.stl=1;
@@ -4686,7 +4723,7 @@ function rnClean(t,s){t=String(t||'').replace(/[\u00ad\u200b]/g,'').replace(/\b(
 const rnSi=p=>{if(/^hood$/i.test(p))p='Hud';const a=normA(p.replace(/^.*سورة\s+/,'').trim()),k=rnK(p);let i=/[\u0600-\u06ff]/.test(p)?SN.findIndex(n=>normA(n)===a):-1;if(i<0&&k&&!/[\u0600-\u06ff]/.test(p)){const m=RDS.sn.map((n,j)=>rnK(n)===k?j:-1).filter(j=>j>=0),x=p.toLowerCase().replace(/[^a-z]/g,'');i=m.length===1?m[0]:RDS.sn.findIndex(n=>n.toLowerCase().replace(/[^a-z]/g,'')===x)}return i};
 function rnQr(t,s){t=String(t||'').replace(/[\u00ad¬\u200b]/g,'').replace(/_/g,' ').trim();if(/[ØÙ][^\u0600-\u06ff]/.test(t))return '';
  if(s.g!=='r'){const x=rnClean(t.replace(/^\d+\s*[-–]\s*/,''),s);return /[\u0600-\u06ff]/.test(x)||(EN&&/ [-–] /.test(t)&&t.split(/ [-–] /).some(p=>rnSi(p)>=0))?x:''}
- const P=t.split(/ [-–] | (?=\d{3}\b)|(?<=^\d{3})-/).map(p=>p.replace(/\(.*?\)/g,'').trim()).filter(Boolean);let i=-1;
+ const P=t.replace(/^(\d{3})-/,'$1 - ').split(/ [-–] | (?=\d{3}\b)/).map(p=>p.replace(/\(.*?\)/g,'').trim()).filter(Boolean);let i=-1;
  for(const p of P.slice(P.length>1?1:0)){const q=p.replace(/^\d+[\s.-]*/,'').replace(/^(surat|surah)\s+/i,'');for(const w of [q,q.replace(/[\u0600-\u06ff].*/,'').trim(),(q.match(/[\u0600-\u06ff].*/)||[''])[0]])if(w&&(i=rnSi(w))>=0)break;if(i>=0)break}
  if(i<0){const m=t.match(/(?:^|\s)(\d{3})(?=\D|$)/);if(m&&+m[1]>0&&+m[1]<115)i=m[1]-1}
  return i<0?'':EN?'Surah '+RDS.sn[i]:'سورة '+SN[i]}
@@ -4878,9 +4915,11 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.ta
     if(pending){const f=pending;pending=null;setTimeout(f,0)}});
   $('#boot').remove();renderRecs();applyTheme();applyFs();renderIdx();renderResume();route();renderTafsir();
   splDone(()=>{try{sessionStorage.setItem('qa_spl','1')}catch(e){}});
-  window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
+  window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
-}
+/* for tests/run.cjs: names inside this function are not reachable from outside */
+window.__t={get LV(){return LV},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl()};
+})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{})});let rl=!navigator.serviceWorker.controller,tch=false;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{tch=true},{once:true,capture:true}));navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;return}rl=true;if(document.getElementById('splash')){window.__swPend=1;return}if(!tch)location.reload()})}</script>
 </body>
