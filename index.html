@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:20;background:url("data:image/svg+xml,%3Csv
 .top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);max-width:1100px;margin:auto}
 .brand{font-family:"Amiri Quran",serif;color:var(--hink);font-size:26px;line-height:1.2;flex:1;white-space:nowrap}
 .blogo{width:34px;height:34px;border-radius:9px;vertical-align:middle;margin-inline-end:9px}
-#langTop{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*max(4vw,14px));max-width:420px;min-height:44px;margin:0 auto 10px;padding:4px 16px;border:0;border-radius:99px;background:#f0cb74;color:#14281f;font:700 17px/1.3 "Readex Pro",sans-serif;cursor:pointer}#langTop[hidden]{display:none}#langTop svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+#langTop{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*max(4vw,14px));max-width:420px;min-height:44px;margin:0 auto 10px;padding:4px 16px;border:0;border-radius:99px;background:#f0cb74;color:#14281f;font:700 17px/1.3 "Readex Pro",sans-serif;cursor:pointer}#langTop[hidden]{display:none}header+#langTop{margin-top:10px}#langTop svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 #tourC .tLang{display:flex;gap:8px;margin-bottom:12px}#tourC .tLang button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--gold);background:transparent;color:inherit;font:700 17px/1.3 "Readex Pro",sans-serif;cursor:pointer}#tourC .tLang button.on{background:var(--gold);color:#14281f}
 .brand small{font:12px "Readex Pro";opacity:.7;margin-inline-start:8px}
 .iconb{background:#ffffff14;border:1px solid #ffffff2e;border-radius:10px;min-width:44px;height:44px;color:var(--hink);font-size:14px;padding:0 12px}
@@ -4393,7 +4393,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-uil]');if(
 /* language switch at the top of the home screen, each label in the language it switches to */
 {const B=$('#langTop'),to=EN?'ar':'en',sync=()=>{const h=location.hash.slice(1).split('/')[0];B.hidden=views.includes(h)&&h!=='more'};
 B.dataset.uil=to;B.lang=to;B.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18"/></svg><span>'+(EN?'التبديل إلى العربية':'Switch to English')+'</span>';
-addEventListener('hashchange',sync);sync()}
+addEventListener('hashchange',sync);sync();
+/* on a short screen (a phone on its side) it scrolls with the page instead of staying in the fixed bar */
+const mq=matchMedia('(max-height:480px)'),H=B.parentElement,put=()=>mq.matches?H.after(B):H.querySelector('.top').after(B);mq.addEventListener?mq.addEventListener('change',put):mq.addListener(put);put()}
 /* ===== batch 9: zakat, hajj & umrah, word meaning & i'rab, nearest mosque, page memorization test ===== */
 const b9N=s=>{s=String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
 function b9Sheet(id,html,cls){b9SheetClose(id,false);document.body.insertAdjacentHTML('beforeend',`<div class="b9scrim" data-b9x="${id}"></div><div class="b9sh ${cls||''}" id="${id}" role="dialog" aria-modal="true"><button class="b9x" data-b9x="${id}" aria-label="إغلاق">✕</button>${html}</div>`);history.pushState({...(history.state||{}),b9:id},'');return $('#'+id)}
