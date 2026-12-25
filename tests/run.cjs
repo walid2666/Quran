@@ -103,7 +103,7 @@ test('screens: tapping buttons inside every screen causes no errors', async (b, 
 /* ---------------- every device: sizes and old phones ---------------- */
 // The narrowest and widest phones and tablets, upright and sideways: nothing may stick out of the screen
 // or be drawn over its neighbour in the header, and the two fixed bars must leave most of the screen free.
-const SIZES = [[280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
+const SIZES = [[360, 374], [424, 360], [475, 751], [704, 933], [852, 883], [280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
 test('devices: every screen fits phones and tablets of all sizes, upright and sideways', async (b, base) => {
   const fails = [], q = SIZES.slice();
   await Promise.all([0, 1, 2].map(async () => {
@@ -149,6 +149,32 @@ test('devices: mushaf lines fit every width, also after turning or unfolding', a
   await p.evaluate(() => document.querySelector('#v-mushaf [data-s="18"]').click()); await p.waitForTimeout(2500); await all('#rPage', 'reader');
   await p.evaluate(() => { location.hash = '#mp/305'; }); await p.waitForTimeout(2500); await all('#mpW', 'Madina page');
   must(!fails.some(Boolean), fails.filter(Boolean).join(' | ')); noErrs(errs); await ctx.close();
+});
+
+// Foldables: opening or closing the phone in use keeps the reading place, the open sheet and the layout.
+test('foldables: opening and closing the phone keeps the place and the layout', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [411, 960] }), fails = [];
+  const { p, errs } = await L.open(ctx, base, 'names', 5000);
+  const steps = { fold: [[750, 832], [832, 750], [411, 960]], wide: [[475, 751], [704, 933], [933, 704], [475, 751]], flip: [[411, 1006], [360, 374], [411, 1006]] };
+  const mark = () => p.evaluate(() => { const y = document.querySelector('header').getBoundingClientRect().bottom + 14; const e = document.elementsFromPoint(innerWidth / 2, y).find(x => x.closest('.view.on') && !x.classList.contains('view') && x.offsetHeight < innerHeight); window.__m = e; return e ? e.textContent.trim().slice(0, 30) : ''; });
+  for (const [v, y] of [['names', 2500], ['adhkar', 1800], ['stats', 1500], ['sira', 2000]]) {
+    await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(1200);
+    for (const k in steps) {
+      await p.setViewportSize({ width: 411, height: 960 }); await p.waitForTimeout(700); await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(400);
+      const m = await mark(); if (!m) { fails.push(v + ': nothing to follow'); break; }
+      for (const z of steps[k]) {
+        await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(800);
+        const r = await p.evaluate(() => { const r = __m.getBoundingClientRect(), y = document.querySelector('header').getBoundingClientRect().bottom + 14; return { off: Math.round(Math.max(r.top - y, y - r.bottom)), wide: document.documentElement.scrollWidth - innerWidth }; });
+        if (r.off > 60) fails.push(`${v} ${k} ${z.join('x')}: «${m}» moved ${r.off}px away`); if (r.wide > 1) fails.push(`${v} ${k} ${z.join('x')}: wider than the screen`);
+      }
+    }
+  }
+  await p.evaluate(() => { document.querySelector('#night').click(); }); await p.waitForTimeout(700);
+  for (const z of [[750, 832], [360, 374], [411, 960]]) {
+    await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(700);
+    must(await p.evaluate(() => { const r = document.querySelector('#skinDlg').getBoundingClientRect(); return r.height > 100 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; }), 'settings sheet is off the screen at ' + z.join('x'));
+  }
+  must(!fails.length, fails.slice(0, 8).join(' | ')); noErrs(errs); await ctx.close();
 });
 
 // iPhones that stop at iOS 12-16.3 refuse the whole script when it holds one of these, and the app never opens.
