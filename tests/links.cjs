@@ -20,37 +20,54 @@ const azBase = s.match(/const AZURL='([^']+)'/)[1];
 const az = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/x/azkar.json'), 'utf8'));
 new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => urls.push(azBase + f));
 
+// Every link gets up to TRIES tries. Only the ones that failed are tried again, after a pause, so a
+// short outage at a source does not turn the run red.
+const TRIES = 10, PAUSE = +(process.env.LINKS_PAUSE_MS || 30000), TIMEOUT = 15000;
+
+// each check returns '' when the link works, otherwise the reason it failed
+async function checkFile(u) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), TIMEOUT);
+  try {
+    const r = await fetch(u, { headers: { range: 'bytes=0-2047' }, redirect: 'manual', signal: c.signal });
+    if (!r.ok) return String(r.status);
+    await r.body.getReader().read();
+    return '';
+  } catch (e) { return e.name; } finally { clearTimeout(t); c.abort(); }
+}
+// live radio: a station is fine when any of its streams answers; only the first bytes are read
+async function checkRadio(s) {
+  const why = [];
+  for (const u of s.u) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), TIMEOUT);
+    try {
+      const r = await fetch(u, { signal: c.signal }), v = r.ok && (await r.body.getReader().read()).value, m3 = /m3u8/.test(u);
+      if (v && v.length && (!m3 || Buffer.from(v).toString().startsWith('#EXTM3U'))) { console.log(`  radio ${s.id}: ${r.headers.get('content-type')} ${r.headers.get('icy-br') || ''} ${new URL(r.url).protocol}`); return ''; }
+      why.push(r.status);
+    } catch (e) { why.push(e.name); } finally { clearTimeout(t); c.abort(); }
+  }
+  return why.join(', ');
+}
+
 (async () => {
-  const bad = [];
-  let n = 0;
-  const q = urls.slice();
-  await Promise.all(Array.from({ length: 8 }, async () => {
-    while (q.length) {
-      const u = q.shift();
-      let st = 0;
-      for (let t = 0; t < 3 && !(st >= 200 && st < 300); t++) {
-        try { const r = await fetch(u, { headers: { range: 'bytes=0-2047' }, redirect: 'manual' }); st = r.status; await r.arrayBuffer(); } catch (e) { st = 0; }
-      }
-      n++;
-      if (!(st >= 200 && st < 300)) bad.push(`${st} ${decodeURIComponent(u)}`);
-    }
-  }));
-  // live radio: a station is fine when any of its streams answers; only the first bytes are read
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/radio.json'), 'utf8')).s;
-  await Promise.all(R.map(async s => {
-    const why = [];
-    for (const u of s.u) {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
-      try {
-        const r = await fetch(u, { signal: c.signal }), v = r.ok && (await r.body.getReader().read()).value, m3 = /m3u8/.test(u);
-        if (v && v.length && (!m3 || Buffer.from(v).toString().startsWith('#EXTM3U'))) { console.log(`  radio ${s.id}: ${r.headers.get('content-type')} ${r.headers.get('icy-br') || ''} ${new URL(r.url).protocol}`); clearTimeout(t); c.abort(); n++; return; }
-        why.push(r.status);
-      } catch (e) { why.push(e.name); }
-      clearTimeout(t); c.abort();
+  const files = urls.map(u => ({ name: decodeURIComponent(u), check: () => checkFile(u) }));
+  const radio = R.map(s => ({ name: `radio ${s.id}`, check: () => checkRadio(s) }));
+  const run = async l => { l.why = await l.check(); };
+  const total = files.length + radio.length;
+  let bad = [...files, ...radio];
+  for (let t = 1; t <= TRIES && bad.length; t++) {
+    if (t > 1) {
+      console.log(`try ${t} of ${TRIES} in ${PAUSE / 1000}s for: ${bad.map(l => `${l.name} (${l.why})`).join('; ')}`);
+      await new Promise(r => setTimeout(r, PAUSE));
     }
-    n++; bad.push(`radio ${s.id}: ${why.join(', ')}`);
-  }));
-  console.log(`${n - bad.length}/${n} audio links OK`);
-  bad.forEach(b => console.log('✘ ' + b));
+    const q = bad.filter(l => files.includes(l));
+    await Promise.all([
+      ...Array.from({ length: 8 }, async () => { while (q.length) await run(q.shift()); }),
+      ...bad.filter(l => radio.includes(l)).map(run),
+    ]);
+    bad = bad.filter(l => l.why);
+  }
+  console.log(`${total - bad.length}/${total} audio links OK`);
+  bad.forEach(l => console.log(`✘ ${l.name}: ${l.why} (failed ${TRIES} tries)`));
   process.exit(bad.length ? 1 : 0);
 })();
