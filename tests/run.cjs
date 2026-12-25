@@ -506,6 +506,22 @@ test('offline: app and a surah open with no internet after the first visit', asy
   noErrs(errs.filter(e => !/HTTP/.test(e))); await ctx.close();
 });
 
+test('language: a first-time visitor can switch to English from the welcome card and from the top of the home screen', async (b, base) => {
+  const { ctx } = await L.phone(b, {}); await ctx.addInitScript(() => { if (!sessionStorage.getItem('t1')) { sessionStorage.setItem('t1', '1'); localStorage.removeItem('qa_tour'); } });
+  const { p, errs } = await L.open(ctx, base, '', 6000);
+  const lang = () => p.evaluate(() => document.documentElement.lang);
+  await p.click('#tourC [data-uil="en"]'); await p.waitForTimeout(6000);
+  must(await lang() === 'en', 'the welcome card did not switch to English');
+  must(await p.evaluate(() => !/[\u0600-\u06FF]/.test(document.querySelector('#tourC p').innerText)), 'the welcome card is not in English');
+  await p.click('#tSkip'); await p.click('#langTop'); await p.waitForTimeout(5000);
+  must(await lang() === 'ar', 'the top button did not go back to Arabic');
+  must(/English/.test(await p.innerText('#langTop')), 'the top button is not labelled in English');
+  await p.click('#langTop'); await p.waitForTimeout(5000); must(await lang() === 'en', 'the top button did not switch to English');
+  await p.evaluate(() => { location.hash = '#mushaf'; }); await p.waitForTimeout(800);
+  must(!await p.isVisible('#langTop'), 'the top button must show on the home screen only');
+  noErrs(errs); await ctx.close();
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');
