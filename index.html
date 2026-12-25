@@ -714,7 +714,7 @@ html.fsr .mpbar{display:none!important}
 .opn #mpL,.opn .mpLx,.opn .onx{position:absolute;left:8.75%;right:8.75%;top:24.83%;bottom:24.83%;display:flex;flex-direction:column;justify-content:center;border-radius:50%}
 .ont{position:absolute;left:28%;right:28%;top:5%;height:8.2%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:26px/1 "QF Hafs","Amiri",serif;font-size:7cqw;color:var(--opi,#0a4431)}
 .ont.onb{top:86.8%;font-family:"Amiri",serif;font-size:19px;font-size:5.2cqw}html[lang=en] .ont{font-size:18px;font-size:4.8cqw}html[lang=en] .ont.onb{font-size:4.4cqw}
-.opn .mpl.c{gap:.22em}.opn .mpl .mpa{flex:none}
+.opn .mpl.c{gap:.22em}.mpl .mpa{flex:none}/* words keep their width, so mpFit measures the true line and shrinks the font on narrow screens */
 .opn .onx{display:block;text-align:center}.onx>div{height:100%}
 .onx::before,.onx>div::before{content:"";width:50%;height:100%;float:right;shape-outside:polygon(100% 0,0 0,24% 2%,58% 12%,83% 27%,94% 43%,94% 57%,83% 73%,58% 88%,24% 98%,0 100%,100% 100%)}
 .onx>div::before{float:left;shape-outside:polygon(0 0,100% 0,76% 2%,42% 12%,17% 27%,6% 43%,6% 57%,17% 73%,42% 88%,76% 98%,100% 100%,0 100%)}
@@ -3620,7 +3620,7 @@ function qpcRender(p0,focus){const W=$('#rPage');if(!W)return;W.classList.add('r
 openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];openPage(PGof[g],focus!=null?focus:null,mode)};
 openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;openPage(PGof[g],focus!=null?focus:null,mode)};
 function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
-addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit()});
+addEventListener('resize',()=>{if(location.hash.startsWith('#mp'))mpFit();else if(!$('#reader').hidden)$$('#rPage .mpLx').forEach(mpFit)});
 {const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP)mpGo(pg,'replace')}}
 {const b=$('#mpFromR');if(b)b.onclick=()=>{const g=firstVisible();mpGo(g!=null?PGof[g]+1:1)}}
 views.push('mp');Object.assign(a11y,{mp:()=>mpView()});

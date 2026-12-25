@@ -135,6 +135,22 @@ test('devices: every screen fits phones and tablets of all sizes, upright and si
   must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
 });
 
+// The printed mushaf lines must fit the page without words touching, also after the phone is turned or unfolded.
+test('devices: mushaf lines fit every width, also after turning or unfolding', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [360, 780] });
+  const { p, errs } = await L.open(ctx, base, 'mushaf', 5000);
+  const chk = (root, z) => p.evaluate(([root, z]) => {
+    const l = [...document.querySelectorAll(root + ' .mpl')]; if (l.length < 10) return z + ': page not shown';
+    const full = l.map(x => [...x.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0) / x.clientWidth);
+    const i = l.findIndex((x, i) => full[i] > 1 || x.scrollWidth > x.clientWidth + 1); if (i >= 0) return `${z}: line ${i + 1} is wider than the page`;
+    return Math.max(...full) < .8 && parseFloat(getComputedStyle(l[0]).fontSize) < 43 ? z + ': text did not grow with the page' : ''; }, [root, z]);
+  const fails = [], sizes = [[360, 780], [280, 653], [320, 568], [844, 390], [673, 841], [390, 844], [1024, 1366]];
+  const all = async (root, name) => { for (const z of sizes) { await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(500); fails.push(await chk(root, name + ' ' + z.join('x'))); } };
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="18"]').click()); await p.waitForTimeout(2500); await all('#rPage', 'reader');
+  await p.evaluate(() => { location.hash = '#mp/305'; }); await p.waitForTimeout(2500); await all('#mpW', 'Madina page');
+  must(!fails.some(Boolean), fails.filter(Boolean).join(' | ')); noErrs(errs); await ctx.close();
+});
+
 // iPhones that stop at iOS 12-16.3 refuse the whole script when it holds one of these, and the app never opens.
 test('devices: the scripts hold nothing that old iPhones cannot read', () => {
   const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
