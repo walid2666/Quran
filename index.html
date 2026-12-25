@@ -1150,7 +1150,7 @@ html[dir=ltr]:root .prGrid .chip{font-family:"Readex Pro",Tahoma,sans-serif;font
 #bnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#bnav a{min-height:44px}#bnav a i{font-size:19px}}
 @media(max-height:500px) and (min-width:500px){#bnav a{flex-direction:row;gap:6px;font-size:13px}}
 html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),html.enq #tKind,html.enq #tdKind,html.enq [data-sw=kutub],html.enq a[href="#kutub"],html.enq #prVer,html.enq #v-qudsi [data-c=q40]{display:none!important}
-.qeNote{margin-top:10px;padding:8px 14px;border-inline-start:3px solid var(--gold);font-size:14.5px;line-height:1.7;opacity:.9}.qeNote p{margin:4px 0}html.enq :is(.htx,.rsx,.tx),html.enq #v-riyad [data-noi18n]{direction:ltr;text-align:start}html.enq #v-riyad .rst{text-align:center}html.enq :is(.htx,.rsx){font-family:"Readex Pro",sans-serif;font-size:17px;line-height:1.8}
+.qeNote{margin-top:10px;padding:8px 14px;border-inline-start:3px solid var(--gold);font-size:14.5px;line-height:1.7;opacity:.9}.qeNote p{margin:4px 0}html.enq :is(.htx,.rsx,.tx),html.enq #v-riyad [data-noi18n]{direction:ltr;text-align:start}html.enq #v-riyad .rst{text-align:center}html.enq .azt{font-family:"Readex Pro",sans-serif;font-size:16.5px;line-height:1.8}.azqi{display:block;margin:6px 0;color:var(--lap)}#v-adhkar .trx{margin:8px 0 0}html.enq :is(.htx,.rsx){font-family:"Readex Pro",sans-serif;font-size:17px;line-height:1.8}
 </style>
 <script>/* Older phones: iPhones before iOS 16.4 and Android browsers before Chrome 111 lack some CSS this page uses.
    Rewrites the stylesheet for them only; up-to-date phones leave at the first line. Keep this script ES5. */
@@ -2481,20 +2481,21 @@ const AZQR={'0_0':{p:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْ�
  '34_2':{q:[[21,87,87,14]],x:1,n:'دعوة ذي النون (يونس عليه السلام) وهو في بطن الحوت.'},'39_2':{q:[[57,3,3]]},'116_0':{q:[[2,201,201,3]],x:1}};
 /* sunnah adhkar that contain an ayah: [surah,ayah] shown as a reference */
 const AZQS={'22_0':[23,14],'52_0':[2,156],'87_0':[18,1],'94_0':[43,13,14],'95_0':[43,13,14],'117_0':[2,158]};
-function azSegTxt(s,a,b,w){let o='';for(let n=a;n<=b;n++){const g=ST[s-1]+n-1;let t=FL[g][2];if(n===a&&w)t='… '+t.split(' ').slice(w).join(' ');o+=esc(t)+` <span class="num">${ayn(n)}</span> `}return o}
-function azQhtml(d){let h='',refs=[];const bas=FL[0][2];
+function azSegTxt(s,a,b,w,e){let o='';for(let n=a;n<=b;n++){const g=ST[s-1]+n-1;let t=FL[g][2];if(n===a&&(w||e))t=(w?'… ':'')+t.split(' ').slice(w||0,e||undefined).join(' ')+(e?' …':'');o+=esc(t)+` <span class="num">${ayn(n)}</span> `}return o}
+let azTx=esc;/* the text of one dhikr; English mode replaces it */
+function azQhtml(d,mean){let h='',refs=[];const bas=FL[0][2];
   d.q.forEach(([s,a,b,w])=>{const nm=SN[s-1],last=ST[s-1]+(s<114?ST[s]-ST[s-1]:FL.length-ST[s-1])-1,cnt=FL[last][1];
     if(d.o){h+=`<button class="chip azo" data-azo="${ST[s-1]}">📖 اقرأ سورة ${esc(nm)}</button> `;refs.push('سورة '+nm+' كاملة');return}
-    if(!a){h+=`<div class="azsn">سورة ${esc(nm)}</div><div class="azbas">${esc(bas)}</div>`+azSegTxt(s,1,cnt);refs.push('سورة '+nm);return}
+    if(!a){h+=`<div class="azsn">${esc(EN&&trS('سورة '+nm)||'سورة '+nm)}</div><div class="azbas">${esc(bas)}</div>`+azSegTxt(s,1,cnt);refs.push('سورة '+nm);return}
     h+=azSegTxt(s,a,b,w);refs.push('سورة '+nm+' · '+(w?'من ':'')+(a===b?'الآية '+ar(a):'الآيات '+ar(a)+'–'+ar(b)))});
-  return (d.p?`<div class="azpre">${esc(d.p)}</div>`:'')+(d.o?`<div class="row" style="gap:6px;flex-wrap:wrap">${h}</div>`:`<div class="azq" data-noi18n>${h}</div>`)+`<p class="azref">📖 ${esc(refs.join('، '))}${d.x?' · وردت السنة بقولها':''}</p>`+(d.n?`<p class="mute azn">${esc(d.n)}</p>`:'')}
+  return (d.p?`<div class="azpre">${esc(d.p)}</div>`:'')+(d.o?`<div class="row" style="gap:6px;flex-wrap:wrap">${h}</div>`:`<div class="azq" data-noi18n>${h}</div>`)+(mean?mean.split('\n').map(x=>`<p class="trx">${esc(x)}</p>`).join(''):'')+`<p class="azref">📖 ${esc(refs.join('، '))}${d.x?' · وردت السنة بقولها':''}</p>`+(d.n?`<p class="mute azn">${esc(d.n)}</p>`:'')}
 function renderAz(){const O=$('#azOut'),c=AZ.c[azSel],dk='az'+todayK()+'_'+azSel,done=store.get(dk,{});const fe=[0,1,2,25,26,34,35];
   const q=normA(azQ);const cats=AZ.c.map((x,i)=>[x,i]).filter(([x])=>!q||normA(x[0]).includes(q)||x[1].some(y=>normA(y[0]).includes(q)));
   const tot=c[1].length,fin=c[1].filter((y,k)=>(done[k]||0)>=y[1]).length;const fk='azF'+todayK()+'_'+azSel;if(tot&&fin===tot&&!store.get(fk,0)){store.set(fk,1);setTimeout(()=>toast('✓ أتممت «'+c[0]+'» اليوم، تقبّل الله منك'),50)}
   O.innerHTML=`<div class="chips">${fe.map(i=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(AZ.c[i][0])}</button>`).join('')}</div>
   <details class="card" style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;color:var(--lap)">📚 كل أبواب حصن المسلم (${ar(AZ.c.length)})</summary><input type="search" id="azQ" placeholder="ابحث في الأذكار…" value="${esc(azQ)}" style="width:100%;margin:10px 0"><div class="chips">${cats.map(([x,i])=>`<button class="chip ${i===azSel?'on':''}" data-az="${i}">${esc(x[0])}</button>`).join('')}</div></details>
   <h2 style="margin:12px 0 4px">${esc(c[0])}</h2><div class="prog"><i style="width:${tot?fin/tot*100:0}%"></i></div><p class="mute">${ar(fin)} من ${ar(tot)} · اضغط على الذكر للعدّ</p>
-  ${(()=>{const card=k=>{const y=c[1][k],n=done[k]||0,ok=n>=y[1],d=AZQR[azSel+'_'+k],sr=AZQS[azSel+'_'+k];return `<div class="azk ${ok?'ok':''} ${d?'azkQ':''}" data-k="${k}">${d?azQhtml(d):`<div class="azt">${esc(y[0])}</div>`}${sr?`<p class="azref"><button class="azo azl" data-azo="${ST[sr[0]-1]+sr[1]-1}">📖 فيه آية من سورة ${esc(SN[sr[0]-1])} (${ar(sr[1])}${sr[2]?'–'+ar(sr[2]):''})</button></p>`:''}${y[3]?`<p class="mute azn">⚠️ ${esc(y[3])}</p>`:''}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="cnt">${ok?'✓ تمّ':ar(Math.max(0,y[1]-n))+' / '+ar(y[1])}</span><span class="row" style="gap:6px">${d&&!d.o?`<button class="chip azo" data-azo="${ST[d.q[0][0]-1]+(d.q[0][1]||1)-1}">📖 في المصحف</button>`:''}${y[2]?`<button class="chip" data-aa="${esc(y[2])}">🔊 استمع</button>`:''}</span></div></div>`};
+  ${(()=>{const card=k=>{const y=c[1][k],n=done[k]||0,ok=n>=y[1],d=AZQR[azSel+'_'+k],sr=AZQS[azSel+'_'+k];return `<div class="azk ${ok?'ok':''} ${d?'azkQ':''}" data-k="${k}">${d?azQhtml(d,EN&&y[0]):`<div class="azt">${azTx(y[0])}</div>`}${sr?`<p class="azref"><button class="azo azl" data-azo="${ST[sr[0]-1]+sr[1]-1}">📖 فيه آية من سورة ${esc(SN[sr[0]-1])} (${ar(sr[1])}${sr[2]?'–'+ar(sr[2]):''})</button></p>`:''}${y[3]?`<p class="mute azn">⚠️ ${esc(y[3])}</p>`:''}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="cnt">${ok?'✓ تمّ':ar(Math.max(0,y[1]-n))+' / '+ar(y[1])}</span><span class="row" style="gap:6px">${d&&!d.o?`<button class="chip azo" data-azo="${ST[d.q[0][0]-1]+(d.q[0][1]||1)-1}">📖 في المصحف</button>`:''}${y[2]?`<button class="chip" data-aa="${esc(y[2])}">🔊 استمع</button>`:''}</span></div></div>`};
     const ks=c[1].map((y,k)=>k),qk=ks.filter(k=>AZQR[azSel+'_'+k]),sk=ks.filter(k=>!AZQR[azSel+'_'+k]);
     return (qk.length?`<section class="azb azbQ"><h3 class="azh"><span>📖 من القرآن الكريم</span><small>${ar(qk.length)}</small></h3>${qk.map(card).join('')}</section>`:'')+(sk.length?`<section class="azb azbS"><h3 class="azh"><span>🌿 من السنة النبوية</span><small>${ar(sk.length)}</small></h3>${sk.map(card).join('')}</section>`:'')})()}
   <div class="row" style="gap:8px">${fin<tot?'<button class="btn" id="azAll">✓ قرأتها كلها</button>':'<span class="cnt">✓ أتممت هذه الأذكار اليوم</span>'}<button class="btn ghost" id="azReset">↺ ابدأ من جديد</button></div><p class="mute" style="margin-top:14px">المصدر: ${esc(AZ.src)}. الصوت من نفس المشروع. وأغلب ما في الكتاب صحيح أو حسن، وبعض الأذكار مختلف في تصحيحها بين العلماء، ونبّهنا على أشهرها تحت الذكر نفسه.</p>`;
@@ -2613,7 +2614,7 @@ schedAdhan();schedKh();setTimeout(nightAuto,1500);
 
 /* ===== prophets: full story / lessons / ayat ===== */
 const pbuh=t=>esc(t).replace('ﷺ','<span style="font-family:Amiri,serif">ﷺ</span>');let prTab='s',prN=60;const QS={};
-const qsGet=i=>QS[i]||(QS[i]=fetch('data/x/qisas/'+i+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete QS[i];throw e}));
+let qsGet=i=>QS[i]||(QS[i]=fetch('data/x/qisas/'+i+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete QS[i];throw e}));
 renderPr=async function(){const O=$('#prOut');$$('#prSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===prK));
   const L=prK==='p'?PRD.p:PRD.s;if(prSel>=L.length)prSel=0;
   let h=`<div class="chips${prK==='p'?' prGrid':''}">${L.map((p,i)=>`<button class="chip ${i===prSel?'on':''}" data-pr="${i}"><span>${pbuh(p[0])}</span></button>`).join('')}</div>`;
@@ -4414,6 +4415,11 @@ if(EN){document.documentElement.classList.add('enq');
     const O=$('#tOut');O.innerHTML='<div class="load">Loading…</div>';let d;try{d=await qeGet(s)}catch(e){O.innerHTML=qeErr;return}let h='';
     for(let a=f;a<=t;a++){const g=gOf(s,a);h+=`<div class="tf"><span class="ref">${esc(ref(g))}</span><div class="qtext">${ayHtml(g)}</div>${qeHtml(d[a-1])}</div>`}O.innerHTML=h+qeSrc;$('#tMore').hidden=t>=n};
   $('#tGo').onclick=()=>renderTafsir();store.set('prOrig',0);
+  /* adhkar: our own translation of Hisn al-Muslim; any Quran words in it stay in Arabic with their meaning after them. {surah:ayah:fromWord:toWord} marks them */
+  azTx=t=>esc(t).replace(/\{(\d+):(\d+)(?::(\d+))?(?::(\d+))?\}/g,(m,s,a,f,e)=>`<span class="azq azqi" dir="rtl" lang="ar" data-noi18n>${azSegTxt(+s,+a,+a,+f||0,+e||0)}</span>`);
+  azView=async function(){const O=$('#azOut');if(!AZ){O.innerHTML='<p class="load">Loading…</p>';try{const [a,e]=await Promise.all([getX('azkar'),fetch('data/en/azkar.json').then(r=>{if(!r.ok)throw 0;return r.json()})]);AZ={src:e.src,c:a.c.map((c,i)=>[e.c[i][0],c[1].map((y,j)=>{const z=e.c[i][1][j];return [z[0],y[1],y[2],z[1]||'']})])}}catch(x){O.innerHTML=netErr;return}}renderAz()};a11y.adhkar=azView;
+  /* prophets: the simple stories and lessons, translated by us. The English file holds the texts only, in the same order as the Arabic one */
+  qsGet=i=>QS[i]||(QS[i]=Promise.all(['data/x/','data/en/'].map(p=>fetch(p+'qisas/'+i+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([a,e])=>({...a,l:a.l.map((x,k)=>[e.l[k],x[1]]),e:a.e.map((x,k)=>x[0]==='a'?x:[x[0],e.e[k]])})).catch(x=>{delete QS[i];throw x}));
   {const go=()=>{if(/^#kutub/.test(location.hash))location.replace('#hadith')};addEventListener('hashchange',go);go()}}
 /* ===== batch 9: zakat, hajj & umrah, word meaning & i'rab, nearest mosque, page memorization test ===== */
 const b9N=s=>{s=String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
