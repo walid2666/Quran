@@ -24,7 +24,7 @@ function serve() {
 
 // A short valid mp3 (silence) served in place of every remote recitation/adhan/adhkar file.
 const MP3 = fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3'));
-const AUDIO = /everyayah\.com|mp3quran\.net|adhan-mp3|azkar-API|radiojar\.com|qurango\.net/;
+const AUDIO = /everyayah\.com|mp3quran\.net|archive\.org|adhan-mp3|azkar-API|radiojar\.com|qurango\.net/;
 
 async function browser() {
   return chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
