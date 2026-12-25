@@ -1,5 +1,5 @@
 {
-  "packageId": "io.github.walid2666.quran",
+  "packageId": "com.nilenation.aldhikr",
   "host": "walid2666.github.io",
   "name": "الذكر الحكيم",
   "launcherName": "الذكر الحكيم",
@@ -39,7 +39,7 @@
   "fingerprints": [
     {
       "name": "upload",
-      "value": "14:2A:9C:77:25:36:F4:1A:12:67:69:3C:63:8C:4A:94:C8:0E:E9:C2:6E:32:E0:A1:A0:7E:80:4F:86:2A:2F:1C"
+      "value": "A5:BD:A7:AD:60:49:44:56:4F:3A:D5:A2:0E:38:0E:5E:F4:08:9F:25:76:E8:88:D9:B6:6E:97:F6:25:A0:9B:36"
     }
   ],
   "additionalTrustedOrigins": [],

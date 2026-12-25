@@ -332,6 +332,7 @@ section.card{margin-bottom:16px}
 :root[data-style=royal] header{border-bottom:3px solid var(--gold);box-shadow:0 6px 26px #0004}
 :root[data-style=royal] .brand{font-size:30px;text-shadow:0 2px 10px #0006}
 @media(max-width:600px){:root[data-style=royal] .brand{font-size:26px}html[dir=ltr] .brand,html[dir=ltr][data-style=royal] .brand{font-size:16px}}
+@media(max-width:440px){html[dir=ltr] .brand,html[dir=ltr][data-style=royal] .brand{font-size:14px}}
 :root[data-style=royal] .card,:root[data-style=royal] .sitem{border:1.5px solid color-mix(in srgb,var(--gold) 65%,transparent);border-radius:16px;background:linear-gradient(180deg,var(--paper),var(--soft));box-shadow:0 4px 18px color-mix(in srgb,var(--gold) 22%,transparent)}
 :root[data-style=royal] .sname{font-size:23px;color:var(--lap)}
 :root[data-style=royal] .btn{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 80%,#fff),var(--gold));color:var(--hd2);font-weight:700}
@@ -3751,7 +3752,7 @@ function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt
     adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(PR.adR||''),fj:ADURL(PR.adF||PR.adR||'')}}
 function twaB64(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أولًا');return}const d=twaB64(o);store.set('twaS',d);
-  location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=io.github.walid2666.quran;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
+  location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
 function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();
