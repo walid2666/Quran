@@ -320,6 +320,35 @@ test('audio: reciter question, recitation plays and moves ayah by ayah', async (
   noErrs(errs); await ctx.close();
 });
 
+test('reciters: search by name, countries, whole surahs, missing surahs, English', async (b, base) => {
+  const { ctx, audio } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'listen');
+  const names = () => p.evaluate(() => [...document.querySelectorAll('#recs .rec b')].map(x => x.textContent));
+  must((await names()).length === 24, 'the best known reciters should show first');
+  const type = q => p.evaluate(q => { const i = document.querySelector('#recBar .rkQ'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+  await type('عبدالرشيد صوفى'); must((await names()).length === 3, 'search should ignore spaces and letter forms: ' + await names());
+  await type('turkey'); must((await names()).length === 7, 'search by country in English: ' + await names());
+  await type('زززز'); must(await p.evaluate(() => !!document.querySelector('#recs .rkNo')), 'no message for an empty search');
+  const pick = c => p.evaluate(c => { const s = document.querySelector('#recBar .rkS'); s.value = c; s.dispatchEvent(new Event('change', { bubbles: true })); }, c);
+  await pick('MR'); must((await names()).length === 12, 'Mauritania: ' + await names());
+  must(await p.evaluate(() => [...document.querySelectorAll('#recs .rec')].every(x => x.textContent.includes('موريتانيا'))), 'country is not written on the row');
+  await p.evaluate(() => document.querySelector('#recBar [data-rf="na"]').click());
+  must(await p.evaluate(() => document.querySelectorAll('#recs .rkC').length) >= 15, 'non-Arab countries should be grouped by country');
+  // a reciter from the Internet Archive plays the whole surah
+  await pick('TR'); await p.evaluate(() => { document.querySelector('#recs .rec').click(); const s = document.querySelector('#lSurah'); s.value = '111'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#lPlay').click(); }); await p.waitForTimeout(1500);
+  must(audio.some(u => /^https:\/\/archive\.org\/download\/[^/]+\/(kquran\.com_)?112\.mp3$/.test(u)), 'did not play the whole surah: ' + audio);
+  // the list in the player offers every reciter; a surah the reciter did not record can't be chosen
+  await p.evaluate(() => { const s = document.querySelector('#player .recSel'); s.value = '*'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(600);
+  must(await p.evaluate(() => document.querySelector('#rqDlg').classList.contains('on')), '«كل القرّاء» did not open the list');
+  must(await p.evaluate(() => { const s = document.querySelector('#rqBar .rkS'); s.value = 'MY'; s.dispatchEvent(new Event('change', { bubbles: true })); const r = [...document.querySelectorAll('#rqList .rqR')]; return r.length === 11 && r.some(x => x.classList.contains('off') && x.querySelector('button').disabled); }), 'Malaysian reciters in the dialog');
+  await p.evaluate(() => { document.querySelector('#rqBar [data-rf="top"]').click(); document.querySelector('#rqList [data-rq^="alafasy"]').click(); }); await p.waitForTimeout(800); await p.evaluate(() => document.querySelector('#lPlay').click()); await p.waitForTimeout(1500);
+  must(audio.some(u => /Alafasy_128kbps\//.test(u)), 'the chosen reciter did not take over');
+  noErrs(errs); await ctx.close();
+  const E = await L.phone(b, { lang: 'en' }), e = await L.open(E.ctx, base, 'listen');
+  must(await e.p.evaluate(() => { document.querySelector('#recBar [data-rf="all"]').click(); const t = document.querySelector('#recBar').innerText + document.querySelector('#recs').innerText + document.querySelector('.recSel').innerText; return document.querySelectorAll('#recs .rec').length > 300 && !/[\u0621-\u064A]/.test(t); }), 'Arabic left in the English list');
+  noErrs(e.errs); await E.ctx.close();
+});
+
 test('prayer: times for Cairo, adhan fires on time, countdown passes the prayer', async (b, base) => {
   const { ctx, audio } = await L.phone(b, {});
   const p = await ctx.newPage(); const errs = L.watch(p);
