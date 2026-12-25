@@ -150,7 +150,7 @@ test('mushaf: Madina page view shows pages and turns', async (b, base) => {
 test('mushaf: the two opening pages have the illuminated frame and the text stays inside it', async (b, base) => {
   const fit = () => { const o = [...document.querySelectorAll('.opn')].find(e => e.offsetWidth); if (!o) return 'no frame'; const L = o.querySelector('#mpL,.mpLx,.onx'), B = L.getBoundingClientRect();
     const R = B.width / 2 + 1, X = B.left + B.width / 2, Y = B.top + B.height / 2;
-    const out = [...L.querySelectorAll('.mpa,.w,.mpb')].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }).filter(r => { const y = (r.top + r.bottom) / 2 - Y; return Math.max(Math.hypot(r.left - X, y), Math.hypot(r.right - X, y)) > R; }).length;
+    const out = [...L.querySelectorAll('.mpa,.w,.mpb,.ay')].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }).filter(r => { const y = (r.top + r.bottom) / 2 - Y; return Math.max(Math.hypot(r.left - X, y), Math.hypot(r.right - X, y)) > R; }).length;
     const over = [...L.querySelectorAll('.mpl')].some(l => [...l.children].some((e, i, a) => i && e.getBoundingClientRect().right > a[i - 1].getBoundingClientRect().left + 1));
     const g = new Set([...L.querySelectorAll('[data-g]')].map(e => e.dataset.g)).size; return [g, out, over].join(); };
   const go = async (o, w) => { const { ctx } = await L.phone(b, o); await ctx.addInitScript(t => localStorage.setItem('qa_tj', t), o.tj ? '1' : '0'); const { p, errs } = await L.open(ctx, base, 'mp/1', 4500);
@@ -163,7 +163,7 @@ test('mushaf: the two opening pages have the illuminated frame and the text stay
     const t0 = await tint(); await p.evaluate(() => { document.documentElement.dataset.skin = 'othmani'; }); await p.waitForTimeout(600); const t1 = await tint(); must(t0 && t1 && t0 !== t1, 'frame colours do not follow the theme');
     await p.evaluate(() => { location.hash = '#mp/3'; }); await p.waitForTimeout(1500); must(await p.evaluate(() => !document.querySelector('#mpW .opn') && !!document.querySelector('#mpW .mphd')), 'page 3 should be a plain page');
     noErrs(errs); await ctx.close(); };
-  await Promise.all([go({}, 390), go({ tj: 1 }, 320), go({ lang: 'en' }, 412)]);
+  await Promise.all([go({}, 390), go({ tj: 1 }, 320), go({ tj: 1, qf: 'kufi' }, 390), go({ lang: 'en' }, 412)]);
 });
 
 test('tafsir: long press opens the sheet with Muyassar and Saadi', async (b, base) => {

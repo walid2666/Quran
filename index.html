@@ -701,8 +701,8 @@ html.fsr .mpbar{display:none!important}
 .opn .onx{display:block;text-align:center}.onx>div{height:100%}
 .onx::before,.onx>div::before{content:"";width:50%;height:100%;float:right;shape-outside:polygon(100% 0,0 0,24% 2%,58% 12%,83% 27%,94% 43%,94% 57%,83% 73%,58% 88%,24% 98%,0 100%,100% 100%)}
 .onx>div::before{float:left;shape-outside:polygon(0 0,100% 0,76% 2%,42% 12%,17% 27%,6% 43%,6% 57%,17% 73%,42% 88%,76% 98%,100% 100%,0 100%)}
-.opn .onx .qtext{padding-top:7.5cqw;font-size:18px!important;font-size:5.25cqw!important;line-height:1.9!important;color:inherit;word-spacing:0;text-align:center;text-wrap:pretty}
-.opn .onx .basm{padding-top:8cqw;font-size:17px!important;font-size:5cqw!important;margin:0;line-height:1.7;color:var(--opi,#0a4431)}.opn .on1 .qtext{padding-top:0;font-size:17px!important;font-size:5cqw!important}
+.opn .onx .qtext{padding-top:7.5cqw;font-size:18px!important;font-size:calc(var(--ofs,1)*5.25cqw)!important;line-height:1.9!important;color:inherit;word-spacing:0;text-align:center;text-wrap:pretty}
+.opn .onx .basm{padding-top:8cqw;font-size:17px!important;font-size:5cqw!important;margin:0;line-height:1.7;color:var(--opi,#0a4431)}.opn .on1 .qtext{padding-top:0;font-size:17px!important;font-size:calc(var(--ofs,1)*5cqw)!important}
 .mfB .opn{opacity:.12}.mfB .opn .mpLx{opacity:1}
 .mpsh{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:10px;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hink);margin:2px 0}
 .mpsh span{font-family:"QPCSurah","Amiri",serif}
@@ -3446,6 +3446,11 @@ async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(
 function mpHTML(p,L){const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1,ctr=p<=2;const T=`<div id="mpL" style="font-family:qp${p}">${(ctr?L.filter(l=>l[0]!=="h"):L).map(l=>l[0]==='h'?`<div class="mpsh"><span>${esc('سورة '+SN[l[1]-1])}</span></div>`:l[0]==='b'?(l[1]?`<div class="mpb q2">${esc(l[1])}</div>`:`<div class="mpb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`):`<div class="mpl${ctr?' c':''}">${l.map(w=>`<span class="ay mpa${w[2]?' mjl':''}" data-g="${w[0]}">${esc(w[1])}</span>`).join('')}</div>`).join('')}</div>`;if(ctr)return opnHtml(p-1,T)+`<div class="mpft">${ar(p)}</div>`;return `<div class="mphd"><span>${esc('سورة '+sn)}</span><span>الجزء ${ar(jz)}</span></div>${T}<div class="mpft">${ar(p)}</div>`}
 const OPLH=1.74;
 function opnFit(L,W){const R=W/2*.965,C=[...L.children],m=(C.length-1)/2;let fs=44;C.forEach((l,i)=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width/20;w=l.classList.contains('mpl')?w+(l.children.length-1)*.22:8.2;fs=Math.min(fs,R/Math.hypot(w/2,(Math.abs(i-m)+.3)*OPLH))});return fs}
+/* flowing text (tajweed): shrink it until every line is inside the circle, whatever the chosen font */
+function opnFitT(root){const o=root&&root.querySelector('.onx');if(!o||!o.clientWidth)return;const q=o.querySelector('.qtext'),g=document.createRange();g.selectNodeContents(q);
+  for(let k=1;k>.55;k-=.04){o.style.setProperty('--ofs',k.toFixed(2));const B=o.getBoundingClientRect(),X=B.left+B.width/2,Y=B.top+B.height/2,R=B.width/2*.975;
+    if(![...g.getClientRects()].some(r=>r.width>1&&Math.hypot(Math.max(X-r.left,r.right-X),(r.top+r.bottom)/2-Y)>R))break}}
+{const W=$('#rPage'),f=()=>opnFitT(W);if(W){new MutationObserver(f).observe(W,{childList:true});addEventListener('resize',f);if(document.fonts)document.fonts.addEventListener('loadingdone',f)}}
 function mpFit(L){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const W=L.clientWidth;if(!W)return;let fs=20;L.style.fontSize=fs+'px';
   const ls=[...L.querySelectorAll('.mpl')];const op=L.closest('.opn');let mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))});if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*.97/mx);const lh=op?fs*OPLH:0;
   L.style.fontSize=fs.toFixed(2)+'px';ls.forEach(l=>{l.style.justifyContent='';l.style.height=(lh||fs*1.9).toFixed(1)+'px'});
@@ -3458,7 +3463,7 @@ function mfReady(q){return q>=1&&q<=604&&MPR[q]&&MPFR[q]}
 function mfPrep(q){if(q<1||q>604)return Promise.reject(0);return Promise.all([mpData(q),mpFont(q)])}
 const MFP={mp:{W:()=>$('#mpW'),ok:d=>!!$('#mpL')&&mfReady(MPP+d),prep:d=>mfPrep(MPP+d),cls:'mpw mpFx',fill:(el,d)=>{el.innerHTML=mpHTML(MPP+d,MPR[MPP+d]).replace('id="mpL"','class="mpLx"');mpFit(el.querySelector('.mpLx'))},go:d=>mpGo(MPP+d),shown:q=>{const L=$('#mpL');return L&&L.style.fontFamily==='qp'+q&&+$('#mpW').dataset.p===q},key:d=>MPP+d},
   rd:{W:()=>$('#rPage'),ok:d=>{if($('#reader').hidden||!R)return false;const p=mfPg(d);return p!=null&&(TJON||mfReady(p+1))},slice:()=>R.kind!=='p',prep:d=>{const p=mfPg(d);return p==null?Promise.reject(0):mfPrep(p+1)},cls:'page rPx rq',
-    fill:(el,d)=>{const p=mfPg(d);if(TJON)el.innerHTML=rangeHtml(Q.pg[p]-1,Q.pg[p+1]?Q.pg[p+1]-1:6236);else qpcFill(el,p)},go:d=>{const p=mfPg(d);openPage(p,null,'replace')},shown:()=>true,key:d=>'p'+mfPg(d)},
+    fill:(el,d)=>{const p=mfPg(d);if(TJON){el.innerHTML=rangeHtml(Q.pg[p]-1,Q.pg[p+1]?Q.pg[p+1]-1:6236);opnFitT(el)}else qpcFill(el,p)},go:d=>{const p=mfPg(d);openPage(p,null,'replace')},shown:()=>true,key:d=>'p'+mfPg(d)},
   rb:{W:()=>$('#rPage'),ok:d=>{if($('#reader').hidden||!R)return false;const b=$(d>0?'#rNext':'#rPrev');return !!(b&&!b.hidden&&b.onclick)&&!!mfRT(d)},slice:()=>R.kind!=='p',prep:()=>Promise.resolve(),cls:'page rPx',
     fill:(el,d)=>{const t=mfRT(d);el.innerHTML=rangeHtml(t[0],R.kind==='p'?t[1]:Math.min(t[1],t[0]+30))},go:d=>{const b=$(d>0?'#rNext':'#rPrev');b.onclick()},shown:()=>true,key:d=>R.kind+(R.n+d)}};
 function mfPg(d){let b;if(R.kind==='p')b=R.n;else{const g=firstVisible();b=PGof[g!=null?g:R.a]}const n=b+d;return n<0||n>603?null:n}
