@@ -19,6 +19,7 @@ import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.widget.ImageView;
 
 
 
@@ -41,6 +42,12 @@ public class LauncherActivity
         } else {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         }
+    }
+
+    // The splash is a full-screen picture, the same one the app shows with its loading bar.
+    @Override
+    protected ImageView.ScaleType getSplashImageScaleType() {
+        return ImageView.ScaleType.CENTER_CROP;
     }
 
     @Override
