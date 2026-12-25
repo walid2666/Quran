@@ -24,10 +24,10 @@ new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => url
 // short outage at a source does not turn the run red.
 const TRIES = 10, PAUSE = +(process.env.LINKS_PAUSE_MS || 30000), TIMEOUT = 15000;
 
-// Stations whose server never accepts a connection from GitHub's machines, though it plays elsewhere
-// (seen on 25 Dec 2026: 20 of 20 tries timed out on GitHub while the stream played from another network).
+// Stations whose server does not answer some of GitHub's machines, though it plays elsewhere
+// (25 Dec 2026: 3 of 4 runs could not connect, 10 tries over 6 minutes did not help; the 4th run worked).
 // Only that connection timeout is a warning for them; any other failure still turns the run red.
-const NOT_FROM_GITHUB = new Set(['tunisia']);
+const OFTEN_UNREACHABLE = new Set(['tunisia']);
 
 // the real reason of a network failure (timeout, refused, DNS, certificate) is in the cause
 const reason = e => (e.cause && (e.cause.code || e.cause.message)) || e.name;
@@ -74,10 +74,10 @@ async function checkRadio(s) {
     ]);
     bad = bad.filter(l => l.why);
   }
-  const warn = bad.filter(l => NOT_FROM_GITHUB.has(l.id) && l.why === 'UND_ERR_CONNECT_TIMEOUT');
+  const warn = bad.filter(l => OFTEN_UNREACHABLE.has(l.id) && l.why === 'UND_ERR_CONNECT_TIMEOUT');
   bad = bad.filter(l => !warn.includes(l));
   console.log(`${total - bad.length - warn.length}/${total} audio links OK`);
-  warn.forEach(l => console.log(`::warning::${l.name} cannot be checked from GitHub (${l.why}); try it in the app`));
+  warn.forEach(l => console.log(`::warning::${l.name} could not be reached from this GitHub machine (${l.why}); try it in the app`));
   bad.forEach(l => console.log(`✘ ${l.name}: ${l.why} (failed ${TRIES} tries)`));
   process.exit(bad.length ? 1 : 0);
 })();
