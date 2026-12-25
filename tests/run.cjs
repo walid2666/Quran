@@ -1140,6 +1140,58 @@ test('home: the greeting is the salam at every hour, in both languages, with and
   }
 });
 
+/* ---------------- premium themes ---------------- */
+const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
+test('premium: every file the ten themes need exists', () => {
+  const css = fs.readFileSync(path.join(L.ROOT, 'px/px.css'), 'utf8'), miss = [];
+  for (const m of css.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) if (!fs.existsSync(path.join(L.ROOT, 'px', m[1]))) miss.push(m[1]);
+  for (const k of PXK) { if (!css.includes(`data-px=${k}]`)) miss.push('css ' + k); for (const e of ['', '-en']) if (!fs.existsSync(path.join(L.ROOT, `px/s/${k}${e}.webp`))) miss.push(k + e); }
+  must(!miss.length, miss.join(', '));
+});
+test('premium: each theme opens every screen, fits narrow and wide phones, and loads its own icons', async (b, base) => {
+  const q = PXK.slice(), fails = [];
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let k; (k = q.shift());) {
+      const { ctx } = await L.phone(b, { size: [q.length % 2 ? 320 : 412, 780] }); await ctx.addInitScript(k => { localStorage.setItem('qa_px', JSON.stringify(k)); localStorage.setItem('qa_pxOwn', '1'); }, k);
+      const { p, errs } = await L.open(ctx, base, 'more', 5000);
+      if (!await p.evaluate(k => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'PxI ' + k && f.status === 'loaded'), k)) fails.push(k + ': icons not loaded');
+      for (const v of VIEWS) {
+        errs.length = 0; await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(400);
+        const r = await p.evaluate(() => { const o = []; if (document.documentElement.scrollWidth > innerWidth + 1) o.push('wider than the screen');
+          const hd = document.querySelector('header'), B = [...hd.querySelectorAll('.top > *')].filter(x => x.getClientRects().length), g = document.createRange(); g.selectNodeContents(B[0]);
+          const t = g.getBoundingClientRect(); if (B.slice(1).some(x => { const R = x.getBoundingClientRect(); return R.left < t.right - 1 && R.right > t.left + 1; })) o.push('a header button covers the app name'); return o; });
+        r.concat(errs).forEach(x => fails.push(`${k} ${v}: ${x}`));
+      }
+      await ctx.close();
+    }
+  }));
+  must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
+});
+test('premium: unlocked, chosen in the Profile, stays after reopening, goes back; a regular colour turns it off', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); let { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => { const d = document.documentElement; return { px: d.dataset.px || '', theme: d.dataset.theme, skin: d.dataset.skin, on: [...document.querySelectorAll('.pxC.on')].map(x => x.dataset.px).join(), off: document.querySelector('#pxOff').hidden, n: document.querySelectorAll('.pxC').length }; });
+  let s = await S(); must(s.n === 10 && s.px === '' && s.off, 'start ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark' && s.on === 'kiswa' && !s.off, 'chosen ' + JSON.stringify(s));
+  await p.reload(); await sleep(4000); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark', 'after reopening ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#pxOff').click()); await sleep(300); s = await S(); must(s.px === '' && s.theme === 'light' && s.skin === 'madina' && s.on === '', 'back ' + JSON.stringify(s));
+  await p.evaluate(() => { document.querySelector('.pxC[data-px=waha]').click(); document.querySelector('#skinList [data-k=othmani]').click(); }); await sleep(300); s = await S(); must(s.px === '' && s.skin === 'othmani' && s.theme === 'dark', 'regular colour ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+
+test('premium: all ten are locked; a tap only previews, and the preview ends by its button or by closing the app', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => { if (!localStorage.getItem('qa_px')) localStorage.setItem('qa_px', '"sadaf"'); });
+  const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => ({ px: document.documentElement.dataset.px || '', theme: document.documentElement.dataset.theme, saved: localStorage.getItem('qa_px'), pill: !!document.querySelector('#pxPv'), locks: [...document.querySelectorAll('.pxC .pxK')].filter(x => x.getClientRects().length).length }));
+  let s = await S(); must(s.locks === 10 && s.px === '' && !s.pill, 'a saved theme must not open while locked ' + JSON.stringify(s));
+  const tap = k => p.evaluate(k => document.querySelector(`.pxC[data-px=${k}]`).click(), k);
+  await tap('kiswa'); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill && s.locks === 10 && s.saved === '"sadaf"', 'preview ' + JSON.stringify(s));
+  const bar = await p.evaluate(() => document.querySelector('meta[name=theme-color]').content); must(bar === 'rgb(42, 33, 23)', 'the status bar takes the header colour of the theme: ' + bar);
+  await p.evaluate(() => { location.hash = '#more'; }); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill, 'preview on another screen ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === '' && !s.pill && s.theme === 'light', 'preview ended ' + JSON.stringify(s));
+  await p.evaluate(() => { location.hash = '#profile'; }); await sleep(500); await tap('waha'); await sleep(300); await p.reload(); await sleep(4000); s = await S(); must(s.px === '' && !s.pill, 'after reopening ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
