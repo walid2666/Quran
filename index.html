@@ -747,10 +747,8 @@ html.fsr .mpbar{display:none!important}
 .wsn{color:var(--wg);margin-inline-start:.12em}
 :root[data-ws=kufi] .wsn,:root[data-ws=lateef] .wsn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:2em;height:2em;padding:0 .3em;border:1.5px solid currentColor;border-radius:50%;font-size:.5em;line-height:1;vertical-align:.35em;margin-inline-start:.4em}
 .opn .wsn{color:inherit}
-:root[data-ws=color] .mpsh span{font-family:"WS Amiri",serif}
 :root[data-ws=lateef] .wsn{font-family:"QF Naskh",serif;font-size:.45em;min-width:1.8em;height:1.8em}
 :root[data-ws=amiri]{--wf:"WS Amiri";--wp:#f3e4c4;--wi:#2a1a0e;--wr:#a3201a;--wg:#b98a2e;--wl:#dcc594;--wm:#775a3a;--w1:#7a1f1f;--w2:#561414;--wh:#f3dca0;--wc:#e6c98a}
-:root[data-ws=color]{--wf:"WS Colored";--wp:#fffefb;--wi:#202020;--wr:#202020;--wg:#b89b5e;--wl:#e8e0cf;--wm:#75684e;--w1:#2c4a6e;--w2:#1e3553;--wh:#f6ecd4;--wc:#fbeec2}
 :root[data-ws=sch]{--wf:"QF Scheherazade";--wp:#eff6f4;--wi:#132422;--wr:#b3261e;--wg:#2f7f7a;--wl:#c5dcd8;--wm:#4a6966;--w1:#2f7f7a;--w2:#1f5f5b;--wh:#ffffff;--wc:#c4e6df}
 :root[data-ws=lateef]{--wf:"QF Lateef";--wp:#f4f1fa;--wi:#1f1730;--wr:#a3264e;--wg:#8a6bb8;--wl:#d9cfe8;--wm:#665680;--w1:#59407f;--w2:#412d61;--wh:#f7edff;--wc:#ddcdf2}
 :root[data-ws=kufi]{--wf:"QF Kufi";--wp:#fafafa;--wi:#1e1e1e;--wr:#c62828;--wg:#6b7075;--wl:#dedede;--wm:#5f6367;--w1:#333639;--w2:#1c1e20;--wh:#fafafa;--wc:#ffe9a8}
@@ -922,7 +920,6 @@ html[dir=ltr] #feats .tx{direction:ltr;text-align:left}
 .rqR .rqS.on{border-color:var(--gold);background:var(--gold);color:#2a1d05;font-weight:700}
 
 @font-face{font-family:"WS Amiri";src:url(fonts/q/AmiriQuran.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"WS Colored";src:url(fonts/q/AmiriQuranColored.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"QF Hafs";src:url(fonts/q/KFGQPCHafs.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"QF Scheherazade";src:url(fonts/q/ScheherazadeNew.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"QF Naskh";src:url(fonts/q/NotoNaskhArabic.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -3527,7 +3524,6 @@ var MPC={},MPF={},MPP=store.get('mpP',1)||1,MPI=null;
 /* writing styles: [id, name, description, font family, line height, preview size, preview colours] */
 const WSS=[['madina','مصحف المدينة','الشكل الأساسي، كالمصحف المطبوع','QF Hafs',1.9,22,'#f6efdc','#1d1a14','#1f6b4a'],
  ['amiri','النسخ الأميري','حروف مصرية قديمة على ورق عتيق','WS Amiri',2,21,'#f3e4c4','#2a1a0e','#7a1f1f'],
- ['color','التشكيل الملوّن','الحروف سوداء والتشكيل بالألوان','WS Colored',2,21,'#fffefb','#202020','#2c4a6e'],
  ['sch','النسخ الواسع','حروف واضحة وتشكيل كبير','QF Scheherazade',2.05,22,'#eff6f4','#132422','#2f7f7a'],
  ['lateef','الخط اللطيف','حروف رفيعة ناعمة','QF Lateef',1.75,30,'#f4f1fa','#1f1730','#59407f'],
  ['kufi','الكوفي الحديث','حروف هندسية مستقيمة','QF Kufi',2.2,18,'#fafafa','#1e1e1e','#333639']];

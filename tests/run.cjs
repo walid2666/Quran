@@ -267,7 +267,7 @@ test('mushaf: the two opening pages have the illuminated frame and the text stay
   await Promise.all([go({}, 390), go({ tj: 1 }, 320), go({ tj: 1, qf: 'kufi' }, 390), go({ lang: 'en' }, 412)]);
 });
 
-const STYLES = ['amiri', 'color', 'sch', 'lateef', 'kufi'];
+const STYLES = ['amiri', 'sch', 'lateef', 'kufi'];
 test('writing styles: every page keeps the full Quran text, word for word', async (b, base) => {
   for (const qf of ['hafs', 'amiri']) { const { ctx } = await L.phone(b, { qf }); const { p, errs } = await L.open(ctx, base, 'mp/50', 4000);
     await p.evaluate(() => __t.ws.pick('amiri'));
@@ -278,8 +278,8 @@ test('writing styles: every page keeps the full Quran text, word for word', asyn
     must(!r.length, `${qf}: ${r.length} ayat differ: ${r.slice(0, 5)}`); noErrs(errs); await ctx.close(); }
 });
 test('writing styles: lines fit the page and the round frame in each style, in both page views', async (b, base) => {
-  await Promise.all(STYLES.map(async (id, k) => { const w = [320, 360, 390, 412, 768][k]; const { ctx } = await L.phone(b, { size: [w, 844] }); const { p, errs } = await L.open(ctx, base, 'mp/50', 4500);
-    await p.click('#mpOut [data-wsopen]'); await p.waitForTimeout(400); must(await p.evaluate(() => document.querySelectorAll('#wsL .wsC').length) === 6, 'six choices expected');
+  await Promise.all(STYLES.map(async (id, k) => { const w = [320, 390, 412, 768][k]; const { ctx } = await L.phone(b, { size: [w, 844] }); const { p, errs } = await L.open(ctx, base, 'mp/50', 4500);
+    await p.click('#mpOut [data-wsopen]'); await p.waitForTimeout(400); must(await p.evaluate(() => document.querySelectorAll('#wsL .wsC').length) === 5, 'five choices expected');
     await p.click(`#wsL [data-ws=${id}]`); await p.waitForTimeout(1500);
     const fit = root => p.evaluate(root => { const W = document.querySelector(root), L = W.querySelector('#mpL,.mpLx'), B = L.getBoundingClientRect(), op = !!W.querySelector('.opn'), out = [];
       if (!document.documentElement.dataset.ws || !L.querySelector('.wsn')) return 'style not shown';
