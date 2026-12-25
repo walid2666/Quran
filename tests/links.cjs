@@ -24,11 +24,6 @@ new Set(az.c.flatMap(c => c[1].map(y => y[2]).filter(Boolean))).forEach(f => url
 // short outage at a source does not turn the run red.
 const TRIES = 10, PAUSE = +(process.env.LINKS_PAUSE_MS || 30000), TIMEOUT = 15000;
 
-// Stations whose server does not answer some of GitHub's machines, though it plays elsewhere
-// (25 Dec 2026: 3 of 4 runs could not connect, 10 tries over 6 minutes did not help; the 4th run worked).
-// Only that connection timeout is a warning for them; any other failure still turns the run red.
-const OFTEN_UNREACHABLE = new Set(['tunisia']);
-
 // the real reason of a network failure (timeout, refused, DNS, certificate) is in the cause
 const reason = e => (e.cause && (e.cause.code || e.cause.message)) || e.name;
 // each check returns '' when the link works, otherwise the reason it failed
@@ -58,7 +53,7 @@ async function checkRadio(s) {
 (async () => {
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/radio.json'), 'utf8')).s;
   const files = urls.map(u => ({ name: decodeURIComponent(u), check: () => checkFile(u) }));
-  const radio = R.map(s => ({ name: `radio ${s.id}`, id: s.id, check: () => checkRadio(s) }));
+  const radio = R.map(s => ({ name: `radio ${s.id}`, check: () => checkRadio(s) }));
   const run = async l => { l.why = await l.check(); };
   const total = files.length + radio.length;
   let bad = [...files, ...radio];
@@ -74,10 +69,7 @@ async function checkRadio(s) {
     ]);
     bad = bad.filter(l => l.why);
   }
-  const warn = bad.filter(l => OFTEN_UNREACHABLE.has(l.id) && l.why === 'UND_ERR_CONNECT_TIMEOUT');
-  bad = bad.filter(l => !warn.includes(l));
-  console.log(`${total - bad.length - warn.length}/${total} audio links OK`);
-  warn.forEach(l => console.log(`::warning::${l.name} could not be reached from this GitHub machine (${l.why}); try it in the app`));
+  console.log(`${total - bad.length}/${total} audio links OK`);
   bad.forEach(l => console.log(`✘ ${l.name}: ${l.why} (failed ${TRIES} tries)`));
   process.exit(bad.length ? 1 : 0);
 })();
