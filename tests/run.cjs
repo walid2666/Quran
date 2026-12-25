@@ -507,6 +507,25 @@ test('offline: app and a surah open with no internet after the first visit', asy
   noErrs(errs.filter(e => !/HTTP/.test(e))); await ctx.close();
 });
 
+test('update: a new version opens when the person comes back to the home screen, never over a recitation or another screen', async (b, base) => {
+  // a server that can publish a "new version" while the app stays open
+  let ver = 1; const srv = require('http').createServer(async (q, r) => { const f = await fetch(base + q.url.slice(1)); let d = Buffer.from(await f.arrayBuffer());
+    if (/^\/sw\.js/.test(q.url)) d = Buffer.from(d.toString().replace(/quran-v\d+/, 'quran-t' + ver)); r.writeHead(f.status, { 'content-type': f.headers.get('content-type') || 'text/plain' }); r.end(d); });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const url = `http://localhost:${srv.address().port}/`;
+  try { const { ctx } = await L.phone(b, {}); await ctx.addInitScript(() => { window.__swTest = 1; });
+    const { p, errs } = await L.open(ctx, url, 'more', 4000);
+    await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 }); await p.waitForTimeout(1000);
+    const back = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))), mark = () => p.evaluate(() => { window.__old = 1; }), old = () => p.evaluate(() => !!window.__old);
+    const publish = async () => { ver++; const v = ver; await p.evaluate(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true })); return navigator.serviceWorker.getRegistration().then(r => r.update()); });
+      await p.waitForFunction(v => caches.keys().then(k => k.includes('quran-t' + v) && !k.includes('quran-t' + (v - 1))), v, { timeout: 30000 }); await p.waitForTimeout(1200); };
+    await mark(); await publish(); must(await old(), 'the page reloaded while the person was using it');
+    await p.evaluate(() => { const x = window.__snd = new Audio('https://everyayah.com/data/x/001001.mp3'); x.loop = true; return x.play(); }); await back(); await p.waitForTimeout(1500); must(await old(), 'the update cut a recitation');
+    await p.evaluate(() => { window.__snd.pause(); location.hash = '#mushaf'; }); await p.waitForTimeout(1000); await back(); await p.waitForTimeout(1500); must(await old(), 'the update closed the mushaf');
+    await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(5000); must(!await old(), 'the new version did not open on the home screen');
+    await mark(); await publish(); must(await old(), 'second update reloaded during use'); await back(); await p.waitForTimeout(5000); must(!await old(), 'the new version did not open on coming back');
+    noErrs(errs); await ctx.close(); } finally { srv.close(); }
+});
+
 test('language: a first-time visitor can switch to English from the welcome card and from the top of the home screen', async (b, base) => {
   const { ctx } = await L.phone(b, {}); await ctx.addInitScript(() => { if (!sessionStorage.getItem('t1')) { sessionStorage.setItem('t1', '1'); localStorage.removeItem('qa_tour'); } });
   const { p, errs } = await L.open(ctx, base, '', 6000);

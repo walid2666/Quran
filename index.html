@@ -5482,6 +5482,18 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.ta
 window.__t={get LV(){return LV},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{})});let rl=!navigator.serviceWorker.controller,tch=false;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{tch=true},{once:true,capture:true}));navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;return}rl=true;if(document.getElementById('splash')){window.__swPend=1;return}if(!tch)location.reload()})}</script>
+<script>/* updates: a new version takes over by itself. If the person already touched the page it waits, then opens the next time they come back to the app or to the home screen,
+   never while something is playing, a window is open or they are reading on another screen */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||window.__swTest)){let reg=null,pend=false,back=0,busy=false,tch=false,rl=!navigator.serviceWorker.controller;
+  const snd=new Set(),pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){snd.add(this);return pl.apply(this,arguments)};
+  const free=()=>{for(const a of snd){if(!a.paused&&!a.ended)return false;snd.delete(a)}const f=document.activeElement;
+    return !!document.querySelector('#v-more.on')&&!document.querySelector('.sheet.on,.b9sh,dialog[open],#splash')&&!(f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.value)};
+  const go=()=>{if(pend&&free()){pend=false;location.reload()}};
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{reg=r;r.update();setInterval(()=>r.update(),3600000)}).catch(()=>{})});
+  ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{tch=busy=true},{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;back=Date.now();busy=false;if(pend)go();else if(reg)reg.update().catch(()=>{})});
+  addEventListener('hashchange',()=>setTimeout(go,60));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;return}rl=true;if(document.getElementById('splash')){window.__swPend=1;return}
+    if(!tch)return location.reload();pend=true;if(!busy&&Date.now()-back<20000)go()})}</script>
 </body>
 </html>
