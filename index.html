@@ -625,7 +625,7 @@ html[data-theme=dark] .exbox{background:#3a2430;color:#f6d4e0;border-color:#6b3a
 .slg{display:flex;flex-wrap:wrap;gap:6px}.slg .chip.on{background:var(--lap);color:var(--paper);border-color:var(--lap)}
 .sls{border-bottom:1px dashed var(--line);padding:8px 0}.sls b{color:var(--lap)}
 
-.trn{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0}.trn b{font-size:28px;color:var(--lap)}
+.qen{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0}.trn b{font-size:28px;color:var(--lap)}
 .fmg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
 .fmg button{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;font-size:12px;color:var(--ink);cursor:pointer;padding:4px 2px;line-height:1.3;overflow:hidden}
 .fmg button b{display:block;font-size:15px;color:var(--lap)}.fmg button.ok{background:#e6f4ea;border-color:#7cc59a}.fmg button.me{box-shadow:0 0 0 2px var(--gold) inset}
@@ -1149,6 +1149,8 @@ html[dir=ltr]:root .prGrid .chip{font-family:"Readex Pro",Tahoma,sans-serif;font
 @media(max-height:500px){.top{padding-top:4px;padding-bottom:4px}.iconb{height:40px}header{border-bottom-width:2px}
 #bnav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#bnav a{min-height:44px}#bnav a i{font-size:19px}}
 @media(max-height:500px) and (min-width:500px){#bnav a{flex-direction:row;gap:6px;font-size:13px}}
+html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),html.enq #tKind,html.enq #tdKind,html.enq [data-sw=kutub],html.enq a[href="#kutub"],html.enq #prVer,html.enq #v-qudsi [data-c=q40]{display:none!important}
+.qeNote{margin-top:10px;padding:8px 14px;border-inline-start:3px solid var(--gold);font-size:14.5px;line-height:1.7;opacity:.9}.qeNote p{margin:4px 0}html.enq :is(.htx,.rsx,.tx),html.enq #v-riyad [data-noi18n]{direction:ltr;text-align:start}html.enq #v-riyad .rst{text-align:center}html.enq :is(.htx,.rsx){font-family:"Readex Pro",sans-serif;font-size:17px;line-height:1.8}
 </style>
 <script>/* Older phones: iPhones before iOS 16.4 and Android browsers before Chrome 111 lack some CSS this page uses.
    Rewrites the stylesheet for them only; up-to-date phones leave at the first line. Keep this script ES5. */
@@ -1711,11 +1713,13 @@ $('#aShare').onclick=async()=>{const g=curG;history.replaceState({...(history.st
   c.toBlob(b=>{imgBlob=b;const u=URL.createObjectURL(b);$('#dlgBody').innerHTML=`<img alt="صورة الآية" src="${u}">`},'image/png')};
 $('#imgClose').onclick=()=>closeUI();
 /* ===== hadith ===== */
+/* English mode reads the English edition of the encyclopedia (only the hadiths it has translated) */
+const HP=localStorage.getItem('qa_uil')==='"en"'?'data/en/h':'data/h';
 let HD=null,HQ40=null,HN=null;const HS={hadith:{root:null,sub:null,q:'',n:0},qudsi:{root:'qd',q:'',n:0},akhira:{root:'84',q:'',n:0}};
 const AKH=[['84','أشراط الساعة'],['83','القبر والبرزخ'],['85','يوم القيامة والآخرة'],['324','صفات الجنة والنار'],['63','كل أحاديث اليوم الآخر']];
-async function hLoad(){if(HD)return HD;const r=await fetch('data/h/index.json');if(!r.ok)throw 0;HD=await r.json();
+async function hLoad(){if(HD)return HD;const r=await fetch(HP+'/index.json');if(!r.ok)throw 0;HD=await r.json();
   HD.byId={};HD.h.forEach((h,i)=>HD.byId[h[0]]=i);HD.cat={};HD.kids={};HD.cats.forEach(c=>{HD.cat[c[0]]=c;if(c[3]){(HD.kids[c[3]]=HD.kids[c[3]]||[]).push(c[0])}});
-  HN=HD.h.map(h=>normA(h[1]+' '+h[2]));return HD}
+  HN=HD.h.map(h=>normA(h[1]+' '+h[2]).toLowerCase());return HD}
 function desc(id){const out=new Set([id]);const st=[id];while(st.length){const x=st.pop();(HD.kids[x]||[]).forEach(k=>{if(!out.has(k)){out.add(k);st.push(k)}})}return out}
 async function hView(v){const V=$('#v-'+v),O=V.querySelector('.hout');
   try{await hLoad()}catch(e){O.innerHTML='<p class="load">تحتاج الأحاديث إلى الإنترنت لتحميلها أول مرة. افتح التطبيق من الرابط وحاول مرة أخرى.</p>';return}
@@ -1725,7 +1729,7 @@ async function hView(v){const V=$('#v-'+v),O=V.querySelector('.hout');
   else if(v==='qudsi'){R.innerHTML=`<button class="chip ${S.root==='qd'?'on':''}" data-c="qd">بشرح الموسوعة (${fmt(HD.qd.length)})</button><button class="chip ${S.root==='q40'?'on':''}" data-c="q40">الأربعون القدسية (٤٠)</button>`}
   else R.innerHTML=AKH.map(([c,l])=>`<button class="chip ${S.root===c?'on':''}" data-c="${c}">${l} <small>${fmt(HD.cat[c]?HD.cat[c][2]:0)}</small></button>`).join('');
   V.querySelector('.hq').value=S.q;hList(v)}
-async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[v],q=normA(S.q.trim());let list;
+async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[v],q=normA(S.q.trim()).toLowerCase();let list;
   if(v==='qudsi'&&S.root==='q40'){if(!HQ40)HQ40=await fetch('data/h/qudsi40.json').then(r=>r.json());
     const L=HQ40.filter(x=>!q||normA(x[1]).includes(q));
     O.innerHTML=`<p class="mute">${fmt(L.length)} حديثًا. المصدر: مجموعة «الأربعون القدسية»، ويُذكر في آخر كل نص مَن رواه. ولا يوجد شرح لهذه المجموعة في المصدر.</p>`+L.map(x=>`<div class="hc"><h3>الحديث ${ar(x[0])}</h3><div class="htx">${esc(x[1])}</div></div>`).join('');return}
@@ -1735,7 +1739,7 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
   list=[];HD.h.forEach((h,i)=>{if(ids&&!ids.has(h[0]))return;if(q&&!HN[i].includes(q))return;list.push(i)});
   if(!more)S.n=0;const part=list.slice(S.n,S.n+100);
   const html=part.map((i,k)=>{const h=HD.h[i];return `<div class="hrow" role="button" tabindex="0" data-h="${esc(h[0])}"><span class="hn">${ar(S.n+k+1)}</span><span class="ht">${hlite(h[1],S.q)}</span><span class="hg">${esc(h[3].split(/[\n.،]/)[0])}</span></div>`}).join('');
-  if(!more)O.innerHTML=`<p class="mute">${fmt(list.length)} حديث${q?' فيها "'+esc(S.q.trim())+'"':''}${q&&v==='hadith'?' في كل المواضيع':''}. اضغط على أي حديث لفتحه مع شرحه.</p><div class="hlist"></div>`;
+  if(!more)O.innerHTML=`<p class="mute">${EN?`${fmt(list.length)} ${list.length===1?'hadith':'hadiths'}${q?` with “${esc(S.q.trim())}”`:''}. Tap any hadith to open it with its explanation.`:`${fmt(list.length)} حديث${q?' فيها "'+esc(S.q.trim())+'"':''}${q&&v==='hadith'?' في كل المواضيع':''}. اضغط على أي حديث لفتحه مع شرحه.`}</p><div class="hlist"></div>`;
   const HL=O.querySelector('.hlist');
   {const m=O.querySelector('.hmore');if(m)m.remove()}HL.insertAdjacentHTML('beforeend',html);S.n+=part.length;
   if(S.n<list.length)O.insertAdjacentHTML('beforeend',`<button class="btn ghost hmore" style="width:100%">اعرض المزيد (المتبقي ${fmt(list.length-S.n)})</button>`);
@@ -1751,20 +1755,20 @@ async function hList(v,more){const V=$('#v-'+v),O=V.querySelector('.hout'),S=HS[
     else if(t.closest('.hmore'))hList(v,true);
     else if(b=t.closest('[data-say]')){const h=HD.h[HD.byId[b.dataset.say]];if(b.classList.contains('on')){SY&&SY.cancel();b.classList.remove('on');b.textContent='🔊'}else{$$('.hplay.on').forEach(x=>{x.classList.remove('on');x.textContent='🔊'});speak(h[2],()=>{b.classList.remove('on');b.textContent='🔊'});b.classList.add('on');b.textContent='⏹'}}
     else if(b=t.closest('[data-h]'))openHadith(b.dataset.h);else if(b=t.closest('[data-q40]')){const x=HQ40.find(y=>y[0]==b.dataset.q40);if(x)speak(x[1])}}});
-const hlite=(t,q)=>{q=normA((q||'').trim());if(!q)return esc(t);const n=[],src=[];for(let i=0;i<t.length;i++){const c=normA(t[i]);if(c){n.push(c);src.push(i)}}const j=n.join('').indexOf(q);if(j<0)return esc(t);const a=src[j],b=src[j+q.length-1]+1;let e=b;while(e<t.length&&!normA(t[e]))e++;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,e))+'</mark>'+esc(t.slice(e))};
+const hlite=(t,q)=>{q=normA((q||'').trim()).toLowerCase();if(!q)return esc(t);const n=[],src=[];for(let i=0;i<t.length;i++){const c=normA(t[i]).toLowerCase();if(c.length===1){n.push(c);src.push(i)}}const j=n.join('').indexOf(q);if(j<0)return esc(t);const a=src[j],b=src[j+q.length-1]+1;let e=b;while(e<t.length&&!normA(t[e]))e++;return esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,e))+'</mark>'+esc(t.slice(e))};
 const HCH={};let curH=null;
 async function openHadith(id){const i=HD.byId[id],h=HD.h[i];curH=h;curSharh='';if(window.speechSynthesis)speechSynthesis.cancel();$('#hStop').hidden=true;$('#hTitle').textContent=h[1];$('#hBody').innerHTML='<p class="load">جاري تحميل الشرح…</p>';
   history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#veil').classList.add('on');$('#hsheet').classList.add('on');
-  const k=Math.floor(i/100);try{if(!HCH[k])HCH[k]=fetch(`data/h/d/${k}.json`).then(r=>r.json());const d=(await HCH[k])[id];curSharh=(d[0]||'').trim();
+  const k=Math.floor(i/100);try{if(!HCH[k])HCH[k]=fetch(`${HP}/d/${k}.json`).then(r=>r.json());const d=(await HCH[k])[id];curSharh=(d[0]||'').trim();
   const sec=(t,x)=>x&&x.trim()&&!/^[.…\s]+$/.test(x)?`<span class="hsec">${t}</span><div style="white-space:pre-line;line-height:1.95">${esc(x.trim())}</div>`:'';
   $('#hBody').innerHTML=`<div class="htx">${esc(h[2])}</div><div class="hmeta"><span class="grade">الدرجة: ${esc(h[3])}</span></div>`+sec('الشرح',d[0])+sec('معاني الكلمات',d[1])+sec('من فوائد الحديث',d[2])+sec('التخريج',d[3])+sec('المراجع',d[4])+
-   `<div class="src">المصدر: موسوعة الأحاديث النبوية <a href="${/^https:\/\//.test(d[5]||'')?esc(d[5]):'https://hadeethenc.com/ar'}" target="_blank" rel="noopener">HadeethEnc.com</a>، الإصدار ${esc(HD.version)}. النص والشرح منقولان دون تعديل.</div>`;$('#hBody').scrollTop=0}
+   `<div class="src">المصدر: موسوعة الأحاديث النبوية <a href="${/^https:\/\//.test(d[5]||'')?esc(d[5]):'https://hadeethenc.com/'+(plEN()?'en':'ar')}" target="_blank" rel="noopener">HadeethEnc.com</a>، الإصدار ${esc(HD.version)}. النص والشرح منقولان دون تعديل.</div>`;$('#hBody').scrollTop=0}
   catch(e){$('#hBody').innerHTML='<p class="load">تعذّر تحميل الشرح، تحقق من اتصالك بالإنترنت.</p>'}}
 $('#hClose').onclick=()=>closeUI();
 /* ===== hadith voice ===== */
 const SY=window.speechSynthesis;let VO=[],curSharh='';
 const MALE=/(hamed|shakir|maged|majed|naayf|fahed|omar|taim|hamdan|saleh|moaz|rami|bassel|ali|male|ar-xa-x-arc|ar-xa-x-ard|arc-|ard-)/i;
-function loadVoices(){if(!SY)return;VO=SY.getVoices().filter(v=>/^ar/i.test(v.lang));const sel=$('#hVoice');
+function loadVoices(){if(!SY)return;VO=SY.getVoices().filter(v=>(plEN()?/^en/i:/^ar/i).test(v.lang));const sel=$('#hVoice');
   if(!VO.length){sel.innerHTML='<option>لا يوجد صوت عربي على الجهاز</option>';return}
   const sv=store.get('voice',null);let def=VO.find(v=>v.name===sv)||VO.find(v=>MALE.test(v.name)&&/natural|online|neural|enhanced|premium/i.test(v.name))||VO.find(v=>MALE.test(v.name))||VO[0];
   sel.innerHTML=VO.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google |\(.*?\)|- .*$/g,'').trim()||v.name)} ${MALE.test(v.name)?'(رجل)':''}</option>`).join('');sel.value=def.name}
@@ -3360,7 +3364,7 @@ function todayCard(){const H=$('#homeTop');if(!H)return;let c=$('#tdCard');if(!c
   if(isKahfTime()){const ok=store.get('kahfD',0)===kahfKey();ch.push(`<button class="chip ${ok?'ok':''}" data-tds="17">${ok?'✓ ':''}📖 سورة الكهف</button>`+(ok?'':`<button class="chip" data-tdk="kahf">✓ قرأتها</button>`))}
   if(isMulkTime()){const ok=store.get('mulkD',0)===mulkKey();ch.push(`<button class="chip ${ok?'ok':''}" data-tds="66">${ok?'✓ ':''}🌌 سورة الملك</button>`+(ok?'':`<button class="chip" data-tdk="mulk">✓ قرأتها</button>`))}
   if(typeof KH!=='undefined'&&KH){const nx=[...Array(KH.days).keys()].find(i=>!KH.done.includes(i));if(nx!=null)ch.push(`<a class="chip" href="#khatma">📅 ورد الختمة</a>`)}
-  const k=isKahfTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين». رواه الحاكم والبيهقي، وصححه الألباني في صحيح الجامع (٦٤٧٠).</p>':isMulkTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«كان النبي ﷺ لا ينام حتى يقرأ تنزيل السجدة وتبارك». رواه الترمذي عن جابر، وصححه الألباني.</p>':'';
+  const k=EN?'':isKahfTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين». رواه الحاكم والبيهقي، وصححه الألباني في صحيح الجامع (٦٤٧٠).</p>':isMulkTime()?'<p class="mute" style="font-size:12.5px;margin:8px 0 0">«كان النبي ﷺ لا ينام حتى يقرأ تنزيل السجدة وتبارك». رواه الترمذي عن جابر، وصححه الألباني.</p>':'';
   c.innerHTML=`<h3>📅 يومك</h3><div class="chips">${ch.join('')}</div>${k}`;
   c.querySelectorAll('[data-tdz]').forEach(b=>b.onclick=()=>{azSel=+b.dataset.tdz;location.hash='#adhkar'});
   c.querySelectorAll('[data-tds]').forEach(b=>b.onclick=()=>{location.hash='#mushaf';setTimeout(()=>openSurah(+b.dataset.tds),60)});
@@ -4393,9 +4397,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-uil]');if(
 /* language switch at the top of the home screen, each label in the language it switches to */
 {const B=$('#langTop'),to=EN?'ar':'en',sync=()=>{const h=location.hash.slice(1).split('/')[0];B.hidden=views.includes(h)&&h!=='more'};
 B.dataset.uil=to;B.lang=to;B.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18"/></svg><span>'+(EN?'التبديل إلى العربية':'Switch to English')+'</span>';
-addEventListener('hashchange',sync);sync();
+addEventListener('hashchange',sync);sync();setTimeout(sync);
 /* on a short screen (a phone on its side) it scrolls with the page instead of staying in the fixed bar */
 const mq=matchMedia('(max-height:480px)'),H=B.parentElement,put=()=>mq.matches?H.after(B):H.querySelector('.top').after(B);mq.addEventListener?mq.addEventListener('change',put):mq.addListener(put);put()}
+/* ===== English mode: only the Quran text stays in Arabic. Verse meanings and notes are QuranEnc's Rowwad translation, stored in data/en/q, unedited.
+   Texts with no English edition we may reuse (tafsir books, the six books, Ibn Kathir's original stories) are hidden here and stay complete in Arabic. ===== */
+if(EN){document.documentElement.classList.add('enq');
+  const QE={},QEV='1.0.22',qeGet=s=>QE[s]||(QE[s]=fetch(`data/en/q/${s+1}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete QE[s];throw e}));
+  const qeSrc=`<p class="mute src">Rowwad Translation Center, from the Encyclopedia of the Noble Quran, <a href="https://quranenc.com/en/browse/english_rwwad" target="_blank" rel="noopener">QuranEnc.com</a>, version ${QEV}, unedited. A translation gives the meanings and does not replace the Arabic text.</p>`;
+  const qeHtml=([t,n])=>`<p class="trx">${esc(t)}</p>`+(n?`<div class="qeNote"><b>Notes</b>${esc(n).split('\n').map(x=>`<p>${x.trim()}</p>`).join('')}</div>`:'');
+  const qeErr='<p class="mute">Could not load, check your internet connection and try again.</p>';
+  tafText=async(k,g)=>{try{const [t,n]=(await qeGet(FL[g][0]))[FL[g][1]-1];return t+(n?'\n\n'+n:'')}catch(e){return 'Could not load, check your internet connection and try again.'}};
+  const fs0=fillSheet;fillSheet=async function(){if(shKind!=='x')shKind='t';$$('#shKind button').forEach(x=>x.classList.toggle('on',x.dataset.k===shKind));if(shKind==='x')return fs0();
+    const b=$('#shBody'),g=curG;b.scrollTop=0;markAs();b.innerHTML='<p class="load">Loading…</p>';let h;try{h=qeHtml((await qeGet(FL[g][0]))[FL[g][1]-1])+qeSrc}catch(e){h=qeErr}if(g===curG&&shKind==='t')b.innerHTML=h};
+  renderTafsir=async function(){const s=+$('#tSurah').value,n=Q.s[s][2].length,f=Math.max(1,Math.min(n,+$('#tFrom').value||1)),t=Math.max(f,Math.min(n,+$('#tTo').value||f));$('#tFrom').value=f;$('#tTo').value=t;$('#tFrom').max=$('#tTo').max=n;store.set('tPos',[s,f,t,tKind]);
+    const O=$('#tOut');O.innerHTML='<div class="load">Loading…</div>';let d;try{d=await qeGet(s)}catch(e){O.innerHTML=qeErr;return}let h='';
+    for(let a=f;a<=t;a++){const g=gOf(s,a);h+=`<div class="tf"><span class="ref">${esc(ref(g))}</span><div class="qtext">${ayHtml(g)}</div>${qeHtml(d[a-1])}</div>`}O.innerHTML=h+qeSrc;$('#tMore').hidden=t>=n};
+  $('#tGo').onclick=()=>renderTafsir();store.set('prOrig',0);
+  {const go=()=>{if(/^#kutub/.test(location.hash))location.replace('#hadith')};addEventListener('hashchange',go);go()}}
 /* ===== batch 9: zakat, hajj & umrah, word meaning & i'rab, nearest mosque, page memorization test ===== */
 const b9N=s=>{s=String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
 function b9Sheet(id,html,cls){b9SheetClose(id,false);document.body.insertAdjacentHTML('beforeend',`<div class="b9scrim" data-b9x="${id}"></div><div class="b9sh ${cls||''}" id="${id}" role="dialog" aria-modal="true"><button class="b9x" data-b9x="${id}" aria-label="إغلاق">✕</button>${html}</div>`);history.pushState({...(history.state||{}),b9:id},'');return $('#'+id)}
@@ -5004,31 +5023,32 @@ $('#mrOut').addEventListener('input',e=>{const k=e.target.dataset&&e.target.data
 /* --- 2) a hadith every day, forty Nawawi, Riyad as-Salihin. Screens are addresses, so Back works step by step --- */
 let RSI=null,RSN=null,RSQ='',RSAll=null;const RSC={};
 const rsJ=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
-async function rsLoad(){if(!RSI||!RSN)[RSI,RSN]=await Promise.all([rsJ('data/rs/index.json'),rsJ('data/rs/nw.json')]);return RSI}
+async function rsLoad(){if(!RSI||!RSN)[RSI,RSN]=await Promise.all([rsJ('data/rs/index.json'),rsJ('data/rs/nw.json')]);
+ if(EN&&!RSI.en){await hLoad();RSN=RSN.map(x=>{const h=HD.h[HD.byId[x[3]]];return h&&[x[0],h[1],h[2],x[3],h[3]]});RSI.en=1}return RSI}
 const rsChunk=k=>RSC[k]||(RSC[k]=rsJ(`data/rs/${k}.json`).catch(e=>{delete RSC[k];throw e}));
 const rsGet=async n=>(await rsChunk(Math.floor((n-1)/100)))[(n-1)%100];
-async function rsSharh(id){await hLoad();const i=HD.byId[id],k=Math.floor(i/100);if(!HCH[k])HCH[k]=rsJ(`data/h/d/${k}.json`).catch(e=>{delete HCH[k];throw e});return{h:HD.h[i],d:(await HCH[k])[id]}}
+async function rsSharh(id){await hLoad();const i=HD.byId[id],k=Math.floor(i/100);if(!HCH[k])HCH[k]=rsJ(`${HP}/d/${k}.json`).catch(e=>{delete HCH[k];throw e});return{h:HD.h[i],d:(await HCH[k])[id]}}
 const rsBab=n=>RSI.b.findIndex(b=>b[3]&&n>=b[2]&&n<b[2]+b[3]);
-const rsDaily=d=>RSI.d[((d%RSI.d.length)+RSI.d.length)%RSI.d.length];
+const rsDaily=d=>{const L=EN?RSI.d.filter(x=>HD.byId[x[2]]!==undefined):RSI.d;return L[((d%L.length)+L.length)%L.length]};
 /* Arabic counting: 1, 2, 3-10 plural, 11+ singular accusative */
 const rsCt=(n,o,t,p,s)=>n===1?o:n===2?t:ar(n)+' '+(n%100>=3&&n%100<=10?p:n%100>=11?s:o.split(' ')[0]);
 const rsHN=n=>EN?n+(n===1?' hadith':' hadiths'):rsCt(n,'حديث واحد','حديثان','أحاديث','حديثًا'),rsBN=n=>EN?n+(n===1?' chapter':' chapters'):rsCt(n,'باب واحد','بابان','أبواب','بابًا');
 const rsTx=(t,q)=>(q?hlite(t,q):esc(t)).replace(/﴿[^﴾]*﴾/g,m=>`<span class="rsv">${m}</span>`);
 const rsTidy=t=>(t||'').trim();
 const rsSec=(t,x)=>rsTidy(x)&&!/^[.…\s]+$/.test(x)?`<span class="hsec">${t}</span><div class="rsx">${esc(rsTidy(x))}</div>`:'';
-const RSSRC=()=>`<p class="src">${L2('الشرح والفوائد من موسوعة الأحاديث النبوية','Explanation (in Arabic) from the Encyclopedia of Prophetic Hadiths,')} <a href="https://hadeethenc.com/ar" target="_blank" rel="noopener">HadeethEnc.com</a>${L2('، منقولة دون تعديل.',', unedited.')}</p>`;
+const RSSRC=()=>`<p class="src">${L2('الشرح والفوائد من موسوعة الأحاديث النبوية','Hadith text and explanation from the Encyclopedia of Prophetic Hadiths,')} <a href="https://hadeethenc.com/${EN?'en':'ar'}" target="_blank" rel="noopener">HadeethEnc.com</a>${L2('، منقولة دون تعديل.',', unedited.')}</p>`;
 const rsBtns=id=>`<div class="row rsb"><button class="btn ghost" data-rsc>${L2('📋 انسخ','📋 Copy')}</button><button class="btn ghost" data-rss>${L2('📤 شارك','📤 Share')}</button><button class="btn ghost" data-rsv>${L2('🔊 استمع','🔊 Listen')}</button>${id?`<button class="btn" data-rso="${id}">${L2('📖 الشرح كاملًا','📖 Full explanation')}</button>`:''}</div>`;
 let rsCur='',rsTok=0;
 async function riyadView(){const O=$('#rsOut'),[,t='',x='']=location.hash.slice(1).split('/'),tk=++rsTok;$('#v-riyad h1').textContent=L2('📜 حديث كل يوم','📜 A hadith every day');
  try{SY&&SY.cancel()}catch(e){}
- const T=t==='nawawi'?'n':/^(book|bab)$/.test(t)?'r':'d';
- const bar=`<div class="hjtabs">${[['d','',L2('🌟 حديث اليوم','🌟 Today’s hadith')],['n','/nawawi',L2('الأربعون النووية','Forty Nawawi')],['r','/book',L2('رياض الصالحين','Riyad as-Salihin')]].map(([k,p,l])=>`<a class="chip ${T===k?'on':''}" href="#riyad${p}">${l}</a>`).join('')}</div>`;
+ const T=t==='nawawi'?'n':/^(book|bab)$/.test(t)&&!EN?'r':'d';
+ const bar=`<div class="hjtabs">${[['d','',L2('🌟 حديث اليوم','🌟 Today’s hadith')],['n','/nawawi',L2('الأربعون النووية','Forty Nawawi')],...(EN?[]:[['r','/book','رياض الصالحين']])].map(([k,p,l])=>`<a class="chip ${T===k?'on':''}" href="#riyad${p}">${l}</a>`).join('')}</div>`;
  if(!O.children.length)O.innerHTML=bar+`<p class="load">${L2('جاري التحميل…','Loading…')}</p>`;
  const put=h=>{if(tk===rsTok){O.innerHTML=bar+h;return true}};
  try{await rsLoad();
   if(T==='d')await rsDayView(put,+x||0,t);
   else if(T==='n')await rsNwView(put,+x||0);
-  else if(t==='bab')await rsBabView(put,+x||0);
+  else if(T==='r'&&t==='bab')await rsBabView(put,+x||0);
   else rsBookView(put,x===''?null:+x);
  }catch(e){put(`<div class="card"><p>${L2('تعذّر تحميل الأحاديث. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.','Could not load the hadiths. Check your connection and try again.')}</p><button class="btn" data-rsr>${L2('حاول مرة أخرى','Try again')}</button></div>`)}}
 async function rsDayView(put,_,off){const o=/^-?\d+$/.test(off)?+off:0,d=todayK()+o,it=rsDaily(d),nw=it[0]===0,{h,d:D}=await rsSharh(it[2]);
@@ -5036,13 +5056,13 @@ async function rsDayView(put,_,off){const o=/^-?\d+$/.test(off)?+off:0,d=todayK(
  const b=nw?-1:rsBab(it[1]);rsCur=h[2]+'\n['+h[3]+']';
  put(`<div class="card rsD"><div class="row rsn"><a class="chip" href="#riyad/${o-1}" aria-label="${L2('اليوم السابق','Previous day')}">${EN?'‹':'›'}</a><b>${nm}</b>${o<0?`<a class="chip" href="#riyad${o===-1?'':'/'+(o+1)}" aria-label="${L2('اليوم التالي','Next day')}">${EN?'›':'‹'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}</div>
  <h3 class="rst" data-noi18n>${esc(nw?RSN[it[1]-1][1]:h[1])}</h3><div class="htx" data-noi18n>${rsTx(h[2])}</div><div class="hmeta"><span class="grade" data-noi18n>${esc(h[3])}</span></div>
- <a class="mute rsw" href="${nw?'#riyad/nawawi/'+it[1]:'#riyad/bab/'+b+'/'+it[1]}">${nw?L2('الحديث رقم ','Hadith ')+ar(it[1])+L2(' من الأربعين النووية',' of the Forty Nawawi'):L2('ورد في رياض الصالحين برقم ','In Riyad as-Salihin, no. ')+ar(it[1])+(EN?'':'، '+esc(RSI.b[b][0]))} ${EN?'›':'‹'}</a>${rsBtns(0)}</div>
- <div class="card note" data-noi18n>${rsSec('الشرح المبسّط',D[0])}${rsSec('من فوائد الحديث',D[2])}${rsSec('معاني الكلمات',D[1])}</div>${RSSRC()}`)}
-async function rsNwView(put,n){if(n>=1&&n<=42){const x=RSN[n-1],{d:D}=await rsSharh(x[3]);rsCur=x[2]+'\n['+x[4]+' — الأربعون النووية]';
-  return put(`<a class="lnk rsk" href="#riyad/nawawi">${L2('‹ كل الأحاديث','‹ All hadiths')}</a><div class="card rsD"><div class="row rsn">${n>1?`<a class="chip" href="#riyad/nawawi/${n-1}" aria-label="${L2('السابق','Previous')}">${EN?'‹':'›'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}<b>${L2('الحديث ','Hadith ')}${ar(n)} ${L2('من','of')} ${ar(42)}</b>${n<42?`<a class="chip" href="#riyad/nawawi/${n+1}" aria-label="${L2('التالي','Next')}">${EN?'›':'‹'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}</div>
+ <a class="mute rsw" href="${nw?'#riyad/nawawi/'+it[1]:'#riyad/bab/'+b+'/'+it[1]}">${nw?L2('الحديث رقم ','Hadith ')+ar(it[1])+L2(' من الأربعين النووية',' of the Forty Nawawi'):EN?'':L2('ورد في رياض الصالحين برقم ','')+(EN?'':ar(it[1])+'، '+esc(RSI.b[b][0]))} ${EN?(nw?'›':''):'‹'}</a>${rsBtns(0)}</div>
+ <div class="card note" data-noi18n>${rsSec(L2('الشرح المبسّط','Explanation'),D[0])}${rsSec(L2('من فوائد الحديث','Benefits'),D[2])}${rsSec(L2('معاني الكلمات','Word meanings'),D[1])}</div>${RSSRC()}`)}
+async function rsNwView(put,n){if(n>=1&&n<=42&&RSN[n-1]){const x=RSN[n-1],{d:D}=await rsSharh(x[3]);rsCur=x[2]+'\n['+x[4]+' — الأربعون النووية]';
+  return put(`<a class="lnk rsk" href="#riyad/nawawi">${L2('‹ كل الأحاديث','‹ All hadiths')}</a><div class="card rsD"><div class="row rsn">${n>1&&RSN[n-2]?`<a class="chip" href="#riyad/nawawi/${n-1}" aria-label="${L2('السابق','Previous')}">${EN?'‹':'›'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}<b>${L2('الحديث ','Hadith ')}${ar(n)} ${L2('من','of')} ${ar(42)}</b>${RSN[n]?`<a class="chip" href="#riyad/nawawi/${n+1}" aria-label="${L2('التالي','Next')}">${EN?'›':'‹'}</a>`:'<span class="chip" style="visibility:hidden">‹</span>'}</div>
   <h3 class="rst" data-noi18n>${esc(x[1])}</h3><div class="htx" data-noi18n>${rsTx(x[2])}</div><div class="hmeta" data-noi18n><span class="grade">${esc(ar(x[4]))}</span></div>${rsBtns(0)}</div>
-  <div class="card note" data-noi18n>${rsSec('الشرح المبسّط',D[0])}${rsSec('من فوائد الحديث',D[2])}${rsSec('معاني الكلمات',D[1])}</div>${RSSRC()}`)}
- put(`<p class="mute">${L2('جمع الإمام النووي (ت ٦٧٦هـ) في هذا الكتاب ٤٢ حديثًا عليها مدار الإسلام. اضغط على أي حديث لقراءته مع شرح مبسّط.','Imam an-Nawawi (d. 676 AH) gathered 42 hadiths on which Islam turns. Tap one to read it with a simple explanation.')}</p><div class="hlist">${RSN.map(x=>`<a class="hrow" href="#riyad/nawawi/${x[0]}"><span class="hn">${ar(x[0])}</span><span class="ht" data-noi18n>${esc(x[1])}</span><span class="hg" data-noi18n>${esc(ar(x[4]).split(/[(،:]/)[0].trim())}</span></a>`).join('')}</div>`)}
+  <div class="card note" data-noi18n>${rsSec(L2('الشرح المبسّط','Explanation'),D[0])}${rsSec(L2('من فوائد الحديث','Benefits'),D[2])}${rsSec(L2('معاني الكلمات','Word meanings'),D[1])}</div>${RSSRC()}`)}
+ put(`<p class="mute">${L2('جمع الإمام النووي (ت ٦٧٦هـ) في هذا الكتاب ٤٢ حديثًا عليها مدار الإسلام. اضغط على أي حديث لقراءته مع شرح مبسّط.','Imam an-Nawawi (d. 676 AH) gathered 42 hadiths on which Islam turns. Tap one to read it with a simple explanation.')}</p><div class="hlist">${RSN.filter(x=>x).map(x=>`<a class="hrow" href="#riyad/nawawi/${x[0]}"><span class="hn">${ar(x[0])}</span><span class="ht" data-noi18n>${esc(x[1])}</span><span class="hg" data-noi18n>${esc(ar(x[4]).split(/[(،:]/)[0].trim())}</span></a>`).join('')}</div>`)}
 function rsBookView(put,k){const list=k==null?RSI.k.map((n,i)=>{const L=RSI.b.filter(b=>b[1]===i);return `<a class="hrow" href="#riyad/book/${i}"><span class="hn">${ar(i+1)}</span><span class="ht" data-noi18n>${esc(n)}</span><span class="hg">${rsBN(L.length)} · ${rsHN(L.reduce((a,b)=>a+b[3],0))}</span></a>`}):RSI.b.map((b,i)=>b[1]!==k?'':`<a class="hrow" href="#riyad/bab/${i}"><span class="hn">${ar(i+1)}</span><span class="ht" data-noi18n>${esc(b[0])}</span><span class="hg">${b[3]?rsHN(b[3]):L2('آيات','Verses')}</span></a>`);
  if(!put(`${k==null?`<p class="mute">${L2('كتاب الإمام النووي في الآداب والأخلاق والعبادات، وفيه ١٨٩٦ حديثًا. اختر كتابًا ثم بابًا، أو ابحث بكلمة.','Imam an-Nawawi’s book of manners, character and worship: 1896 hadiths. Choose a book then a chapter, or search in Arabic.')}</p><form class="row" id="rsF"><input type="search" id="rsQ" placeholder="${L2('ابحث في رياض الصالحين…','Search in Arabic…')}" value="${esc(RSQ)}" style="flex:1;min-width:0" autocomplete="off"><button class="btn">${L2('بحث','Search')}</button></form>`:`<a class="lnk rsk" href="#riyad/book">${L2('‹ كل الكتب','‹ All books')}</a><h2 data-noi18n>${esc(RSI.k[k]||'')}</h2>`}<div id="rsL"><div class="hlist">${list.join('')}</div></div>`))return;
  const f=$('#rsF');if(!f)return;const L0=$('#rsL').innerHTML;f.onsubmit=e=>{e.preventDefault();$('#rsQ').blur();rsFind(L0)};$('#rsQ').oninput=()=>{RSQ=$('#rsQ').value;if(!RSQ.trim())$('#rsL').innerHTML=L0};if(RSQ.trim())rsFind(L0)}
@@ -5355,6 +5375,7 @@ HELP.push([L2('📻 الإذاعات الإسلامية','📻 Islamic radio'),L
  [L2('📜 حديث كل يوم','📜 A hadith every day'),L2('حديث جديد كل يوم مع شرح مبسّط وفوائده، والأربعون النووية كاملة بشرحها، ورياض الصالحين كاملًا بأبوابه مع البحث فيه.','A new hadith each day with its explanation, all forty Nawawi hadiths, and the complete Riyad as-Salihin with search. Hadiths and explanations are in Arabic.')],
  [L2('⚖️ حاسبة المواريث','⚖️ Inheritance calculator'),L2('اختر الورثة واكتب قيمة التركة والديون والوصية، فيظهر نصيب كل وارث بالكسر والمبلغ مع دليله من سورة النساء أو السنة، ومن لا يرث وسبب ذلك. الأداة للمساعدة، ويُرجع إلى دار الإفتاء قبل القسمة الفعلية.','Choose the heirs and enter the estate, debts and bequest to see each share as a fraction and an amount, with evidence, plus who is blocked and why. A learning aid: ask a fatwa office before dividing.')],
  [L2('🕊️ دليل الجنازة','🕊️ Funeral guide'),L2('خطوات تجهيز الميت من الاحتضار إلى الدفن والتعزية، وصفة صلاة الجنازة، والأدعية الثابتة ومصدر كل منها.','Every step from the time of death to burial and condolence, the funeral prayer, and authentic duas with sources.')]);
+CRED.push([L2('معاني الآيات والأحاديث بالإنجليزية','Verse meanings and hadiths in English'),L2('معاني الآيات: مركز رواد الترجمة، من موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.22. والأحاديث وشرحها: النسخة الإنجليزية من موسوعة الأحاديث النبوية HadeethEnc.com، الإصدار 1.25.0. والنصوص معروضة دون تعديل.','Verse meanings: Rowwad Translation Center, from QuranEnc.com, version 1.0.22. Hadiths and explanations: the English edition of HadeethEnc.com, version 1.25.0. Both are shown unedited.')]);
 CRED.push([L2('رياض الصالحين والأربعون النووية','Riyad as-Salihin and Forty Nawawi'),L2('نص رياض الصالحين من مشروع OpenITI (نسخة المكتبة الشاملة، تحقيق شعيب الأرنؤوط)، ونص الأربعين من مشروع hadith-json، والشروح من موسوعة الأحاديث النبوية HadeethEnc.com دون تعديل.','Riyad text from OpenITI (Shamela copy, ed. Shuayb al-Arnaut), Forty Nawawi text from hadith-json, explanations from HadeethEnc.com, unedited.')],
  [L2('الإذاعات الإسلامية','Islamic radio'),L2('يشغّل التطبيق روابط البث العامة للإذاعات مباشرة من مصدرها دون تسجيل أو تعديل، والحقوق لأصحابها. ومكتبة hls.js لتشغيل البث (رخصة Apache 2.0).','The app plays the stations’ public streams directly from the source, without recording or changes. Rights belong to the broadcasters. Playback uses hls.js (Apache 2.0).')]);
 /* ===== batch 13: tapping a box goes straight to its result ===== */

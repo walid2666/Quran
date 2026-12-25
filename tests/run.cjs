@@ -61,8 +61,9 @@ async function sweep(b, base, opts, label) {
     errs.length = 0;
     await p.evaluate(v => { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('dialog[open]').forEach(x => x.close()); location.hash = '#' + v; }, v);
     await p.waitForTimeout(900);
+    const to = opts.lang === 'en' && v === 'kutub' ? 'hadith' : v; // the six books have no English edition: English mode opens Hadith instead
     const i = await p.evaluate(v => { const el = document.getElementById('v-' + v); if (!el) return { missing: 1 };
-      return { on: el.classList.contains('on'), len: el.innerText.trim().length, wide: document.documentElement.scrollWidth > innerWidth + 2 }; }, v);
+      return { on: el.classList.contains('on'), len: el.innerText.trim().length, wide: document.documentElement.scrollWidth > innerWidth + 2 }; }, to);
     if (i.missing || !i.on) fails.push(`${v}: screen did not open`);
     else if (i.len < 30) fails.push(`${v}: screen is empty`);
     if (i.wide) fails.push(`${v}: page wider than the phone`);
@@ -519,6 +520,18 @@ test('language: a first-time visitor can switch to English from the welcome card
   await p.click('#langTop'); await p.waitForTimeout(5000); must(await lang() === 'en', 'the top button did not switch to English');
   await p.evaluate(() => { location.hash = '#mushaf'; }); await p.waitForTimeout(800);
   must(!await p.isVisible('#langTop'), 'the top button must show on the home screen only');
+  noErrs(errs); await ctx.close();
+});
+
+test('language: English mode shows verse meanings and hadiths in English, and Arabic-only books are hidden', async (b, base) => {
+  const AR = /[\u0621-\u064A]{2}/, { ctx } = await L.phone(b, { lang: 'en' }); const { p, errs } = await L.open(ctx, base, 'mushaf', 5000);
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="0"]').click()); await p.waitForTimeout(1500);
+  await p.dblclick('#reader [data-g] >> nth=2'); await p.waitForTimeout(1500);
+  const sh = await p.innerText('#shBody'); must(/In the name of Allah/.test(sh) && !AR.test(sh), 'verse window: ' + sh.slice(0, 120));
+  must(!await p.isVisible('#shKind [data-k="ik"]'), 'Ibn Kathir (Arabic) still shown');
+  for (const [h, sel] of [['hadith', '#v-hadith .hout'], ['qudsi', '#v-qudsi .hout'], ['riyad', '#rsOut'], ['riyad/nawawi', '#rsOut'], ['riyad/nawawi/7', '#rsOut'], ['more', '#v-more']]) {
+    await p.evaluate(h => { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); location.hash = '#' + h; }, h); await p.waitForTimeout(2500);
+    const t = await p.innerText(sel); must(t.length > 100 && !AR.test(t), h + ': ' + (t.match(/.{0,40}[\u0621-\u064A]{2}.{0,40}/) || [t.slice(0, 80)])[0]); }
   noErrs(errs); await ctx.close();
 });
 
