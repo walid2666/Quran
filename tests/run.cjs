@@ -103,7 +103,7 @@ test('screens: tapping buttons inside every screen causes no errors', async (b, 
 /* ---------------- every device: sizes and old phones ---------------- */
 // The narrowest and widest phones and tablets, upright and sideways: nothing may stick out of the screen
 // or be drawn over its neighbour in the header, and the two fixed bars must leave most of the screen free.
-const SIZES = [[280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
+const SIZES = [[360, 374], [424, 360], [475, 751], [704, 933], [852, 883], [280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
 test('devices: every screen fits phones and tablets of all sizes, upright and sideways', async (b, base) => {
   const fails = [], q = SIZES.slice();
   await Promise.all([0, 1, 2].map(async () => {
@@ -149,6 +149,32 @@ test('devices: mushaf lines fit every width, also after turning or unfolding', a
   await p.evaluate(() => document.querySelector('#v-mushaf [data-s="18"]').click()); await p.waitForTimeout(2500); await all('#rPage', 'reader');
   await p.evaluate(() => { location.hash = '#mp/305'; }); await p.waitForTimeout(2500); await all('#mpW', 'Madina page');
   must(!fails.some(Boolean), fails.filter(Boolean).join(' | ')); noErrs(errs); await ctx.close();
+});
+
+// Foldables: opening or closing the phone in use keeps the reading place, the open sheet and the layout.
+test('foldables: opening and closing the phone keeps the place and the layout', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [411, 960] }), fails = [];
+  const { p, errs } = await L.open(ctx, base, 'names', 5000);
+  const steps = { fold: [[750, 832], [832, 750], [411, 960]], wide: [[475, 751], [704, 933], [933, 704], [475, 751]], flip: [[411, 1006], [360, 374], [411, 1006]] };
+  const mark = () => p.evaluate(() => { const y = document.querySelector('header').getBoundingClientRect().bottom + 14; const e = document.elementsFromPoint(innerWidth / 2, y).find(x => x.closest('.view.on') && !x.classList.contains('view') && x.offsetHeight < innerHeight); window.__m = e; return e ? e.textContent.trim().slice(0, 30) : ''; });
+  for (const [v, y] of [['names', 2500], ['adhkar', 1800], ['stats', 1500], ['sira', 2000]]) {
+    await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(1200);
+    for (const k in steps) {
+      await p.setViewportSize({ width: 411, height: 960 }); await p.waitForTimeout(700); await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(400);
+      const m = await mark(); if (!m) { fails.push(v + ': nothing to follow'); break; }
+      for (const z of steps[k]) {
+        await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(800);
+        const r = await p.evaluate(() => { const r = __m.getBoundingClientRect(), y = document.querySelector('header').getBoundingClientRect().bottom + 14; return { off: Math.round(Math.max(r.top - y, y - r.bottom)), wide: document.documentElement.scrollWidth - innerWidth }; });
+        if (r.off > 60) fails.push(`${v} ${k} ${z.join('x')}: «${m}» moved ${r.off}px away`); if (r.wide > 1) fails.push(`${v} ${k} ${z.join('x')}: wider than the screen`);
+      }
+    }
+  }
+  await p.evaluate(() => { document.querySelector('#night').click(); }); await p.waitForTimeout(700);
+  for (const z of [[750, 832], [360, 374], [411, 960]]) {
+    await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(700);
+    must(await p.evaluate(() => { const r = document.querySelector('#skinDlg').getBoundingClientRect(); return r.height > 100 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; }), 'settings sheet is off the screen at ' + z.join('x'));
+  }
+  must(!fails.length, fails.slice(0, 8).join(' | ')); noErrs(errs); await ctx.close();
 });
 
 // iPhones that stop at iOS 12-16.3 refuse the whole script when it holds one of these, and the app never opens.
@@ -843,6 +869,58 @@ test('audit: English shows ayah numbers in a ring', async (b, base) => {
   const { ctx } = await L.phone(b, { lang: 'en' }); const { p, errs } = await L.open(ctx, base, 'tafsir', 6000);
   must(await p.evaluate(() => { const n = document.querySelector('#v-tafsir .num .ayc'); return n && n.textContent === '1' && !n.parentElement.textContent.includes('۝'); }), 'ayah ring');
   must(/286 verses/.test(await p.evaluate(async () => { location.hash = '#mushaf'; await new Promise(r => setTimeout(r, 1500)); return document.querySelector('#idx').innerText; })), 'verse counts in English');
+  noErrs(errs); await ctx.close();
+});
+
+test('prophets: 25 names are equal squares in straight rows and columns, names fit, on every width and text size', async (b, base) => {
+  for (const [lang, uz, big] of [['ar'], ['en'], ['ar', 1.2], ['en', 0, 1]]) {
+    const { ctx } = await L.phone(b, { lang });
+    await ctx.addInitScript(([uz, big]) => { if (uz) localStorage.setItem('qa_uz', String(uz)); if (big) localStorage.setItem('qa_big', '1'); }, [uz, big]);
+    const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+    if (big) must(await p.evaluate(() => document.documentElement.classList.contains('bigui')), 'big mode is on');
+    if (uz) must(await p.evaluate(() => document.documentElement.hasAttribute('data-uz')), 'text size is on');
+    for (const w of [320, 360, 390, 820]) {
+      await p.setViewportSize({ width: w, height: 844 }); await sleep(400);
+      const bad = await p.evaluate(() => {
+        const bs = [...document.querySelectorAll('#prOut .prGrid [data-pr]')], R = bs.map(e => e.getBoundingClientRect()), n = Math.abs, out = [];
+        if (bs.length !== 25) return ['count ' + bs.length];
+        R.forEach((r, i) => {
+          const t = bs[i].querySelector('span').getBoundingClientRect(), name = bs[i].textContent;
+          if (n(r.width - r.height) > 1 || n(r.width - R[0].width) > 1) out.push(name + ' size ' + r.width + 'x' + r.height);
+          if (n(r.left - R[i % 5].left) > 1 || n(r.top - R[i - i % 5].top) > 1) out.push(name + ' out of line');
+          if (t.left < r.left || t.right > r.right || t.top < r.top || t.bottom > r.bottom) out.push(name + ' text outside ' + Math.round(t.width) + '/' + Math.round(r.width));
+        });
+        return out;
+      });
+      must(!bad.length, `${lang} uz${uz || 1} big${big || 0} ${w}px: ` + bad.slice(0, 4).join(', '));
+    }
+    noErrs(errs); await ctx.close();
+  }
+});
+
+test('prophets: squares wear the chosen theme with a star, names stay readable in every theme', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+  const skins = [...new Set([...fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8').matchAll(/:root\[data-skin=(\w+)\]\{color-scheme/g)].map(m => m[1]))];
+  must(skins.length > 15, 'themes found ' + skins.length);
+  const r = await p.evaluate(async skins => {
+    await document.fonts.ready;
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const lum = x => { c.fillStyle = x; c.fillRect(0, 0, 1, 1); const d = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; };
+    const con = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+    const bad = [], looks = new Set(), bs = [...document.querySelectorAll('.prGrid .chip')]; bs.forEach(e => { e.style.transition = 'none'; });
+    if (![...document.fonts].some(f => /PrN/.test(f.family) && f.status === 'loaded')) bad.push('names font not loaded');
+    for (const k of skins) {
+      document.documentElement.dataset.skin = k; document.documentElement.dataset.theme = /^(madina|kaaba)$/.test(k) ? 'light' : 'dark';
+      for (const e of [bs[0], bs[1]]) {
+        const s = getComputedStyle(e), bg = s.backgroundImage.replace(/url\("[^"]*"\)/, '');
+        if (bg === s.backgroundImage) bad.push(k + ': no star');
+        if (e === bs[1]) looks.add(bg);
+        for (const col of bg.match(/(?:rgba?|color)\([^)]*\)/g)) { const v = con(s.color, col); if (v < 4.5) bad.push(k + ' ' + e.textContent + ' contrast ' + v.toFixed(1)); }
+      }
+    }
+    return { bad, looks: looks.size };
+  }, skins);
+  must(!r.bad.length, r.bad.slice(0, 8).join(', ')); must(r.looks === skins.length, 'themes with their own colour ' + r.looks);
   noErrs(errs); await ctx.close();
 });
 
