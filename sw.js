@@ -1,4 +1,4 @@
-const C='quran-v128';
+const C='quran-v129';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

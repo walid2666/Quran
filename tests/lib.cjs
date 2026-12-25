@@ -31,9 +31,9 @@ async function browser() {
 }
 
 // One phone-sized context. External hosts are blocked (tests must not depend on the network),
-// remote audio is replaced by the local mp3. opts: lang ('ar'|'en'), skin, qf (mushaf font), extra init script.
+// remote audio is replaced by the local mp3. opts: lang ('ar'|'en'), skin, qf (mushaf font), size [w, h], extra init script.
 async function phone(b, opts = {}) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'Africa/Cairo',
+  const ctx = await b.newContext({ viewport: { width: (opts.size || [390])[0], height: (opts.size || [0, 844])[1] }, isMobile: true, hasTouch: true, timezoneId: 'Africa/Cairo',
     permissions: ['geolocation', 'microphone', 'notifications', 'accelerometer', 'gyroscope', 'magnetometer'],
     geolocation: { latitude: 30.0444, longitude: 31.2357 } });
   const audio = [];

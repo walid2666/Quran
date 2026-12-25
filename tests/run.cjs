@@ -100,6 +100,80 @@ test('screens: tapping buttons inside every screen causes no errors', async (b, 
   must(!fails.length, fails.slice(0, 8).join(' | '));
 });
 
+/* ---------------- every device: sizes and old phones ---------------- */
+// The narrowest and widest phones and tablets, upright and sideways: nothing may stick out of the screen
+// or be drawn over its neighbour in the header, and the two fixed bars must leave most of the screen free.
+const SIZES = [[280, 653], [320, 568], [360, 780], [440, 956], [568, 320], [844, 390], [673, 841], [768, 1024], [1024, 768], [1024, 1366], [1366, 1024]].filter(z => !process.env.SIZE || z[0] === +process.env.SIZE);
+test('devices: every screen fits phones and tablets of all sizes, upright and sideways', async (b, base) => {
+  const fails = [], q = SIZES.slice();
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let z; (z = q.shift());) {
+      const { ctx } = await L.phone(b, { size: z });
+      const { p, errs } = await L.open(ctx, base, 'more', 5000);
+      for (const v of VIEWS) {
+        errs.length = 0;
+        await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(500);
+        const r = await p.evaluate(v => {
+          const W = innerWidth, o = [], el = document.getElementById('v-' + v);
+          if (!el.classList.contains('on')) o.push('did not open');
+          if (document.documentElement.scrollWidth > W + 1) o.push('wider than the screen');
+          for (const e of el.querySelectorAll('*')) {
+            if (e.closest('svg')) continue; const R = e.getBoundingClientRect(); if (!R.width || !R.height || (R.right <= W + 2 && R.left >= -2)) continue;
+            let c = e.parentElement; while (c && c !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(c).overflowX)) c = c.parentElement;
+            if (!c || c === document.body) { o.push('sticks out: ' + (e.id || e.className || e.tagName)); break; }
+          }
+          const nav = document.getElementById('bnav'), hd = document.querySelector('header');
+          if (nav.offsetHeight + hd.offsetHeight > innerHeight * .4) o.push('the bars cover too much of the screen');
+          const B = [...hd.querySelectorAll('.top > *')].filter(x => x.getClientRects().length), br = B[0], g = document.createRange(); g.selectNodeContents(br);
+          const t = g.getBoundingClientRect(); if (B.slice(1).some(x => { const R = x.getBoundingClientRect(); return R.left < t.right - 1 && R.right > t.left + 1; })) o.push('a header button covers the app name');
+          return o; }, v);
+        r.concat(errs).forEach(x => fails.push(`${z.join('x')} ${v}: ${x}`));
+      }
+      await ctx.close();
+    }
+  }));
+  must(!fails.length, fails.length + ' problems: ' + fails.slice(0, 8).join(' | '));
+});
+
+// The printed mushaf lines must fit the page without words touching, also after the phone is turned or unfolded.
+test('devices: mushaf lines fit every width, also after turning or unfolding', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [360, 780] });
+  const { p, errs } = await L.open(ctx, base, 'mushaf', 5000);
+  const chk = (root, z) => p.evaluate(([root, z]) => {
+    const l = [...document.querySelectorAll(root + ' .mpl')]; if (l.length < 10) return z + ': page not shown';
+    const full = l.map(x => [...x.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0) / x.clientWidth);
+    const i = l.findIndex((x, i) => full[i] > 1 || x.scrollWidth > x.clientWidth + 1); if (i >= 0) return `${z}: line ${i + 1} is wider than the page (${full[i].toFixed(3)}, ${l[i].scrollWidth} in ${l[i].clientWidth}, font ${getComputedStyle(l[i]).fontSize}, window ${innerWidth})`;
+    return Math.max(...full) < .8 && parseFloat(getComputedStyle(l[0]).fontSize) < 43 ? z + ': text did not grow with the page' : ''; }, [root, z]);
+  const fails = [], sizes = [[360, 780], [280, 653], [320, 568], [844, 390], [673, 841], [390, 844], [1024, 1366]];
+  const all = async (root, name) => { for (const z of sizes) { await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(500); fails.push(await chk(root, name + ' ' + z.join('x'))); } };
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="18"]').click()); await p.waitForTimeout(2500); await all('#rPage', 'reader');
+  await p.evaluate(() => { location.hash = '#mp/305'; }); await p.waitForTimeout(2500); await all('#mpW', 'Madina page');
+  must(!fails.some(Boolean), fails.filter(Boolean).join(' | ')); noErrs(errs); await ctx.close();
+});
+
+// iPhones that stop at iOS 12-16.3 refuse the whole script when it holds one of these, and the app never opens.
+test('devices: the scripts hold nothing that old iPhones cannot read', () => {
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
+  const js = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).concat(fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8'));
+  const BAD = { 'lookbehind (?<= or (?<!': /\(\?<[=!]/, 'optional chaining ?.': /[\w$)\]]\?\.[A-Za-z_$([]/, '?? operator': /[^?\s(\[]\s*\?\?=?\s*[\w'"`([]/, '||= or &&=': /(\|\||&&)=/,
+    '.at() / replaceAll / structuredClone': /\.at\(|\.replaceAll\(|structuredClone/, 'private #field': /this\.#/, 'main script as a bare block': /^\s*(\/\*(?:(?!\*\/)[\s\S])*\*\/\s*)?\{/ };
+  js.forEach((t, i) => Object.entries(BAD).forEach(([n, r]) => { const m = r.exec(t); must(!m, `script #${i}: ${n} near «${m && t.slice(Math.max(0, m.index - 40), m.index + 40)}»`); }));
+});
+
+// Pretends the browser is an old one, so the stylesheet is rewritten as it is on an old phone.
+test('devices: the page is laid out properly when the browser lacks new CSS', async (b, base) => {
+  const { ctx } = await L.phone(b, { size: [360, 640] });
+  await ctx.addInitScript(() => { CSS.supports = () => false; });
+  const { p, errs } = await L.open(ctx, base, 'more', 5000);
+  const r = await p.evaluate(() => { const n = document.getElementById('bnav').getBoundingClientRect(), c = document.querySelector('head style').textContent;
+    return { nav: [n.left, n.right, n.bottom], left: (c.match(/color-mix\(|[;{\s]inset(-inline)?:|[;{\s]aspect-ratio:(?!390|1[;}])|\dcqw|overflow-x:clip/g) || []).join(), wide: document.documentElement.scrollWidth, h: innerHeight }; });
+  must(!r.left, 'not rewritten: ' + r.left); must(r.nav[0] === 0 && r.nav[1] === 360 && r.nav[2] === r.h, 'bottom bar is not across the screen: ' + r.nav); must(r.wide <= 361, 'page is wider than the screen');
+  await p.evaluate(() => { location.hash = '#mp'; }); await p.waitForTimeout(2500);
+  const f = await p.evaluate(() => { const o = document.querySelector('#v-mp .opn').getBoundingClientRect(); return o.height / o.width; });
+  must(Math.abs(f - 1180 / 720) < .03, 'opening page frame is out of shape: ' + f);
+  noErrs(errs); await ctx.close();
+});
+
 // Quran text drawn in a font that lacks its marks shows empty boxes. Hafs text needs the Hafs font;
 // the converted marks (U+08F0-08F2) must not be drawn in the Hafs font.
 async function glyphs(b, base, qf) {
@@ -151,7 +225,7 @@ test('mushaf: one tap fills the screen at once and leaves no dark spot; a double
   const go = async mp => {
     const { ctx } = await L.phone(b, { skin: 'night_green' }); await ctx.addInitScript(() => { localStorage.setItem('qa_fsTip', '1'); });
     const { p, errs } = await L.open(ctx, base, mp ? 'mp/6' : 'mushaf', 4500);
-    if (!mp) { await p.evaluate(() => openPage(5)); await p.waitForTimeout(2500); }
+    if (!mp) { await p.evaluate(() => __t.openPage(5)); await p.waitForTimeout(2500); }
     await p.evaluate(() => { document.querySelector('#ctip')?.remove(); document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); });
     const root = mp ? '#mpW' : '#rPage', H = 'document.documentElement.classList.contains("fsr")';
     const word = await p.evaluate(r => { const e = document.querySelectorAll(r + ' .mpa')[45], q = e.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2, g: +e.dataset.g }; }, root);
@@ -263,7 +337,7 @@ for (const where of ['reader', 'mp']) test(`صحّحني: follows recitation and
   if (where === 'reader') { await p.evaluate(() => document.querySelector('#v-mushaf [data-s="112"]').click()); await p.waitForTimeout(2500); }
   await p.evaluate(() => { window.__say = ['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر قاسم إذا وقب', 'ومن شر النفاثات في العقد']; [...document.querySelectorAll('#rLv,#mpLv')].find(x => x.getClientRects().length).click(); });
   await p.waitForTimeout(3000);
-  const m = await p.evaluate(() => [...LV.mk.entries()].map(([k, v]) => [LV.seq[k].w, v.s]));
+  const m = await p.evaluate(() => [...__t.LV.mk.entries()].map(([k, v]) => [__t.LV.seq[k].w, v.s]));
   const ok = m.filter(x => x[1]).length, wrong = m.filter(x => !x[1]).map(x => x[0]);
   must(ok >= 15, `only ${ok} words followed`);
   must(wrong.length === 1 && /غَاسِقٍ/.test(wrong[0]), 'wrong-word detection: ' + wrong.join(','));
@@ -617,7 +691,7 @@ test('splash: a failed start shows its message instead of staying on the picture
 });
 test('splash: Settings previews the main picture and keeps another choice', async (b, base) => {
   const { ctx, p, errs } = await (async () => { const { ctx } = await L.phone(b); return { ctx, ...(await L.open(ctx, base, 'more', 500)) }; })(); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
-  must(await p.evaluate(() => { renderSpl(); return document.querySelector('#splList .on').dataset.sp === '-2'; }), 'main picture is not the chosen one');
+  must(await p.evaluate(() => { __t.renderSpl(); return document.querySelector('#splList .on').dataset.sp === '-2'; }), 'main picture is not the chosen one');
   await p.evaluate(() => document.querySelector('#splList [data-sp="-2"]').click()); must(await p.evaluate(() => !!document.querySelector('#splash.zmn')), 'no preview');
   await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 6000 });
   await p.evaluate(() => { document.querySelector('#splList [data-sp="3"]').click(); document.querySelector('#splash').remove(); sessionStorage.removeItem('qa_spl'); });
