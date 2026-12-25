@@ -147,6 +147,31 @@ test('mushaf: Madina page view shows pages and turns', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+test('mushaf: one tap fills the screen at once and leaves no dark spot; a double tap still opens the tafsir', async (b, base) => {
+  const go = async mp => {
+    const { ctx } = await L.phone(b, { skin: 'night_green' }); await ctx.addInitScript(() => { localStorage.setItem('qa_fsTip', '1'); });
+    const { p, errs } = await L.open(ctx, base, mp ? 'mp/6' : 'mushaf', 4500);
+    if (!mp) { await p.evaluate(() => openPage(5)); await p.waitForTimeout(2500); }
+    await p.evaluate(() => { document.querySelector('#ctip')?.remove(); document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); });
+    const root = mp ? '#mpW' : '#rPage', H = 'document.documentElement.classList.contains("fsr")';
+    const word = await p.evaluate(r => { const e = document.querySelectorAll(r + ' .mpa')[45], q = e.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2, g: +e.dataset.g }; }, root);
+    await p.evaluate(() => { window.__d = null; addEventListener('click', e => { const t = e.timeStamp; new MutationObserver((m, o) => { window.__d = performance.now() - t; o.disconnect(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); }, { capture: true, once: true }); });
+    await p.touchscreen.tap(word.x, word.y); await p.waitForTimeout(700);
+    must(await p.evaluate(H), root + ': one tap did not fill the screen');
+    const d = await p.evaluate(() => window.__d); must(d != null && d < 200, `${root}: full screen started ${d} ms after the tap`);
+    const spots = await p.evaluate(r => [...document.querySelectorAll(r + ' .mpa')].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length, root); must(spots === 0, `${root}: ${spots} words have a spot behind them`);
+    must(await p.evaluate(r => getComputedStyle(document.querySelector(r + ' .mpa')).webkitTapHighlightColor, root) === 'rgba(0, 0, 0, 0)', root + ': the browser draws its own tap spot');
+    await p.touchscreen.tap(195, 300); await p.waitForTimeout(900); must(!await p.evaluate(H), root + ': a second tap did not bring the buttons back');
+    const w2 = await p.evaluate(r => { const e = document.querySelectorAll(r + ' .mpa')[45], q = e.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; }, root);
+    await p.touchscreen.tap(w2.x, w2.y); await p.touchscreen.tap(w2.x, w2.y); await p.waitForTimeout(1200);
+    const s = await p.evaluate(() => ({ on: document.querySelector('#sheet').classList.contains('on'), g: document.querySelector('#shRef').textContent.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/\d+/)?.[0], fs: document.documentElement.classList.contains('fsr') || !!document.fullscreenElement }));
+    must(s.on && +s.g === word.g - 6 && !s.fs, `${root}: double tap gave ${JSON.stringify(s)}, wanted the tafsir of ayah ${word.g - 6}`);
+    await p.goBack(); await p.waitForTimeout(500);
+    must(await p.evaluate(r => !document.querySelector('#sheet').classList.contains('on') && document.querySelector(r).offsetWidth > 0, root), root + ': Back did not return from the tafsir to the page');
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go(false), go(true)]);
+});
+
 test('mushaf: the two opening pages have the illuminated frame and the text stays inside it', async (b, base) => {
   const fit = () => { const o = [...document.querySelectorAll('.opn')].find(e => e.offsetWidth); if (!o) return 'no frame'; const L = o.querySelector('#mpL,.mpLx,.onx'), B = L.getBoundingClientRect();
     const R = B.width / 2 + 1, X = B.left + B.width / 2, Y = B.top + B.height / 2;

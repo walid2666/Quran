@@ -93,7 +93,9 @@ input[type=search],input[type=number],select{background:var(--paper);border:1px 
 .basm{font-family:var(--qf,"Amiri Quran"),"Amiri Quran",serif;text-align:center;font-size:26px;margin:0 0 14px;color:var(--lap)}
 .qtext{font-family:var(--qf,"Amiri Quran"),"Amiri Quran",serif;font-size:var(--qs,28px);line-height:2.25;text-align:justify;text-align-last:center;word-spacing:2px}
 .ay{border-radius:6px;transition:background .2s;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-.ay:hover{background:var(--soft)}
+/* mouse only: on a touch screen :hover stays stuck on the tapped word */
+@media(hover:hover) and (pointer:fine){.ay:hover{background:var(--soft)}}
+#rPage,#rPage .ay,#mpW,#mpW .ay{-webkit-tap-highlight-color:transparent}
 .ay.cur,.ay.flash{background:var(--hl)}
 .jl{color:var(--red);font-family:"Scheherazade New","Amiri Quran",serif;font-weight:700;font-size:1.02em}
 .num{color:var(--gtx);font-size:.95em;white-space:nowrap;padding:0 2px}
@@ -723,7 +725,7 @@ html.fsr .mpbar{display:none!important}
 .mpsh span{font-family:"QPCSurah","Amiri",serif}
 .mpb{text-align:center;color:var(--ink);font-family:"QPCBSML"}
 #mpW,.mpw.mpFx,.mpw.mfB:not(.rPx){--paper:#f6efdc;--ink:#1d1a14;--red:#b3221a;--gold:#c9a54a;--line:#d9c9a0;--mute:#7a6a4a;--hd1:#1f6b4a;--hd2:#174f37;--hink:#f6e7b8;color:#1d1a14}#mpW .mpsh,.mpw.mpFx .mpsh{border-color:#c9a54a}
-#rPage.rq,.rq.rPx{--paper:#f6efdc;--ink:#1d1a14;--red:#b3221a;--gold:#c9a54a;--line:#d9c9a0;--mute:#7a6a4a;--hd1:#1f6b4a;--hd2:#174f37;--hink:#f6e7b8;background:#f6efdc!important;background-image:none!important;color:#1d1a14;border:1.5px solid #c9a54a!important;border-radius:6px!important;box-shadow:0 0 0 4px #f6efdc,0 0 0 6px #1f6b4a,0 0 0 8px #f6efdc,0 0 0 9px #c9a54a!important;padding:10px 8px 8px!important;margin:14px 12px 22px!important}
+#rPage.rq,.rq.rPx{--paper:#f6efdc;--soft:#efe3c2;--ink:#1d1a14;--red:#b3221a;--gold:#c9a54a;--line:#d9c9a0;--mute:#7a6a4a;--hd1:#1f6b4a;--hd2:#174f37;--hink:#f6e7b8;background:#f6efdc!important;background-image:none!important;color:#1d1a14;border:1.5px solid #c9a54a!important;border-radius:6px!important;box-shadow:0 0 0 4px #f6efdc,0 0 0 6px #1f6b4a,0 0 0 8px #f6efdc,0 0 0 9px #c9a54a!important;padding:10px 8px 8px!important;margin:14px 12px 22px!important}
 #rPage.rq .mpsh,.rq.rPx .mpsh{background:linear-gradient(160deg,#1f6b4a,#174f37);color:#f6e7b8;border-color:#c9a54a}
 #rPage.rq .mphd,.rq.rPx .mphd,#rPage.rq .mpft,.rq.rPx .mpft{color:#7a6a4a}
 #rPage.rq .mpl,.rq.rPx .mpl,#rPage.rq .mpb,.rq.rPx .mpb{color:#1d1a14}#rPage.rq .mjl,.rq.rPx .mjl{color:#b3221a}
@@ -3336,14 +3338,24 @@ var LRG=null;{let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeo
 function fsSizes(){const h=$('header'),r=$('#reader .rbar'),R=document.documentElement.style;if(h)R.setProperty('--hh',h.offsetHeight+'px');if(r&&r.offsetHeight)R.setProperty('--rbh',(r.offsetHeight+6)+'px')}
 addEventListener('resize',fsSizes);addEventListener('hashchange',()=>setTimeout(fsSizes,120));setInterval(fsSizes,2000);setTimeout(fsSizes,500);
 function fsOn(on){const H=document.documentElement;if(on===H.classList.contains('fsr'))return;const g0=firstVisible(),e0=g0!=null&&$(`#rPage .ay[data-g="${g0}"]`),t0=e0&&e0.getBoundingClientRect().top;H.classList.toggle('fsr',on);if(e0){const fix=()=>scrollBy(0,e0.getBoundingClientRect().top-t0);fix();requestAnimationFrame(fix)}
-  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(!H.classList.contains('fsr')&&document.fullscreenElement)return document.exitFullscreen()}).catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
   if(on){history.pushState({...(history.state||{}),fsr:1},'');if(!store.get('fsTip',0)){store.set('fsTip',1);toast('اضغط على الصفحة مرة أخرى لإظهار الأزرار')}}
   else if(history.state&&history.state.fsr)history.back();setTimeout(fsSizes,100)}
 addEventListener('popstate',e=>{if(document.documentElement.classList.contains('fsr')&&!(e.state&&e.state.fsr)){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
 addEventListener('hashchange',()=>{if(location.hash!=='#mushaf'&&document.documentElement.classList.contains('fsr')){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fsr'))fsOn(false)});
-{let fsT=null;const P=$('#rPage');if(P)P.addEventListener('click',e=>{if(lpFired)return;if(e.target.closest('a,button,select,input,.ribbon'))return;
-  if(e.detail>=2){clearTimeout(fsT);fsT=null;return}clearTimeout(fsT);fsT=setTimeout(()=>{fsT=null;if(getSelection&&String(getSelection()).length)return;fsOn(!document.documentElement.classList.contains('fsr'))},300)})}
+/* One tap enters full screen at once. The page moves under the finger, so a second tap right after it is matched by
+   time and place, whatever it lands on: full screen is undone and the tafsir of the ayah tapped first opens. Leaving waits for a possible second tap. */
+let fsT=null,fsIn=null;
+function fsTap(e,g){if(lpFired)return;clearTimeout(fsT);fsT=null;if(e.detail>=2)return;const H=document.documentElement;
+  if(!H.classList.contains('fsr')){if(getSelection&&String(getSelection()).length)return;fsIn={g,t:e.timeStamp,x:e.clientX,y:e.clientY};fsOn(true);return}
+  fsT=setTimeout(()=>{fsT=null;if(getSelection&&String(getSelection()).length)return;fsOn(false)},300)}
+document.addEventListener('click',e=>{const f=fsIn;fsIn=null;if(!f||e.timeStamp-f.t>350||Math.hypot(e.clientX-f.x,e.clientY-f.y)>40||!document.documentElement.classList.contains('fsr'))return;
+  e.preventDefault();e.stopPropagation();const sheet=f.g!=null;
+  /* the history entry made for full screen becomes the sheet's entry, so Back closes the sheet once */
+  if(sheet&&history.state&&history.state.fsr)history.replaceState({...history.state,fsr:0,sheet:1,dlg:0},'');
+  fsOn(false);if(sheet)openSheet(f.g)},true);
+{const P=$('#rPage');if(P)P.addEventListener('click',e=>{if(e.target.closest('a,button,select,input,.ribbon'))return;const a=e.target.closest('.ay');fsTap(e,a?+a.dataset.g:null)})}
 
 /* ===== batch 7a ===== */
 const SG=(s,a)=>ST[s-1]+a-1;
@@ -3463,7 +3475,7 @@ async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(
     $('#mpRb').onclick=()=>{const g=MPI!=null?MPI:Q.pg[MPP-1]-1;RBN={g,t:Date.now()};store.set('rbn',RBN);toast('🎀 وُضع الفاصل عند '+rbWhere(g))};
     $('#mpRd').onclick=()=>{const g=Q.pg[MPP-1]-1;location.hash='#mushaf';setTimeout(()=>openAt(g),60)};
     const W=$('#mpW');mfBind(W);
-    let fsT=null;W.addEventListener('click',e=>{if(lpFired)return;if(e.detail>=2){clearTimeout(fsT);fsT=null;return}clearTimeout(fsT);const a=e.target.closest('.mpa');fsT=setTimeout(()=>{fsT=null;if(a)MPI=+a.dataset.g;fsOn(!document.documentElement.classList.contains('fsr'))},300)})}
+    W.addEventListener('click',e=>{const a=e.target.closest('.mpa');if(a&&!lpFired)MPI=+a.dataset.g;fsTap(e,a?+a.dataset.g:null)})}
   $('#mpSel').value=p;const W=$('#mpW');W.dataset.p=p;
   if(!W.innerHTML)W.innerHTML='<p class="load">جاري تحميل الصفحة…</p>';
   let L;try{[L]=await Promise.all([mpData(p),mpFont(p)])}catch(e){W.innerHTML=netErr;return}if(MPP!==p)return;
