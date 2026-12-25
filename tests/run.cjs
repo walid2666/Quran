@@ -347,6 +347,35 @@ test('audio: reciter question, recitation plays and moves ayah by ayah', async (
   noErrs(errs); await ctx.close();
 });
 
+test('reciters: search by name, countries, whole surahs, missing surahs, English', async (b, base) => {
+  const { ctx, audio } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'listen');
+  const names = () => p.evaluate(() => [...document.querySelectorAll('#recs .rec b')].map(x => x.textContent));
+  must((await names()).length === 24, 'the best known reciters should show first');
+  const type = q => p.evaluate(q => { const i = document.querySelector('#recBar .rkQ'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+  await type('عبدالرشيد صوفى'); must((await names()).length === 3, 'search should ignore spaces and letter forms: ' + await names());
+  await type('turkey'); must((await names()).length === 7, 'search by country in English: ' + await names());
+  await type('زززز'); must(await p.evaluate(() => !!document.querySelector('#recs .rkNo')), 'no message for an empty search');
+  const pick = c => p.evaluate(c => { const s = document.querySelector('#recBar .rkS'); s.value = c; s.dispatchEvent(new Event('change', { bubbles: true })); }, c);
+  await pick('MR'); must((await names()).length === 12, 'Mauritania: ' + await names());
+  must(await p.evaluate(() => [...document.querySelectorAll('#recs .rec')].every(x => x.textContent.includes('موريتانيا'))), 'country is not written on the row');
+  await p.evaluate(() => document.querySelector('#recBar [data-rf="na"]').click());
+  must(await p.evaluate(() => document.querySelectorAll('#recs .rkC').length) >= 15, 'non-Arab countries should be grouped by country');
+  // a reciter from the Internet Archive plays the whole surah
+  await pick('TR'); await p.evaluate(() => { document.querySelector('#recs .rec').click(); const s = document.querySelector('#lSurah'); s.value = '111'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#lPlay').click(); }); await p.waitForTimeout(1500);
+  must(audio.some(u => /^https:\/\/archive\.org\/download\/[^/]+\/(kquran\.com_)?112\.mp3$/.test(u)), 'did not play the whole surah: ' + audio);
+  // the list in the player offers every reciter; a surah the reciter did not record can't be chosen
+  await p.evaluate(() => { const s = document.querySelector('#player .recSel'); s.value = '*'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(600);
+  must(await p.evaluate(() => document.querySelector('#rqDlg').classList.contains('on')), '«كل القرّاء» did not open the list');
+  must(await p.evaluate(() => { const s = document.querySelector('#rqBar .rkS'); s.value = 'MY'; s.dispatchEvent(new Event('change', { bubbles: true })); const r = [...document.querySelectorAll('#rqList .rqR')]; return r.length === 11 && r.some(x => x.classList.contains('off') && x.querySelector('button').disabled); }), 'Malaysian reciters in the dialog');
+  await p.evaluate(() => { document.querySelector('#rqBar [data-rf="top"]').click(); document.querySelector('#rqList [data-rq^="alafasy"]').click(); }); await p.waitForTimeout(800); await p.evaluate(() => document.querySelector('#lPlay').click()); await p.waitForTimeout(1500);
+  must(audio.some(u => /Alafasy_128kbps\//.test(u)), 'the chosen reciter did not take over');
+  noErrs(errs); await ctx.close();
+  const E = await L.phone(b, { lang: 'en' }), e = await L.open(E.ctx, base, 'listen');
+  must(await e.p.evaluate(() => { document.querySelector('#recBar [data-rf="all"]').click(); const t = document.querySelector('#recBar').innerText + document.querySelector('#recs').innerText + document.querySelector('.recSel').innerText; return document.querySelectorAll('#recs .rec').length > 300 && !/[\u0621-\u064A]/.test(t); }), 'Arabic left in the English list');
+  noErrs(e.errs); await E.ctx.close();
+});
+
 test('prayer: times for Cairo, adhan fires on time, countdown passes the prayer', async (b, base) => {
   const { ctx, audio } = await L.phone(b, {});
   const p = await ctx.newPage(); const errs = L.watch(p);
@@ -921,6 +950,37 @@ test('prophets: squares wear the chosen theme with a star, names stay readable i
     return { bad, looks: looks.size };
   }, skins);
   must(!r.bad.length, r.bad.slice(0, 8).join(', ')); must(r.looks === skins.length, 'themes with their own colour ' + r.looks);
+  noErrs(errs); await ctx.close();
+});
+
+test('radio: six equal raised blocks, and a pink favourites block that appears with the first star and holds the stations', async (b, base) => {
+  for (const [lang, w, big] of [['ar', 390], ['ar', 320], ['en', 360], ['ar', 412, 1], ['en', 820]]) {
+    const { ctx } = await L.phone(b, { lang, size: [w, 844] }); if (big) await ctx.addInitScript(() => localStorage.setItem('qa_big', '1'));
+    const { p, errs } = await L.open(ctx, base, 'radio', 4000), at = `${lang} ${w}: `;
+    const G = () => p.evaluate(() => [...document.querySelectorAll('#rdG [data-rdg]')].map(e => { const r = e.getBoundingClientRect(), R = document.createRange(); R.selectNodeContents(e); const t = R.getBoundingClientRect(); return { k: e.dataset.rdg, w: r.width, h: r.height, x: r.left, y: r.top, n: e.querySelector('span').textContent, ok: e.scrollWidth <= e.clientWidth && t.top >= r.top && t.bottom <= r.bottom }; }));
+    let g = await G(); must(g.length === 6 && !g.some(x => x.k === 'fav'), at + 'blocks before any star: ' + g.map(x => x.k));
+    must(g.every((x, i) => Math.abs(x.w - g[0].w) < 1 && Math.abs(x.h - g[0].h) < 1 && Math.abs(x.x - g[i % 3].x) < 1 && Math.abs(x.y - g[i - i % 3].y) < 1 && x.ok), at + 'blocks not equal or text outside: ' + JSON.stringify(g));
+    const star = i => p.evaluate(async i => { const q = [...document.querySelectorAll('#rdL .rdF[data-rdf]')][i], id = q.dataset.rdf; q.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => setTimeout(r, 300)); const y = q.getBoundingClientRect().top; q.click(); const n = document.querySelector(`#rdL [data-rdf="${id}"]`); return { id, moved: n ? Math.abs(n.getBoundingClientRect().top - y) : 0 }; }, i);
+    const a = await star(5); must(a.moved < 3, at + 'the list jumped by ' + a.moved); const c = await star(8); g = await G();
+    const f = g[6]; must(g.length === 7 && f.k === 'fav' && /[2٢]/.test(f.n) && f.ok && f.w > g[0].w * 2.9, at + 'favourites block: ' + JSON.stringify(f));
+    must(await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.rdFv')); return /216, 72, 127/.test(s.backgroundImage) && s.color === 'rgb(255, 255, 255)'; }), at + 'favourites block is not pink');
+    await p.evaluate(() => { const q = document.querySelector('#rdQ'); q.value = 'zzz'; q.oninput(); document.querySelector('[data-rdg=fav]').click(); });
+    const ids = () => p.evaluate(() => [...document.querySelectorAll('#rdL [data-rid]')].map(e => e.dataset.rid).join());
+    must(await ids() === [a.id, c.id].join(), at + 'stations inside: ' + await ids());
+    await p.reload(); await p.waitForSelector('#rdG .rdFv', { state: 'attached', timeout: 20000 });
+    await p.evaluate(() => document.querySelector('[data-rdg=fav]').click()); await star(0); must(await ids() === c.id, at + 'after one star is removed: ' + await ids());
+    await star(0); g = await G(); must(g.length === 6 && (await ids()).split(',').length > 100, at + 'the empty block stayed');
+    noErrs(errs); await ctx.close();
+  }
+});
+
+test('radio: the playing station stands out above the page, the rest lie flat, and it comes down when stopped', async (b, base) => {
+  const { ctx } = await radioPhone(b); const { p, errs } = await L.open(ctx, base, 'radio', 4000); await noSplash(p);
+  const id = await p.evaluate(() => { const e = document.querySelectorAll('#rdL .rdP[data-rdp]')[2]; e.click(); return e.dataset.rdp; }); await sleep(1500);
+  const S = () => p.evaluate(() => [...document.querySelectorAll('#rdL .rdR')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.rid, up: getComputedStyle(e).boxShadow !== 'none', w: r.width, y: r.top, b: r.bottom, l: r.left, r: r.right }; }));
+  let s = await S(); must(s.filter(x => x.up).map(x => x.id).join() === id, 'raised: ' + s.filter(x => x.up).map(x => x.id));
+  must(s[2].w > s[1].w && s[2].y - s[1].b >= 8 && s[3].y - s[2].b >= 16 && s[2].l >= 0 && s[2].r <= 390, 'raised card place: ' + JSON.stringify(s.slice(1, 4)));
+  await p.evaluate(() => document.querySelector('#rdmX').click()); await sleep(400); s = await S(); must(!s.some(x => x.up), 'still raised after stop');
   noErrs(errs); await ctx.close();
 });
 
