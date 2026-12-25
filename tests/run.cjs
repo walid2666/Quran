@@ -152,6 +152,23 @@ test('devices: mushaf lines fit every width, also after turning or unfolding', a
 });
 
 // Foldables: opening or closing the phone in use keeps the reading place, the open sheet and the layout.
+// A turning leaf carries the writing of the following page on its back, clear and readable, like a real mushaf.
+test('page turn: the back of the leaf shows the writing of the next page, in both directions', async (b, base) => {
+  const go = async mp => {
+    const root = mp ? '#mpW' : '#rPage', { ctx } = await L.phone(b), { p, errs } = await L.open(ctx, base, mp ? 'mp/50' : 'mushaf', 4500);
+    if (!mp) { await p.evaluate(() => __t.openPage(49)); await p.waitForTimeout(2500); }
+    for (const [d, back] of [[1, '٥١'], [-1, '٥١']]) { // forward: page 51 behind page 50; back again: the same leaf returns
+      const x = d > 0 ? 40 : 350; await p.mouse.move(x, 500); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x + d * i * 15, 500); await p.waitForTimeout(16); }
+      const r = await p.evaluate(() => { const e = document.querySelector('.mfBw .mpLx'); if (!e) return null; let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) o *= +getComputedStyle(n).opacity;
+        // the back is mirrored once more by the fold, so its writing must be mirrored here to be readable on the leaf
+        return { o, page: document.querySelector('.mfBw .mpft').textContent, flip: /^matrix\(-1/.test(getComputedStyle(document.querySelector('.mfBw .mfI')).transform), words: e.querySelectorAll('.mpa').length }; });
+      await p.mouse.up(); await p.waitForTimeout(1200);
+      must(r && r.o === 1 && r.page === back && r.flip && r.words > 50, `${root} ${d > 0 ? 'next' : 'previous'}: back of the leaf is ${JSON.stringify(r)}`);
+      must(await p.evaluate(() => __t.page) === (d > 0 ? 51 : 50) && !await p.evaluate(() => document.querySelector('.mfBw,.mfOn')), root + ': the turn did not finish');
+    }
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go(false), go(true)]);
+});
 // An open foldable shows two mushaf pages side by side: odd page on the right, even page on the left.
 test('foldables: two mushaf pages side by side when open, one when closed, at the same place', async (b, base) => {
   const OPEN = [750, 832], SHUT = [411, 960];

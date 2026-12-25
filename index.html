@@ -4040,9 +4040,10 @@ function mfStart(pv,dir,top,vy){const W=pv.W();if(MF.on||!W||!pv.ok(dir))return 
   const Sh=document.createElement('div');Sh.className='mfSh';U.appendChild(Sh);
   const oT=T===W?0:(sl?ya:0),oU=U===W?0:(sl?ya:0),light=sl&&T===W,oB=light?ya:oT,bh=light?yb-ya:T.offsetHeight;
   const Bw=document.createElement('div');Bw.className='mfBw';Bw.style.cssText=`position:absolute;left:${W.offsetLeft}px;top:${W.offsetTop+oB}px;width:${T.offsetWidth}px;height:${bh}px;z-index:4;pointer-events:none`;
-  const Bi=document.createElement('div');Bi.className=pv.cls.split(' ')[0]+' mfB'+(pv.cls.includes('rPx')?' rPx':'');Bi.setAttribute('aria-hidden','true');
-  Bi.style.cssText=`position:absolute;left:0;top:0;margin:0;width:${T.offsetWidth}px;height:${bh}px;box-sizing:border-box;transform-origin:0 0;overflow:hidden`;
-  {const hc=T.innerHTML.replace('id="mpL"','class="mpLx"').replace(/ id="[^"]*"/g,'');Bi.innerHTML=light?`<div style="margin-top:${-ya}px">${hc}</div>`:hc}
+  const Bi=document.createElement('div');Bi.className=sl?pv.cls.split(' ')[0]+' mfB'+(pv.cls.includes('rPx')?' rPx':''):pv.cls+' mfL';Bi.setAttribute('aria-hidden','true');
+  Bi.style.cssText=`position:absolute;left:0;top:0;margin:0!important;width:${T.offsetWidth}px;height:${bh}px;box-sizing:border-box;transform-origin:0 0;overflow:hidden`;
+  /* like a real leaf, the back of the page carries the writing of the page that follows it */
+  {const hc=(sl?T:dir>0?other:W).innerHTML.replace('id="mpL"','class="mpLx"').replace(/ id="[^"]*"/g,'');Bi.innerHTML=light?`<div style="margin-top:${-ya}px">${hc}</div>`:sl?hc:`<div class="mfI">${hc}</div>`}
   if(MF._bg)Bi.style.backgroundColor=MF._bg;const Bt=document.createElement('div');Bt.className='mfBt';Bi.appendChild(Bt);Bw.appendChild(Bi);O.appendChild(Bw);
   const w=T.offsetWidth,h=sl?yb:T.offsetHeight,Y0=sl?ya:0,E=10,cy=vy!=null?Math.max(Y0-E,Math.min(h+E,vy)):top?Y0-E:h+E,C=[-E,cy],far=[2*(w+E)+E,cy];
   Object.assign(MF,{on:true,pv,dir,q,W,T,U,other,Sh,Bw,Bi,Bt,w,h,ya:Y0,yb:h,oT,oU,oB,bh,sl,scrT:wr.top+Y0,uw:U.offsetWidth,uh:U.offsetHeight,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1});
