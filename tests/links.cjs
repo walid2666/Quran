@@ -6,10 +6,16 @@ const s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 const urls = [];
 // everyayah reciter folders: first, a middle and the last ayah
-const folders = new Set([...s.matchAll(/["']([A-Za-z_]+_\d+kbps[A-Za-z_]*)["']/g), ...s.matchAll(/\/data\/([A-Za-z_0-9]+kbps)\//g)].map(m => m[1]));
+const folders = new Set([...s.matchAll(/["']([\w-]+\d+kbps\w*)["']/g), ...s.matchAll(/\/data\/([A-Za-z_0-9]+kbps)\//g)].map(m => m[1]));
 for (const f of folders) for (const a of ['001001', '002255', '114006']) urls.push(`https://everyayah.com/data/${f}/${a}.mp3`);
 // whole-surah reciters (only the surahs the app offers)
 for (const m of s.matchAll(/full:"(https:[^"]+)",sl:\[([\d,]+)\]/g)) m[2].split(',').forEach(n => urls.push(m[1] + n.padStart(3, '0') + '.mp3'));
+// the longer list of whole-surah reciters: the first, a middle and the last surah of each
+JSON.parse(s.match(/const XR=(\[[\s\S]*?\n\]);/)[1]).forEach(x => {
+  const n = (x[6] || '1-114').split(',').flatMap(p => { const [a, b = a] = p.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
+  const base = (x[5][0] === 'm' ? 'https://cdn.mp3quran.net/audio/' : 'https://archive.org/download/') + x[5].slice(2) + (/[/_]$/.test(x[5]) ? '' : '/');
+  new Set([n[0], n[n.length >> 1], n[n.length - 1]]).forEach(k => urls.push(base + String(k).padStart(3, '0') + '.mp3'));
+});
 // adhan
 const adBase = s.match(/const ADURL=f=>'([^']+)'/)[1];
 const i = s.indexOf('const ADG=') + 10; let d = 0, k = i;
@@ -30,7 +36,7 @@ const reason = e => (e.cause && (e.cause.code || e.cause.message)) || e.name;
 async function checkFile(u) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), TIMEOUT);
   try {
-    const r = await fetch(u, { headers: { range: 'bytes=0-2047' }, redirect: 'manual', signal: c.signal });
+    const r = await fetch(u, { headers: { range: 'bytes=0-2047' }, redirect: /archive\.org/.test(u) ? 'follow' : 'manual', signal: c.signal });
     if (!r.ok) return String(r.status);
     await r.body.getReader().read();
     return '';

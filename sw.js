@@ -1,11 +1,11 @@
-const C='quran-v137';
+const C='quran-v138';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DC&&k!==AC&&k!==FC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
-  if(u.hostname==='cdn.mp3quran.net')return;
+  if(u.hostname==='cdn.mp3quran.net'||/(^|\.)archive\.org$/.test(u.hostname))return;
   /* live radio: endless streams must never go through the cache */
   if(/(^|\.)(ercdn\.net|itworkscdn\.net|kwikmotion\.com|mangomolo\.com|mp3islam\.com|mixlr\.com|munir\.ly|qurango\.net|radio\.co|radiojar\.com|radioquran\.tn|radiotunisienne\.tn|starzplayarabia\.com|streamlock\.net|surfernetwork\.com|workers\.dev|zeno\.fm)$/.test(u.hostname))return;
   if(/(^|\.)(gold-api\.com|openstreetmap\.org|overpass-api\.de|private\.coffee|mail\.ru|kumi\.systems|currency-api\.pages\.dev)$/.test(u.hostname)||u.pathname.includes('currency-api'))return;
