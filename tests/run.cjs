@@ -819,6 +819,58 @@ test('audit: English shows ayah numbers in a ring', async (b, base) => {
   noErrs(errs); await ctx.close();
 });
 
+test('prophets: 25 names are equal squares in straight rows and columns, names fit, on every width and text size', async (b, base) => {
+  for (const [lang, uz, big] of [['ar'], ['en'], ['ar', 1.2], ['en', 0, 1]]) {
+    const { ctx } = await L.phone(b, { lang });
+    await ctx.addInitScript(([uz, big]) => { if (uz) localStorage.setItem('qa_uz', String(uz)); if (big) localStorage.setItem('qa_big', '1'); }, [uz, big]);
+    const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+    if (big) must(await p.evaluate(() => document.documentElement.classList.contains('bigui')), 'big mode is on');
+    if (uz) must(await p.evaluate(() => document.documentElement.hasAttribute('data-uz')), 'text size is on');
+    for (const w of [320, 360, 390, 820]) {
+      await p.setViewportSize({ width: w, height: 844 }); await sleep(400);
+      const bad = await p.evaluate(() => {
+        const bs = [...document.querySelectorAll('#prOut .prGrid [data-pr]')], R = bs.map(e => e.getBoundingClientRect()), n = Math.abs, out = [];
+        if (bs.length !== 25) return ['count ' + bs.length];
+        R.forEach((r, i) => {
+          const t = bs[i].querySelector('span').getBoundingClientRect(), name = bs[i].textContent;
+          if (n(r.width - r.height) > 1 || n(r.width - R[0].width) > 1) out.push(name + ' size ' + r.width + 'x' + r.height);
+          if (n(r.left - R[i % 5].left) > 1 || n(r.top - R[i - i % 5].top) > 1) out.push(name + ' out of line');
+          if (t.left < r.left || t.right > r.right || t.top < r.top || t.bottom > r.bottom) out.push(name + ' text outside ' + Math.round(t.width) + '/' + Math.round(r.width));
+        });
+        return out;
+      });
+      must(!bad.length, `${lang} uz${uz || 1} big${big || 0} ${w}px: ` + bad.slice(0, 4).join(', '));
+    }
+    noErrs(errs); await ctx.close();
+  }
+});
+
+test('prophets: squares wear the chosen theme with a star, names stay readable in every theme', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'prophets', 4000);
+  const skins = [...new Set([...fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8').matchAll(/:root\[data-skin=(\w+)\]\{color-scheme/g)].map(m => m[1]))];
+  must(skins.length > 15, 'themes found ' + skins.length);
+  const r = await p.evaluate(async skins => {
+    await document.fonts.ready;
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const lum = x => { c.fillStyle = x; c.fillRect(0, 0, 1, 1); const d = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; };
+    const con = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+    const bad = [], looks = new Set(), bs = [...document.querySelectorAll('.prGrid .chip')]; bs.forEach(e => { e.style.transition = 'none'; });
+    if (![...document.fonts].some(f => /PrN/.test(f.family) && f.status === 'loaded')) bad.push('names font not loaded');
+    for (const k of skins) {
+      document.documentElement.dataset.skin = k; document.documentElement.dataset.theme = /^(madina|kaaba)$/.test(k) ? 'light' : 'dark';
+      for (const e of [bs[0], bs[1]]) {
+        const s = getComputedStyle(e), bg = s.backgroundImage.replace(/url\("[^"]*"\)/, '');
+        if (bg === s.backgroundImage) bad.push(k + ': no star');
+        if (e === bs[1]) looks.add(bg);
+        for (const col of bg.match(/(?:rgba?|color)\([^)]*\)/g)) { const v = con(s.color, col); if (v < 4.5) bad.push(k + ' ' + e.textContent + ' contrast ' + v.toFixed(1)); }
+      }
+    }
+    return { bad, looks: looks.size };
+  }, skins);
+  must(!r.bad.length, r.bad.slice(0, 8).join(', ')); must(r.looks === skins.length, 'themes with their own colour ' + r.looks);
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
