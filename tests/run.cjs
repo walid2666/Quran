@@ -1152,6 +1152,7 @@ test('premium: all ten are locked; a tap only previews, and the preview ends by 
   let s = await S(); must(s.locks === 10 && s.px === '' && !s.pill, 'a saved theme must not open while locked ' + JSON.stringify(s));
   const tap = k => p.evaluate(k => document.querySelector(`.pxC[data-px=${k}]`).click(), k);
   await tap('kiswa'); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill && s.locks === 10 && s.saved === '"sadaf"', 'preview ' + JSON.stringify(s));
+  const bar = await p.evaluate(() => document.querySelector('meta[name=theme-color]').content); must(bar === 'rgb(42, 33, 23)', 'the status bar takes the header colour of the theme: ' + bar);
   await p.evaluate(() => { location.hash = '#more'; }); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill, 'preview on another screen ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === '' && !s.pill && s.theme === 'light', 'preview ended ' + JSON.stringify(s));
   await p.evaluate(() => { location.hash = '#profile'; }); await sleep(500); await tap('waha'); await sleep(300); await p.reload(); await sleep(4000); s = await S(); must(s.px === '' && !s.pill, 'after reopening ' + JSON.stringify(s));

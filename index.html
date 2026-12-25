@@ -1258,7 +1258,7 @@ window.splDone=function(cb){var el=document.getElementById('splash');if(!el)retu
 window.barPaint=function(){var el=document.getElementById('splash'),R=document.documentElement,c;if(el&&el.dataset.boot)c=el.dataset.boot;
  else{var t=document.createElement('i');t.style.cssText='display:none;color:var('+(R.dataset.style==='minimal'?'--paper':'--hd1')+')';document.body.appendChild(t);c=getComputedStyle(t).color;t.remove()}
  if(c)document.querySelector('meta[name=theme-color]').content=c};
-if(window.MutationObserver)new MutationObserver(function(){barPaint()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-theme','data-season','data-style']});
+if(window.MutationObserver)new MutationObserver(function(){barPaint()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-theme','data-season','data-style','data-px']});
 window.splBg=function(i){return (SPL[i]||SPL[0])[3]};
 window.splDress=function(el,i){var p=SPL[i]||SPL[0];el.style.setProperty('--g',p[5]);el.classList.toggle('zlt',splLum(p[4])<.45);var s=el.querySelector('.zorn .zmand');try{s&&s.setCurrentTime&&s.setCurrentTime(0)}catch(e){}};
 /* ===== seasons: Ramadan, Eid al-Fitr, Eid al-Adha. Switch on and off by the Hijri date (with the user's ±1 day fix), at midnight ===== */
@@ -1317,7 +1317,7 @@ window.PXT={qadr:1,rawda:0,zellij:0,kiswa:1,hamra:0,shuruq:0,waha:0,qamariya:1,s
 window.PXLOCK=1;window.pxOwn=function(){try{return !PXLOCK||localStorage.getItem('qa_pxOwn')==='1'}catch(e){return !PXLOCK}};
 /* returns the premium theme in use, or '' */
 window.pxPaint=function(k){var R=document.documentElement;if(!k||!(k in PXT)){delete R.dataset.px;return ''}
- if(!document.getElementById('pxCss')){var l=document.createElement('link');l.id='pxCss';l.rel='stylesheet';l.href='px/px.css';document.head.appendChild(l)}
+ if(!document.getElementById('pxCss')){var l=document.createElement('link');l.id='pxCss';l.rel='stylesheet';l.href='px/px.css';l.onload=function(){barPaint()};document.head.appendChild(l)}
  R.dataset.px=k;R.dataset.theme=PXT[k]?'dark':'light';delete R.dataset.style;delete R.dataset.season;return k};
 try{var st=JSON.parse(localStorage.getItem("qa_ui"));if(st)document.documentElement.dataset.style=st}catch(e){}try{var sk=JSON.parse(localStorage.getItem("qa_skin"));if(sk){document.documentElement.dataset.skin=sk;document.documentElement.dataset.theme=/^(madina|kaaba)$/.test(sk)?"light":"dark"}var sea=seaPaint();try{if(pxOwn())pxPaint(JSON.parse(localStorage.getItem("qa_px")))}catch(e){}
 if(localStorage.getItem("qa_splv")!="3"){localStorage.setItem("qa_splash","-2");localStorage.setItem("qa_splv","3")}var si=JSON.parse(localStorage.getItem("qa_splash"));if(si==null)si=-2;var el=document.getElementById("splash");if(sea&&!sessionStorage.getItem("qa_spl"))si=seaSpl(sea);else if(si==-1&&!sessionStorage.getItem("qa_spl")){var hs=[];try{hs=JSON.parse(localStorage.getItem("qa_splh"))||[]}catch(e){}var last=hs.slice(-5),pool=[];for(var k=0;k<SPLN;k++)if(last.indexOf(k)<0)pool.push(k);si=pool[Math.floor(Math.random()*pool.length)];hs.push(si);localStorage.setItem("qa_splh",JSON.stringify(hs.slice(-5)))}if(si===-1)si=0;
