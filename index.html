@@ -3381,12 +3381,11 @@ var LRG=null;{let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeo
 function fsSizes(){const h=$('header'),r=$('#reader .rbar'),R=document.documentElement.style;if(h)R.setProperty('--hh',h.offsetHeight+'px');if(r&&r.offsetHeight)R.setProperty('--rbh',(r.offsetHeight+6)+'px')}
 addEventListener('resize',fsSizes);addEventListener('hashchange',()=>setTimeout(fsSizes,120));setInterval(fsSizes,2000);setTimeout(fsSizes,500);
 function fsOn(on){const H=document.documentElement;if(on===H.classList.contains('fsr'))return;const g0=firstVisible(),e0=g0!=null&&$(`#rPage .ay[data-g="${g0}"]`),t0=e0&&e0.getBoundingClientRect().top;H.classList.toggle('fsr',on);if(e0){const fix=()=>scrollBy(0,e0.getBoundingClientRect().top-t0);fix();requestAnimationFrame(fix)}
-  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(!H.classList.contains('fsr')&&document.fullscreenElement)return document.exitFullscreen()}).catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  /* the browser's own full screen is not used on purpose: it always shows a notice («to exit full screen…») that no page can hide */
   if(on){history.pushState({...(history.state||{}),fsr:1},'');if(!store.get('fsTip',0)){store.set('fsTip',1);toast('اضغط على الصفحة مرة أخرى لإظهار الأزرار')}}
   else if(history.state&&history.state.fsr)history.back();setTimeout(fsSizes,100)}
-addEventListener('popstate',e=>{if(document.documentElement.classList.contains('fsr')&&!(e.state&&e.state.fsr)){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
-addEventListener('hashchange',()=>{if(location.hash!=='#mushaf'&&document.documentElement.classList.contains('fsr')){document.documentElement.classList.remove('fsr');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}}});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fsr'))fsOn(false)});
+addEventListener('popstate',e=>{if(document.documentElement.classList.contains('fsr')&&!(e.state&&e.state.fsr)){document.documentElement.classList.remove('fsr')}});
+addEventListener('hashchange',()=>{if(location.hash!=='#mushaf'&&document.documentElement.classList.contains('fsr')){document.documentElement.classList.remove('fsr')}});
 /* One tap enters full screen at once. The page moves under the finger, so a second tap right after it is matched by
    time and place, whatever it lands on: full screen is undone and the tafsir of the ayah tapped first opens. Leaving waits for a possible second tap. */
 let fsT=null,fsIn=null;
