@@ -152,6 +152,54 @@ test('devices: mushaf lines fit every width, also after turning or unfolding', a
 });
 
 // Foldables: opening or closing the phone in use keeps the reading place, the open sheet and the layout.
+// An open foldable shows two mushaf pages side by side: odd page on the right, even page on the left.
+test('foldables: two mushaf pages side by side when open, one when closed, at the same place', async (b, base) => {
+  const OPEN = [750, 832], SHUT = [411, 960];
+  const go = async mp => {
+    const root = mp ? '#mpW' : '#rPage', { ctx } = await L.phone(b, { size: SHUT }); await ctx.addInitScript(() => { localStorage.setItem('qa_fsTip', '1'); });
+    const { p, errs } = await L.open(ctx, base, mp ? 'mp/50' : 'mushaf', 4500);
+    const size = async z => { await p.setViewportSize({ width: z[0], height: z[1] }); await p.waitForTimeout(1200); };
+    const pages = () => p.evaluate(r => [...document.querySelectorAll(r + ' .mpft')].map(e => +e.textContent.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))).join('|'), root);
+    const is = async (want, why) => { const g = await pages(); must(g === want, `${root}: ${why}: pages ${g}, wanted ${want}`); };
+    const open = async n => { await p.evaluate(([mp, n]) => { mp ? location.hash = '#mp/' + n : __t.openPage(n - 1); }, [mp, n]); await p.waitForTimeout(1500); };
+    const next = mp ? '#mpN' : '#rNext', prev = mp ? '#mpPv' : '#rPrev', tap = async q => { await p.evaluate(q => document.querySelector(q).click(), q); await p.waitForTimeout(1800); };
+    if (!mp) await open(50);
+    await is('50', 'closed phone');
+    await size(OPEN); await is('49|50', 'opened phone');
+    const fit = await p.evaluate(r => { const q = [...document.querySelectorAll(r + ' .spp')].map(e => e.getBoundingClientRect()), l = [...document.querySelectorAll(r + ' .mpl')];
+      return { rtl: q[0].left > q[1].right - 1, over: l.filter(x => x.scrollWidth > x.clientWidth + 1).length, n: l.length, wide: document.documentElement.scrollWidth - innerWidth, fonts: new Set(l.map(x => getComputedStyle(x).fontSize)).size }; }, root);
+    must(fit.rtl && !fit.over && fit.n > 24 && fit.wide < 2 && fit.fonts === 1, root + ': layout ' + JSON.stringify(fit));
+    await size(SHUT); await is('50', 'closed again');
+    await size(OPEN); await tap(next); await is('51|52', 'next'); await tap(prev); await tap(prev); await is('47|48', 'back twice');
+    const drag = async d => { const x = d > 0 ? 100 : 620; await p.mouse.move(x, 500); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(x + d * i * 30, 500); await p.waitForTimeout(16); }
+      const mid = await p.evaluate(() => ({ on: __t.mf.on, sp: __t.mf.sp, pr: __t.mf.pr })); await p.mouse.up(); await p.waitForTimeout(1300); must(mid.on && mid.sp && mid.pr > .15 && mid.pr < .95, root + ': the leaf did not follow the finger ' + d + JSON.stringify(mid)); };
+    await drag(1); await is('49|50', 'dragged forward'); await drag(-1); await is('47|48', 'dragged back');
+    must(await p.evaluate(r => !document.querySelector('.mfBw,.mfOn') && document.querySelectorAll('.sp2').length === 1, root), root + ': pieces of the turning leaf were left behind');
+    await open(1); await is('1|2', 'opening pages'); if (mp) { await tap(prev); await is('1|2', 'before the first page'); }
+    await open(604); await is('603|604', 'last pages');
+    if (mp) { await tap(next); await is('603|604', 'after the last page'); }
+    await open(50); await tap(`[data-spt]:not([hidden])`); await is('50', 'one page chosen'); await tap('[data-spt]'); await is('49|50', 'two pages chosen');
+    // full screen by one tap, tafsir by a double tap on the left page
+    const w = () => p.evaluate(r => { const e = document.querySelectorAll(r + ' .spp')[1].querySelectorAll('.mpa')[60], q = e.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; }, root);
+    let c = await w(); await p.touchscreen.tap(c.x, c.y); await p.waitForTimeout(700); must(await p.evaluate(() => document.documentElement.classList.contains('fsr')), root + ': a tap did not fill the screen');
+    must(await p.evaluate(r => { const q = document.querySelector(r).getBoundingClientRect(); return q.height < innerHeight; }, root), root + ': the two pages do not fit the full screen');
+    await p.touchscreen.tap(c.x, c.y); await p.waitForTimeout(900); c = await w(); await p.touchscreen.tap(c.x, c.y); await p.touchscreen.tap(c.x, c.y); await p.waitForTimeout(1200);
+    must(await p.evaluate(() => document.querySelector('#sheet').classList.contains('on')), root + ': double tap did not open the tafsir'); await p.goBack(); await p.waitForTimeout(600);
+    // recitation reaches the left page without turning, and closing the phone shows the page being recited
+    await open(49); await p.evaluate(([r]) => { const g = +document.querySelectorAll(r + ' .spp')[1].querySelector('.mpa').dataset.g; __t.play(g + 1); }, [root]); await p.waitForTimeout(700);
+    await is('49|50', 'reciting on the left page'); await size(SHUT); await is('50', 'closed while reciting page 50'); await p.evaluate(() => document.querySelector('#pStop').click());
+    // live correction goes on after the phone is opened
+    await open(604); await p.evaluate(() => { window.__say = ['قل هو الله أحد', 'الله الصمد']; [...document.querySelectorAll('#rLv,#mpLv')].find(e => e.offsetParent).click(); }); await p.waitForTimeout(1500);
+    const ok = () => p.evaluate(r => document.querySelectorAll(r + ' .lvOk').length, root), n0 = await ok(); await size(OPEN); const n1 = await ok(); must(n0 >= 5 && n1 === n0, `${root}: live correction marks ${n0} before opening the phone, ${n1} after`);
+    await p.evaluate(() => document.querySelector('#lvX').click()); await p.waitForTimeout(500);
+    if (mp) { // the memorization test keeps one page
+      await p.evaluate(() => { location.hash = '#ptest'; }); await p.waitForTimeout(800); await p.evaluate(() => { document.querySelector('#ptP').value = 50; document.querySelector('#ptGo').click(); }); await p.waitForTimeout(2000);
+      await is('50', 'memorization test'); must(await p.evaluate(() => !!document.querySelector('#ptBar')), 'memorization test did not start'); }
+    else { // coloured tajweed is one flowing page
+      await open(50); await tap('#tjBtn'); must(await p.evaluate(() => !document.querySelector('#rPage .sp2') && document.querySelector('#rTitle').textContent === 'صفحة ٥٠'), 'tajweed page is not page 50 alone'); await tap('#tjBtn'); await is('49|50', 'tajweed off'); }
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go(false), go(true)]);
+});
 test('foldables: opening and closing the phone keeps the place and the layout', async (b, base) => {
   const { ctx } = await L.phone(b, { size: [411, 960] }), fails = [];
   const { p, errs } = await L.open(ctx, base, 'names', 5000);
