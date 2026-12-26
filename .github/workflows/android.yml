@@ -25,3 +25,6 @@ jobs:
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add . && git commit -qm "AAB+APK from ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" android-build
+      - name: Check that the build with ads still works, after publishing the one without
+        working-directory: android
+        run: ./gradlew --no-daemon -Pads=1 --project-cache-dir /tmp/gads bundleRelease assembleDebug
