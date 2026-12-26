@@ -1339,7 +1339,7 @@ if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot
 
   <section class="view" id="v-mushaf">
     <div id="home">
-      <p id="greet" hidden></p>
+      <p id="greet" data-noi18n hidden></p>
       <p class="hint">💡 اضغط ضغطة طويلة على أي آية ليظهر تفسيرها، واضغط على أي مكان فارغ خارج نافذة التفسير لإغلاقها.</p>
       <div id="resume"></div>
       <div class="row" style="justify-content:space-between">
@@ -2431,7 +2431,9 @@ $('#pRep').onclick=()=>{P.repN=REPS[(REPS.indexOf(P.repN)+1)%REPS.length];P.rep=
 $('#wsyncCb').checked=wsync;$('#wsyncCb').onchange=()=>{wsync=$('#wsyncCb').checked;store.set('wsync',wsync);if(wsync&&P.on)wPrep();else{wSeg=null;wClear()}};
 /* ===== profile ===== */
 const COUNTRIES=['مصر','السعودية','الإمارات','الكويت','قطر','البحرين','عُمان','اليمن','الأردن','فلسطين','لبنان','سوريا','العراق','ليبيا','تونس','الجزائر','المغرب','السودان','موريتانيا','الصومال','جيبوتي','جزر القمر','تركيا','ماليزيا','إندونيسيا','باكستان','أخرى'];
-function profApply(){const p=store.get('prof',{});const gr=$('#greet');if(p.nick||p.name){gr.hidden=false;const h=new Date().getHours();gr.textContent=(h<12?'صباح الخير':'مساء الخير')+' يا '+(p.nick||p.name)+' 🌙'}else gr.hidden=true;
+/* the greeting is always the salam, whatever the time of day */
+const salam=n=>store.get('uil','ar')==='en'?'As-salamu alaykum'+(n?', '+n:''):'السلام عليكم'+(n?' يا '+n:'');
+function profApply(){const p=store.get('prof',{});const gr=$('#greet');if(p.nick||p.name){gr.hidden=false;gr.textContent=salam(p.nick||p.name)+' 🌙'}else gr.hidden=true;
   $('#profBtn').innerHTML=p.photo?`<img src="${p.photo}" alt="">`:'<svg class="pfi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.5c.8-4.4 4-6.6 8.2-6.6s7.4 2.2 8.2 6.6"/></svg>'}
 function ageOf(b){if(!b)return null;const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<130?a:null}
 function profView(){const p=store.get('prof',{});if(!store.get('first',0))store.set('first',Date.now());const days=Math.max(1,Math.ceil((Date.now()-store.get('first',Date.now()))/864e5));
@@ -2881,8 +2883,8 @@ moreView=function(){const used=new Set();const tile=f=>`<button class="feat" dat
   let h=HG.map(([t,c,ks])=>{const fs=ks.map(featOf).filter(Boolean);fs.forEach(f=>used.add(f[3]));return `<h2 class="hgrp">${t}</h2><div class="feats ${c}">${fs.map(tile).join('')}</div>`}).join('');
   const rest=FEATS.filter(f=>!used.has(f[3]));if(rest.length)h+=`<h2 class="hgrp">أخرى</h2><div class="feats sm">${rest.map(tile).join('')}</div>`;
   $('#feats').innerHTML=h;
-  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
-  $('#homeTop').innerHTML=`<p class="hello">${hr<12?'صباح الخير':'مساء الخير'}${nm?' يا '+esc(nm):''} 🤍</p><p class="sub">جميع أقسام التطبيق أمامك هنا، والأقسام الأساسية في الشريط السفلي.</p>`};
+  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';
+  $('#homeTop').innerHTML=`<p class="hello" data-noi18n>${esc(salam(nm))} 🤍</p><p class="sub">جميع أقسام التطبيق أمامك هنا، والأقسام الأساسية في الشريط السفلي.</p>`};
 Object.assign(a11y,{more:moreView});
 function bnavSync(){let v=location.hash.slice(1)||'more';v=({kutub:'hadith',qudsi:'hadith',akhira:'hadith'})[v]||v;$$('#bnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 addEventListener('hashchange',bnavSync);bnavSync();
@@ -4806,8 +4808,8 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1).split('/')[0];
 function hmTop(){const u=hmUse(),ks=['radio',...Object.keys(u).filter(k=>k!=='radio'&&!HM_BN.has(k)&&featOf(k)&&u[k]>=2).sort((a,b)=>u[b]-u[a]).slice(0,7)];
   for(const k of HM_DEF){if(ks.length>=8)break;if(!ks.includes(k)&&featOf(k))ks.push(k)}return ks.map(featOf)}
 moreView=function(){
-  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';const hr=new Date().getHours();
-  $('#homeTop').innerHTML=`<p class="hello">${hr<12?'صباح الخير':'مساء الخير'}${nm?' يا '+esc(nm):''} 🤍</p>`;
+  const p=store.get('prof',{})||{};const nm=p.nick||p.name||'';
+  $('#homeTop').innerHTML=`<p class="hello" data-noi18n>${esc(salam(nm))} 🤍</p>`;
   try{todayCard()}catch(e){console.error(e)}
   const ic=f=>`<i class="hmI"><span>${f[0]}</span></i>`;
   const row=f=>`<button class="hmR" data-go="${f[3]}" data-s="${esc(hmNorm(f[1]+' '+f[2]))}">${ic(f)}<span class="tx"><b>${f[1]}</b><small>${f[2]}</small></span></button>`;

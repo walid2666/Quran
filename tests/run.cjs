@@ -1126,6 +1126,20 @@ test('radio: the playing station stands out above the page, the rest lie flat, a
   noErrs(errs); await ctx.close();
 });
 
+test('home: the greeting is the salam at every hour, in both languages, with and without a name', async (b, base) => {
+  for (const lang of ['ar', 'en']) for (const hour of ['08', '21']) for (const name of ['', 'وليد', 'Walid']) {
+    const at = `${lang} ${hour}:00 "${name}": `; const { ctx } = await L.phone(b, { lang });
+    await ctx.clock.install({ time: new Date(`2026-11-10T${hour}:00:00+02:00`) });
+    await ctx.addInitScript(n => { if (n) localStorage.setItem('qa_prof', JSON.stringify({ name: n, nick: n })); }, name);
+    const { p, errs } = await L.open(ctx, base, 'more', 2500);
+    const want = lang === 'ar' ? 'السلام عليكم' + (name ? ' يا ' + name : '') : 'As-salamu alaykum' + (name ? ', ' + name : '');
+    const r = await p.evaluate(() => ({ h: document.querySelector('#homeTop .hello').textContent, g: document.querySelector('#greet').textContent }));
+    must(r.h === want + ' 🤍', at + 'home says ' + r.h); if (name) must(r.g === want + ' 🌙', at + 'the other greeting says ' + r.g);
+    if (process.env.SHOT && name && hour === '21') await p.screenshot({ path: `${process.env.SHOT}/${lang}-${name === 'Walid' ? 'w' : 'a'}.png` });
+    noErrs(errs, at); await ctx.close();
+  }
+});
+
 /* ---------------- premium themes ---------------- */
 const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
 test('premium: every file the ten themes need exists', () => {
