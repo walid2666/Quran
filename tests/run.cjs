@@ -1192,6 +1192,52 @@ test('premium: all ten are locked; a tap only previews, and the preview ends by 
   noErrs(errs); await ctx.close();
 });
 
+test('my mistakes: «صحّحني» saves the missed ayah, the hidden review counts right recitations and removes it after three', async (b, base) => {
+  const { ctx } = await L.phone(b, {});
+  const { p, errs } = await L.open(ctx, base, 'mp/604', 6000);
+  const say = L => p.evaluate(L => { window.__say = L; }, L), D = () => p.evaluate(() => __t.ek.d), tap = s => p.evaluate(s => document.querySelector(s).click(), s);
+  // Al-Falaq: ayah 3 has a wrong word, ayah 4 is left out between two recited ones, 1 2 5 are right
+  await say(['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر قاسم إذا وقب', 'ومن شر حاسد إذا حسد']); await tap('#mpLv'); await sleep(3000); await tap('#lvX'); await sleep(600);
+  let d = await D(), G = Object.keys(d).map(Number).sort((a, b) => a - b); const g0 = 6236 - 6 - 5;
+  must(G.join() === [g0 + 2, g0 + 3].join(), 'saved ayat ' + JSON.stringify(d)); must(d[g0 + 2].w[2] === 'قاسم' && d[g0 + 2].k === 0, 'saved word ' + JSON.stringify(d[g0 + 2]));
+  must(/أخطائي/.test(await p.textContent('#toast')), 'no word to the person about the saved ayat');
+  must(!(await p.evaluate(() => __t.ek.due().length)), 'due on the same day');
+  // three review days: pretend each time that the last days were earlier
+  const back = n => p.evaluate(([g, n]) => { const d = JSON.parse(localStorage.qa_ekD); for (const k in d) if (+k !== g) delete d[k]; const e = d[g]; e.t -= n; e.d -= n; if (e.l) e.l -= n; localStorage.qa_ekD = JSON.stringify(d); }, [g0 + 2, n]);
+  const review = async L => { await tap('#ekGo'); await sleep(300); must(await p.evaluate(() => getComputedStyle(document.querySelector('.ekx')).color === 'rgba(0, 0, 0, 0)'), 'the ayah is not hidden'); await say(L); await tap('#ekMic'); await sleep(3200); };
+  await back(1); await p.goto(base + 'index.html#more'); await p.reload(); await sleep(4000);
+  must(await p.isVisible('#tdEk'), 'no reminder on the home screen'); must(/الفلق/.test(await p.textContent('#tdEk')), 'the reminder does not name the ayah');
+  await p.evaluate(() => { location.hash = '#errs'; }); await sleep(500);
+  must(await p.evaluate(() => document.querySelectorAll('.ekc.due .ekt .bad').length === 1), 'the wrong word is not marked');
+  await review(['بسم الله الرحمن الرحيم', 'ومن شر غاسق إذا وقب']); d = await D(); must(d[g0 + 2].k === 1, 'first right recitation ' + JSON.stringify(d));
+  await tap('#ekNx'); await sleep(200); await tap('#ekFin'); await sleep(500); must(!(await p.$('#ekGo')), 'still due after a right recitation');
+  await back(3); await p.reload(); await sleep(4000); await review(['ومن شر غاسق']); await tap('#ekMic'); await sleep(400);
+  must(await p.isVisible('#ekY') && await p.isVisible('#ekNo'), 'an unfinished ayah must ask the person'); must((await D())[g0 + 2].k === 1, 'counted before the answer');
+  await tap('#ekY'); await sleep(300); must((await D())[g0 + 2].k === 2, 'second right recitation');
+  await p.goBack(); await sleep(500); must(await p.isVisible('.ekc'), 'back does not return to the list');
+  await back(7); await p.reload(); await sleep(4000); await review(['ومن شر غاسق إذا وقب']);
+  must(!Object.keys(await D()).length, 'not removed after three right recitations'); must(/أتقنتها/.test(await p.textContent('#ekOut')), 'no word that it was mastered');
+  noErrs(errs); await ctx.close();
+});
+test('my mistakes: a mistake in the review starts the count again, long ayat are shortened, English has no Arabic labels, the notification comes once on the due day', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' });
+  await ctx.addInitScript(() => { if (!localStorage.qa_ekD) { const n = new Date(), t = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); localStorage.qa_ekD = JSON.stringify({ 288: { w: { 40: 'كلمة' }, n: 1, t: t - 1, k: 0, l: 0, d: t }, 6224: { w: { 1: '' }, n: 2, t: t - 9, k: 2, l: t - 7, d: t } }); } });
+  const { p, errs } = await L.open(ctx, base, 'errs', 5000); const tap = s => p.evaluate(s => document.querySelector(s).click(), s);
+  must((await p.evaluate(() => document.querySelector('.ekt').textContent.split(' ').length)) < 30, 'a long ayah is shown whole');
+  const ar = await p.evaluate(() => { const o = document.querySelector('#v-errs').cloneNode(true); o.querySelectorAll('[data-noi18n]').forEach(e => e.remove()); return (o.textContent.match(/[ء-ي]+/g) || []).join(' '); }); must(!ar, 'Arabic left in English: ' + ar);
+  await tap('[data-ekr="6224"]'); await sleep(300); await tap('#ekShow'); await sleep(200); await tap('#ekNo'); await sleep(200);
+  const e = await p.evaluate(() => __t.ek.d[6224]); must(e.k === 0 && e.n === 3 && e.d === e.t + 1, 'count not started again ' + JSON.stringify(e));
+  // service worker part, run here with stand-ins
+  const src = fs.readFileSync(path.join(L.ROOT, 'sw.js'), 'utf8'), H = [], shown = [], C = new Map(), day = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5);
+  const cache = { match: async k => { const v = C.get(k); return v == null ? undefined : { json: async () => JSON.parse(v), text: async () => v }; }, put: async (k, r) => C.set(k, await r.text()) };
+  class Dt extends Date { getHours() { return 12; } }
+  new Function('self', 'caches', 'Date', src)({ addEventListener: (t, f) => t === 'periodicsync' && H.push(f), registration: { showNotification: async (t, o) => shown.push(o.body) } }, { open: async () => cache }, Dt);
+  const fire = async () => { const w = []; H.forEach(f => f({ tag: 'er-due', waitUntil: x => w.push(x) })); await Promise.all(w); };
+  await fire(); must(!shown.length, 'notified with no list'); C.set('https://er-due.local/list', JSON.stringify({ en: 0, l: [[day + 1, 'ب']] })); await fire(); must(!shown.length, 'notified before the day');
+  C.set('https://er-due.local/list', JSON.stringify({ en: 0, l: [[day, 'أ'], [day + 1, 'ب']] })); await fire(); await fire(); must(shown.length === 1 && shown[0] === 'أ', 'notifications: ' + shown.join('|'));
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
