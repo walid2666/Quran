@@ -1189,6 +1189,29 @@ html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),ht
 html[data-pvw] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 72px)}
 #pxPv{position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid #f7dc94;background:#17120c;color:#f7dc94;font-weight:600;white-space:nowrap}
 @media(min-width:700px){.pxG{flex-wrap:wrap;justify-content:center;overflow:visible}}
+/* premium screens and page ornaments (Profile) */
+.pxX{margin:18px 0;padding:16px 14px 14px;border-radius:22px;border:1.5px solid #d9ac50;background:radial-gradient(ellipse at 50% 0,#4b3917,transparent 60%),linear-gradient(170deg,#211a12,#0d0a07);color:#f6ead0;scroll-margin-top:calc(var(--hh,60px) + 10px)}
+.pxX h3{display:flex;align-items:center;gap:8px;margin:0;font-size:21px;color:#f7dc94}.pxX h3 svg{width:26px;height:26px;fill:#e9bf62;flex:none}.pxX p{margin:6px 0 12px;font-size:14px;line-height:1.8;color:#d9c9a6}
+.pxE{flex:none;width:158px;scroll-snap-align:center;position:relative;padding:0 0 10px;border:2px solid #6d5526;border-radius:18px;background:#17120c;color:#f6ead0;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;font:inherit;cursor:pointer}
+.pxE img{display:block;width:100%;height:274px;object-fit:cover;object-position:top}.pxE b{font-size:16px;line-height:1.5;margin-top:8px;color:#f7dc94}.pxE small{font-size:12px;line-height:1.55;padding:0 8px;color:#d9c9a6}
+.pxE.or img{height:205px}
+.pxE.on{border-color:#f7dc94;box-shadow:0 0 0 3px #f7dc9455}.pxE.on::after{content:"✓";position:absolute;top:8px;inset-inline-start:8px;width:28px;height:28px;border-radius:50%;background:#f7dc94;color:#1a1206;font-weight:700;line-height:28px}
+.pxX .btn{width:100%;margin-top:4px}.pxX .btn[hidden]{display:none}.pxLk{width:100%;margin:0 0 12px;gap:6px}
+#orPv{position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid #f7dc94;background:#17120c;color:#f7dc94;font-weight:600;white-space:nowrap}
+#pxPv~#orPv,#orPv~#pxPv{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 68px)}
+html[data-orpv] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 72px)}html[data-orpv][data-pvw] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 126px)}
+#splash.zpx .zfrm::before{display:none}#splash.zpx .zsx{z-index:1}
+#splash .zpv{position:absolute;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:max-content;max-width:88vw;padding:9px 18px;border:1.5px solid #f7dc94;border-radius:999px;background:#17120ce6;color:#f7dc94;font:600 14px/1.6 "Readex Pro",sans-serif;text-align:center}
+/* the page ornament: html[data-orn], colours and pictures in px/o/<key>.css. Only the frame, the surah banner and the page number change; paper, writing and line widths stay */
+:root[data-orn]{--ow:18px;--oh:28px}@media(min-width:600px){:root[data-orn]{--ow:25px;--oh:39px}}
+:root[data-orn]:not(.sp2m) :is(#mpOut,#reader){margin-inline:-12px;padding-inline:12px}
+:root[data-orn] :is(#mpW,.mpw.mpFx,.mpw.mfB:not(.rPx),#rPage.rq,.rq.rPx){--hd1:var(--o1);--hd2:var(--o2);--gold:var(--o3);--hink:var(--o4);border:1px solid transparent!important;border-image:var(--oF) 140 90/var(--oh) var(--ow)/calc(var(--oh) - 5px) calc(var(--ow) - 4px) round!important;box-shadow:none!important;border-radius:0!important}
+:root[data-orn] #mpW{margin:calc(var(--oh) + 2px) calc(var(--ow) - 10px) calc(var(--oh) + 6px)}
+:root[data-orn] #rPage.rq{margin:calc(var(--oh) + 2px) calc(var(--ow) - 6px) calc(var(--oh) + 6px)!important}
+:root[data-orn] :is(#mpW,.mpFx,.mfB,#rPage.rq,.rq.rPx) .mpsh{background:var(--oE) left center/auto 100% no-repeat,var(--oG) right center/auto 100% no-repeat,var(--o1)!important;color:var(--o4)!important;border-color:var(--o3)!important;border-radius:5px;overflow:hidden}
+:root[data-orn] :is(#mpW,.mpFx,.mfB,#rPage.rq,.rq.rPx) .mpft{display:flex;align-items:center;justify-content:center;height:44px;margin-top:4px;padding:0;border:0;background:var(--oM) center/44px 44px no-repeat;color:#3a2c12!important;font-size:13px;line-height:1}
+:root[data-orn].sp2m #mpW{margin-inline:calc(var(--ow) - 4px)}:root[data-orn].sp2m #rPage.rq{margin-inline:calc(var(--ow) - 4px)!important}
+:root[data-orn] .opn{width:100%;margin:0 auto}
 /* words of the day */
 .wdI{font-size:15px;line-height:1.9;margin:0 0 12px}.wdC{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.07)}
 .wdC .wmw{margin:0;overflow-wrap:break-word}.wdM{font-size:18px;line-height:1.9;font-weight:700;text-align:center;background:var(--soft);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
@@ -1279,7 +1302,11 @@ return '<div class="zsx" aria-hidden="true"><i class="zvig"></i>'+pts+(e?'':'<sp
 +'<small class="ztap" style="color:'+p[4]+'">المس الشاشة للمتابعة</small>'};
 /* -2 is the main splash (the picture). Every splash shown while the app starts carries the bar: splP(0..1) moves it, splDone() fills it and opens the app */
 window.splBar=function(o){return '<div class="zbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-noi18n>'+(o?'<span class="zo"></span>':'')+'<div class="zt"><i></i></div><b dir="auto">'+(localStorage.getItem('qa_uil')==='"en"'?'Loading…':'جارٍ التحميل…')+'</b></div>'};
-window.splShow=function(el,i,boot){el.classList.toggle('zmn',i===-2);el.classList.toggle('zboot',!!boot||i===-2);
+window.splShow=function(el,i,boot){var px=PXS[i];el.classList.toggle('zmn',i===-2||!!px);el.classList.toggle('zpx',!!px);el.classList.toggle('zboot',!!boot||i===-2||!!px);
+ if(px){el.style.background='linear-gradient('+px[1]+','+px[2]+')';el.style.setProperty('--g','#ffe2a0');var pt='';for(var k=0;k<14;k++){var r=Math.random;pt+='<b class="zspk" style="left:'+(4+r()*92).toFixed(1)+'%;--s:'+(1.5+r()*2).toFixed(1)+'px;--d:'+(7+r()*7).toFixed(1)+'s;--w:-'+(r()*9).toFixed(1)+'s;--x:'+(r()*60-30).toFixed(0)+'px;--o:'+(.3+r()*.4).toFixed(2)+'"></b>'}
+  el.innerHTML='<div class="zfrm"><img alt="" src="px/o/'+i+'.webp" fetchpriority="high">'+(boot?splBar():'')+'</div><div class="zsx" aria-hidden="true">'+pt+'</div>';var pm=el.querySelector('img');pm.onload=function(){pm.classList.add('on');el.__t=Date.now()};
+  /* no internet and the picture is not saved: the main picture instead */
+  pm.onerror=function(){if(boot)splShow(el,-2,boot)};if(pm.complete&&pm.naturalWidth)pm.onload();return}
  if(i===-2){el.style.background='';el.innerHTML='<div class="zfrm"><img alt="" src="splash.webp" fetchpriority="high">'+splBar(1)+'</div>';var m=el.querySelector('img');m.onload=function(){m.classList.add('on');el.__t=Date.now()};if(m.complete&&m.naturalWidth)m.onload()}
  else{el.style.background=splBg(i);el.innerHTML=splHTML(i);splDress(el,i);if(boot)el.insertAdjacentHTML('beforeend',splBar())}};
 window.splP=function(v){var b=document.querySelector('#splash .zbar');if(!b)return;v=Math.round(Math.max(4,Math.min(1,v)*100,+b.getAttribute('aria-valuenow')||0));b.setAttribute('aria-valuenow',v);b.style.setProperty('--p',v+'%')};
@@ -1347,13 +1374,20 @@ window.seaScene=function(p,rep){var e=p[8],g=p[5],o='',i,x;
 window.PXT={qadr:1,rawda:0,zellij:0,kiswa:1,hamra:0,shuruq:0,waha:0,qamariya:1,sadaf:1,usturlab:1};
 /* PXLOCK 1: locked, a theme can only be previewed until the app is closed, unless pxOwn is stored. 0: open to everyone. */
 window.PXLOCK=1;window.pxOwn=function(){try{return !PXLOCK||localStorage.getItem('qa_pxOwn')==='1'}catch(e){return !PXLOCK}};
+/* premium opening screens: key -> [status bar, background top, background bottom]; pictures px/o/<key>.webp */
+window.PXS={haram:['#0b0f28','#101226','#0b0b1a'],fajr:['#0c3428','#0e3a2c','#06221b'],bab:['#0a1a26','#0d1f2b','#050d16'],cairo:['#17101a','#1d1420','#090a20'],gild:['#3a0a13','#47101a','#2a070e'],qamar:['#17110c','#1c1510','#0b0806']};
+/* premium page ornaments; one file for each, asked for only when it is used */
+window.PXO=['tazhib','mamluk','andalus','dafira','isfahan','kiswa'];
+window.ornPaint=function(k){var R=document.documentElement,l=document.getElementById('ornCss');if(PXO.indexOf(k)<0){delete R.dataset.orn;return ''}
+ if(!l){l=document.createElement('link');l.id='ornCss';l.rel='stylesheet';document.head.appendChild(l)}
+ var h='px/o/'+k+'.css';if(l.getAttribute('href')!==h){l.onload=function(){if(window.opnRe)opnRe()};l.href=h}R.dataset.orn=k;return k};
 /* returns the premium theme in use, or '' */
 window.pxPaint=function(k){var R=document.documentElement;if(!k||!(k in PXT)){delete R.dataset.px;return ''}
  if(!document.getElementById('pxCss')){var l=document.createElement('link');l.id='pxCss';l.rel='stylesheet';l.href='px/px.css';l.onload=function(){barPaint()};document.head.appendChild(l)}
  R.dataset.px=k;R.dataset.theme=PXT[k]?'dark':'light';delete R.dataset.style;delete R.dataset.season;return k};
-try{var st=JSON.parse(localStorage.getItem("qa_ui"));if(st)document.documentElement.dataset.style=st}catch(e){}try{var sk=JSON.parse(localStorage.getItem("qa_skin"));if(sk){document.documentElement.dataset.skin=sk;document.documentElement.dataset.theme=/^(madina|kaaba)$/.test(sk)?"light":"dark"}var sea=seaPaint();try{if(pxOwn())pxPaint(JSON.parse(localStorage.getItem("qa_px")))}catch(e){}
-if(localStorage.getItem("qa_splv")!="3"){localStorage.setItem("qa_splash","-2");localStorage.setItem("qa_splv","3")}var si=JSON.parse(localStorage.getItem("qa_splash"));if(si==null)si=-2;var el=document.getElementById("splash");if(sea&&!sessionStorage.getItem("qa_spl"))si=seaSpl(sea);else if(si==-1&&!sessionStorage.getItem("qa_spl")){var hs=[];try{hs=JSON.parse(localStorage.getItem("qa_splh"))||[]}catch(e){}var last=hs.slice(-5),pool=[];for(var k=0;k<SPLN;k++)if(last.indexOf(k)<0)pool.push(k);si=pool[Math.floor(Math.random()*pool.length)];hs.push(si);localStorage.setItem("qa_splh",JSON.stringify(hs.slice(-5)))}if(si===-1)si=0;
-if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot=si===-2?"#0e1a2b":(/#[0-9a-f]{6}\b/i.exec(splBg(si))||["#0e1a2b"])[0];barPaint();splShow(el,si,1);splP(.1)}}catch(e){}window.__t0=Date.now();</script>
+try{var st=JSON.parse(localStorage.getItem("qa_ui"));if(st)document.documentElement.dataset.style=st}catch(e){}try{var sk=JSON.parse(localStorage.getItem("qa_skin"));if(sk){document.documentElement.dataset.skin=sk;document.documentElement.dataset.theme=/^(madina|kaaba)$/.test(sk)?"light":"dark"}var sea=seaPaint();try{if(pxOwn()){pxPaint(JSON.parse(localStorage.getItem("qa_px")));ornPaint(JSON.parse(localStorage.getItem("qa_orn")))}}catch(e){}
+if(localStorage.getItem("qa_splv")!="3"){localStorage.setItem("qa_splash","-2");localStorage.setItem("qa_splv","3")}var si=JSON.parse(localStorage.getItem("qa_splash"));if(si==null)si=-2;var el=document.getElementById("splash");if(sea&&!sessionStorage.getItem("qa_spl"))si=seaSpl(sea);else if(si==-1&&!sessionStorage.getItem("qa_spl")){var hs=[];try{hs=JSON.parse(localStorage.getItem("qa_splh"))||[]}catch(e){}var last=hs.slice(-5),pool=[];for(var k=0;k<SPLN;k++)if(last.indexOf(k)<0)pool.push(k);si=pool[Math.floor(Math.random()*pool.length)];hs.push(si);localStorage.setItem("qa_splh",JSON.stringify(hs.slice(-5)))}if(si===-1)si=0;try{var ps=JSON.parse(localStorage.getItem("qa_pspl"));if(ps&&PXS[ps]&&pxOwn())si=ps}catch(e){}
+if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot=PXS[si]?PXS[si][0]:si===-2?"#0e1a2b":(/#[0-9a-f]{6}\b/i.exec(splBg(si))||["#0e1a2b"])[0];barPaint();splShow(el,si,1);splP(.1)}}catch(e){}window.__t0=Date.now();</script>
 <header>
   <div class="top">
     <div class="brand"><img class="blogo" src="icon-192.png" alt="" width="34" height="34">الذكر الحكيم<small>مصحف وتفسير وتلاوة</small></div>
@@ -1634,9 +1668,9 @@ let skin=store.get('skin',null)||(document.documentElement.dataset.theme==='dark
 const applyTheme=()=>{document.documentElement.dataset.skin=skin;document.documentElement.dataset.theme=isDk()?'dark':'light';$$('.skin').forEach(b=>b.classList.toggle('on',!pxCur()&&b.dataset.k===skin));if(typeof drawLen==='function')try{drawLen()}catch(e){}};
 $('#skinList').innerHTML=SKINS.map(([k,n,d,c1,c2,t,bg,dk])=>`<button class="skin" data-k="${k}"><div class="sw" style="background:linear-gradient(160deg,${c1},${c2});color:${t};border-bottom:3px solid #c39a45">بِسۡمِ ٱللَّهِ</div><div class="pp" style="background:${bg};color:${dk?'#f0e7d3':'#231a10'}"><b>${n}</b>${d}</div></button>`).join('');
 
-function renderSpl(){const cur=store.get('splash',-2);$('#splList').innerHTML=`<button class="spl zth ${cur===-2?'on':''}" data-sp="-2"><b>الصورة الأساسية</b></button><button class="spl ${cur===-1?'on':''}" data-sp="-1" style="background:var(--soft);color:var(--ink);justify-content:center"><b style="font-size:26px">🎲</b>عشوائي كل مرة</button>`+SPL.slice(0,SPLN).map((p,i)=>`<button class="spl ${cur===i?'on':''}" data-sp="${i}" style="background:${p[3]};color:${p[4]}"><svg viewBox="0 0 300 300">${splOrnU(p[1],p[5],'t'+i)}</svg>${esc(p[0])}</button>`).join('')}
+function renderSpl(){const cur=pxOwn()&&PXS[store.get('pspl','')]?null:store.get('splash',-2);$('#splList').innerHTML=`<button class="spl zth ${cur===-2?'on':''}" data-sp="-2"><b>الصورة الأساسية</b></button><button class="spl ${cur===-1?'on':''}" data-sp="-1" style="background:var(--soft);color:var(--ink);justify-content:center"><b style="font-size:26px">🎲</b>عشوائي كل مرة</button>`+SPL.slice(0,SPLN).map((p,i)=>`<button class="spl ${cur===i?'on':''}" data-sp="${i}" style="background:${p[3]};color:${p[4]}"><svg viewBox="0 0 300 300">${splOrnU(p[1],p[5],'t'+i)}</svg>${esc(p[0])}</button>`).join('')}
 function showSpl(i){let el=document.getElementById('splash');if(!el){el=document.createElement('div');el.id='splash';document.body.prepend(el)}el.classList.remove('out');splShow(el,i);if(i===-2){window.__t0=Date.now();setTimeout(()=>splP(.6),200);splDone();return}el.onclick=()=>{el.classList.add('out');setTimeout(()=>el.remove(),900)}}
-$('#splList').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const i=+b.dataset.sp;store.set('splash',i);renderSpl();if(i!==-1)showSpl(i);else toast('ستظهر صفحة مختلفة في كل مرة تفتح فيها التطبيق')};
+$('#splList').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const i=+b.dataset.sp;store.set('splash',i);if(store.get('pspl','')){store.set('pspl','');exMark()}renderSpl();if(i!==-1)showSpl(i);else toast('ستظهر صفحة مختلفة في كل مرة تفتح فيها التطبيق')};
 renderSpl();
 $('#skinList').onclick=e=>{const b=e.target.closest('.skin');if(!b)return;pxSet('');skin=b.dataset.k;store.set('skin',skin);applyTheme()};
 $('#night').onclick=()=>{history.pushState({...(history.state||{}),sheet:1,dlg:0},'');$('#veil').classList.add('on');$('#skinDlg').classList.add('on')};
@@ -1688,11 +1722,11 @@ let R={kind:'s',n:0};
    The drawing is one SVG whose colours are variables: opnTint rewrites them from the current theme. */
 var OPS=null,OPK='',OPU='';
 function opnMix(a,b,t){const h=x=>{x=x.trim().replace('#','');if(x.length===3)x=x.replace(/./g,'$&$&');return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))},A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-async function opnTint(){const E=document.documentElement,c=getComputedStyle(E),v=n=>c.getPropertyValue(n).trim(),h1=v('--hd1'),h2=v('--hd2'),go=v('--gold'),k=h1+h2+go;if(k===OPK||![h1,h2,go].every(x=>/^#([0-9a-f]{3}){1,2}$/i.test(x)))return;OPK=k;
+async function opnTint(){const E=document.documentElement,c=getComputedStyle(E),v=n=>c.getPropertyValue(n).trim(),o=E.dataset.orn&&v('--o1'),h1=o||v('--hd1'),h2=o?v('--o2'):v('--hd2'),go=o?v('--o3'):v('--gold'),k=h1+h2+go;if(k===OPK||![h1,h2,go].every(x=>/^#([0-9a-f]{3}){1,2}$/i.test(x)))return;OPK=k;
   try{if(!OPS)OPS=await fetch('fonts/opening.svg').then(r=>{if(!r.ok)throw 0;return r.text()});if(k!==OPK)return;const m=opnMix,g=m(h1,'#ffffff',.1),P={k:m(h2,'#000000',.45),d:m(h1,h2,.75),g,l:m('#fff6e0',g,.1),p:m('#fbf4e2',g,.11),w:m('#fffaf0',g,.04),a:m('#f4c3b4',go,.18),b:m('#a8301f',h1,.15),o:go};
     const u=URL.createObjectURL(new Blob([OPS.replace(/<style>[^<]*<\/style>/,'<style>svg{'+Object.entries(P).map(([n,x])=>'--'+n+':'+x).join(';')+'}</style>')],{type:'image/svg+xml'}));
     E.style.setProperty('--opn',`url(${u})`);E.style.setProperty('--opi',m(h1,h2,.6));if(OPU)setTimeout(URL.revokeObjectURL,4000,OPU);OPU=u}catch(e){OPK=''}}
-new MutationObserver(opnTint).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-season','data-px']});setTimeout(opnTint,300);
+new MutationObserver(opnTint).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-season','data-px','data-orn']});setTimeout(opnTint,300);window.opnRe=opnTint;
 function opnHtml(s,L){opnTint();return `<div class="opn"><div class="ont">سورة ${esc(SN[s])}</div>${L}<div class="ont onb">${Q.s[s][1]==='m'?'مكية':'مدنية'} · ${cn(Q.s[s][2].length,'aya')}</div></div>`}
 function rangeHtml(a,b,plain){let h='',lastPg=PGof[a];
   if(!plain)for(const s of [0,1])if(a===Q.pg[s]-1&&b===Q.pg[s+1]-1){for(let g=a;g<b;g++)h+=ayHtml(g);return opnHtml(s,`<div class="onx on${s}"><div>${s?'<div class="basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':''}<div class="qtext">${h}</div></div></div>`)}
@@ -4075,7 +4109,9 @@ function mfClip(P,M,n,sg){const o=[],f=X=>((X[0]-M[0])*n[0]+(X[1]-M[1])*n[1])*sg
 const mfPoly=P=>P.length>2?'polygon('+P.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')':'polygon(0 0,0 0,0 0)';
 function mfGrad(w,h,M,n,stops){const th=Math.atan2(n[0],-n[1]),L=Math.abs(w*Math.sin(th))+Math.abs(h*Math.cos(th)),s0=L/2+(M[0]-w/2)*n[0]+(M[1]-h/2)*n[1];
   return `linear-gradient(${(th*180/Math.PI).toFixed(2)}deg,${stops.map(([c,d])=>c+' '+(s0+d).toFixed(1)+'px').join(',')})`}
-function mfDraw(){const S=MF;if(!S.on)return;const E=10,w=S.w,x0=-E,x1=S.sp?w/2:w+E,y0=S.ya-E,y1=S.yb+E,pw=x1-x0,C=S.C;let F=S.F.slice();
+/* how far outside its box a page is drawn (its frame) */
+const mfE=()=>document.documentElement.dataset.orn?innerWidth<600?26:36:10;
+function mfDraw(){const S=MF;if(!S.on)return;const E=mfE(),w=S.w,x0=-E,x1=S.sp?w/2:w+E,y0=S.ya-E,y1=S.yb+E,pw=x1-x0,C=S.C;let F=S.F.slice();
   const S1=[x1,C[1]],S2=[x1,C[1]-y0<y1-C[1]?y1:y0],dg=Math.hypot(pw,y1-y0);
   for(const [P,R] of [[S1,pw],[S2,dg]]){const dx=F[0]-P[0],dy=F[1]-P[1],d=Math.hypot(dx,dy);if(d>R){F=[P[0]+dx*R/d,P[1]+dy*R/d]}}
   const dx=C[0]-F[0],dy=C[1]-F[1],D=Math.hypot(dx,dy);
@@ -4102,7 +4138,7 @@ function spStart(pv,dir,top,vy,W,q){const bg=mfBg(W),box=(z,cls)=>{const d=docum
   Bw.className='mfBw';Bw.style.cssText=`position:absolute;left:${W.offsetLeft}px;top:${W.offsetTop}px;width:${W.offsetWidth}px;height:${h}px;z-index:5;pointer-events:none`;
   Bi.style.left=Bi.style.top='0';Bi.style.transformOrigin='0 0';[U,T,Bi].forEach(e=>{e.style.height=h+'px'});Bw.appendChild(Bi);O.appendChild(U);O.appendChild(T);O.appendChild(Bw);
   [U,T,I].forEach(e=>{const s=e.querySelector('.sp2');s.style.minHeight='100%'});
-  const w=W.offsetWidth,E=10,cy=vy!=null?Math.max(-E,Math.min(h+E,vy)):top?-E:h+E,C=[-E,cy],far=[w+E,cy];
+  const w=W.offsetWidth,E=mfE(),cy=vy!=null?Math.max(-E,Math.min(h+E,vy)):top?-E:h+E,C=[-E,cy],far=[w+E,cy];
   Object.assign(MF,{on:true,sp:true,pv,dir,q,W,T,U,other:U,Sh,Bw,Bi,Bt,w,h,ya:0,yb:h,oT:0,oU:0,oB:0,bh:h,sl:false,scrT:0,uw:w,uh:h,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1,_bg:bg});
   mfDraw();return true}
 function mfStart(pv,dir,top,vy){const W=pv.W();if(MF.on||!W||!pv.ok(dir))return false;const q=pv.key(dir);
@@ -4119,7 +4155,7 @@ function mfStart(pv,dir,top,vy){const W=pv.W();if(MF.on||!W||!pv.ok(dir))return 
   /* like a real leaf, the back of the page carries the writing of the page that follows it */
   {const hc=(sl?T:dir>0?other:W).innerHTML.replace('id="mpL"','class="mpLx"').replace(/ id="[^"]*"/g,'');Bi.innerHTML=light?`<div style="margin-top:${-ya}px">${hc}</div>`:sl?hc:`<div class="mfI">${hc}</div>`}
   if(MF._bg)Bi.style.backgroundColor=MF._bg;const Bt=document.createElement('div');Bt.className='mfBt';Bi.appendChild(Bt);Bw.appendChild(Bi);O.appendChild(Bw);
-  const w=T.offsetWidth,h=sl?yb:T.offsetHeight,Y0=sl?ya:0,E=10,cy=vy!=null?Math.max(Y0-E,Math.min(h+E,vy)):top?Y0-E:h+E,C=[-E,cy],far=[2*(w+E)+E,cy];
+  const w=T.offsetWidth,h=sl?yb:T.offsetHeight,Y0=sl?ya:0,E=mfE(),cy=vy!=null?Math.max(Y0-E,Math.min(h+E,vy)):top?Y0-E:h+E,C=[-E,cy],far=[2*(w+E)+E,cy];
   Object.assign(MF,{on:true,pv,dir,q,W,T,U,other,Sh,Bw,Bi,Bt,w,h,ya:Y0,yb:h,oT,oU,oB,bh,sl,scrT:wr.top+Y0,uw:U.offsetWidth,uh:U.offsetHeight,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1});
   mfDraw();return true}
 function mfAnim(to,ms,lift,done){cancelAnimationFrame(MF.raf);const from=MF.F.slice(),t0=performance.now(),e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -4975,6 +5011,33 @@ function pxShelf(){const c=pxCur();return `<section id="pxBox" data-noi18n><h3><
     const l=$('#pxCss'),fix=()=>scrollBy(0,b.getBoundingClientRect().top-y);fix();if(l&&!l.sheet)l.addEventListener('load',fix,{once:true})}};Object.assign(a11y,{profile:profView})}
 {const g=$('#styleList');if(g){const b=document.createElement('a');b.href='#profile';b.className='btn';b.id='pxGo';b.dataset.noi18n='';b.textContent=EN?'👑 Premium themes':'👑 ثيمات بريميوم';g.before(b)}}
 if(pxCur()){applyStyle();applyTheme()}
+/* ===== premium opening screens and page ornaments: two more shelves in the Profile, same lock as the themes ===== */
+const EXS=[['haram','الحرم المكي','The Sacred Mosque','الكعبة ليلًا ونور الطائفين','The Kaaba at night, light circling'],['fajr','فجر المدينة','Madinah Dawn','القبة الخضراء عند الفجر','The green dome at dawn'],['bab','باب النور','Door of Light','باب خشبي محفور يفيض نورًا','Carved doors opening onto light'],['cairo','ليل القاهرة','Cairo Night','المآذن والنيل والهلال','Minarets, the Nile and a crescent'],['gild','الجلد المذهّب','Gilded Leather','غلاف مصحف قديم مذهّب','The cover of an old gilded mushaf'],['qamar','نور القمريات','Coloured Glass','زجاج ملوّن ومصحف على حامله','Stained glass and an open mushaf']];
+const EXO=[['tazhib','التذهيب','Illumination','أزرق لازوردي وزهور مذهّبة','Lapis blue and gilded flowers'],['mamluk','المملوكي','Mamluk','نجوم متشابكة وشرفات','Interlaced stars and battlements'],['andalus','الأندلسي','Andalusian','زليج ملوّن ونجوم','Coloured zellij and stars'],['dafira','الضفيرة','The Braid','ضفيرة ذهبية على عنابي','A golden braid on maroon'],['isfahan','الفيروزي','Turquoise','خراطيش كحلية وزهور','Navy cartouches and flowers'],['kiswa','المطرّز','Embroidered','ذهب مطرّز على أسود','Gold stitched on black']];
+const orCur=()=>document.documentElement.dataset.orn||'',exSp=()=>pxOwn()&&PXS[store.get('pspl','')]?store.get('pspl',''):'';
+function exMark(){$$('.pxE').forEach(b=>{const on=b.dataset.ps?b.dataset.ps===exSp():b.dataset.or===orCur();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const a=$('#psOff'),o=$('#orOff');if(a)a.hidden=!exSp();if(o)o.hidden=!orCur()}
+/* pv: only until the app is closed */
+function orSet(k,pv){if(!pv)store.set('orn',k);ornPaint(k);exMark();const E=document.documentElement;if(pv&&k)E.dataset.orpv='';else delete E.dataset.orpv;
+  let b=$('#orPv');if(pv&&k){if(!b){b=document.createElement('button');b.id='orPv';b.dataset.noi18n='';b.onclick=()=>{ornPaint(pxOwn()?store.get('orn',''):'');delete E.dataset.orpv;b.remove();exMark();orFit()};document.body.append(b)}b.textContent='✕ '+(EN?'End page preview':'إنهاء معاينة الزخرفة')}else if(b)b.remove();orFit()}
+/* the frame changes the width of the lines on some screens: measure the open page again */
+function orFit(){const f=()=>{const M=$('#mpW'),W=$('#rPage');if(M&&M.offsetWidth&&M.querySelector('.mpl'))spIn(M)?spFit(M):mpFit();if(W&&W.offsetWidth&&W.querySelector('.mpl'))spIn(W)?spFit(W):mpFit(W.querySelector('.mpLx'))};f();setTimeout(f,60)}
+function exPv(k,t){showSpl(k);const el=$('#splash'),n=document.createElement('div');n.className='zpv';n.dataset.noi18n='';n.textContent=pxOwn()?(EN?'Tap to go back':'اضغط للرجوع'):(EN?'🔒 Preview · locked for now · tap to go back':'🔒 معاينة · مقفلة حاليًا · اضغط للرجوع');el.append(n)}
+addEventListener('popstate',()=>{const e=$('#splash.zpx');if(e&&e.onclick)e.remove()});
+function exShelf(id,kind,L,h,p){const own=pxOwn(),c=kind==='ps'?exSp():orCur();return `<section id="${id}" class="pxX" data-noi18n><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/></svg>${h}</h3><p>${p} ${own?(EN?'Tap one to use it.':'اضغط على ما يعجبك لتطبيقه.'):(EN?'Locked for now. Tap any of them to preview it.':'مقفلة حاليًا. اضغط على أي شكل لمعاينته.')}</p>
+  <div class="pxG">${L.map(t=>`<button class="pxE ${kind}${t[0]===c?' on':''}" data-${kind}="${t[0]}" aria-pressed="${t[0]===c}"><img src="px/o/s/${t[0]}.webp" alt="" loading="lazy" width="360" height="${kind==='ps'?640:480}"><b>${EN?t[2]:t[1]}</b><small>${EN?t[4]:t[3]}</small>${own?'':'<i class="pxK" role="img" aria-label="'+(EN?'Locked':'مقفل')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg></i>'}</button>`).join('')}</div>
+  <button class="btn ghost" id="${kind}Off"${c?'':' hidden'}>${kind==='ps'?(EN?'Back to the main screen':'العودة إلى الشاشة الأساسية'):(EN?'Back to the regular frame':'العودة إلى الإطار العادي')}</button></section>`}
+{const f=profView;profView=function(){f();const a=$('#pxBox');if(!a)return;
+  a.insertAdjacentHTML('afterend',exShelf('pxSpl','ps',EXS,EN?'Premium opening screens':'شاشات افتتاح بريميوم',EN?'Six pictures for the moment the app opens.':'ست لوحات تستقبلك عند فتح التطبيق.')+exShelf('pxOrn','or',EXO,EN?'Premium page ornaments':'زخارف بريميوم للصفحات',EN?'Six frames for the mushaf page. The writing and the paper stay as they are.':'ستة إطارات لصفحة المصحف. ويبقى الخط ولون الورق كما هما.'));
+  $('#pxSpl').onclick=e=>{const b=e.target.closest('.pxE');if(e.target.closest('#psOff')){store.set('pspl','');exMark();renderSpl();return}if(!b)return;const k=b.dataset.ps;if(pxOwn()){store.set('pspl',k);exMark();renderSpl()}exPv(k)};
+  $('#pxOrn').onclick=e=>{const b=e.target.closest('.pxE');if(e.target.closest('#orOff')){orSet('');return}if(!b)return;const k=b.dataset.or,t=EXO.find(x=>x[0]===k);
+    if(pxOwn()){orSet(k);toast(EN?'Page ornament on: '+t[2]:'تم تطبيق زخرفة «'+t[1]+'» على صفحات المصحف');return}
+    orSet(k,1);location.hash='#mp/50';toast(EN?'Preview: '+t[2]+'. Locked for now':'معاينة زخرفة «'+t[1]+'». مقفلة حاليًا')}};Object.assign(a11y,{profile:profView})}
+/* the way there from Settings and from the writing styles sheet */
+{const go=(id,t)=>{const b=document.createElement('button');b.className='btn pxLk';b.dataset.noi18n='';b.textContent='👑 '+t;b.onclick=()=>closeUI(()=>{location.hash='#profile';setTimeout(()=>{const e=$('#'+id);if(e)e.scrollIntoView({block:'start'})},350)});return b};
+  const s=$('#splList'),w=$('#wsL');if(s)s.before(go('pxSpl',EN?'Premium opening screens':'شاشات افتتاح بريميوم'));if(w)w.before(go('pxOrn',EN?'Premium page ornaments':'زخارف بريميوم للصفحات'))}
+/* an app update empties the saved files: fetch the chosen screen again, so it opens without internet too */
+if(exSp())setTimeout(()=>{fetch('px/o/'+exSp()+'.webp').catch(()=>{})},4000);
+HELP.push(EN?['👑 Premium screens and page ornaments','Your Profile shows six opening screens and six frames for the mushaf page. The Quran text, its writing and the paper do not change. '+(pxOwn()?'Tap one to use it.':'They are locked for now: tap any of them to preview it.')]:['👑 شاشات الافتتاح وزخارف الصفحات','في الملف الشخصي ست شاشات افتتاح وستة إطارات مزخرفة لصفحة المصحف. ولا يتغيّر نص القرآن ولا خطه ولا لون الورق. '+(pxOwn()?'اضغط على ما يعجبك لتطبيقه.':'وهي مقفلة حاليًا: اضغط على أي شكل لمعاينته.')]);
 HELP.push(EN?['👑 Premium themes','Your Profile shows ten themes that change the scenes, icons, shapes and fonts of the whole app. The Quran text and its page stay as they are; only the frame takes the colour of the theme. '+(pxOwn()?'To go back, tap «Back to the regular look».':'They are locked for now: tap any theme to preview it across the app, then tap «End preview» to go back.')]:['👑 ثيمات بريميوم','في الملف الشخصي عشرة ثيمات تغيّر المشاهد والأيقونات والأشكال والخطوط في التطبيق كله. ويبقى نص المصحف وصفحته كما هما، ويأخذ الإطار وحده لون الثيم. '+(pxOwn()?'وللرجوع اضغط «العودة إلى الشكل العادي».':'وهي مقفلة حاليًا: اضغط على أي ثيم لمعاينته في التطبيق كله، ثم اضغط «إنهاء المعاينة» للرجوع.')]);
 CRED.push(EN?['Premium theme icons and fonts','Icons based on Phosphor Icons (MIT licence, © 2023 Phosphor Icons), redrawn for each theme, with drawings of our own. Fonts: Amiri, Aref Ruqaa, Almarai, Alexandria, Baloo Bhaijaan 2, Cairo, Changa, El Messiri, Lalezar, Lemonada, Marhey, Markazi Text, Noto Kufi Arabic, Noto Naskh Arabic, Rakkas, Tajawal and Vazirmatn (SIL Open Font License 1.1).']:['أيقونات ثيمات بريميوم وخطوطها','الأيقونات مبنية على مجموعة Phosphor Icons (رخصة MIT، © 2023 Phosphor Icons) بعد إعادة رسمها لكل ثيم، مع رسوم خاصة بالتطبيق. والخطوط: Amiri وAref Ruqaa وAlmarai وAlexandria وBaloo Bhaijaan 2 وCairo وChanga وEl Messiri وLalezar وLemonada وMarhey وMarkazi Text وNoto Kufi Arabic وNoto Naskh Arabic وRakkas وTajawal وVazirmatn (رخصة SIL OFL 1.1).']);
 
@@ -5719,7 +5782,7 @@ if(ADS.on&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get LV(){return LV},ek:{get d(){return EKD},due:()=>ekDue()},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={get LV(){return LV},ek:{get d(){return EKD},due:()=>ekDue()},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 })();
 </script>
 <script>/* updates: a new version takes over by itself. If the person already touched the page it waits, then opens the next time they come back to the app or to the home screen,
