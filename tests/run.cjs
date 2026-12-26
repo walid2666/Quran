@@ -1140,6 +1140,40 @@ test('home: the greeting is the salam at every hour, in both languages, with and
   }
 });
 
+/* ---------------- premium share cards ---------------- */
+const PCK = ['night', 'manuscript', 'kiswa', 'zellij', 'marble', 'iznik', 'dawn', 'glass'];
+test('share cards: locked ones only preview, cannot be saved or shared, and the free cards work as before', async (b, base) => {
+  for (const lang of ['ar', 'en']) {
+    const { ctx } = await L.phone(b, { lang, size: [lang === 'en' ? 320 : 390, 780] }); const { p, errs } = await L.open(ctx, base, 'tadabbur', 4000);
+    const tap = s => p.evaluate(s => document.querySelector(s).click(), s), S = () => p.evaluate(() => { const i = document.querySelector('#dlgBody > img'); return { w: i && i.naturalWidth, h: i && i.naturalHeight, save: document.querySelector('#imgSave').offsetWidth > 0, share: document.querySelector('#imgShare').offsetWidth > 0, on: document.querySelector('.pcS .on').dataset.pc, locks: document.querySelectorAll('.pcS .pxK').length, wide: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    await tap('#tdShare'); await p.waitForSelector('#dlgBody > img'); let s = await S(); must(s.w === 1080 && s.save && s.share && s.on === '' && s.locks === 8 && !s.wide, 'free card ' + JSON.stringify(s));
+    for (const k of PCK) { await tap(`[data-pc=${k}]`); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.w === 540 && s.h === 675 && !s.save && !s.share && s.on === k && !s.wide, k + ' ' + JSON.stringify(s)); }
+    await tap('[data-pcz=s]'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.h === 960 && !s.save, 'status size ' + JSON.stringify(s));
+    const dl = []; p.on('download', d => dl.push(d)); await tap('#imgSave'); await sleep(400); must(!dl.length, 'a locked card was saved');
+    if (lang === 'en') { const left = await p.evaluate(() => (document.querySelector('#dlg').textContent.match(/[ء-ي]+/g) || []).join(' ')); must(!left, 'Arabic left in English: ' + left); }
+    await tap('[data-pc=""]'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.w === 1080 && s.save && s.share, 'back to the free cards ' + JSON.stringify(s));
+    await tap('[data-pc=night]'); await tap('#imgClose'); await sleep(400); await tap('#tdShare'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.on === '' && s.save, 'opens again on the free cards ' + JSON.stringify(s));
+    noErrs(errs); await ctx.close();
+  }
+});
+test('share cards: unlocked, saved and shared as a full-size jpg in both sizes, and the last design is remembered', async (b, base) => {
+  const { ctx } = await L.phone(b, {}); await ctx.addInitScript(() => { localStorage.setItem('qa_pxOwn', '1'); window.__sh = []; navigator.canShare = () => true; navigator.share = async o => { const f = o.files[0], i = await createImageBitmap(f); __sh.push([f.name, f.type, i.width, i.height, o.text]); }; });
+  const { p, errs } = await L.open(ctx, base, 'tadabbur', 4000); const tap = s => p.evaluate(s => document.querySelector(s).click(), s);
+  await tap('#tdShare'); must(!await p.$('.pcS .pxK'), 'locks shown to an owner');
+  for (const [z, h] of [['p', 1350], ['s', 1920]]) { await tap('[data-pc=marble]'); await tap(`[data-pcz=${z}]`); await p.waitForSelector('#dlgBody > img'); await tap('#imgShare'); await sleep(500);
+    const r = (await p.evaluate(() => __sh)).pop(); must(r && r[0] === 'ayah.jpg' && r[1] === 'image/jpeg' && r[2] === 1080 && r[3] === h && /﴿/.test(r[4]), z + ' shared ' + JSON.stringify(r)); }
+  const [d] = await Promise.all([p.waitForEvent('download'), tap('#imgSave')]); must(/^ayah-\d+-\d+\.jpg$/.test(d.suggestedFilename()), d.suggestedFilename());
+  await tap('#imgClose'); await sleep(400); await p.evaluate(() => { location.hash = '#mushaf'; }); await sleep(800); await tap('#aShare'); await p.waitForSelector('#dlgBody > img');
+  must(await p.evaluate(() => document.querySelector('.pcS .on').dataset.pc) === 'marble', 'last design not remembered'); noErrs(errs); await ctx.close();
+});
+test('share cards: every design has its pictures, and the longest and shortest ayat fit inside with every word kept', async (b, base) => {
+  const miss = []; for (const k of PCK) for (const e of ['p', 's', 't']) if (!fs.existsSync(path.join(L.ROOT, `px/c/${k}-${e}.webp`))) miss.push(k + e); must(!miss.length, miss.join());
+  const { ctx } = await L.phone(b, {}); const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const bad = await p.evaluate(async () => { await __t.pc.font(); const o = [], n = [...Array(6236).keys()].map(g => [__t.ws.text(g).length, g]).sort((a, b) => b[0] - a[0]).map(x => x[1]), G = n.slice(0, 12).concat(n.slice(3000, 3006), n.slice(-6));
+    for (const k of __t.pc.keys) for (const z of ['p', 's']) for (const g of G) { const r = __t.pc.fit(k, z, g), t = r.L.join(' '); if (r.L.length * r.lh > r.bh + 1 || r.fz < 26 || r.w > 900 || t.split('\u00A0')[0] !== __t.ws.text(g)) o.push([k, z, g, r.fz, r.L.length, Math.round(r.w)].join()); } return o; });
+  must(!bad.length, bad.slice(0, 6).join(' | ')); noErrs(errs); await ctx.close();
+});
+
 /* ---------------- premium themes ---------------- */
 const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
 test('premium: every file the ten themes need exists', () => {
@@ -1350,6 +1384,104 @@ test('ads: only at the end of the home screen, never on another screen or while 
     must(asked.length === 1, 'asked ' + asked.length + ' times'); noErrs(errs); await ctx.close(); }
   for (const st of ['unfilled', null]) { const { ctx } = await L.phone(b); const asked = await adOn(ctx, st); const { p } = await L.open(ctx, base, 'more', 4000);
     await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(1500); must(asked.length === 1 && !await p.isVisible('#adS'), 'an empty ad box stays (' + st + ')'); await ctx.close(); }
+});
+
+/* ---------------- memorization plan ---------------- */
+test('plan: every ayah is given once and in order, the days are even, rest days stay empty, surah ends are kept', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const r = await p.evaluate(() => { const H = __t.hf, n = new Date(), t = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5), out = [];
+    const F = (k, d, off, x) => Object.assign({ k, s: 1, a: 1, b: 286, j: 29, f: 77, t: 113, r: 1, e: t + d - 1, off: off || [] }, x);
+    [['juz 30', F('j', 90)], ['juz 1', F('j', 30, [5], { j: 0, r: 0 })], ['whole', F('q', 1095, [4, 5])], ['whole forward', F('q', 365, [], { r: 0 })], ['part', F('s', 10, [], { a: 5, b: 60 })], ['short', F('s', 30, [], { s: 111, a: 1, b: 4 })], ['one day', F('s', 1, [], { s: 66, a: 1, b: 30 })], ['surahs', F('r', 60, [0], { f: 48, t: 57, r: 0 })]].forEach(([name, f]) => {
+      const P = H.make(f), o = H.ord(P), N = H.next(P, t, 0, 9999); let pos = 0, bad = '';
+      N.forEach(([d, a, z]) => { if (a !== pos || z <= a) bad = 'gap at ' + d; pos = z; if (P.off.includes((d + 4) % 7) || d > P.e) bad = 'work on a rest day or after the end'; });
+      if (pos !== o.length) bad = 'left ' + (o.length - pos); if (new Set(o).size !== o.length) bad = 'an ayah twice';
+      const w = N.map(([, a, z]) => o.slice(a, z).reduce((x, g) => x + __t.ws.text(g).split(' ').length, 0)), avg = w.reduce((x, y) => x + y, 0) / w.length;
+      N.forEach(([, a, z], i) => { if (z - a > 1 && w[i] > avg * 2.2) bad = 'a day of ' + w[i] + ' words, average ' + avg.toFixed(0); });
+      if (bad) out.push(name + ': ' + bad); }); return out; });
+  must(!r.length, r.join(' | '));
+  must((await p.evaluate(() => { const o = __t.hf.ord(__t.hf.make({ k: 'j', j: 29, r: 1, e: 1, off: [] })); return [o[0], o[5], o[6], o.length]; })).join() === '6230,6235,6225,564', 'juz 30 does not start from An-Nas');
+  noErrs(errs); await ctx.close();
+});
+test('plan: today’s part, the test, a missed day, rest day, reviews, weak places, undo, late date', async (b, base) => {
+  const { ctx } = await L.phone(b); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1'));
+  const { p, errs } = await L.open(ctx, base, 'plan', 4500); const S = () => p.evaluate(() => JSON.parse(localStorage.qa_hfP || 'null')), tap = async s => { await p.click(s); await sleep(250); };
+  const back = async n => { await p.evaluate(n => { const s = JSON.parse(localStorage.qa_hfP); s.s -= n; s.e -= n; if (s.D) s.D.d -= n; const l = {}; for (const k in s.log) l[k - n] = s.log[k]; s.log = l; localStorage.qa_hfP = JSON.stringify(s);
+    const h = JSON.parse(localStorage.qa_hifz || '{}'); for (const g in h) h[g][1] -= n; localStorage.qa_hifz = JSON.stringify(h); const m = JSON.parse(localStorage.qa_hfM || '{}'); for (const g in m) { m[g].t -= n; if (m[g].l) m[g].l -= n; } localStorage.qa_hfM = JSON.stringify(m); }, n); await p.reload(); await sleep(4000); };
+  await p.selectOption('#hfK', 's'); await p.selectOption('#hfS', '66'); await tap('[data-hfd="14"]'); must(await p.evaluate(() => document.querySelector('[data-hfd="14"]').classList.contains('on')), 'time not chosen');
+  await tap('#hfGo'); let s = await S(); must(s && s.pos === 0 && s.D.a === 0 && s.D.b > 0 && s.L.length === 1, 'started ' + JSON.stringify(s)); const g0 = s.L[0][0], n1 = s.D.b;
+  // the test: first ayah missed, so the part is not finished
+  await tap('[data-hf=test]'); must(await p.isVisible('#v-hifz #hzShow'), 'the test did not open');
+  for (let i = 0; i < n1; i++) { await tap('#hzShow'); await tap(i ? '#hzY' : '#hzN'); } must(/مرة أخرى/.test(await p.textContent('#hzOut')), 'no word to test again'); await tap('#hzEnd'); await sleep(300);
+  must(await p.isVisible('#hfDay'), 'Back does not return to the plan'); s = await S(); must(s.pos === 0 && !s.D.ok, 'finished in spite of a mistake');
+  must((await p.textContent('#hfWeak')).includes('الملك') && await p.evaluate(g => __t.hf.m[g].n === 1, g0), 'the mistake is not in the weak places');
+  await tap('[data-hf=test]'); for (let i = 0; i < n1; i++) { await tap('#hzShow'); await tap('#hzY'); } must(/أتممت ورد اليوم/.test(await p.textContent('#hzOut')), 'no word that the part is done'); await p.goBack(); await sleep(400);
+  s = await S(); must(s.pos === n1 && s.D.ok && Object.values(s.log).join() === String(n1), 'part done ' + JSON.stringify(s));
+  await tap('[data-hf=undo]'); s = await S(); must(s.pos === 0 && !Object.keys(s.log).length, 'undo'); await tap('[data-hf=done]'); s = await S(); must(s.pos === n1, 'done by hand');
+  // two days without opening the app: the rest is divided again, nothing is lost, the reviews are due
+  await back(3); await p.evaluate(() => { location.hash = '#more'; }); await sleep(400); must(await p.isVisible('#tdCard .hfT'), 'not on the home screen'); await p.evaluate(() => { location.hash = '#plan'; }); await sleep(400);
+  s = await S(); must(s.D.a === n1 && s.D.b > n1 && !s.D.ok, 'part after a gap ' + JSON.stringify(s)); must(/فاتك يومان/.test(await p.textContent('#hfDay')), 'missed days: ' + await p.textContent('#hfDay')); must(await p.isVisible('[data-hf=rev]'), 'no review');
+  await tap('[data-hf=rev]'); await tap('#hzShow'); await tap('#hzN'); await p.goBack(); await sleep(400); must(await p.isVisible('#hfDay'), 'leaving a test half way'); s = await S(); must(s.pos === n1 && !s.D.ok, 'a review must not finish the part');
+  // rest day, and taking a part on it
+  await p.evaluate(() => { const s = JSON.parse(localStorage.qa_hfP); s.off = [new Date().getDay()]; s.D = null; localStorage.qa_hfP = JSON.stringify(s); }); await p.reload(); await sleep(4000); must(!await p.$('#hfDay') && await p.isVisible('[data-hf=more]'), 'rest day'); await tap('[data-hf=more]'); must(await p.isVisible('#hfDay [data-hf=done]'), 'part on a rest day');
+  // the date passes, then more time
+  await back(30); must(await p.isVisible('[data-hfx="7"]'), 'no offer of more time'); await tap('[data-hfx="7"]'); s = await S(); must(s.pos === n1 && await p.evaluate(() => __t.hf.next(__t.hf.p, 0, 0, 1).length === 1), 'more time ' + JSON.stringify(s));
+  // the end
+  await p.evaluate(() => { const s = JSON.parse(localStorage.qa_hfP); s.pos = 30; s.D = null; localStorage.qa_hfP = JSON.stringify(s); }); await p.reload(); await sleep(4000); must(/أتممت خطتك/.test(await p.textContent('#hfOut')), 'no end');
+  noErrs(errs); await ctx.close();
+});
+test('plan: listening goes three rounds over the part, surah after surah, then stops', async (b, base) => {
+  const { ctx } = await L.phone(b); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); const { p, errs } = await L.open(ctx, base, 'plan', 4500);
+  await p.selectOption('#hfK', 'r'); await p.selectOption('#hfF', '112'); await p.click('[data-hfd="7"]'); await p.evaluate(() => { const e = document.querySelector('#hfE'); e.value = e.min; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.click('#hfGo'); await sleep(300);
+  // An-Nas (6230..6235) then Al-Falaq (6225..6229); the short sound ends by itself between the steps, so the ends are fired by hand
+  await p.evaluate(() => { HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; }); await p.click('[data-hf=play]'); await sleep(400);
+  const seq = await p.evaluate(() => { const o = [__t.hf.g]; for (let i = 0; i < 60 && __t.hf.on; i++) { __t.hf.ended(); if (__t.hf.on && o[o.length - 1] !== __t.hf.g) o.push(__t.hf.g); } return o; });
+  const one = [6230, 6231, 6232, 6233, 6234, 6235, 6225, 6226, 6227, 6228, 6229]; must(seq.join() === [...one, ...one, ...one].join(), 'order ' + seq.join()); noErrs(errs); await ctx.close();
+});
+test('plan: locked, it can only be previewed; nothing is saved; English has no Arabic labels; narrow phones', async (b, base) => {
+  for (const lang of ['ar', 'en']) { const { ctx } = await L.phone(b, { size: [lang === 'en' ? 320 : 390, 780], ...(lang === 'en' ? { lang } : {}) }); const { p, errs } = await L.open(ctx, base, 'plan', 5000);
+    const fit = async w => { const x = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); must(x <= 1, lang + ' ' + w + ': wider than the screen by ' + x);
+      if (lang === 'en') { const ar = await p.evaluate(() => { const o = document.querySelector('#v-plan').cloneNode(true); o.querySelectorAll('[data-noi18n]').forEach(e => e.remove()); return (o.textContent.match(/[ء-ي]+/g) || []).join(' '); }); must(!ar, w + ', Arabic left in English: ' + ar); } };
+    must(await p.isVisible('#hfLock'), 'no word that it is locked'); for (const k of ['s', 'r', 'q', 'j']) { await p.selectOption('#hfK', k); await sleep(250); await fit('choice ' + k); }
+    await p.click('#hfGo'); await sleep(400); await fit('preview'); must(await p.isVisible('#hfDay') && await p.isVisible('#hfLock'), 'no preview');
+    for (const k of ['done', 'test']) { await p.click(`[data-hf=${k}]`); await sleep(250); must(await p.isVisible('#hfDay [data-hf=done]') && !await p.$('#v-hifz.on'), k + ' works while locked'); }
+    must(await p.evaluate(() => !localStorage.qa_hfP && !localStorage.qa_hifz), 'something was saved'); await p.evaluate(() => { location.hash = '#more'; }); await sleep(300); must(!await p.$('.hfT'), 'a preview shows on the home screen');
+    await p.evaluate(() => { location.hash = '#plan'; }); await sleep(300); await p.click('[data-hf=out]'); await sleep(300); must(await p.isVisible('#hfGo'), 'the preview does not close');
+    await p.evaluate(() => localStorage.setItem('qa_hfP', '{"L":[[0,6]]}')); await p.reload(); await sleep(4000); must(await p.isVisible('#hfGo'), 'a saved plan opens while locked'); noErrs(errs); await ctx.close(); }
+});
+
+/* ---------------- certificates ---------------- */
+const ctOpen = async (b, base, init, opts, hash) => { const { ctx } = await L.phone(b, opts || {}); await ctx.addInitScript(o => { if (sessionStorage.getItem('__ct')) return; sessionStorage.setItem('__ct', '1'); Object.keys(o).forEach(k => localStorage.setItem('qa_' + k, JSON.stringify(o[k]))); }, init);
+  await ctx.addInitScript(() => { window.__sent = []; navigator.canShare = () => true; navigator.share = async d => { window.__sent.push([d.files && d.files[0].name, d.files && d.files[0].type, d.files && d.files[0].size, d.text]); }; });
+  return { ctx, ...(await L.open(ctx, base, hash, 4500)) }; };
+const today = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo' })); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+test('certificates: finishing a khatma gives one, unticking a day takes it back; locked it is only a preview, open it is sent with the name', async (b, base) => {
+  const t = today(), kh = { days: 2, start: t - 1, done: [0], time: '20:00' }, prof = { full: 'مريم أحمد' };
+  for (const own of [0, 1]) { const { ctx, p, errs } = await ctOpen(b, base, { khatma: kh, prof, ...(own ? { pxOwn: 1 } : {}) }, {}, 'khatma');
+    must(!await p.$('#khOut .ctGo'), 'a certificate before the end'); await p.click('#khDone'); await sleep(600);
+    must(await p.evaluate(() => location.hash === '#khatm' && !!document.querySelector('#kmOut .ctGo')), 'no certificate on the khatm page');
+    const ids = () => p.evaluate(() => Object.keys(__t.ct.d)); const [id] = await ids(); must((await ids()).length === 1 && (await p.evaluate(i => __t.ct.d[i].d, id)) === t, 'record');
+    await p.evaluate(() => document.querySelector('#kmOut .ctGo').click()); await p.waitForSelector('.ctV'); must(await p.inputValue('#ctNm') === 'مريم أحمد', 'name not taken from the Profile');
+    const w = await p.evaluate(async () => { const i = document.querySelector('.ctV'); await i.decode(); return i.naturalWidth; }); must(own ? w === 1654 : w < 1100, 'picture width ' + w);
+    must(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wider than the phone');
+    await p.click('#ctShare'); await sleep(300); const sent = await p.evaluate(() => window.__sent);
+    if (!own) must(!sent.length && /مقفلة/.test(await p.textContent('#toast')), 'sent while locked');
+    else must(sent.length === 1 && sent[0][1] === 'image/jpeg' && sent[0][2] > 1e5 && sent[0][3].includes('مريم أحمد'), 'not sent: ' + JSON.stringify(sent));
+    if (own) { const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ctKeep')]); must(dl.suggestedFilename() === 'certificate-khatma.jpg', 'saved as ' + dl.suggestedFilename()); }
+    await p.reload(); await p.waitForTimeout(3500); must((await ids()).join() === id, 'not kept after reopening');
+    await p.evaluate(() => { location.hash = '#khatma'; }); await sleep(400); await p.evaluate(() => document.querySelector('[data-kd="1"]').click()); must(!(await ids()).length, 'kept after unticking'); noErrs(errs); await ctx.close(); }
+});
+test('certificates: a surah is earned by one perfect hidden test or by all its verses being firm, not with a hint or a mistake', async (b, base) => {
+  const n = 6221; // Al-Ikhlas, 4 verses
+  const { ctx, p, errs } = await ctOpen(b, base, {}, {}, 'certs'); const tap = s => p.evaluate(s => document.querySelector(s).click(), s), has = () => p.evaluate(() => !!__t.ct.d.s111);
+  const run = async (hint, bad) => { await p.evaluate(() => { location.hash = '#certs'; }); await sleep(400); await p.selectOption('#ctSu', '111'); await tap('#ctTest'); await sleep(400);
+    for (let i = 0; i < 4; i++) { if (hint && !i) await tap('#hzH'); await tap('#hzShow'); await tap(bad && !i ? '#hzN' : '#hzY'); } await sleep(100); };
+  await run(1, 0); must(!await has(), 'given with a hint'); await tap('#hzEnd'); await sleep(300); await run(0, 1); must(!await has(), 'given with a mistake'); await tap('#hzEnd'); await sleep(300);
+  await run(0, 0); must(await has() && /الإخلاص/.test(await p.textContent('#hzOut .ctGo')), 'not given after a perfect test'); noErrs(errs); await ctx.close();
+  const hz = {}; for (let g = n; g < n + 4; g++) hz[g] = [4, 0]; for (let g = 0; g < 5; g++) hz[g] = [4, 0];
+  const o = await ctOpen(b, base, { hifz: hz, kmC_kh100: 1 }, { lang: 'en', size: [320, 640] }, 'certs'); const d = await o.p.evaluate(() => __t.ct.d);
+  must(d.s111 && !d.s0 && d.okh100 && d.okh100.d === 0, 'firm surah or old khatma: ' + JSON.stringify(d)); must(await o.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wider than a small phone');
+  must(!/[\u0621-\u064A]/.test(await o.p.evaluate(() => document.querySelector('#v-certs').textContent)), 'Arabic left in English');
+  await o.p.click('[data-ct="s111"]'); await o.p.waitForSelector('.ctV'); await o.p.click('#ctDel'); await o.p.click('#ctDel'); await sleep(400); must(!await o.p.$('[data-ct="s111"]') && await o.p.$('[data-ct="okh100"]'), 'not removed'); noErrs(o.errs); await o.ctx.close();
 });
 
 /* ---------------- runner ---------------- */
