@@ -181,6 +181,11 @@ section.card{margin-bottom:16px}
 .hsec{font-size:14px;color:var(--gtx);font-weight:700;margin:16px 0 4px;display:block}
 .src{font-size:13px;color:var(--mute);margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 .src a{color:var(--lap)}
+.pcS{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;margin:-4px -18px 4px;padding:6px 18px 8px;scrollbar-width:none;white-space:normal}.pcS::-webkit-scrollbar{display:none}
+.pcS button{position:relative;flex:none;width:72px;padding:0;border:0;background:none;color:var(--ink);font-size:12px;line-height:1.35;cursor:pointer}.dlg .pcS img,.pcS b{display:grid;place-items:center;width:64px;height:80px;margin:0 auto 7px;border-radius:10px;background:var(--soft);font-size:26px;box-shadow:0 0 0 1px var(--line)}
+.pcS button.on img,.pcS button.on b{box-shadow:0 0 0 3px var(--gold)}.pcS button.on span{font-weight:700}.pcS .pxK{top:4px;right:8px;width:24px;height:24px}.pcS .pxK svg{width:14px;height:14px}
+.seg.pcZ{display:flex;width:max-content;max-width:100%;margin:2px auto 8px}#dlg{max-height:92vh}.pcM{margin:0 0 10px;text-align:center;font-size:13.5px;line-height:1.7;white-space:normal}.dlg .pcI{max-height:54vh;width:auto}.pcL .pcI{max-height:47vh}.pcL .shtop .mute{display:none}
+.pcL .pcI{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pcL #imgSave,.pcL #imgShare{display:none}
 .dlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media(max-width:600px){.brand{font-size:22px}.brand small{display:none}.iconb{min-width:40px;padding:0 8px;font-size:13px}nav a{padding:8px 12px;font-size:14px}.bar{grid-template-columns:6em minmax(0,1fr) 3.8em}.shead .sname{font-size:25px}}
 
@@ -1762,7 +1767,7 @@ async function tafText(kind,g){const s=FL[g][0],a=FL[g][1]-1;let d;try{d=await t
   return t.replace(/\n{3,}/g,'\n\n')}
 async function fillSheet(){const b=$('#shBody');b.textContent='جاري تحميل التفسير…';b.scrollTop=0;b.innerHTML=tfx(await tafText(shKind,curG))}
 $('#shKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;shKind=b.dataset.k;store.set('shKind',shKind);$$('#shKind button').forEach(x=>x.classList.toggle('on',x===b));fillSheet()};
-const closeSheets=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('#veil').classList.remove('on');$$('.sheet').forEach(x=>x.classList.remove('on'))};
+const closeSheets=()=>{$('#dlg').classList.remove('pcL');if(window.speechSynthesis)speechSynthesis.cancel();$('#veil').classList.remove('on');$$('.sheet').forEach(x=>x.classList.remove('on'))};
 let pending=null;
 const closeUI=fn=>{closeSheets();const st=history.state||{};if(st.sheet||st.dlg){try{if(fn)history.replaceState({...st,sheet:0,dlg:0},'');else history.back()}catch(e){}}fn&&fn()};
 $('#veil').onclick=()=>closeUI();addEventListener('keydown',e=>{if(e.key==='Escape')closeUI()});
@@ -1771,7 +1776,7 @@ $('#aMark').onclick=()=>{store.set('mark',curG);toast('حُفظ موضعك: '+re
 $('#aCopy').onclick=async()=>{try{await navigator.clipboard.writeText(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${ref(curG)}]`);toast('نُسخت الآية')}catch(e){toast('النسخ غير متاح هنا')}};
 $('#aOpen').onclick=()=>{const g=curG;closeUI(()=>openAt(g))};
 /* share as image */
-let imgBlob=null;
+let imgBlob=null;const imgExt=()=>imgBlob.type==='image/jpeg'?'jpg':'png';
 $('#aShare').onclick=async()=>{const g=curG;history.replaceState({...(history.state||{}),sheet:0,dlg:1},'');$('#sheet').classList.remove('on');$('#dlg').classList.add('on');$('#dlgBody').textContent='جاري تجهيز الصورة…';
   try{await document.fonts.load('48px "Amiri Quran"')}catch(e){}
   const W=1080,c=document.createElement('canvas'),x=c.getContext('2d');let fsz=FL[g][2].length>500?34:FL[g][2].length>250?42:FL[g][2].length>120?52:60;
@@ -1860,7 +1865,7 @@ $('#hStop').onclick=()=>{SY&&SY.cancel();$('#hStop').hidden=true};
 
 $('#hCopy').onclick=async()=>{if(!curH)return;try{await navigator.clipboard.writeText(curH[2]+'\n['+curH[3]+' — موسوعة الأحاديث النبوية HadeethEnc.com]');toast('نُسخ الحديث')}catch(e){toast('النسخ غير متاح هنا')}};$('#shClose').onclick=()=>closeUI();$('#skinClose').onclick=()=>closeUI();
 let dl=null;
-$('#imgSave').onclick=async()=>{if(!imgBlob)return;const name=`ayah-${FL[curG][0]+1}-${FL[curG][1]}.png`;
+$('#imgSave').onclick=async()=>{if(!imgBlob)return;const name=`ayah-${FL[curG][0]+1}-${FL[curG][1]}.${imgExt()}`;
   if(dl){try{await dl.save({filename:name,data:imgBlob});return}catch(e){}}
   const a=document.createElement('a');a.href=URL.createObjectURL(imgBlob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('إن لم ينجح الحفظ، فاضغط مطولًا على الصورة')};
 $('#imgShare').onclick=async()=>{if(!imgBlob)return;try{const f=new File([imgBlob],'ayah.png',{type:'image/png'});await navigator.share({files:[f],text:ref(curG)})}catch(e){toast('المشاركة غير متاحة هنا، احفظ الصورة أولًا')}};
@@ -2430,16 +2435,16 @@ async function tdView(){const O=$('#tdOut'),d=new Date(Date.now()+tdOff*864e5),n
   $('#tdTaf').innerHTML=tfx(await tafText(tdK,g));
   $('#tdPrev').onclick=()=>{tdOff--;tdView()};const tn=$('#tdNext');if(tn)tn.onclick=()=>{tdOff++;tdView()};const tt=$('#tdToday');if(tt)tt.onclick=()=>{tdOff=0;tdView()};
   $('#tdKind').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;tdK=b.dataset.k;$$('#tdKind button').forEach(x=>x.classList.toggle('on',x===b));$('#tdTaf').textContent='جاري التحميل…';$('#tdTaf').innerHTML=tfx(await tafText(tdK,g))};
-  $('#tdShare').onclick=()=>{curG=g;cardD=i;openCard()};
+  $('#tdShare').onclick=()=>{curG=g;cardD=i;pcK='';openCard()};
   $('#tdSave').onclick=()=>{const t=$('#tdNote').value.trim();let L=store.get('notes',[]).filter(x=>x.day!==n);if(t)L.push({day:n,g,t});store.set('notes',L);toast(t?'حُفظت في المفكرة':'حُذفت');tdView()};
   O.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='هل أنت متأكد؟ اضغط مرة أخرى';return}store.set('notes',store.get('notes',[]).filter(x=>x.day!==+b.dataset.nd));tdView()})}
 function WD_LOC(){return WD_W()?'ar-EG-u-nu-latn':'ar-EG'}function WD_W(){return localStorage.getItem('qa_dg')==='"w"'||localStorage.getItem('qa_uil')==='"en"'}
 /* ===== share card with splash designs ===== */
 let cardD=store.get('cardD',-1);
 function wrapLines(x,text,maxW){const ws=text.split(' '),L=[];let ln='';for(const w of ws){const t=ln?ln+' '+w:w;if(x.measureText(t).width>maxW&&ln){L.push(ln);ln=w}else ln=t}L.push(ln);return L}
-async function drawCard(g,i){try{await document.fonts.load('48px "Amiri Quran"');await document.fonts.load('30px "Readex Pro"')}catch(e){}
+async function drawCard(g,i){try{await document.fonts.load('48px "Amiri Quran"');await document.fonts.load('48px "WS Amiri"','بِسۡمِ');await document.fonts.load('30px "Readex Pro"')}catch(e){}
   const p=SPL[i],W=1080,c=document.createElement('canvas'),x=c.getContext('2d');const txt=toAm(FL[g][2])+' ﴿'+ar(FL[g][1])+'﴾';
-  let fsz=txt.length>600?32:txt.length>350?40:txt.length>180?50:60;x.font=`${fsz}px "Amiri Quran",serif`;const lines=wrapLines(x,txt,W-200),lh=fsz*2.05;
+  let fsz=txt.length>600?32:txt.length>350?40:txt.length>180?50:60;x.font=`${fsz}px "Amiri Quran","WS Amiri",serif`;const lines=wrapLines(x,txt,W-200),lh=fsz*2.05;
   const H=Math.max(1350,560+lines.length*lh+200);c.width=W;c.height=H;
   const cols=(p[3].match(/#[0-9a-f]{6}/gi)||['#073626','#11694d']);let gr;
   if(/^radial/.test(p[3])){gr=x.createRadialGradient(W/2,H*.4,10,W/2,H*.45,H*.8);gr.addColorStop(0,cols[0]);gr.addColorStop(1,cols[cols.length-1])}
@@ -2447,16 +2452,56 @@ async function drawCard(g,i){try{await document.fonts.load('48px "Amiri Quran"')
   x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.strokeStyle=p[5];x.globalAlpha=.85;x.lineWidth=4;x.strokeRect(36,36,W-72,H-72);x.lineWidth=1.5;x.strokeRect(52,52,W-104,H-104);x.globalAlpha=1;
   try{const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="380" height="380">'+splOrnU(p[1],p[5],'cd')+'</svg>';const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();x.drawImage(im,(W-380)/2,90,380,380)}catch(e){}
-  x.direction='rtl';x.textAlign='center';x.fillStyle=p[4];x.font=`${fsz}px "Amiri Quran",serif`;const y0=540+fsz*.6;lines.forEach((l,k)=>x.fillText(l,W/2,y0+k*lh));
+  x.direction='rtl';x.textAlign='center';x.fillStyle=p[4];x.font=`${fsz}px "Amiri Quran","WS Amiri",serif`;const y0=540+fsz*.6;lines.forEach((l,k)=>x.fillText(l,W/2,y0+k*lh));
   const yr=y0+lines.length*lh+30;x.fillStyle=p[5];x.font='38px "Readex Pro",sans-serif';x.fillText(ref(g),W/2,yr);
   x.globalAlpha=.7;x.fillStyle=p[4];x.font='26px "Readex Pro",sans-serif';x.fillText('الذكر الحكيم',W/2,H-80);x.globalAlpha=1;
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
-async function renderCard(){const i=cardD,g=curG;$('#dlgBody').innerHTML=`<div class="cardnav"><button class="btn ghost" id="cdN">◀</button><b id="cdName">${esc(SPL[i][0])} · ${ar(i+1)}/${ar(SPLN)}</b><button class="btn ghost" id="cdP">▶</button></div><p class="load" id="cdWait">جاري تجهيز الصورة…</p>`;
-  $('#cdN').onclick=()=>{cardD=(cardD+1)%SPLN;store.set('cardD',cardD);renderCard()};$('#cdP').onclick=()=>{cardD=(cardD-1+SPLN)%SPLN;store.set('cardD',cardD);renderCard()};
-  const b=await drawCard(g,i);if(i!==cardD||g!==curG)return;imgBlob=b;const w=$('#cdWait');if(w)w.outerHTML=`<img alt="صورة الآية" src="${URL.createObjectURL(b)}">`}
+async function renderCard(){if(pcK)return renderPc();$('#dlg').classList.remove('pcL');imgBlob=null;const i=cardD,g=curG,sl=($('#dlgBody .pcS')||{}).scrollLeft||0;$('#dlgBody').innerHTML=pcStrip()+`<div class="cardnav"><button class="btn ghost" id="cdN">◀</button><b id="cdName">${esc(SPL[i][0])} · ${ar(i+1)}/${ar(SPLN)}</b><button class="btn ghost" id="cdP">▶</button></div><p class="load" id="cdWait">جاري تجهيز الصورة…</p>`;
+  $('#dlgBody .pcS').scrollLeft=sl;$('#cdN').onclick=()=>{cardD=(cardD+1)%SPLN;store.set('cardD',cardD);renderCard()};$('#cdP').onclick=()=>{cardD=(cardD-1+SPLN)%SPLN;store.set('cardD',cardD);renderCard()};
+  const b=await drawCard(g,i);if(pcK||i!==cardD||g!==curG)return;imgBlob=b;const w=$('#cdWait');if(w)w.outerHTML=`<img alt="صورة الآية" src="${URL.createObjectURL(b)}">`}
 function openCard(){if(cardD<0||cardD>=SPLN)cardD=Math.floor(Math.random()*SPLN);const st=history.state||{};if(st.sheet)history.replaceState({...st,sheet:0,dlg:1},'');else history.pushState({...st,sheet:0,dlg:1},'');$$('.sheet').forEach(x=>x.classList.remove('on'));$('#veil').classList.add('on');$('#dlg').classList.add('on');renderCard()}
-$('#aShare').onclick=()=>openCard();
-$('#imgShare').onclick=async()=>{if(!imgBlob)return;const t=`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${ref(curG)}]`;try{const f=new File([imgBlob],'ayah.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}throw 0}catch(e){if(e&&e.name==='AbortError')return;open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}};
+$('#aShare').onclick=()=>{pcK=pxOwn()?store.get('pcD',''):'';openCard()};
+$('#imgShare').onclick=async()=>{if(!imgBlob)return;const t=`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${ref(curG)}]`;try{const f=new File([imgBlob],'ayah.'+imgExt(),{type:imgBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}throw 0}catch(e){if(e&&e.name==='AbortError')return;open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}};
+/* ===== premium share cards: pictures in px/c (built by share-cards/build/cards.py), locked by pxOwn like the premium themes ===== */
+/* key, name, English name, [text, accent, app name] colours, text box width, [top, bottom] of the text in the post and in the status size (bottom counted from the lower edge), y of the app name from the lower edge, y of the fixed reference place if the design has one, size of the app name */
+const PCL=[['night','ليلة القدر','Night of Qadr',['#fff8e3','#ffd98a','#e9cf93'],860,[352,455],[400,500],52],
+ ['manuscript','المخطوطة','The Manuscript',['#2b1a0c','#f6e2a0','#7d2318'],750,[404,330],[430,360],146,254,42],
+ ['kiswa','الكسوة','The Kiswa',['au','#e9c971','#f6e2a0'],880,[384,196],[430,240],103,0,40],
+ ['zellij','الزليج المغربي','Moroccan Zellij',['#2a2018','#0f6b62','#a8461f'],740,[430,140],[460,190],74],
+ ['marble','الرخام','White Marble',['#26221d','#8a6420','#8a6420'],780,[352,190],[380,230],124],
+ ['iznik','زهور إزنيق','Iznik Flowers',['#122f6e','#b32a18','#173f8f'],715,[300,425],[380,520],160],
+ ['dawn','الفجر','The Dawn',['#43163a','#8a2a5c','#ffe3c2'],860,[262,470],[350,540],54],
+ ['glass','القمرية','Stained Glass',['#fff6de','#ffd66b','#e9cf93'],880,[590,180],[640,220],132]];
+const PCS={p:1350,s:1920};let pcK='',pcZ=store.get('pcZ','p'),pcF=0;
+function pcFont(){return pcF||(pcF=Promise.all([document.fonts.load('48px "WS Amiri"','بِسۡمِ'),new FontFace('PcT','url(px/f/aref-ruqaa-a-700.woff2)').load().then(f=>document.fonts.add(f))]).catch(e=>{pcF=0;throw e}))}
+/* biggest size that fits the box, then the narrowest width with the same number of lines so that the lines come out even */
+function pcFit(x,txt,w,h){let z=112,L;for(;;z-=2){x.font=z+'px "WS Amiri"';L=wrapLines(x,txt,w);if((L.length*z*1.95<=h&&L.every(l=>x.measureText(l).width<=w))||z<=24)break}
+  let a=w*.5,b=w;while(b-a>8){const m=(a+b)/2,l=wrapLines(x,txt,m);if(l.length>L.length||l.some(t=>x.measureText(t).width>m))a=m;else b=m}
+  return [z,wrapLines(x,txt,b)]}
+function pcLay(x,d,z,g){const [t0,b0]=z==='s'?d[6]:d[5],bh=PCS[z]-b0-t0-(d[8]?0:112),[fz,L]=pcFit(x,toAm(FL[g][2])+'\u00A0\u06DD'+String(FL[g][1]).replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]),d[4],bh);return {t0,bh,fz,L,lh:fz*1.95,w:Math.max(...L.map(l=>x.measureText(l).width))}}
+async function drawPc(g,k,z,lock){const d=PCL.find(c=>c[0]===k),W=1080,H=PCS[z],im=new Image();im.src='px/c/'+k+'-'+z+'.webp';await Promise.all([im.decode(),pcFont()]);
+  const s=lock?.5:1,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W*s;c.height=H*s;x.scale(s,s);x.drawImage(im,0,0,W,H);x.direction='rtl';x.textAlign='center';
+  const [col,ac,nm]=d[3],fix=d[8],{t0,bh,fz,L,lh}=pcLay(x,d,z,g);
+  let y=t0+(bh-L.length*lh)/2;x.font=fz+'px "WS Amiri"';
+  if(col==='au'){const q=x.createLinearGradient(0,y,W,y+L.length*lh);['#e2bd63','#fff0bd','#d9ad4e','#fbe6a8','#e2bd63'].forEach((v,i)=>q.addColorStop(i/4,v));x.fillStyle=q}else x.fillStyle=col;
+  L.forEach((l,i)=>x.fillText(l,W/2,y+lh*(i+.64)));y+=L.length*lh;
+  const r='سورة '+SN[FL[g][0]]+' · آية '+ar(FL[g][1]),F=n=>n+'px PcT,"Readex Pro",sans-serif';x.fillStyle=ac;
+  if(fix){x.font=F(38);x.fillText(r,W/2,H-fix+12)}
+  else{x.strokeStyle=ac;x.lineWidth=2.5;x.beginPath();[-1,1].forEach(m=>{x.moveTo(W/2+m*26,y+26);x.lineTo(W/2+m*150,y+26)});x.stroke();x.beginPath();x.moveTo(W/2,y+14);x.lineTo(W/2+12,y+26);x.lineTo(W/2,y+38);x.lineTo(W/2-12,y+26);x.fill();x.font=F(42);x.fillText(r,W/2,y+94)}
+  x.fillStyle=nm;x.font=F(d[9]||48);x.fillText('الذكر الحكيم',W/2,H-d[7]+16);
+  if(lock){const t=EN?'Preview':'معاينة';x.font='700 30px "Readex Pro",sans-serif';const w=x.measureText(t).width+56;x.fillStyle='#000b';x.fillRect(0,0,w,58);x.fillStyle='#fff';x.textAlign='center';x.fillText(t,w/2,40)}
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.92))}
+const pcLock='<i class="pxK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg></i>';
+function pcStrip(){const own=pxOwn(),b=(k,n,i,l)=>`<button data-pc="${k}" class="${k===pcK?'on':''}" aria-pressed="${k===pcK}"${l?` aria-label="${n}، ${L2('مقفلة','locked')}"`:''}>${i}<span>${n}</span>${l?pcLock:''}</button>`;
+  return `<div class="pcS" data-noi18n>${b('',L2('المجانية','Free'),'<b aria-hidden="true">🖼️</b>')}${PCL.map(c=>b(c[0],L2(c[1],c[2]),`<img src="px/c/${c[0]}-t.webp" alt="" width="64" height="80">`,!own)).join('')}</div>`}
+async function renderPc(){const k=pcK,g=curG,z=pcZ,own=pxOwn(),B=$('#dlgBody'),sl=(B.querySelector('.pcS')||{}).scrollLeft||0,d=PCL.find(c=>c[0]===k);imgBlob=null;$('#dlg').classList.toggle('pcL',!own);
+  B.innerHTML=pcStrip()+`<div class="seg pcZ" data-noi18n><button data-pcz="p" class="${z==='p'?'on':''}">${L2('منشور','Post')}</button><button data-pcz="s" class="${z==='s'?'on':''}">${L2('حالة واتساب','WhatsApp status')}</button></div>${own?'':`<p class="mute pcM" data-noi18n>🔒 ${L2('بطاقة «'+d[1]+'» مقفلة حاليًا، وهذه معاينة فقط. البطاقات المجانية متاحة كما هي.','The «'+d[2]+'» card is locked for now, this is only a preview. The free cards stay free.')}</p>`}<p class="load" id="cdWait">جاري تجهيز الصورة…</p>`;
+  B.querySelector('.pcS').scrollLeft=sl;let b;const cur=()=>k===pcK&&g===curG&&z===pcZ&&$('#cdWait');
+  try{b=await drawPc(g,k,z,!own)}catch(e){if(cur())$('#cdWait').textContent=L2('تعذّر تحميل البطاقة، تحقق من اتصالك بالإنترنت وحاول مرة أخرى.','Could not load the card. Check your connection and try again.');return}
+  if(!cur())return;if(own)imgBlob=b;$('#cdWait').outerHTML=`<img class="pcI" alt="صورة الآية" src="${URL.createObjectURL(b)}">`}
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('[data-pc]'),z=e.target.closest('[data-pcz]');
+  if(b){pcK=b.dataset.pc;if(pxOwn())store.set('pcD',pcK);renderCard()}else if(z){pcZ=z.dataset.pcz;store.set('pcZ',pcZ);renderPc()}});
+$('#dlgBody').addEventListener('contextmenu',e=>{if($('#dlg').classList.contains('pcL')&&e.target.closest('.pcI'))e.preventDefault()});
 /* ===== synced recitation + repeat N ===== */
 const WT={};let wSeg=null,wRaf=0,wsync=store.get('wsync',true);
 const wtFolder=()=>{const r=RECS.find(x=>x.id===rec);return r[style]||r.t};
@@ -4988,6 +5033,7 @@ function pxShelf(){const c=pxCur();return `<section id="pxBox" data-noi18n><h3><
 {const g=$('#styleList');if(g){const b=document.createElement('a');b.href='#profile';b.className='btn';b.id='pxGo';b.dataset.noi18n='';b.textContent=EN?'👑 Premium themes':'👑 ثيمات بريميوم';g.before(b)}}
 if(pxCur()){applyStyle();applyTheme()}
 HELP.push(EN?['👑 Premium themes','Your Profile shows ten themes that change the scenes, icons, shapes and fonts of the whole app. The Quran text and its page stay as they are; only the frame takes the colour of the theme. '+(pxOwn()?'To go back, tap «Back to the regular look».':'They are locked for now: tap any theme to preview it across the app, then tap «End preview» to go back.')]:['👑 ثيمات بريميوم','في الملف الشخصي عشرة ثيمات تغيّر المشاهد والأيقونات والأشكال والخطوط في التطبيق كله. ويبقى نص المصحف وصفحته كما هما، ويأخذ الإطار وحده لون الثيم. '+(pxOwn()?'وللرجوع اضغط «العودة إلى الشكل العادي».':'وهي مقفلة حاليًا: اضغط على أي ثيم لمعاينته في التطبيق كله، ثم اضغط «إنهاء المعاينة» للرجوع.')]);
+HELP.push(EN?['🖼️ Premium share cards','When you share a verse as an image, a row of eight premium designs shows above the regular ones, each as a post or in the WhatsApp status size. '+(pxOwn()?'Pick one, then save or share it.':'They are locked for now and can only be previewed. The regular cards are free as always.')]:['🖼️ بطاقات مشاركة بريميوم','عند مشاركة الآية كصورة، يظهر فوق البطاقات المعتادة صف فيه ثمانية تصميمات بريميوم، كل منها بمقاس منشور أو بمقاس حالة واتساب. '+(pxOwn()?'اختر واحدة ثم احفظها أو شاركها.':'وهي مقفلة حاليًا للمعاينة فقط، والبطاقات المعتادة مجانية كما هي.')]);
 CRED.push(EN?['Premium theme icons and fonts','Icons based on Phosphor Icons (MIT licence, © 2023 Phosphor Icons), redrawn for each theme, with drawings of our own. Fonts: Amiri, Aref Ruqaa, Almarai, Alexandria, Baloo Bhaijaan 2, Cairo, Changa, El Messiri, Lalezar, Lemonada, Marhey, Markazi Text, Noto Kufi Arabic, Noto Naskh Arabic, Rakkas, Tajawal and Vazirmatn (SIL Open Font License 1.1).']:['أيقونات ثيمات بريميوم وخطوطها','الأيقونات مبنية على مجموعة Phosphor Icons (رخصة MIT، © 2023 Phosphor Icons) بعد إعادة رسمها لكل ثيم، مع رسوم خاصة بالتطبيق. والخطوط: Amiri وAref Ruqaa وAlmarai وAlexandria وBaloo Bhaijaan 2 وCairo وChanga وEl Messiri وLalezar وLemonada وMarhey وMarkazi Text وNoto Kufi Arabic وNoto Naskh Arabic وRakkas وTajawal وVazirmatn (رخصة SIL OFL 1.1).']);
 
 /* ===== batch 12: inheritance, forty nawawi & riyad, funeral guide, live radio ===== */
@@ -5863,7 +5909,8 @@ if(ADS.on&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get LV(){return LV},ek:{get d(){return EKD},due:()=>ekDue()},hf:{get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>
 <script>/* updates: a new version takes over by itself. If the person already touched the page it waits, then opens the next time they come back to the app or to the home screen,

@@ -1140,6 +1140,40 @@ test('home: the greeting is the salam at every hour, in both languages, with and
   }
 });
 
+/* ---------------- premium share cards ---------------- */
+const PCK = ['night', 'manuscript', 'kiswa', 'zellij', 'marble', 'iznik', 'dawn', 'glass'];
+test('share cards: locked ones only preview, cannot be saved or shared, and the free cards work as before', async (b, base) => {
+  for (const lang of ['ar', 'en']) {
+    const { ctx } = await L.phone(b, { lang, size: [lang === 'en' ? 320 : 390, 780] }); const { p, errs } = await L.open(ctx, base, 'tadabbur', 4000);
+    const tap = s => p.evaluate(s => document.querySelector(s).click(), s), S = () => p.evaluate(() => { const i = document.querySelector('#dlgBody > img'); return { w: i && i.naturalWidth, h: i && i.naturalHeight, save: document.querySelector('#imgSave').offsetWidth > 0, share: document.querySelector('#imgShare').offsetWidth > 0, on: document.querySelector('.pcS .on').dataset.pc, locks: document.querySelectorAll('.pcS .pxK').length, wide: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    await tap('#tdShare'); await p.waitForSelector('#dlgBody > img'); let s = await S(); must(s.w === 1080 && s.save && s.share && s.on === '' && s.locks === 8 && !s.wide, 'free card ' + JSON.stringify(s));
+    for (const k of PCK) { await tap(`[data-pc=${k}]`); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.w === 540 && s.h === 675 && !s.save && !s.share && s.on === k && !s.wide, k + ' ' + JSON.stringify(s)); }
+    await tap('[data-pcz=s]'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.h === 960 && !s.save, 'status size ' + JSON.stringify(s));
+    const dl = []; p.on('download', d => dl.push(d)); await tap('#imgSave'); await sleep(400); must(!dl.length, 'a locked card was saved');
+    if (lang === 'en') { const left = await p.evaluate(() => (document.querySelector('#dlg').textContent.match(/[ء-ي]+/g) || []).join(' ')); must(!left, 'Arabic left in English: ' + left); }
+    await tap('[data-pc=""]'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.w === 1080 && s.save && s.share, 'back to the free cards ' + JSON.stringify(s));
+    await tap('[data-pc=night]'); await tap('#imgClose'); await sleep(400); await tap('#tdShare'); await p.waitForSelector('#dlgBody > img'); s = await S(); must(s.on === '' && s.save, 'opens again on the free cards ' + JSON.stringify(s));
+    noErrs(errs); await ctx.close();
+  }
+});
+test('share cards: unlocked, saved and shared as a full-size jpg in both sizes, and the last design is remembered', async (b, base) => {
+  const { ctx } = await L.phone(b, {}); await ctx.addInitScript(() => { localStorage.setItem('qa_pxOwn', '1'); window.__sh = []; navigator.canShare = () => true; navigator.share = async o => { const f = o.files[0], i = await createImageBitmap(f); __sh.push([f.name, f.type, i.width, i.height, o.text]); }; });
+  const { p, errs } = await L.open(ctx, base, 'tadabbur', 4000); const tap = s => p.evaluate(s => document.querySelector(s).click(), s);
+  await tap('#tdShare'); must(!await p.$('.pcS .pxK'), 'locks shown to an owner');
+  for (const [z, h] of [['p', 1350], ['s', 1920]]) { await tap('[data-pc=marble]'); await tap(`[data-pcz=${z}]`); await p.waitForSelector('#dlgBody > img'); await tap('#imgShare'); await sleep(500);
+    const r = (await p.evaluate(() => __sh)).pop(); must(r && r[0] === 'ayah.jpg' && r[1] === 'image/jpeg' && r[2] === 1080 && r[3] === h && /﴿/.test(r[4]), z + ' shared ' + JSON.stringify(r)); }
+  const [d] = await Promise.all([p.waitForEvent('download'), tap('#imgSave')]); must(/^ayah-\d+-\d+\.jpg$/.test(d.suggestedFilename()), d.suggestedFilename());
+  await tap('#imgClose'); await sleep(400); await p.evaluate(() => { location.hash = '#mushaf'; }); await sleep(800); await tap('#aShare'); await p.waitForSelector('#dlgBody > img');
+  must(await p.evaluate(() => document.querySelector('.pcS .on').dataset.pc) === 'marble', 'last design not remembered'); noErrs(errs); await ctx.close();
+});
+test('share cards: every design has its pictures, and the longest and shortest ayat fit inside with every word kept', async (b, base) => {
+  const miss = []; for (const k of PCK) for (const e of ['p', 's', 't']) if (!fs.existsSync(path.join(L.ROOT, `px/c/${k}-${e}.webp`))) miss.push(k + e); must(!miss.length, miss.join());
+  const { ctx } = await L.phone(b, {}); const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const bad = await p.evaluate(async () => { await __t.pc.font(); const o = [], n = [...Array(6236).keys()].map(g => [__t.ws.text(g).length, g]).sort((a, b) => b[0] - a[0]).map(x => x[1]), G = n.slice(0, 12).concat(n.slice(3000, 3006), n.slice(-6));
+    for (const k of __t.pc.keys) for (const z of ['p', 's']) for (const g of G) { const r = __t.pc.fit(k, z, g), t = r.L.join(' '); if (r.L.length * r.lh > r.bh + 1 || r.fz < 26 || r.w > 900 || t.split('\u00A0')[0] !== __t.ws.text(g)) o.push([k, z, g, r.fz, r.L.length, Math.round(r.w)].join()); } return o; });
+  must(!bad.length, bad.slice(0, 6).join(' | ')); noErrs(errs); await ctx.close();
+});
+
 /* ---------------- premium themes ---------------- */
 const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
 test('premium: every file the ten themes need exists', () => {
