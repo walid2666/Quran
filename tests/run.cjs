@@ -1280,6 +1280,41 @@ test('words of the day: read, answer, missed words come back in the review, a ne
     noErrs(errs); await ctx.close(); }
 });
 
+/* ---------------- ads ---------------- */
+const AD_HOST = /googlesyndication\.com/;
+const adOn = async (ctx, status) => { const asked = [];
+  await ctx.addInitScript(() => { window.__ads = { on: 1, client: 'ca-pub-0000000000000000', slot: '1' }; });
+  await ctx.route(AD_HOST, r => { asked.push(r.request().url()); return status ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' },
+    body: `{const i=document.querySelector('#adS ins');i.dataset.adStatus='${status}';i.textContent='AD'}` }) : r.abort(); });
+  return asked; };
+test('ads: switched off nothing is shown or asked for; the app says it has no ads only while that is true', async (b, base) => {
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8'), on = /ADS=Object\.assign\(\{on:1/.test(s);
+  const claims = /لا يعرض إعلانات|no advertising/.test(fs.readFileSync(path.join(L.ROOT, 'privacy.html'), 'utf8')) || s.includes('مجانًا دون إعلانات');
+  must(!(on && claims), 'ads are on but privacy.html or the credits still say there are none');
+  must((s.match(/class="adsbygoogle"/g) || []).length === 1, 'more than one ad place');
+  if (on) return;
+  const { ctx } = await L.phone(b); const asked = []; ctx.on('request', r => { if (AD_HOST.test(r.url())) asked.push(r.url()); });
+  const { p, errs } = await L.open(ctx, base, 'more', 4000); await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(800);
+  must(!asked.length && !await p.isVisible('#adS'), 'something about ads is showing'); noErrs(errs); await ctx.close();
+});
+test('ads: only at the end of the home screen, never on another screen or while something plays, no empty box', async (b, base) => {
+  { const { ctx } = await L.phone(b); const asked = await adOn(ctx, 'filled'); const { p, errs } = await L.open(ctx, base, 'mp', 4000);
+    must(!asked.length, 'asked for an ad from the mushaf');
+    await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(1000); must(!asked.length, 'asked before the end of the home screen');
+    await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForFunction(() => { const i = document.querySelector('#adS ins'); return i.dataset.adStatus === 'filled'; });
+    must(await p.isVisible('#adS ins'), 'no ad on the home screen');
+    must(await p.evaluate(() => window.adsbygoogle.requestNonPersonalizedAds === 1), 'personalized ads were asked for');
+    must(await p.evaluate(() => { scrollTo(0, 1e6); const a = document.querySelector('#adS').getBoundingClientRect(), n = document.querySelector('#bnav').getBoundingClientRect(), g = [...document.querySelectorAll('#feats .hmG')].pop().getBoundingClientRect(); return a.bottom <= n.top && a.top - g.bottom >= 20; }), 'the ad touches the buttons or the bottom bar');
+    for (const v of VIEWS.filter(v => v !== 'more')) { await p.evaluate(v => { location.hash = '#' + v; }, v); await p.waitForTimeout(120); must(!await p.isVisible('#adS'), 'ad on the screen ' + v); }
+    await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(500); must(await p.isVisible('#adS'), 'gone after coming back');
+    await p.evaluate(() => { window.__t.play(0); }); await p.waitForTimeout(700); must(await p.evaluate(() => 'adq' in document.documentElement.dataset) && !await p.isVisible('#adS'), 'ad while the recitation plays');
+    await p.evaluate(() => { const a = document.querySelector('#au'); a.pause(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(500); must(await p.isVisible('#adS'), 'gone after the recitation stopped');
+    must(asked.length === 1, 'asked ' + asked.length + ' times'); noErrs(errs); await ctx.close(); }
+  for (const st of ['unfilled', null]) { const { ctx } = await L.phone(b); const asked = await adOn(ctx, st); const { p } = await L.open(ctx, base, 'more', 4000);
+    await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(1500); must(asked.length === 1 && !await p.isVisible('#adS'), 'an empty ad box stays (' + st + ')'); await ctx.close(); }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();

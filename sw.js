@@ -1,4 +1,4 @@
-const C='quran-v150';
+const C='quran-v151';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -9,6 +9,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   /* live radio: endless streams must never go through the cache */
   if(/(^|\.)(ercdn\.net|itworkscdn\.net|kwikmotion\.com|mangomolo\.com|mp3islam\.com|mixlr\.com|munir\.ly|qurango\.net|radio\.co|radiojar\.com|radiotunisienne\.tn|starzplayarabia\.com|streamlock\.net|surfernetwork\.com|workers\.dev|zeno\.fm)$/.test(u.hostname))return;
   if(/(^|\.)(gold-api\.com|openstreetmap\.org|overpass-api\.de|private\.coffee|mail\.ru|kumi\.systems|currency-api\.pages\.dev)$/.test(u.hostname)||u.pathname.includes('currency-api'))return;
+  /* ads are never saved on the phone */
+  if(/(^|\.)(googlesyndication\.com|doubleclick\.net|googleadservices\.com|googletagservices\.com|adtrafficquality\.google|google\.com)$/.test(u.hostname))return;
   if(u.hostname==='everyayah.com'){e.respondWith(caches.open(AC).then(c=>c.match(u.href,{ignoreVary:true})).then(r=>r||fetch(e.request)));return}
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});
