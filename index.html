@@ -1165,6 +1165,14 @@ html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),ht
 html[data-pvw] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 72px)}
 #pxPv{position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid #f7dc94;background:#17120c;color:#f7dc94;font-weight:600;white-space:nowrap}
 @media(min-width:700px){.pxG{flex-wrap:wrap;justify-content:center;overflow:visible}}
+/* words of the day */
+.wdI{font-size:15px;line-height:1.9;margin:0 0 12px}.wdC{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.wdC .wmw{margin:0;overflow-wrap:break-word}.wdM{font-size:18px;line-height:1.9;font-weight:700;text-align:center;background:var(--soft);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
+.wdA{font:23px/2.1 "Amiri Quran","Amiri",serif;text-align:center;color:var(--ink);margin:0 0 6px}:root[data-qf] .wdA{font-family:var(--qf),"Amiri Quran",serif}.wdA mark{background:rgba(214,164,46,.3);color:inherit;border-radius:8px;padding:2px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wdT{font-size:15px;line-height:1.7;text-align:center;margin:0 0 8px}.wdF{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wdF .btn{min-height:44px}
+#wdGo,#wdNx{width:100%;min-height:54px;font-size:18px;margin:4px 0 12px}.wdR{margin:12px 0 8px;font-weight:700;line-height:1.8;color:#1c8a4a}.wdR.no{color:#c53030}html[data-theme=dark] .wdR{color:#7fd6a2}html[data-theme=dark] .wdR.no{color:#ff9d9d}
+.wdL{padding:0;margin:0;list-style:none}.wdL li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.8}.wdL li b{font:22px/1.9 "Amiri Quran","Amiri",serif;flex:0 1 auto;color:var(--lap)}:root[data-qf] .wdL li b{font-family:var(--qf),"Amiri Quran",serif}.wdL li span{flex:1}
+#v-wday :is(.wmw,.wdA)[lang=ar]{text-align:center!important}#v-wday .wdL i{font-style:normal}#wdNx,#wdGo{scroll-margin-bottom:100px}html[data-theme=dark] .tday a.chip.ok{color:#1c6b3a}
 </style>
 <script>/* Older phones: iPhones before iOS 16.4 and Android browsers before Chrome 111 lack some CSS this page uses.
    Rewrites the stylesheet for them only; up-to-date phones leave at the first line. Keep this script ES5. */
@@ -1477,6 +1485,7 @@ if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot
   <section class="view" id="v-credits"><h1>📜 المصادر والحقوق</h1><div id="credOut"></div></section>
   <section class="view" id="v-kutub"><div class="seg hsw" style="margin:0 0 12px;width:100%"><a href="#hadith" data-sw="hadith">📖 الموسوعة المشروحة</a><a href="#kutub" data-sw="kutub">📚 الكتب الستة</a></div><h1>📚 الكتب الستة</h1><div id="kOut"></div></section>
   <section class="view" id="v-offline"><h1>⬇️ التحميل للاستخدام دون إنترنت</h1><div id="offOut"></div></section>
+  <section class="view" id="v-wday"><div id="wdOut"></div></section>
   <section class="view" id="v-quiz"><h1>🧠 المسابقة اليومية</h1><div id="qzOut"></div></section>
   <section class="view" id="v-qibla"><h1>🧭 اتجاه القبلة</h1><a class="mqGo" href="#mosque"><span>🕌</span><b>أقرب مسجد منك<small>المساجد القريبة على الخريطة مع الاتجاهات</small></b><i>←</i></a><div id="qbOut"></div></section>
   <section class="view" id="v-hifz"><h1>🎯 اختبار الحفظ والمراجعة</h1><div id="hzOut"></div></section>
@@ -5456,6 +5465,60 @@ views.push('mirath','riyad','janaza','radio');Object.assign(a11y,{mirath:()=>mir
 FEATS.push(['📻',L2('الإذاعات الإسلامية','Islamic radio'),L2('بث مباشر لإذاعات القرآن من دول كثيرة، ولكل قارئ إذاعته','Live Quran stations with their countries'),'radio'],['📜',L2('حديث كل يوم','A hadith every day'),L2('مع الشرح، والأربعون النووية ورياض الصالحين','With explanation, Forty Nawawi and Riyad as-Salihin'),'riyad'],['⚖️',L2('حاسبة المواريث','Inheritance calculator'),L2('تقسيم التركة بالدليل من سورة النساء','Divide an estate with evidence from An-Nisa'),'mirath'],['🕊️',L2('دليل الجنازة','Funeral guide'),L2('الغسل والتكفين والصلاة والدفن والدعاء','Washing, shrouding, prayer, burial and duas'),'janaza']);
 HM_G[0][3].splice(4,0,'radio');HM_G[2][3].push('mirath','janaza');HM_G[3][3].unshift('riyad');
 {const f=todayCard;todayCard=function(){f();const c=$('#tdCard .chips');if(!c||c.querySelector('.rsChip'))return;c.insertAdjacentHTML('beforeend',`<a class="chip rsChip" href="#riyad">📜 ${L2('حديث اليوم','Today’s hadith')}</a>`)}}
+/* ===== batch 14: five words of the Quran a day, then a quick question on each =====
+   data/x/wday.json: [ayah index, first word, how many words, meaning, English, two wrong answers (rows)].
+   Meanings are copied as they are from al-Muyassar fi Gharib al-Quran; the English is the wording of the Rowwad translation of that verse.
+   Saved: wday={d:day the set was opened, i:set number, q:score or null, s:{row: 1 right, 0 to review}} */
+let WY=null,WYQ=null;
+const wyDays=()=>WY.length/5;
+function wyState(){const t=dayN(new Date());let s=store.get('wday',null);if(!s||typeof s!=='object'||!s.s)s={d:t,i:0,q:null,s:{}};
+  /* a new set comes on a new day, and only after the last one was answered: no word is missed by skipping days */
+  if(s.d!==t){if(s.q!=null){s.i=(s.i+1)%wyDays();s.q=null}s.d=t;store.set('wday',s)}return s}
+const wySet=s=>[0,1,2,3,4].map(k=>s.i*5+k);
+const wyWord=r=>FL[r[0]][2].split(' ').slice(r[1],r[1]+r[2]).join(' ');
+const wyMean=r=>EN?r[4]:r[3];
+/* long verses: the part around the word, with dots where it was cut */
+function wyAyah(r){const w=FL[r[0]][2].split(' '),L=w.length>24;const a=L?Math.max(0,r[1]-10):0,b=L?Math.min(w.length,r[1]+r[2]+10):w.length;let h='';
+  for(let i=a;i<b;i++){if(i===r[1])h+='<mark>';h+=wHtml(w[i]);if(i===r[1]+r[2]-1)h+='</mark>';h+=' '}
+  return `<p class="wdA" dir="rtl" lang="ar" data-noi18n>${a?'… ':''}${h.trim()}${b<w.length?' …':''}</p>`}
+const wySrc=()=>`<p class="mute" style="font-size:13px;line-height:1.8">${L2('المعاني منقولة كما هي من كتاب «الميسر في غريب القرآن» (مجمع الملك فهد لطباعة المصحف الشريف).','The English meanings are the wording of the Rowwad translation (QuranEnc.com) for each verse. A translation gives the meaning and does not replace the Arabic text.')}</p>`;
+const wyHead=()=>`<h1>💡 ${L2('كلمات اليوم','Words of the day')}</h1>`;
+function wyTop(){const V=$('#v-wday');if(V.classList.contains('on'))V.scrollIntoView({block:'start'})}
+async function wdayView(){const O=$('#wdOut');WYQ=null;if(!WY){O.innerHTML=wyHead()+`<p class="load">${L2('جارٍ التحميل…','Loading…')}</p>`;
+    try{WY=await jget('data/x/wday.json')}catch(e){O.innerHTML=wyHead()+netErr;return}}
+  const s=wyState();if(s.q!=null)wyDone(s.q,0);else wyLearn(s)}
+function wyLearn(s){const O=$('#wdOut'),L=wySet(s);
+  O.innerHTML=wyHead()+`<p class="wdI">${L2('خمس كلمات من القرآن قد يخفى معناها. اقرأها مع آياتها، ثم أجب عن سؤال سريع لكل كلمة.','Five words of the Quran whose meaning may not be obvious. Read them with their verses, then answer a quick question on each.')}</p>`
+   +L.map(k=>{const r=WY[k];return `<div class="wdC"><div class="wmw" dir="rtl" lang="ar" data-noi18n>${wHtml(wyWord(r))}</div><div class="wdM" data-noi18n>${esc(wyMean(r))}</div>${wyAyah(r)}<p class="wdT" data-wt="${r[0]}" data-noi18n hidden></p><div class="wdF"><span class="mute">${esc(ref(r[0]))}</span><button class="btn ghost" data-wo="${r[0]}">📖 ${L2('افتح في المصحف','Open in the mushaf')}</button></div></div>`}).join('')
+   +`<button class="btn" id="wdGo">${L2('جاهز؟ ابدأ الأسئلة','Ready? Start the questions')}</button>`+wySrc();
+  $('#wdGo').onclick=()=>{WYQ={L:shuf(L.slice(),rng(Date.now()%1e9)),i:0,n:0,rev:0};wyAsk();wyTop()};
+  if(EN)$$('#wdOut [data-wt]').forEach(p=>{const g=+p.dataset.wt;jget(`data/en/q/${FL[g][0]+1}.json`).then(d=>{p.textContent=d[FL[g][1]-1][0].replace(/\[\d+\]/g,'');p.hidden=false}).catch(()=>{})})}
+function wyAsk(){const O=$('#wdOut'),q=WYQ,k=q.L[q.i],r=WY[k],N=q.L.length,o=shuf([k,r[5],r[6]],rng(Date.now()%1e9+k));
+  O.innerHTML=wyHead()+`<div class="qz"><div class="qzh"><span>${L2('السؤال','Question')} ${ar(q.i+1)} ${L2('من','of')} ${ar(N)}${q.rev?' · '+L2('مراجعة','Review'):''}</span><span class="qzd">${q.L.map((x,i)=>`<i class="${i<q.i?'on':''}"></i>`).join('')}</span></div>
+   <p class="qq">${r[2]>1?L2('ما معنى هذه الكلمات؟','What do these words mean?'):L2('ما معنى هذه الكلمة؟','What does this word mean?')}</p><div class="wmw" dir="rtl" lang="ar" data-noi18n style="margin-bottom:8px">${wHtml(wyWord(r))}</div>
+   <div class="qo" data-noi18n>${o.map(x=>`<button data-wa="${x}">${esc(wyMean(WY[x]))}</button>`).join('')}</div><div id="wdA" aria-live="polite"></div></div>`;
+  $$('#wdOut [data-wa]').forEach(b=>b.onclick=()=>{if(O.querySelector('.qo .ok'))return;const good=+b.dataset.wa===k;
+    $$('#wdOut [data-wa]').forEach(x=>{if(+x.dataset.wa===k)x.classList.add('ok');else if(x===b)x.classList.add('no')});if(good)q.n++;if(navigator.vibrate)navigator.vibrate(good?15:[30,40,30]);
+    const s=wyState();s.s[k]=good?1:0;store.set('wday',s);
+    $('#wdA').innerHTML=`<p class="wdR${good?'':' no'}">${good?L2('✓ إجابة صحيحة، أحسنت!','✓ Correct, well done!'):L2('✗ الإجابة الصحيحة هي المظللة بالأخضر. ستجد الكلمة في المراجعة.','✗ The right answer is the green one. You will find this word in the review.')}</p>${wyAyah(r)}<p class="mute" style="text-align:center;margin:0 0 10px">${esc(ref(r[0]))}</p><button class="btn" id="wdNx">${q.i<N-1?L2('السؤال التالي','Next question'):L2('النتيجة','Result')}</button>`;
+    const nx=$('#wdNx');nx.onclick=()=>{if(++q.i<N){wyAsk();wyTop();return}WYQ=null;if(!q.rev){const s=wyState();s.q=q.n;store.set('wday',s)}wyDone(q.n,q.rev?N:0);wyTop()};
+    nx.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+/* rv: 0 = today's set, otherwise how many words were reviewed */
+function wyDone(n,rv){const s=wyState(),ks=Object.keys(s.s).map(Number).filter(k=>WY[k]),bad=ks.filter(k=>!s.s[k]),li=k=>`<li><b dir="rtl" lang="ar" data-noi18n>${wHtml(wyWord(WY[k]))}</b><span data-noi18n>${esc(wyMean(WY[k]))}</span>${s.s[k]?'':'<i role="img" aria-label="'+L2('تحتاج مراجعة','Needs review')+'">🔁</i>'}</li>`;
+  const N=rv||5;
+  $('#wdOut').innerHTML=wyHead()+`<div class="qz qzr"><p class="mute">${rv?L2('نتيجة المراجعة','Review result'):L2('نتيجة كلمات اليوم','Today’s result')}</p><b>${ar(n)} / ${ar(N)}</b><p>${n===N?L2('ما شاء الله! أجبت عنها كلها 🌟','Ma sha Allah! All correct 🌟'):(n*2>N?L2('أحسنت. ','Well done. '):L2('لا بأس، المهم أن تتعلّم. ','No problem, learning is what matters. '))+L2('الكلمات التي أخطأت فيها محفوظة للمراجعة 🌱','The words you missed are kept for review 🌱')}</p>
+   <p class="mute">${L2('الكلمات التي مرّت عليك:','Words so far:')} ${ar(ks.length)} ${L2('من','of')} ${ar(WY.length)}${bad.length?' · '+L2('للمراجعة:','To review:')+' '+ar(bad.length):''}</p><p class="mute">${L2('خمس كلمات جديدة غدًا إن شاء الله.','Five new words tomorrow, in sha Allah.')}</p>
+   <button class="btn" id="wdRv">🔁 ${L2('راجع الكلمات','Review the words')}</button></div>
+   <div class="wdC" style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:18px">${L2('كلمات اليوم ومعانيها','Today’s words and meanings')}</h2><ul class="wdL">${wySet(s).map(li).join('')}</ul></div>
+   ${ks.length>5?`<details class="wdC"><summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">${L2('كل الكلمات التي مرّت عليك','All your words so far')}</summary><ul class="wdL">${ks.map(li).join('')}</ul></details>`:''}`+wySrc();
+  /* review: missed words first, then others already seen */
+  $('#wdRv').onclick=()=>{const r=rng(Date.now()%1e9),ok=ks.filter(k=>s.s[k]);WYQ={L:shuf(bad.slice(),r).concat(shuf(ok,r)).slice(0,5),i:0,n:0,rev:1};wyAsk();wyTop()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wdOut [data-wo]');if(!b)return;const g=+b.dataset.wo;location.hash='#mushaf';setTimeout(()=>openAt(g),60)});
+views.push('wday');Object.assign(a11y,{wday:()=>wdayView()});
+FEATS.push(['💡',L2('كلمات اليوم','Words of the day'),L2('خمس كلمات من القرآن ومعانيها، وسؤال سريع','Five Quran words, their meanings and a quick question'),'wday']);
+HM_G[1][3].unshift('wday');
+{const f=todayCard;todayCard=function(){f();const c=$('#tdCard .chips');if(!c||c.querySelector('.wyChip'))return;const s=store.get('wday',null),ok=s&&s.d===dayN(new Date())&&s.q!=null;c.insertAdjacentHTML('beforeend',`<a class="chip wyChip${ok?' ok':''}" href="#wday">💡 ${L2('كلمات اليوم','Words of the day')}${ok?' ✓':''}</a>`)}}
+HELP.push([L2('💡 كلمات اليوم','💡 Words of the day'),L2('كل يوم خمس كلمات من القرآن قد يخفى معناها، مع معنى كل كلمة وآيتها، ثم سؤال سريع لكل كلمة بثلاث إجابات. والكلمة التي تخطئ فيها تُحفظ للمراجعة. تجدها في بطاقة «يومك» وفي قسم «الحفظ والتعلّم». وإن غبت أيامًا فلن تفوتك كلمة.','Every day five words of the Quran with their meanings and verses, then a quick question on each with three answers. Words you miss are kept for review. Find them in the “Your day” card and under learning. If you skip some days, you will not miss any words.')]);
 HELP.push([L2('📖 صفحتان متجاورتان','📖 Two pages side by side'),L2('افتح هاتفك القابل للطي أو استخدم جهازًا لوحيًا، فتظهر صفحتان متجاورتان كالمصحف المفتوح، وتقلبهما معًا بالسحب. وعند إغلاق الهاتف تعود صفحة واحدة في الموضع نفسه. ولعرض صفحة واحدة دائمًا اضغط «📄 صفحة واحدة» أعلى الصفحة.','Open your foldable phone or use a tablet to see two pages side by side, like an open mushaf, and swipe to turn them together. Closing the phone goes back to one page at the same place. To always see one page, tap «📄 One page» at the top.')]);
 HELP.push([L2('📻 الإذاعات الإسلامية','📻 Islamic radio'),L2('إذاعات القرآن والإذاعات الإسلامية بث مباشر، ومع كل إذاعة دولتها ونبذة عنها وعلامة تبيّن هل تبث الآن، وإذاعة لكل قارئ. يستمر الصوت وأنت تتنقل في التطبيق من الشريط الصغير بالأسفل، وتسحبه بإصبعك إلى أي مكان وتكبّره وتصغّره. واضغط ☆ لتضع الإذاعة في بلوك «إذاعاتي المفضلة» الوردي، ويمكنك ومشاركتها برابط يفتحها مباشرة، وإيقافها تلقائيًا بعد مدة، وتشغيل «توفير الباقة»، وضبط منبّه يوقظك عليها قبل الفجر أو في ساعة تحددها والتطبيق مفتوح. يحتاج البث إلى الإنترنت.','Live Quran and Islamic stations, each with its country, a short description and an on-air mark, plus a channel for each reciter. Sound continues while you use the app, from the small bar, which you can drag anywhere and resize. Tap ☆ to keep a station in the pink “My favourites” block, share a link to a station, set a sleep timer, turn on the data saver, or set an alarm before Fajr or at a set time (the app must stay open). Needs internet.')],
  [L2('📜 حديث كل يوم','📜 A hadith every day'),L2('حديث جديد كل يوم مع شرح مبسّط وفوائده، والأربعون النووية كاملة بشرحها، ورياض الصالحين كاملًا بأبوابه مع البحث فيه.','A new hadith each day with its explanation, all forty Nawawi hadiths, and the complete Riyad as-Salihin with search. Hadiths and explanations are in Arabic.')],

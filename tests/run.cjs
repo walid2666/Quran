@@ -1192,6 +1192,48 @@ test('premium: all ten are locked; a tap only previews, and the preview ends by 
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- words of the day ---------------- */
+test('words of the day: every word is in its verse, its meaning is word for word from the source, wrong answers differ', () => {
+  const J = f => JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data', f), 'utf8')), W = J('x/wday.json'), FL = [];
+  J('quran.json').s.forEach((s, i) => s[2].forEach((t, a) => FL.push([i + 1, a + 1, t])));
+  const plain = t => t.replace(/[ٱأإآ]/g, 'ا').replace(/[^ء-غف-ي]/g, '');
+  must(W.length === 350, 'words: ' + W.length);
+  W.forEach((r, i) => { const [s, a, t] = FL[r[0]], w = t.split(' ').slice(r[1], r[1] + r[2]), at = `row ${i} (${s}:${a})`;
+    must(w.length === r[2], at + ': word is not in the verse');
+    const src = J(`t/g/${s}.json`)[a].split('\n\n').map(x => x.trim().match(/^﴿([^﴾]*)﴾: ([\s\S]*)$/)).filter(Boolean);
+    must(src.some(m => m[2] === r[3] && plain(m[1]) === plain(w.join(''))), at + ': meaning is not the one in the source');
+    must(J(`en/q/${s}.json`)[a - 1][0].replace(/\[\d+\]/g, '').toLowerCase().includes(r[4].toLowerCase()), at + ': English is not in the translation');
+    const o = [i, r[5], r[6]]; must(new Set(o).size === 3 && o.every(x => W[x]) && new Set(o.map(x => W[x][3])).size === 3 && new Set(o.map(x => W[x][4])).size === 3, at + ': answers repeat'); });
+  must(new Set(W.map(r => r[0] + '/' + r[1])).size === 350, 'a word appears twice');
+});
+test('words of the day: read, answer, missed words come back in the review, a new day brings new words, skipped days lose none', async (b, base) => {
+  for (const lang of ['ar', 'en']) { const { ctx } = await L.phone(b, lang === 'en' ? { lang } : {}); const { p, errs } = await L.open(ctx, base, 'wday', 4000);
+    const st = () => p.evaluate(() => JSON.parse(localStorage.qa_wday)), W = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/x/wday.json'), 'utf8'));
+    const words = () => p.evaluate(() => [...document.querySelectorAll('#wdOut .wdC .wdM')].map(x => x.textContent)), mean = k => W[k][lang === 'en' ? 4 : 3];
+    must(JSON.stringify(await words()) === JSON.stringify([0, 1, 2, 3, 4].map(mean)), lang + ': first five words');
+    must(await p.evaluate(() => [...document.querySelectorAll('#wdOut .wdA')].every(x => x.querySelector('mark'))), 'word is not marked in its verse');
+    if (lang === 'en') { await p.waitForFunction(() => [...document.querySelectorAll('.wdT')].every(x => !x.hidden)); must(await p.evaluate(() => { const c = document.querySelector('#wdOut').cloneNode(true); c.querySelectorAll('[lang=ar]').forEach(x => x.remove()); return !/[\u0621-\u064A]/.test(c.textContent); }), 'Arabic left in English mode'); }
+    // answers n questions: right ones, except the first
+    const quiz = async (n, miss) => { for (let i = 0; i < n; i++) { must(await p.evaluate(() => document.querySelectorAll('#wdOut [data-wa]').length) === 3, 'not three answers');
+      const good = await p.evaluate(() => document.querySelector('#wdOut .wmw').textContent.trim()), k = await p.evaluate(([W, g]) => [...document.querySelectorAll('#wdOut [data-wa]')].map(x => +x.dataset.wa).find(k => window.__wq(W[k]) === g), [W, good]);
+      const pick = i === 0 && miss ? await p.evaluate(k => [...document.querySelectorAll('#wdOut [data-wa]')].map(x => +x.dataset.wa).find(x => x !== k), k) : k;
+      await p.click(`#wdOut [data-wa="${pick}"]`); must(await p.evaluate(k => document.querySelector('#wdOut .ok').dataset.wa === String(k), k), 'the right answer is not the green one'); await p.waitForTimeout(500);
+      must(await p.evaluate(() => { const r = document.querySelector('#wdNx').getBoundingClientRect(), n = document.querySelector('#bnav').getBoundingClientRect(); return r.bottom <= n.top + 1; }), 'the next button is behind the bottom bar'); await p.click('#wdNx'); } };
+    await p.evaluate(async () => { const q = await (await fetch('data/quran.json')).json(), F = [].concat(...q.s.map(s => s[2])); const n = t => t.replace(/[ٱأإآ]/g, 'ا').replace(/[^ء-غف-ي]/g, ''); window.__wq = r => { const w = n(F[r[0]].split(' ').slice(r[1], r[1] + r[2]).join('')), e = document.querySelector('#wdOut .wmw').textContent; return n(e) === w ? e.trim() : null; }; });
+    await p.click('#wdGo'); await quiz(5, true);
+    let s = await st(); must(s.q === 4 && Object.keys(s.s).length === 5 && Object.values(s.s).filter(x => !x).length === 1, lang + ': result ' + JSON.stringify(s));
+    await p.click('#wdRv'); await quiz(5, false); s = await st(); must(s.q === 4 && Object.values(s.s).every(x => x === 1), lang + ': after the review ' + JSON.stringify(s));
+    // the same day keeps the result, three days later the next five words come
+    await p.reload(); await p.waitForTimeout(3500); must(await p.$('#wdRv') && !await p.$('#wdGo'), 'the result was not kept today');
+    await p.evaluate(() => { const s = JSON.parse(localStorage.qa_wday); s.d -= 3; localStorage.qa_wday = JSON.stringify(s); }); await p.reload(); await p.waitForTimeout(3500);
+    must(JSON.stringify(await words()) === JSON.stringify([5, 6, 7, 8, 9].map(mean)), lang + ': next five words');
+    // opened but not answered: the same words wait
+    await p.evaluate(() => { const s = JSON.parse(localStorage.qa_wday); s.d -= 1; localStorage.qa_wday = JSON.stringify(s); }); await p.reload(); await p.waitForTimeout(3500);
+    must((await words())[0] === mean(5), lang + ': unanswered words were lost');
+    await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(800); must(await p.isVisible('.wyChip') && await p.evaluate(() => !!document.querySelector('#hmMain [data-go="wday"]')), 'not on the home screen');
+    noErrs(errs); await ctx.close(); }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
