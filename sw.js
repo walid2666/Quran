@@ -1,4 +1,4 @@
-const C='quran-v147';
+const C='quran-v148';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -31,3 +31,8 @@ self.addEventListener('periodicsync',e=>{if(e.tag!=='ayah-day')return;e.waitUnti
   let g=((n*7919)%6236+6236)%6236;while(!ok(g))g=(g+1)%6236;
   const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' (سورة '+FL[g][3]+')';
   await c.put(key,new Response('1'));await self.registration.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}})})())});
+/* «أخطائي»: on the day an ayah is due, one notification. The list is left in the cache by the page */
+self.addEventListener('periodicsync',e=>{if(e.tag!=='er-due')return;e.waitUntil((async()=>{const now=new Date(),h=now.getHours();if(h<8||h>22)return;
+  const c=await caches.open(DC),r=await c.match('https://er-due.local/list');if(!r)return;const o=await r.json(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),L=o.l.filter(x=>x[0]<=n);if(!L.length)return;
+  const k='https://er-due.local/day',p=await c.match(k);if(p&&await p.text()===String(n))return;await c.put(k,new Response(String(n)));
+  const m=L.length-1;await self.registration.showNotification(o.en?'🔁 Review this verse':'🔁 راجع هذه الآية',{body:L[0][1]+(m?(o.en?' (+'+m+')':' ومعها '+m+' غيرها'):''),icon:'icon-192.png',tag:'er-due',lang:o.en?'en':'ar',dir:o.en?'ltr':'rtl',data:{url:'./#errs'}})})())});

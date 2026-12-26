@@ -791,6 +791,23 @@ html[data-theme=dark] .lvOk,html.rdd .lvOk{color:#5ee08f!important}
 #rPage .lvMiss{display:inline-block;padding-bottom:1.15em;line-height:1.6}
 .lvMiss::after{content:attr(data-fix);position:absolute;left:50%;transform:translateX(-50%);bottom:0;font:700 .5em/1.2 "Amiri","Scheherazade New",serif;color:#1f9d55;white-space:nowrap;background:var(--paper,#fff);border:1px solid #1f9d55;border-radius:6px;padding:0 4px;pointer-events:none}
 .mpa.lvMiss::after{bottom:-1.05em;font-size:.45em}
+/* my memorization mistakes */
+.ekc{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.ekc.due{border-color:var(--gold)}
+.ekh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ekw{font-size:13px;color:var(--mute)}.ekc.due .ekw{color:var(--gtx,var(--ink));font-weight:700}
+.ekt,.ekq{font-family:var(--qf,'Amiri Quran'),'Amiri Quran',serif;font-size:calc(var(--qs,28px)*.9);line-height:2.2;text-align:center;margin:8px 0;direction:rtl}
+.ekt .bad,.ekq .bad{color:#d93025!important;background:rgba(217,48,37,.14);border-radius:6px;padding:0 3px}.ekt .bad *,.ekq .bad *{color:inherit!important}
+html[data-theme=dark] .ekt .bad,html.rdd .ekt .bad,html[data-theme=dark] .ekq .bad,html.rdd .ekq .bad{color:#ff8a80!important}
+.ekp{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);margin:4px 0 0}
+.ekp i{width:12px;height:12px;border-radius:50%;border:2px solid #1c8a4a;box-sizing:border-box}.ekp i.on{background:#1c8a4a}
+.ekb{display:flex;flex-wrap:wrap;margin:10px -4px 0}.ekb .btn{flex:1 1 40%;min-height:46px;margin:0 4px 8px}
+.ekq{min-height:90px}.ekq .ekx{display:inline-block;margin:0 3px;min-width:1.4em}
+.ekq .ekx:not(.on):not(.lvOk):not(.lvMiss){color:transparent!important;background:rgba(201,165,74,.13);border-radius:6px;box-shadow:inset 0 -2px 0 rgba(201,165,74,.35)}
+.ekq .ekx:not(.on):not(.lvOk):not(.lvMiss) *{color:transparent!important}
+.ekq .ekx.lvCur:not(.lvOk):not(.lvMiss){box-shadow:inset 0 -3px 0 #e6a100;background:rgba(230,161,0,.25)}
+.ekq .ekx.lvMiss::after{display:none}.ekq .ekx.un{opacity:.5}
+#tdCard .ekd{display:block;width:100%;margin:0 0 8px;min-height:48px;text-align:start;white-space:normal;line-height:1.6;border-color:var(--gold);border-radius:14px;padding:8px 12px}
 #lvBar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#0d3b2b;color:#fff;border:1px solid #d6b25e;border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #lvBar .lvT{flex:1;min-width:0;font-size:14px;line-height:1.5}#lvBar .lvT small{display:block;opacity:.8;font-size:12px}
 #lvBar button{min-height:44px;border-radius:12px;border:1px solid #d6b25e;background:transparent;color:#fff;padding:0 12px;font:inherit}
@@ -1501,6 +1518,7 @@ if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot
   <section class="view" id="v-hajj"><h1>🕋 دليل الحج والعمرة</h1><div id="hgOut"></div></section>
   <section class="view" id="v-mosque"><h1>🕌 أقرب مسجد</h1><div id="mqOut"></div></section>
   <section class="view" id="v-ptest"><h1>🙈 اختبار الحفظ بالصفحة</h1><div id="pgtOut"></div></section>
+  <section class="view" id="v-errs"><h1>📝 أخطائي</h1><div id="ekOut"></div></section>
   <section class="view" id="v-mirath"><h1>⚖️ حاسبة المواريث</h1><div id="mrOut"></div></section>
   <section class="view" id="v-riyad"><h1>📜 حديث كل يوم</h1><div id="rsOut"></div></section>
   <section class="view" id="v-janaza"><h1>🕊️ دليل الجنازة</h1><div id="jnOut"></div></section>
@@ -4236,15 +4254,15 @@ function lvAlign(W,done){const S=LV.seq,E=[];for(let k=LV.b0;k<S.length&&E.lengt
   tr.reverse();let f=tr.findIndex(x=>x[1]===1);if(f<0)return;let st=LV.fresh?f:0,la=-1;tr.forEach((x,i)=>{if(x[1]===1)la=i});
   const mk=new Map();for(let i=st;i<tr.length;i++){if(i>la&&!done)break;const [k,o,h]=tr[i];const c=mk.get(k);if(o)mk.set(k,{s:1});else if(!c||!c.s)mk.set(k,{s:0,h:h||(c&&c.h)})}
   for(const k of [...LV.mk.keys()])if(k>=LV.b0)LV.mk.delete(k);mk.forEach((v,k)=>LV.mk.set(k,v));
-  LV.last=-1;LV.mk.forEach((v,k)=>{if(v.s&&k>LV.last)LV.last=k});  lvPaint();if(LV.last>=0){const lastE=E[n-1][1];if(LV.last>=lastE-25&&LV.last+1<S.length){LV.b0=LV.last+1;LV.fresh=false;LV.skip=LV.rsk}}}
+  LV.last=-1;LV.mk.forEach((v,k)=>{if(v.s&&k>LV.last)LV.last=k});  lvPaint();if(LV.last>=0){const lastE=E[n-1][1];if(LV.last>=lastE-25&&lastE+1<S.length){LV.b0=LV.last+1;LV.fresh=false;LV.skip=LV.rsk}}}
 function lvPaint(){const S=LV.seq;let ok=0,bad=0;S.forEach((x,k)=>{if(!x.el)return;const v=LV.mk.get(k);x.el.classList.toggle('lvOk',!!(v&&v.s));const miss=!!(v&&!v.s);x.el.classList.toggle('lvMiss',miss);if(miss)x.el.dataset.fix=x.w.replace(/[ۖ-ۜ۞۩]/g,'').trim();else delete x.el.dataset.fix;x.el.classList.remove('lvCur');if(v){v.s?ok++:bad++}});
   let nx=LV.last+1;while(nx<S.length&&!S[nx].sub.length)nx++;if(LV.last<0)nx=LV.st;const c=S[nx];
   if(c&&c.el){c.el.classList.add('lvCur');if(LV.cg!==c.g||LV.last<0){LV.cg=c.g;const r=c.el.getBoundingClientRect(),top=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+50;if(r.top<top||r.bottom>innerHeight-140)c.el.scrollIntoView({block:'center',behavior:'smooth'})}}
   const t=$('#lvBar .lvT');if(t)t.innerHTML=`${LV.last<0?'أستمع إليك… ابدأ القراءة':'✅ '+ar(ok)+' كلمة'+(bad?' · <span style="color:#ff8a80">✗ '+ar(bad)+'</span> (اضغط الأحمر)':'')}<small>${LV.tip?'تعرّف آلي تقريبي عبر خدمة جوجل، ولا يحكم على التجويد':esc(rbWhere(c?c.g:S[0].g))}</small>`;
   if(!c&&S.length&&LV.last>=0)lvEnd()}
 function lvEnd(){if(LV.ending)return;LV.ending=1;setTimeout(()=>{LV.ending=0;if(!LV.on)return;
-  if(lvMp()&&mpPg(1)){const np=mpPg(1);LV.turn=1;try{LV.sr&&LV.sr.abort()}catch(e){}mpGo(np);let n=0;const w=setInterval(()=>{n++;const W=$('#mpW');if(W&&+W.dataset.p===np&&$('#mpW .mpa')||n>40){clearInterval(w);LV.seq=lvSeq();LV.mk=new Map();LV.b0=0;LV.last=-1;LV.st=0;LV.fresh=false;history.pushState({...(history.state||{}),lv:1},'');LV.turn=0;lvPaint();lvRec()}},150)}
-  else{const ok=[...LV.mk.values()].filter(v=>v.s).length,all=LV.mk.size;lvStop();toast('أحسنت، انتهيت. قرأت '+ar(ok)+' من '+ar(all)+' كلمة بلا ملاحظة')}},900)}
+  if(lvMp()&&mpPg(1)){const np=mpPg(1);LV.turn=1;try{LV.sr&&LV.sr.abort()}catch(e){}mpGo(np);let n=0;const w=setInterval(()=>{n++;const W=$('#mpW');if(W&&+W.dataset.p===np&&$('#mpW .mpa')||n>40){clearInterval(w);try{ekCommit(LV)}catch(e){}LV.seq=lvSeq();LV.mk=new Map();LV.b0=0;LV.last=-1;LV.st=0;LV.fresh=false;history.pushState({...(history.state||{}),lv:1},'');LV.turn=0;lvPaint();lvRec()}},150)}
+  else{const ok=[...LV.mk.values()].filter(v=>v.s).length,all=LV.mk.size;LV.fin=1;lvStop();toast('أحسنت، انتهيت. قرأت '+ar(ok)+' من '+ar(all)+' كلمة بلا ملاحظة')}},900)}
 function lvRec(){if(!LV.on||LV.ps)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;LV.sr=r;LV.skip=0;LV.rsk=0;
   r.onresult=e=>{let fn=e.results.length;for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal){fn=i;break}LV.rsk=fn;lvAlign(lvSaid(e),false)};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات المتصفح');lvStop()}else if(e.error==='network'){toast('«صحّحني» يحتاج اتصالًا بالإنترنت');lvStop()}};
@@ -5465,6 +5483,96 @@ CRED.push([L2('معاني الآيات والأحاديث بالإنجليزية
 if(EN)CRED.push(['Stories, adhkar and guides in English','The prophets’ stories, Hisn al-Muslim adhkar, signs of the Hour, funeral guide and supplications were translated for this app with AI help from its Arabic text. They are not an official translation. If something is unclear, the Arabic version is the reference.']);
 CRED.push([L2('رياض الصالحين والأربعون النووية','Riyad as-Salihin and Forty Nawawi'),L2('نص رياض الصالحين من مشروع OpenITI (نسخة المكتبة الشاملة، تحقيق شعيب الأرنؤوط)، ونص الأربعين من مشروع hadith-json، والشروح من موسوعة الأحاديث النبوية HadeethEnc.com دون تعديل.','Riyad text from OpenITI (Shamela copy, ed. Shuayb al-Arnaut), Forty Nawawi text from hadith-json, explanations from HadeethEnc.com, unedited.')],
  [L2('الإذاعات الإسلامية','Islamic radio'),L2('يشغّل التطبيق روابط البث العامة للإذاعات مباشرة من مصدرها دون تسجيل أو تعديل، والحقوق لأصحابها. ومكتبة hls.js لتشغيل البث (رخصة Apache 2.0).','The app plays the stations’ public streams directly from the source, without recording or changes. Rights belong to the broadcasters. Playback uses hls.js (Apache 2.0).')]);
+/* ===== «أخطائي»: the ayat missed while reciting with «صحّحني», with spaced review =====
+   store 'ekD' {ayah: {w:{word index: what was heard}, n: times missed, t: last day missed, k: right recitations, l: last day counted, d: day it is due}}
+   A right recitation counts once a day and never on the day of the mistake; the third one takes the ayah out. */
+const EKI=[1,3,7],EKN=3;let EKD=store.get('ekD',{})||{},EKR=null,ekMax=30;
+const ekDay=()=>dayN(new Date());
+function ekSave(){store.set('ekD',EKD);ekTell()}
+const ekAll=()=>Object.keys(EKD).map(Number).sort((a,b)=>EKD[a].d-EKD[b].d||a-b);
+const ekDue=()=>ekAll().filter(g=>EKD[g].d<=ekDay());
+function ekBad(g,w){const e=EKD[g]||(EKD[g]={w:{},n:0}),d=ekDay();Object.assign(e.w,w);e.n++;e.t=d;e.k=0;e.l=0;e.d=d+EKI[0]}
+/* 0 not counted today, 1 counted, 2 mastered and removed */
+function ekGood(g){const e=EKD[g],d=ekDay();if(!e||e.t===d||e.l===d)return 0;e.k++;e.l=d;if(e.k>=EKN){delete EKD[g];return 2}e.d=d+EKI[e.k];return 1}
+/* read the marks of a «صحّحني» session. part: the app went to the background, so leave the ayah still being recited */
+function ekCommit(l,part){const by=new Map();
+  l.seq.forEach((x,k)=>{if(!x.sub.length)return;let o=by.get(x.g);if(!o)by.set(x.g,o={all:0,ok:0,bad:0,w:{},help:0});o.all++;const v=l.mk.get(k);
+    if(v){if(v.s)o.ok++;else{o.bad++;o.w[x.i]=v.h||''}}if(x.el&&(x.el.classList.contains('ptH')||x.el.classList.contains('ptS')))o.help=1});
+  const cur=l.last>=0&&l.seq[l.last]?l.seq[l.last].g:-1,read=g=>by.has(g)&&by.get(g).ok>0;l.ekS=l.ekS||new Set();l.ekB=l.ekB||0;l.ekG=l.ekG||0;let ch=0;
+  by.forEach((o,g)=>{if(l.ekS.has(g)||(part&&g>=cur))return;
+    /* one whole ayah left out between two recited ones is a mistake; several in a row means the person moved to another place */
+    if(o.bad&&(o.ok||(read(g-1)&&read(g+1)))){ekBad(g,o.w);l.ekB++;ch=1}
+    else if(!o.bad&&o.ok===o.all&&!o.help){const r=ekGood(g);if(r)ch=1;if(r===2)l.ekG++}
+    else return;l.ekS.add(g)});
+  if(ch)ekSave()}
+function ekSay(l){const P=[];if(l.ekB)P.push(L2('📝 حُفظ في «أخطائي»: ','📝 Saved in «My mistakes»: ')+cn(l.ekB,'aya'));if(l.ekG)P.push(L2('🌟 أتقنتها وخرجت من «أخطائي»: ','🌟 Mastered and removed from «My mistakes»: ')+cn(l.ekG,'aya'));
+  if(P.length)setTimeout(()=>toast(P.join(L2('، ',', ')),4500),l.fin?2300:40)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&LV.on&&!LV.ek&&LV.seq)try{ekCommit(LV,true)}catch(e){}});
+/* --- the page --- */
+function ekWords(g,bad){return FL[g][2].split(' ').map((w,i)=>[i,w,!!(bad&&bad[i]!=null)])}
+/* a long ayah shows only the words around each mistake */
+function ekText(g){const e=EKD[g],W=ekWords(g,e.w);let last=-1,h='';W.forEach(([i,w,b])=>{if(W.length>30&&!W.some(x=>x[2]&&Math.abs(x[0]-i)<=5))return;if(i-last>1)h+=' … ';h+=(b?`<span class="bad">${wHtml(w)}</span>`:wHtml(w))+' ';last=i});if(last<W.length-1)h+=' …';return h}
+const ekHeard=g=>{const e=EKD[g],W=FL[g][2].split(' ');return Object.keys(e.w).filter(i=>e.w[i]).slice(0,3).map(i=>`<span data-noi18n>«${esc(e.w[i])}»</span> ${L2('بدل','instead of')} <span data-noi18n style="font-family:var(--qf,'Amiri Quran'),serif">${esc(W[i])}</span>`).join(L2('، ',', '))};
+function ekWhen(g){const n=EKD[g].d-ekDay();return n<=0?L2('🔔 راجعها اليوم','🔔 Review today'):n===1?L2('مراجعتها غدًا','Review tomorrow'):L2('مراجعتها بعد ','Review in ')+cn(n,'day',1)}
+const ekDots=k=>`<div class="ekp">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}<span>${L2(ar(k)+' من '+ar(EKN)+' مرات صحيحة',k+' of '+EKN+' correct')}</span></div>`;
+const ekRef=g=>`<b>${esc(ref(g))}</b>`;
+function ekView(){const O=$('#ekOut');if(!O)return;if(EKR)return ekRender();const A=ekAll(),D=ekDue();
+  O.innerHTML=(A.length?`<div class="hz"><div class="hzst" style="grid-template-columns:repeat(2,1fr)"><div><b>${ar(D.length)}</b><span>${L2('للمراجعة اليوم','To review today')}</span></div><div><b>${ar(A.length)}</b><span>${L2('كل الآيات هنا','All verses here')}</span></div></div>
+   ${D.length?`<button class="btn" id="ekGo" style="width:100%;min-height:52px">🔁 ${L2('ابدأ المراجعة','Start the review')} (${cn(D.length,'aya')})</button>`:`<p class="mute" style="text-align:center;margin:0">${L2('لا شيء للمراجعة اليوم. ستظهر لك الآية هنا وفي الصفحة الرئيسية عند موعدها.','Nothing to review today. Each verse shows here and on the home screen when it is due.')}</p>`}</div>`
+   :`<div class="hz" style="text-align:center"><div style="font-size:44px">🌟</div><h2>${L2('لا توجد أخطاء محفوظة','No saved mistakes')}</h2><p class="mute">${L2('افتح المصحف واضغط «🎙️ صحّحني» ثم اقرأ من حفظك. أي آية تخطئ في كلمة منها تُحفظ هنا وحدها.','Open the mushaf, tap «🎙️ Correct me» and recite from memory. Any verse with a wrong word is saved here by itself.')}</p><a class="btn" href="#mp" style="text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:50px">📖 ${L2('افتح المصحف','Open the mushaf')}</a></div>`)
+   +A.slice(0,ekMax).map(g=>{const e=EKD[g],h=ekHeard(g);return `<div class="ekc ${e.d<=ekDay()?'due':''}" data-ek="${g}"><div class="ekh">${ekRef(g)}<span class="ekw">${ekWhen(g)}</span></div><div class="ekt" data-noi18n>${ekText(g)}</div>${h?`<p class="mute" style="font-size:13.5px;text-align:center;margin:4px 0">${L2('سُمع منك: ','Heard: ')}${h}</p>`:''}${ekDots(e.k)}
+    <div class="ekb"><button class="btn" data-ekr="${g}">🎙️ ${L2('سمّعها','Recite it')}</button><button class="btn ghost" data-ekp="${g}">▶ ${L2('استمع','Listen')}</button><button class="btn ghost" data-xo="${g}">📖 ${L2('في المصحف','In the mushaf')}</button><button class="btn ghost" data-ekx="${g}">✕ ${L2('ليست خطأ','Not a mistake')}</button></div></div>`}).join('')
+   +(A.length>ekMax?`<button class="btn ghost" id="ekMore" style="width:100%;min-height:48px;margin-top:12px">${L2('عرض المزيد','Show more')}</button>`:'')
+   +(A.length?`<div class="hz" style="margin-top:12px"><label class="row" style="gap:8px"><input type="checkbox" id="ekNt" ${store.get('ekNt',0)?'checked':''}> ${L2('أرسل لي إشعارًا في يوم المراجعة','Send me a notification on review days')}</label><p class="mute" style="font-size:13px;margin:8px 0 0">${L2('الآية التي تخطئ فيها تعود إليك غدًا، ثم بعد ٣ أيام، ثم بعد ٧ أيام. وإذا سمّعتها صحيحة ٣ مرات في أيام مختلفة خرجت من هنا. والتعرف على الصوت تقريبي، فإن كانت قراءتك صحيحة فاضغط «ليست خطأ».','A missed verse comes back tomorrow, then after 3 days, then after 7. Recite it correctly 3 times on different days and it leaves this page. Voice recognition is approximate, so if you were right, tap «Not a mistake».')}</p></div>`:'');
+  const go=$('#ekGo');if(go)go.onclick=()=>ekStart(ekDue());const m=$('#ekMore');if(m)m.onclick=()=>{ekMax+=30;const y=scrollY;ekView();scrollTo(0,y)};
+  const nt=$('#ekNt');if(nt)nt.onchange=async e=>{const c=e.target;let on=c.checked?1:0;if(on){let p='denied';try{p=window.Notification?Notification.permission==='granted'?'granted':await Notification.requestPermission():'denied'}catch(x){}if(p!=='granted'){on=0;c.checked=false;toast('الإشعارات غير مسموح بها')}}store.set('ekNt',on);ekTell();if(on)toast(L2('سيصلك إشعار في يوم المراجعة','You will get a notification on review days'))};
+  $$('#ekOut [data-ekr]').forEach(b=>b.onclick=()=>ekStart([+b.dataset.ekr]));$$('#ekOut [data-ekp]').forEach(b=>b.onclick=()=>playG(+b.dataset.ekp,false));
+  $$('#ekOut [data-ekx]').forEach(b=>b.onclick=()=>{if(!confirm(L2('هل تريد إزالة هذه الآية من «أخطائي»؟','Remove this verse from «My mistakes»?')))return;delete EKD[b.dataset.ekx];ekSave();const y=scrollY;ekView();scrollTo(0,y)})}
+/* --- the review: the ayah is hidden, the person recites it --- */
+function ekStart(L){if(!L.length)return;EKR={L,i:0,st:'ask',ok:0,no:0,out:0};history.pushState({...(history.state||{}),ek:1},'');ekRender();scrollTo(0,0)}
+function ekEnd(){if(history.state&&history.state.ek)history.back();else{EKR=null;ekView()}}
+function ekNext(){EKR.i++;EKR.st='ask';EKR.m=null;ekRender();scrollTo(0,0)}
+function ekGrade(ok){const g=EKR.L[EKR.i],m=EKR.m;if(ok){const r=ekGood(g);EKR.ok++;if(r===2)EKR.out++;EKR.r=r}else{ekBad(g,m?m.w:{});EKR.no++}ekSave();EKR.st=ok?'good':'bad';ekRender()}
+function ekRender(){const O=$('#ekOut'),S=EKR;
+  if(S.i>=S.L.length){O.innerHTML=`<div class="hz" style="text-align:center"><div style="font-size:44px">${S.no?'💪':'🌟'}</div><h2>${L2('انتهت المراجعة','Review finished')}</h2><p style="font-size:18px"><b style="color:#1c8a4a">${ar(S.ok)}</b> ${L2('صحيحة','correct')} · <b style="color:#c53030">${ar(S.no)}</b> ${L2('تعود إليك غدًا','back tomorrow')}</p>${S.out?`<p>🌟 ${L2('أتقنتها وخرجت من «أخطائي»: ','Mastered and removed from «My mistakes»: ')}${cn(S.out,'aya')}</p>`:''}<button class="btn" id="ekFin" style="min-height:50px">↩ ${L2('رجوع','Back')}</button></div>`;$('#ekFin').onclick=ekEnd;return}
+  const g=S.L[S.i],m=S.m,shown=S.st!=='ask',last=S.i+1>=S.L.length,sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  const q=ekWords(g).map(([i,w])=>`<span class="ekx${shown?' on':''}${shown&&m&&m.w[i]!=null?' bad':''}${shown&&m&&m.un.has(i)?' un':''}">${wHtml(w)}</span>`).join(' ');
+  const nx=`<div class="hzbar"><button class="btn" id="ekNx">${last?L2('إنهاء','Finish'):L2('الآية التالية','Next verse')}</button></div>`;let a;
+  if(S.st==='ask')a=`<div class="hzbar">${sr?`<button class="btn" id="ekMic">🎙️ ${L2('سمّع الآية','Recite the verse')}</button>`:''}<button class="btn ghost" id="ekShow">👁️ ${L2('اكشف الآية','Show the verse')}</button></div>`;
+  else if(S.st==='chk')a=`<p style="text-align:center;margin:0">${m?(m.bad?L2('الكلمات الحمراء خالفتها أو لم يسمعها الجهاز.','The red words were different or not heard.'):L2('لم يسمع الجهاز الآية كاملة.','The whole verse was not heard.')):''} ${L2('هل قرأتها صحيحة؟','Did you recite it correctly?')}</p><div class="hzbar"><button class="btn hzok" id="ekY">✓ ${L2('نعم، صحيحة','Yes, correct')}</button><button class="btn hzno" id="ekNo">✗ ${L2('أخطأت','I made a mistake')}</button></div>${m&&sr?`<div class="hzbar"><button class="btn ghost" id="ekRe">🎙️ ${L2('أعد التسميع','Recite again')}</button></div>`:''}`;
+  else if(S.st==='good')a=`<p style="text-align:center;margin:0;font-weight:700">${S.r===2?L2('🌟 ما شاء الله! أتقنتها وخرجت من «أخطائي».','🌟 Well done! You mastered it and it left «My mistakes».'):S.r===1?L2('✓ أحسنت، قراءة صحيحة.','✓ Well done, correct.'):L2('✓ أحسنت. تُحسب لك مرة واحدة في اليوم، بدءًا من اليوم التالي للخطأ.','✓ Well done. It counts once a day, starting the day after the mistake.')}</p>${EKD[g]?ekDots(EKD[g].k):''}${nx}`;
+  else a=`<p style="text-align:center;margin:0;font-weight:700">${L2('💪 لا بأس، ستعود إليك غدًا.','💪 No problem, it will come back tomorrow.')}</p>${nx}`;
+  O.innerHTML=`<div class="hz"><div class="ekh">${ekRef(g)}<span class="mute">${ar(S.i+1)} / ${ar(S.L.length)}</span></div>
+   ${FL[g][1]>1?`<p class="mute" style="font-size:13px;margin:8px 0 0">${L2('الآية السابقة: ','Previous verse: ')}<span data-noi18n style="font-family:var(--qf,'Amiri Quran'),serif">${esc(FL[g-1][2].split(' ').slice(-4).join(' '))}</span></p>`:`<p class="mute" style="font-size:13px;margin:8px 0 0">${L2('أول السورة','Start of the surah')}</p>`}
+   <div class="ekq" data-noi18n>${q}</div>${a}${shown?`<div class="hzbar"><button class="btn ghost" id="ekPl">▶ ${L2('استمع للآية','Listen to the verse')}</button></div>`:''}</div>`;
+  const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
+  on('#ekMic',()=>LV.on?lvStop():ekMic());on('#ekRe',()=>{S.st='ask';S.m=null;ekRender();ekMic()});on('#ekShow',()=>{if(LV.on)lvStop();if(S.st==='ask'){S.st='chk';ekRender()}});
+  on('#ekY',()=>ekGrade(true));on('#ekNo',()=>ekGrade(false));on('#ekNx',ekNext);on('#ekPl',()=>playG(g,false))}
+/* the review listens with the same engine as «صحّحني», on the hidden words of one ayah */
+const ekOn=()=>!!EKR&&EKR.st==='ask'&&/^#errs/.test(location.hash);
+function ekMic(){lvStart();if(!LV.on)return;LV.ek=1;LV.fresh=false;const b=$('#ekMic');if(b)b.textContent=L2('⏹ انتهيت','⏹ I finished')}
+{const f=lvSeq;lvSeq=function(){if(!ekOn())return f();const g=EKR.L[EKR.i],E=$$('#ekOut .ekx');return FL[g][2].split(' ').map((w,i)=>lvTok(g,i,w,E[i]||null))}}
+{const f=lvStartIdx;lvStartIdx=function(){return ekOn()?0:f()}}
+/* the basmala or a stray word can match the last word: stop by itself only after most of the ayah was heard */
+{const f=lvEnd;lvEnd=function(){if(LV.ek){let ok=0,n=0;LV.seq.forEach((x,k)=>{if(x.sub.length){n++;const v=LV.mk.get(k);if(v&&v.s)ok++}});if(ok<n*.6)return}f()}}
+{const f=lvStop;lvStop=function(){const l=LV.on&&LV.seq?LV:null;if(l&&!l.ek)try{ekCommit(l)}catch(e){console.error(e)}f();if(!l)return;if(!l.ek)return ekSay(l);
+  if(!EKR||EKR.st!=='ask')return;const m={w:{},un:new Set(),bad:0};let ok=0;l.seq.forEach((x,k)=>{if(!x.sub.length)return;const v=l.mk.get(k);if(!v)m.un.add(x.i);else if(v.s)ok++;else{m.w[x.i]=v.h||'';m.bad++}});
+  if(!ok)return ekRender();EKR.m=m;if(!m.bad&&!m.un.size)return ekGrade(true);EKR.st='chk';ekRender()}}
+addEventListener('popstate',e=>{const st=e.state||{};if(EKR&&!st.ek&&!st.lv){EKR=null;if(location.hash==='#errs')ekView()}});
+addEventListener('hashchange',()=>{if(EKR&&location.hash!=='#errs')EKR=null});
+/* --- reminders: home screen, and a notification by the service worker (it cannot read localStorage, so the due days are left for it in the cache) --- */
+function ekTell(){try{if(!window.caches)return;const on=store.get('ekNt',0)&&Object.keys(EKD).length;caches.open('quran-data').then(c=>on?c.put('https://er-due.local/list',new Response(JSON.stringify({en:EN?1:0,l:ekAll().slice(0,50).map(g=>[EKD[g].d,ref(g)])}))):c.delete('https://er-due.local/list')).catch(()=>{});
+  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{if(!r.periodicSync)return;return on?r.periodicSync.register('er-due',{minInterval:12*3600e3}):r.periodicSync.unregister('er-due')}).catch(()=>{})}catch(e){}}
+{const f=todayCard;todayCard=function(){f();const c=$('#tdCard .chips');if(!c||$('#tdCard .ekd'))return;const D=ekDue();if(!D.length)return;
+  c.insertAdjacentHTML('beforebegin',`<button class="chip ekd" id="tdEk">🔁 ${D.length>1?L2('راجع أخطاء حفظك: ','Review your mistakes: ')+cn(D.length,'aya'):L2('راجع هذه الآية: ','Review this verse: ')+`<span>${esc(ref(D[0]))}</span>`}</button>`);
+  $('#tdEk').onclick=()=>{const L=ekDue();location.hash='#errs';setTimeout(()=>{if(location.hash==='#errs'&&!EKR)ekStart(L)},80)}}}
+{const f=hzView;hzView=function(){f();if(HZS)return;const O=$('#hzOut'),n=Object.keys(EKD).length,d=ekDue().length;if(!O||$('#hzEk'))return;
+  O.insertAdjacentHTML('afterbegin',`<a class="btn ghost" id="hzEk" href="#errs" style="text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:52px;margin-bottom:12px">📝 ${L2('أخطائي','My mistakes')}${n?` (${d?L2('للمراجعة اليوم: ','due today: ')+ar(d):cn(n,'aya')})`:''}</a>`)}}
+views.push('errs');Object.assign(a11y,{errs:()=>ekView()});
+FEATS.push(['📝',L2('أخطائي','My mistakes'),L2('الآيات التي أخطأت فيها مع «صحّحني»، ومراجعتها','Verses you missed with «Correct me», and their review'),'errs']);
+{const q=HM_G[1][3],i=q.indexOf('ptest');q.splice(i<0?q.length:i+1,0,'errs')}
+HELP.push([L2('📝 أخطائي','📝 My mistakes'),L2('عندما تقرأ مع «🎙️ صحّحني» وتخطئ في كلمة، تُحفظ الآية وحدها في صفحة «أخطائي» والكلمة بالأحمر. تعود إليك الآية للمراجعة غدًا ثم بعد أيام: تُخفى وتسمّعها من حفظك. وإذا قرأتها صحيحة ٣ مرات في أيام مختلفة خرجت من الصفحة. وإن أخطأ الجهاز في سماعك فاضغط «ليست خطأ».','When you recite with «🎙️ Correct me» and miss a word, the verse is saved by itself in «My mistakes» with the word in red. It comes back for review tomorrow, then days later: it is hidden and you recite it from memory. Recite it correctly 3 times on different days and it leaves the page. If the phone misheard you, tap «Not a mistake».')]);
+
 /* ===== batch 13: tapping a box goes straight to its result ===== */
 {const H=document.querySelector('header'),hh=()=>H.offsetHeight&&document.documentElement.style.setProperty('--hh',H.offsetHeight+'px');hh();new ResizeObserver(hh).observe(H);
 const near=s=>b=>b.closest(s),out=b=>{const V=b.closest('.view'),k=V.querySelector('.hsubs');return k&&k.children.length?k:V.querySelector('.hout')};
@@ -5523,7 +5631,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.ta
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get LV(){return LV},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={get LV(){return LV},ek:{get d(){return EKD},due:()=>ekDue()},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 })();
 </script>
 <script>/* updates: a new version takes over by itself. If the person already touched the page it waits, then opens the next time they come back to the app or to the home screen,
