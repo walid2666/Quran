@@ -51,6 +51,9 @@ async function phone(b, opts = {}) {
       if (o.qf) { localStorage.setItem('qa_qf', JSON.stringify(o.qf)); localStorage.setItem('qa_qfm', '1'); }
     }
     sessionStorage.setItem('spl', '1');
+    // Rows of long lists that were not shown yet have no innerText (content-visibility): finish them before reading, so text checks see every row.
+    const IT = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText');
+    Object.defineProperty(HTMLElement.prototype, 'innerText', { ...IT, get() { this.querySelectorAll('.sitem,.hrow,.rdR,.nm,.mtc').forEach(e => e.classList.add('cvw')); return IT.get.call(this); } });
     window.open = () => null; window.print = () => {};
     // Fake speech recognition: speaks the phrases in window.__say, one result every 300 ms.
     window.__say = [];
