@@ -1,4 +1,5 @@
 // App health tests. Run: node tests/run.cjs   (needs Playwright + Chromium)
+// PART=2/4 runs every fourth test starting from the second, so parts can run side by side.
 // Every check that fails prints why; the process exits 1 if anything failed.
 const fs = require('fs');
 const path = require('path');
@@ -1611,8 +1612,9 @@ test('qa: Android setup screen stays alive while the phone asks for permissions'
   const { srv, base } = await L.serve();
   const b = await L.browser();
   const t0 = Date.now();
-  for (const [name, fn] of T) {
-    if (only && !only.test(name)) continue;
+  const [part, parts] = (process.env.PART || '1/1').split('/').map(Number); must(part >= 1 && part <= parts, 'bad PART');
+  const run = T.filter(([name]) => !only || only.test(name)).filter((_, i) => i % parts === part - 1);
+  for (const [name, fn] of run) {
     const s = Date.now();
     try { await Promise.race([fn(b, base), sleep(8 * 60e3).then(() => { throw new Error('timed out'); })]); results.push([name, null]); console.log(`✔ ${name} (${((Date.now() - s) / 1000).toFixed(0)}s)`); }
     catch (e) { results.push([name, e.message]); console.log(`✘ ${name}\n    ${e.message}`); }

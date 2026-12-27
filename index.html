@@ -3635,7 +3635,7 @@ function salahView(){if(!SLMEM){SLMEM=store.get('slM',null)||[...SLDEF];SLU=stor
   const age=x=>SLU[x]?d-SLU[x]:null;
   const stale=SLMEM.filter(x=>age(x)===null||age(x)>14).length;
   O.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">✨ اقتراح لصلاتك القادمة</h3><p class="mute" style="margin:0;font-size:13.5px">نختار لك من محفوظك أقل السور التي قرأت بها مؤخرًا، فتتنوع قراءتك ويثبت حفظك.</p>
-   <div class="slp">${SLP.map((x,i)=>`<div><small>الركعة ${i?'الثانية':'الأولى'}</small><b>${esc(SN[x])}</b><small>${cn(Q.s[x][2].length,'aya')}${age(x)!==null?' · آخر مرة قبل '+cn(age(x),'day',1):' · لم تُسجَّل بعد'}</small></div>`).join('')}</div>
+   <div class="slp">${SLP.map((x,i)=>`<div><small>الركعة ${i?'الثانية':'الأولى'}</small><b>${esc(SN[x])}</b><small>${cn(Q.s[x][2].length,'aya')}${age(x)===null?' · لم تُسجَّل بعد':age(x)<1?' · آخر مرة اليوم':' · آخر مرة قبل '+cn(age(x),'day',1)}</small></div>`).join('')}</div>
    <div class="row" style="gap:8px"><button class="btn" id="slDone">✓ صليت بهما</button><button class="btn ghost" id="slNew">🔄 اقتراح آخر</button></div>
    <p class="mute" style="font-size:13px;margin:8px 0 0">${ar(stale)} من محفوظك لم تقرأ بها منذ أكثر من أسبوعين.</p></div>
   <h2 style="margin-top:16px">📗 سوري المحفوظة</h2><p class="mute" style="margin:0 0 8px">اضغط على السورة لإضافتها إلى محفوظك أو إزالتها.</p>
