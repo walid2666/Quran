@@ -1202,6 +1202,16 @@ html[data-pvw] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) 
 #wdGo,#wdNx{width:100%;min-height:54px;font-size:18px;margin:4px 0 12px}.wdR{margin:12px 0 8px;font-weight:700;line-height:1.8;color:#1c8a4a}.wdR.no{color:#c53030}html[data-theme=dark] .wdR{color:#7fd6a2}html[data-theme=dark] .wdR.no{color:#ff9d9d}
 .wdL{padding:0;margin:0;list-style:none}.wdL li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.8}.wdL li b{font:22px/1.9 "Amiri Quran","Amiri",serif;flex:0 1 auto;color:var(--lap)}:root[data-qf] .wdL li b{font-family:var(--qf),"Amiri Quran",serif}.wdL li span{flex:1}
 #v-wday :is(.wmw,.wdA)[lang=ar]{text-align:center!important}#v-wday .wdL i{font-style:normal}#wdNx,#wdGo{scroll-margin-bottom:100px}html[data-theme=dark] .tday a.chip.ok{color:#1c6b3a}
+/* certificates */
+#ctOut .ctI{font-size:15px;line-height:1.9;margin:0 0 12px}
+.ctC{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;background:var(--paper);border:1.5px solid var(--gold);border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.ctC svg{width:46px;height:46px;flex:none}.ctC span{flex:1;min-width:0;line-height:1.6}.ctC b{display:block;font-size:17px}.ctC small{color:var(--mute);font-size:13.5px}
+.ctK{display:block;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.8;background:var(--soft)}
+.ctP{margin:0 0 12px}.ctP>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.ctV{display:block;width:100%;max-width:460px;height:auto;margin:12px auto;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}.ctW{min-height:300px;display:flex;align-items:center;justify-content:center}
+.ctD{display:flex;justify-content:center;gap:12px;margin:12px 0}.ctD button{width:48px;height:48px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}.ctD button.on{box-shadow:0 0 0 3px var(--gold)}
+.ctB{display:flex;flex-wrap:wrap;margin:0 -4px}.ctB .btn{flex:1 1 40%;min-height:52px;margin:0 4px 8px}.ctN{display:block;margin:0 0 6px;font-size:15px}.ctN input,.ctS select{width:100%;box-sizing:border-box;margin-top:6px;min-height:48px;font-size:17px;padding:0 14px}
+.ctGo{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;text-decoration:none;box-sizing:border-box}
 /* ---------- personal memorization plan ---------- */
 #hfOut .hz{margin-bottom:12px}#hfOut h2{margin:0 0 8px;font-size:19px}#hfOut .big{width:100%;min-height:54px;font-size:18px}
 .hfK{display:flex;align-items:center;gap:10px;border:1px solid var(--gold);background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:12px;line-height:1.7;font-size:14.5px}.hfK svg{flex:none;width:24px;height:24px;fill:var(--gold)}
@@ -1551,6 +1561,7 @@ if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot
   <section class="view" id="v-hajj"><h1>🕋 دليل الحج والعمرة</h1><div id="hgOut"></div></section>
   <section class="view" id="v-mosque"><h1>🕌 أقرب مسجد</h1><div id="mqOut"></div></section>
   <section class="view" id="v-ptest"><h1>🙈 اختبار الحفظ بالصفحة</h1><div id="pgtOut"></div></section>
+  <section class="view" id="v-certs"><h1>📜 شهاداتي</h1><div id="ctOut"></div></section>
   <section class="view" id="v-errs"><h1>📝 أخطائي</h1><div id="ekOut"></div></section>
   <section class="view" id="v-plan"><h1>📅 خطة الحفظ</h1><div id="hfOut"></div></section>
   <section class="view" id="v-mirath"><h1>⚖️ حاسبة المواريث</h1><div id="mrOut"></div></section>
@@ -5834,6 +5845,119 @@ FEATS.push(['📅',L2('خطة الحفظ','Memorization plan'),L2('اختر ما
 {const q=HM_G[1][3],i=q.indexOf('hifz');q.splice(i<0?q.length:i+1,0,'plan')}
 HELP.push([L2('📅 خطة الحفظ','📅 Memorization plan'),L2('اختر سورة أو جزءًا أو عدة سور أو القرآن كله، ثم يوم الانتهاء وأيام الراحة، فيقسّمها التطبيق على أيامك. كل يوم ترى وردك: تستمع إليه وتكرره، ثم تسمّعه. وإذا فاتك يوم قسّم الباقي على الأيام الباقية من نفسه. وفي الصفحة تقدّمك، وما حان موعد مراجعته، وأكثر المواضع التي تخطئ فيها.','Choose a surah, a juz, several surahs or the whole Quran, then the last day and your rest days, and the app divides it over your days. Each day you see your part: listen and repeat, then test yourself. If you miss a day, the rest is divided again by itself. The page also shows your progress, what is due for review and where you make the most mistakes.')+(hfOwn()?'':' '+L2('وهي مقفلة حاليًا، ويمكنك معاينتها.','It is locked for now, and you can preview it.'))]);
 
+/* ===== certificates: one for each finished khatma and each surah known by heart, with the person's name. Kept on the phone in 'ctD'.
+   Locked with the premium themes (PXLOCK, pxOwn): while locked they are still earned and kept, and can be seen with a «preview» mark but not saved or sent.
+   Record: {k:'k' khatma | 's' surah, s: surah index, d: day number or 0 when not known, n: name, x: 1 removed by the person} ===== */
+const CTC=[['#0c4a36','#07301f','#fdf8ea','#f3e8c8','#173a2c','#8a6420'],['#6b1f2a','#430f18','#fdf6ec','#f4e4cf','#4a141d','#8a6420'],['#1d1810','#0b0906','#17130d','#0c0a07','#f3e6c4','#e3bd66']];
+const CTL=4;let CTD=store.get('ctD',{})||{},ctBlob=null,ctTok=0;
+const ctSave=()=>store.set('ctD',CTD),ctSur=i=>EN?(snMap()['سورة '+SN[i]]||SN[i]):'سورة '+SN[i];
+const ctIds=()=>Object.keys(CTD).filter(k=>!CTD[k].x).sort((a,b)=>CTD[b].d-CTD[a].d);
+function ctName(r){const p=store.get('prof',{})||{};return (r&&r.n)||store.get('ctN','')||p.full||p.name||p.nick||''}
+function ctAdd(id,r){const o=CTD[id];if(o&&!o.x)return false;CTD[id]=r;ctSave();return true}
+/* the khatma plan: unticking a day of a finished khatma takes its certificate back */
+function ctKhatma(old){if(!KH)return;const full=KH.done.length>=KH.days;if(full===!!KH.ct)return;
+  if(full){KH.ct='k'+Date.now();ctAdd(KH.ct,{k:'k',d:old?0:todayK()})}else{delete CTD[KH.ct];delete KH.ct;ctSave()}store.set('khatma',KH)}
+/* a surah: every ayah reached the level the memorization test calls «ثابتة الحفظ» */
+function ctSurahs(){const n=new Array(114).fill(0);for(const g in HZ)if(HZ[g][0]>=CTL&&FL[g])n[FL[g][0]]++;return n}
+function ctScan(){const L=[];ctSurahs().forEach((c,i)=>{if(c===Q.s[i][2].length&&!CTD['s'+i]&&ctAdd('s'+i,{k:'s',s:i,d:todayK()}))L.push(i)});return L}
+/* or the whole surah recited in one test, hidden, with no hint and no mistake */
+function ctWhole(S){if(S.mode!=='h'||S.no||S.hu||!S.L.length)return -1;const s=FL[S.L[0]][0],n=Q.s[s][2].length;return S.L.length===n&&S.L.every((g,k)=>g===ST[s]+k)?s:-1}
+const ctBtn=(id,t)=>`<a class="btn ctGo" href="#certs/${id}">📜 ${t} ${pxOwn()?'':'🔒'}</a>`;
+{const f=khView;khView=function(){if(KH)ctKhatma();f();if(!KH||!KH.ct||!CTD[KH.ct]||CTD[KH.ct].x)return;const c=$('#khOut .card');if(c)c.insertAdjacentHTML('beforeend',ctBtn(KH.ct,L2('شهادة الختمة','Khatma certificate')))}}
+{const f=kmCelebrate;kmCelebrate=function(key){if(/^rmd/.test(key||'')&&!store.get('kmC_'+key,0))ctAdd(key,{k:'k',d:todayK()});f(key)}}
+{const f=khatmView;khatmView=function(){f();const id=ctIds().find(k=>CTD[k].k==='k'),h=$('#kmOut .kmhero');if(id&&h)h.insertAdjacentHTML('afterend',`<div style="margin:0 0 12px">${ctBtn(id,L2('شهادة الختمة','Khatma certificate'))}</div>`)}}
+{const f=hzRender;hzRender=function(){const S=HZS;if(S&&S.hint)S.hu=1;f();if(!S||S.i<S.L.length)return;
+  const L=ctScan(),w=ctWhole(S);if(w>=0&&ctAdd('s'+w,{k:'s',s:w,d:todayK()})&&!L.includes(w))L.push(w);if(w>=0&&!L.length)L.push(w);
+  const e=$('#hzEnd');if(e&&L.length)e.insertAdjacentHTML('beforebegin',L.slice(0,5).map(i=>`<div style="margin-bottom:12px">${ctBtn('s'+i,L2('شهادة حفظ ','Certificate: ')+esc(ctSur(i)))}</div>`).join(''))}}
+
+/* --- drawing --- */
+let ctFP=null;function ctFonts(){if(!ctFP)ctFP=Promise.all([['CT Ruqaa','px/f/aref-ruqaa-a-700.woff2','U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC'],['CT Ruqaa','px/f/aref-ruqaa-l-700.woff2','U+0000-00FF,U+2000-206F'],['CT Amiri','px/f/amiri-a-700.woff2','U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC'],['CT Amiri','px/f/amiri-l-700.woff2','U+0000-00FF,U+2000-206F'],['CT Quran','fonts/q/AmiriQuran.woff2','U+0000-FFFF']]
+  .map(([n,u,r])=>new FontFace(n,`url(${u}) format("woff2")`,{unicodeRange:r}).load().then(f=>document.fonts.add(f)))).catch(e=>{ctFP=null});return ctFP}
+function ctDates(d){const D=new Date(d*864e5),o={day:'numeric',month:'long',year:'numeric',timeZone:'UTC'},L=EN?'en-GB':WD_LOC(),R=[];try{R.push(D.toLocaleDateString(L+(/-u-/.test(L)?'-ca-islamic-umalqura':'-u-ca-islamic-umalqura'),o))}catch(e){}R.push(D.toLocaleDateString(L,o)+(EN||/م$/.test(R[0]||'')?'':' م'));return R}
+/* eight-pointed star outline */
+function ctStar(x,cx,cy,r,n,k,rot){x.beginPath();for(let i=0;i<n*2;i++){const a=(rot||0)+i*Math.PI/n,q=i%2?r*k:r;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath()}
+function ctRose(x,cx,cy,r,gold,deep){x.save();x.lineJoin='round';ctStar(x,cx,cy,r,16,.86);x.fillStyle=gold;x.fill();ctStar(x,cx,cy,r*.93,16,.86);x.fillStyle=deep;x.fill();x.strokeStyle=gold;x.lineWidth=r*.018;
+  for(let i=0;i<16;i++){x.save();x.translate(cx,cy);x.rotate(i*Math.PI/8);x.beginPath();x.moveTo(0,-r*.56);x.quadraticCurveTo(r*.13,-r*.68,0,-r*.8);x.quadraticCurveTo(-r*.13,-r*.68,0,-r*.56);x.fillStyle=gold;x.globalAlpha=i%2?.55:1;x.fill();x.restore()}
+  x.beginPath();x.arc(cx,cy,r*.54,0,7);x.lineWidth=r*.03;x.stroke();x.beginPath();x.arc(cx,cy,r*.49,0,7);x.lineWidth=r*.012;x.stroke();x.restore()}
+function ctBook(x,cx,cy,w,gold,deep){x.save();x.translate(cx,cy);x.lineJoin='round';for(const s of [-1,1]){x.save();x.scale(s,1);x.beginPath();x.moveTo(0,-w*.22);x.quadraticCurveTo(w*.22,-w*.38,w*.5,-w*.27);x.lineTo(w*.5,w*.24);x.quadraticCurveTo(w*.22,w*.13,0,w*.3);x.closePath();x.fillStyle=gold;x.fill();x.strokeStyle=deep;x.lineWidth=w*.022;x.stroke();
+  for(let i=0;i<4;i++){const y=-w*.17+i*w*.095;x.beginPath();x.moveTo(w*.09,y+w*.02);x.quadraticCurveTo(w*.24,y-w*.06,w*.42,y-w*.02);x.stroke()}x.restore()}x.restore()}
+function ctLine(x,cx,y,w,gold){x.save();x.strokeStyle=x.fillStyle=gold;x.lineWidth=3;for(const s of [-1,1]){const g=x.createLinearGradient(cx+s*34,0,cx+s*w,0);g.addColorStop(0,gold);g.addColorStop(1,'rgba(200,160,70,0)');x.strokeStyle=g;x.beginPath();x.moveTo(cx+s*34,y);x.lineTo(cx+s*w,y);x.stroke()}ctStar(x,cx,y,19,8,.62,Math.PI/8);x.fill();for(const s of [-1,1]){ctStar(x,cx+s*46,y,8,4,.5);x.fill()}x.restore()}
+async function ctDraw(r,c,lock){await ctFonts();const W=1654,H=2339,[band,band2,p1,p2,ink,accent]=CTC[c]||CTC[0],G='#d6b25e',cv=document.createElement('canvas'),z=lock?.6:1;cv.width=Math.round(W*z);cv.height=Math.round(H*z);const x=cv.getContext('2d');x.scale(z,z);
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,band);g.addColorStop(.5,band2);g.addColorStop(1,band);x.fillStyle=g;x.fillRect(0,0,W,H);
+  /* the border: a chain of eight-pointed stars */
+  const m=34,nx=13,ny=19,tw=(W-2*m)/nx,th=(H-2*m)/ny,cell=(i,j)=>{const cx=m+(i+.5)*tw,cy=m+(j+.5)*th,q=tw*.36;x.strokeStyle=G;x.lineWidth=3;x.globalAlpha=.95;
+    ctStar(x,cx,cy,q,8,.765);x.stroke();x.globalAlpha=.9;ctStar(x,cx,cy,q*.52,8,.6,Math.PI/8);x.fillStyle=G;x.fill();x.globalAlpha=.75;x.lineWidth=2.5;x.beginPath();
+    for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){x.moveTo(cx+a*q*.72,cy+b*q*.72);x.lineTo(cx+a*tw/2,cy+b*th/2)}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){x.moveTo(cx+a*q,cy+b*q);x.lineTo(cx+a*tw/2,cy+b*th/2)}x.stroke();x.globalAlpha=1};
+  for(let i=0;i<nx;i++){cell(i,0);cell(i,ny-1)}for(let j=1;j<ny-1;j++){cell(0,j);cell(nx-1,j)}
+  x.strokeStyle=G;x.lineWidth=5;x.strokeRect(m-10,m-10,W-2*m+20,H-2*m+20);
+  const a=m+tw+8,bx=a,by=m+th+8,bw=W-2*bx,bh=H-2*by;g=x.createRadialGradient(W/2,H*.42,100,W/2,H*.45,H*.62);g.addColorStop(0,p1);g.addColorStop(1,p2);x.fillStyle=g;x.fillRect(bx,by,bw,bh);x.lineWidth=7;x.strokeRect(bx,by,bw,bh);
+  /* quarter rosettes in the corners of the paper */
+  x.save();x.beginPath();x.rect(bx+3,by+3,bw-6,bh-6);x.clip();for(const [u,v] of [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]])ctRose(x,u,v,205,G,band);x.restore();
+  x.lineWidth=2.5;x.strokeStyle=G;const e=26,k=232;x.beginPath();x.moveTo(bx+k,by+e);x.lineTo(bx+bw-k,by+e);x.moveTo(bx+k,by+bh-e);x.lineTo(bx+bw-k,by+bh-e);x.moveTo(bx+e,by+k);x.lineTo(bx+e,by+bh-k);x.moveTo(bx+bw-e,by+k);x.lineTo(bx+bw-e,by+bh-k);x.stroke();
+  const cx=W/2,fit=(t,f,s,w)=>{do{x.font=`${s}px ${f}`;s-=2}while(x.measureText(t).width>w&&s>26)},R='"CT Ruqaa","Aref Ruqaa",serif',A='"CT Amiri","Amiri",serif',q='"CT Quran","Amiri Quran",serif';
+  const say=(t,y,f,s,col,w,dir)=>{x.direction=dir||(EN?'ltr':'rtl');x.textAlign='center';x.fillStyle=col;fit(t,f,s,w||1120);x.fillText(t,cx,y)};
+  ctRose(x,cx,by+218,168,G,band);ctBook(x,cx,by+222,122,G,band);
+  const su=r.k==='s',nA=su?Q.s[r.s][2].length:0;
+  say(EN?(su?'Certificate of Memorization':'Certificate of Completion'):su?'شهادة حفظ':'شهادة ختم القرآن الكريم',by+520,R,EN?92:116,ink);ctLine(x,cx,by+590,400,G);
+  say(EN?'This certificate is presented to':'تُهدى هذه الشهادة إلى',by+694,A,EN?46:54,ink);
+  const nm=ctName(r)||L2('اكتب اسمك هنا','Your name here'),lat=!/[\u0600-\u06FF]/.test(nm);say(nm,by+862,R,EN&&lat?112:128,accent,1060,lat?'ltr':'rtl');
+  x.save();x.strokeStyle=G;x.lineWidth=2.5;x.setLineDash([3,11]);x.lineCap='round';x.beginPath();x.moveTo(cx-430,by+930);x.lineTo(cx+430,by+930);x.stroke();x.restore();
+  let y=by+1024;if(su){say(EN?'for memorizing':'بمناسبة إتمام حفظ',y,A,EN?46:54,ink);say(ctSur(r.s),y+136,R,112,accent);say(EN?'all '+nA+' verses':'كاملةً، '+cn(nA,'aya'),y+222,A,46,ink)}
+  else{say(EN?'for completing the recitation of':'بمناسبة إتمام تلاوة',y,A,EN?46:54,ink);say(EN?'The Whole Quran':'القرآن الكريم',y+136,R,112,accent);say(EN?'from Al-Fatihah to An-Nas':'كاملًا من الفاتحة إلى الناس',y+222,A,46,ink)}
+  /* the preview mark stays off the ayah: it goes under the ayah's box, which is filled first */
+  if(lock){x.save();x.translate(W/2,H/2);x.rotate(-.5);x.direction=EN?'ltr':'rtl';x.textAlign='center';x.font=`100px ${A}`;x.globalAlpha=.17;x.fillStyle=c===2?'#fff':'#000';for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++)x.fillText(L2('معاينة','Preview'),j*560+(i%2?280:0),i*300);x.restore()}
+  /* the ayah, whole and as it is in the app's own text */
+  const v=su?ST[53]+16:ST[9]+57,W0=toAm(FL[v][2])+' ﴿'+ar(FL[v][1])+'﴾';x.direction='rtl';x.textAlign='center';fit(W0,q,su?54:52,1060);const L=[W0],lh=112,ph=L.length*lh+104,py=by+1330+(224-L.length*lh)/2;
+  x.save();x.globalAlpha=c===2?.13:.1;x.fillStyle=G;const rr=40,X=cx-570;x.beginPath();x.moveTo(X+rr,py);x.arcTo(X+1140,py,X+1140,py+ph,rr);x.arcTo(X+1140,py+ph,X,py+ph,rr);x.arcTo(X,py+ph,X,py,rr);x.arcTo(X,py,X+1140,py,rr);x.closePath();if(lock){const t=x.globalAlpha;x.globalAlpha=1;x.fillStyle=p1;x.fill();x.globalAlpha=t;x.fillStyle=G}x.fill();x.globalAlpha=.9;x.strokeStyle=G;x.lineWidth=2;x.stroke();x.restore();
+  x.fillStyle=ink;L.forEach((t,i)=>x.fillText(t,cx,py+94+i*lh));say(EN?(su?'Surah Al-Qamar · 17':'Surah Yunus · 58'):su?'سورة القمر · آية '+ar(17):'سورة يونس · آية '+ar(58),py+ph-26,A,34,accent);
+  if(r.d){const D=ctDates(r.d);say(D.join('  ·  '),by+1700,A,44,ink)}
+  say(EN?'May Allah accept it and keep the Quran in your heart':su?'نسأل الله الثبات والقبول':'نسأل الله القبول',by+(r.d?1780:1740),A,42,ink);
+  ctLine(x,cx,by+1850,300,G);say(L2('الذكر الحكيم','Al-Dhikr Al-Hakeem'),by+1946,R,58,accent);
+  return new Promise(s=>cv.toBlob(s,'image/jpeg',.93))}
+
+/* --- the page --- */
+const ctTitle=r=>r.k==='s'?L2('حفظ ','Memorized: ')+ctSur(r.s):L2('ختم القرآن الكريم','Completed the Quran');
+const CTI='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l5.600 4.500 7.100-1 2.500 6.800 6.800 2.500-1 7.100L49 24l-4 2.100 1 7.100-6.800 2.500-2.500 6.800-7.100-1L24 46l-5.600-4.500-7.100 1-2.500-6.800L2 33.200l1-7.100L-1 24l4-2.100-1-7.100 6.800-2.500 2.500-6.800 7.100 1z" fill="#d6b25e"/><circle cx="24" cy="24" r="14.500" fill="#0c4a36"/><path d="M24 17c-3-2.200-6-2.600-9-1.600v14c3-1 6-.6 9 1.600 3-2.200 6-2.600 9-1.600v-14c-3-1-6-.6-9 1.600z" fill="#f7dc94"/></svg>';
+const ctLock=()=>pxOwn()?'':`<p class="ctK">🔒 ${L2('الشهادات مقفلة حاليًا، ويمكنك رؤيتها معاينةً فقط. وكل شهادة تستحقها تُحفظ لك هنا باسمك وتاريخها.','Certificates are locked for now, so you can only preview them. Every one you earn is kept here for you with its date.')}</p>`;
+const CTX={'sample-k':{k:'k'},'sample-s':{k:'s',s:66}};
+function ctView(){const O=$('#ctOut');if(!O)return;const id=location.hash.split('/')[1]||'';if(id&&(CTX[id]||(CTD[id]&&!CTD[id].x)))return ctOne(id);ctTok++;ctScan();
+  const A=ctIds(),n=ctSurahs(),P=n.map((c,i)=>[i,c,Q.s[i][2].length]).filter(p=>p[1]&&p[1]<p[2]&&!(CTD['s'+p[0]]&&!CTD['s'+p[0]].x)).sort((a,b)=>b[1]/b[2]-a[1]/a[2]).slice(0,4);
+  const bar=(t,a,b)=>`<div class="ctP"><div><b>${t}</b><span class="cnt">${ar(a)} / ${ar(b)}</span></div><div class="prog"><i style="width:${Math.min(100,a/b*100)}%"></i></div></div>`,kh=KH&&KH.done.length<KH.days;
+  O.innerHTML=`<p class="ctI">${L2('عندما تُتم ختمة أو تحفظ سورة كاملة، تجد هنا شهادة باسمك تحتفظ بها أو ترسلها إلى أهلك.','When you finish a khatma or memorize a whole surah, you get a certificate with your name here, to keep or send to your family.')}</p>${ctLock()}
+   ${A.length?`<h2>${L2('شهاداتي','My certificates')} <span class="cnt">${ar(A.length)}</span></h2>`+A.map(k=>`<button class="ctC" data-ct="${k}">${CTI}<span><b>${esc(ctTitle(CTD[k]))}</b><small>${CTD[k].d?esc(ctDates(CTD[k].d)[1]):L2('ختمة سابقة','Earlier khatma')}</small></span><i aria-hidden="true">${pxOwn()?'':'🔒'}</i></button>`).join(''):''}
+   ${kh||P.length?`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 12px">${L2('في الطريق','On the way')}</h3>${kh?bar(L2('الختمة الحالية','Current khatma'),KH.done.length,KH.days):''}${P.map(p=>bar(esc(ctSur(p[0])),p[1],p[2])).join('')}</div>`:''}
+   <div class="card ctS" style="margin-top:12px"><h3 style="margin:0 0 6px">${L2('هل تحفظ سورة كاملة؟','Do you know a whole surah by heart?')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px;line-height:1.8">${L2('سمّعها كاملة في اختبار واحد دون تلميح ولا خطأ، أو أتقن آياتها على مهل مع «اختبار الحفظ» حتى تصير كلها ثابتة الحفظ.','Recite it all in one test with no hint and no mistake, or master its verses over time in the memorization test until all of them are firm.')}</p>
+    <label>${L2('السورة','Surah')}<select id="ctSu">${Q.s.map((s,i)=>`<option value="${i}" ${i===store.get('ctSu',111)?'selected':''}>${ar(i+1)}. ${esc(EN?ctSur(i).replace(/^Surah /,''):s[0])} (${cn(s[2].length,'aya')})</option>`).join('')}</select></label><button class="btn ctGo" id="ctTest">🎯 ${L2('ابدأ التسميع','Start reciting')}</button><a class="btn ghost ctGo" href="#khatma">📖 ${L2('خطة الختمة','Khatma plan')}</a></div>
+   <div class="card" style="margin-top:12px"><h3 style="margin:0 0 10px">${L2('شكل الشهادة','What it looks like')}</h3><div class="ctB"><button class="btn ghost" data-ct="sample-k">${L2('نموذج شهادة ختمة','Sample: khatma')}</button><button class="btn ghost" data-ct="sample-s">${L2('نموذج شهادة حفظ','Sample: surah')}</button></div></div>
+   <p class="mute" style="font-size:13.5px;line-height:1.8;margin-top:12px">${L2('هذه شهادة تشجيع تعتمد على تقييمك لنفسك، وليست إجازة في القراءة. فالإجازة تؤخذ عن شيخ متقن.','This is a certificate of encouragement based on your own grading. It is not an ijazah, which is taken from a qualified teacher.')}</p>`;
+  $$('#ctOut [data-ct]').forEach(b=>b.onclick=()=>{location.hash='#certs/'+b.dataset.ct});
+  $('#ctTest').onclick=()=>{const s=+$('#ctSu').value;store.set('ctSu',s);location.hash='#hifz';setTimeout(()=>{if(location.hash==='#hifz')hzStart(Q.s[s][2].map((_,k)=>ST[s]+k),'h')},80)}}
+function ctOne(id){const O=$('#ctOut'),sm=!!CTX[id],r=sm?{...CTX[id],d:todayK(),n:store.get('ctN','')}:CTD[id],lock=!pxOwn();
+  O.innerHTML=`<h2 style="margin-top:0">${sm?L2('نموذج: ','Sample: '):''}${esc(ctTitle(r))}</h2>${ctLock()}<label class="ctN">${L2('الاسم على الشهادة','Name on the certificate')}<input id="ctNm" maxlength="60" value="${esc(ctName(r))}" placeholder="${L2('اكتب الاسم كاملًا','Write the full name')}"></label>
+   <div id="ctImg" class="ctW" aria-live="polite"><p class="load">${L2('جاري تجهيز الشهادة…','Preparing the certificate…')}</p></div>
+   <div class="ctD">${[L2('أخضر','Green'),L2('عنابي','Maroon'),L2('أسود وذهبي','Black and gold')].map((t,i)=>`<button data-cc="${i}" aria-label="${t}" title="${t}" style="background:${CTC[i][0]}"></button>`).join('')}</div>
+   ${sm&&!lock?'':`<div class="ctB"><button class="btn" id="ctShare">${lock?'🔒':'📤'} ${L2('أرسلها','Send it')}</button><button class="btn" id="ctKeep">${lock?'🔒':'💾'} ${L2('احفظها صورة','Save as a picture')}</button></div>`}
+   <div class="ctB"><a class="btn ghost" href="#certs" style="text-decoration:none;display:flex;align-items:center;justify-content:center">📜 ${L2('كل الشهادات','All certificates')}</a>${sm?'':`<button class="btn ghost" id="ctDel">🗑 ${L2('احذفها','Remove it')}</button>`}</div>`;
+  scrollTo(0,0);
+  const draw=async()=>{const me=++ctTok,c=store.get('ctC',0);ctBlob=null;$$('#ctOut [data-cc]').forEach(b=>b.classList.toggle('on',+b.dataset.cc===c));let b=null;try{b=await ctDraw(r,c,lock)}catch(e){console.error(e)}const w=$('#ctImg');if(me!==ctTok||!w)return;
+    if(!b){w.textContent=L2('تعذّر تجهيز الشهادة. حاول مرة أخرى.','The certificate could not be prepared. Please try again.');return}
+    ctBlob=b;const o=w.querySelector('img'),u=URL.createObjectURL(b);if(o)URL.revokeObjectURL(o.src);w.classList.remove('ctW');w.innerHTML=`<img class="ctV" alt="${esc(ctTitle(r)+' - '+ctName(r))}" src="${u}">`};draw();
+  let tm=0;$('#ctNm').oninput=e=>{const v=e.target.value.trim();r.n=v;if(sm)store.set('ctN',v);else ctSave();ctBlob=null;ctTok++;clearTimeout(tm);tm=setTimeout(()=>{if($('#ctNm')===e.target)draw()},450)};
+  /* the first name written becomes the usual one; a name changed on one certificate (a child's, say) stays on that one */
+  if(!sm&&!ctName())$('#ctNm').onchange=e=>store.set('ctN',e.target.value.trim());
+  $$('#ctOut [data-cc]').forEach(b=>b.onclick=()=>{store.set('ctC',+b.dataset.cc);draw()});
+  const no=()=>toast(L2('الشهادات مقفلة حاليًا. شهادتك محفوظة هنا.','Certificates are locked for now. Yours is kept here.')),need=()=>{if(!ctName(r)){toast(L2('اكتب الاسم أولًا','Write the name first'));$('#ctNm').focus();return true}if(!ctBlob){toast(L2('انتظر لحظة حتى تجهز الشهادة','One moment, the certificate is being prepared'));return true}},fn='certificate-'+(r.k==='s'?'surah-'+(r.s+1):'khatma')+'.jpg';
+  const keep=async()=>{if(dl){try{await dl.save({filename:fn,data:ctBlob});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(ctBlob);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast(L2('إن لم ينجح الحفظ، فاضغط مطولًا على الصورة','If it was not saved, press and hold the picture'))};
+  const sh=$('#ctShare'),kp=$('#ctKeep'),de=$('#ctDel');if(kp)kp.onclick=()=>lock?no():need()||keep();
+  if(sh)sh.onclick=async()=>{if(lock)return no();if(need())return;const t=ctTitle(r)+' - '+ctName(r);try{const f=new File([ctBlob],fn,{type:'image/jpeg'});if(!(navigator.canShare&&navigator.canShare({files:[f]})))throw 0;await navigator.share({files:[f],text:t})}catch(e){if(e&&e.name==='AbortError')return;toast(L2('المشاركة غير متاحة هنا، فاحفظ الصورة ثم أرسلها','Sharing is not available here. Save the picture, then send it'));}};
+  if(de)de.onclick=()=>{if(de.dataset.c!=='1'){de.dataset.c='1';de.textContent=L2('هل أنت متأكد؟ اضغط مرة أخرى','Are you sure? Tap again');return}CTD[id]={...CTD[id],x:1};ctSave();location.replace('#certs')}}
+views.push('certs');Object.assign(a11y,{certs:()=>ctView()});
+FEATS.push(['📜',L2('شهاداتي','My certificates'),L2('شهادة باسمك عند إتمام ختمة أو حفظ سورة','A certificate with your name for a khatma or a surah'),'certs']);
+{const q=HM_G[1][3],i=q.indexOf('tasmee');q.splice(i<0?q.length:i+1,0,'certs')}
+HELP.push([L2('📜 شهاداتي','📜 My certificates'),L2('عند إتمام خطة الختمة أو ختمة رمضان، أو حفظ سورة كاملة في «اختبار الحفظ»، تجد في صفحة «شهاداتي» شهادة باسمك والتاريخ. ','When you finish a khatma plan or the Ramadan khatma, or memorize a whole surah in the memorization test, «My certificates» has a certificate with your name and the date. ')+(pxOwn()?L2('يمكنك حفظها صورة أو إرسالها.','You can save it as a picture or send it.'):L2('وهي مقفلة حاليًا: تراها معاينةً، وتُحفظ لك كل شهادة تستحقها.','They are locked for now: you can preview them, and every one you earn is kept for you.'))]);
+/* khatmas finished before certificates existed: kept without a date, because the day was not recorded */
+if(!store.get('ctOld',0)){store.set('ctOld',1);try{ctKhatma(1);for(let i=0;i<localStorage.length;i++){const m=/^qa_kmC_(kh|rmd)(.+)$/.exec(localStorage.key(i)||'');if(m&&!(m[1]==='kh'&&KH&&String(KH.start)===m[2]))CTD['o'+m[1]+m[2]]=CTD['o'+m[1]+m[2]]||{k:'k',d:0}}ctSave()}catch(e){}}
+
 /* ===== batch 13: tapping a box goes straight to its result ===== */
 {const H=document.querySelector('header'),hh=()=>H.offsetHeight&&document.documentElement.style.setProperty('--hh',H.offsetHeight+'px');hh();new ResizeObserver(hh).observe(H);
 const near=s=>b=>b.closest(s),out=b=>{const V=b.closest('.view'),k=V.querySelector('.hsubs');return k&&k.children.length?k:V.querySelector('.hout')};
@@ -5909,7 +6033,7 @@ if(ADS.on&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>

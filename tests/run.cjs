@@ -1412,6 +1412,41 @@ test('plan: locked, it can only be previewed; nothing is saved; English has no A
     await p.evaluate(() => localStorage.setItem('qa_hfP', '{"L":[[0,6]]}')); await p.reload(); await sleep(4000); must(await p.isVisible('#hfGo'), 'a saved plan opens while locked'); noErrs(errs); await ctx.close(); }
 });
 
+/* ---------------- certificates ---------------- */
+const ctOpen = async (b, base, init, opts, hash) => { const { ctx } = await L.phone(b, opts || {}); await ctx.addInitScript(o => { if (sessionStorage.getItem('__ct')) return; sessionStorage.setItem('__ct', '1'); Object.keys(o).forEach(k => localStorage.setItem('qa_' + k, JSON.stringify(o[k]))); }, init);
+  await ctx.addInitScript(() => { window.__sent = []; navigator.canShare = () => true; navigator.share = async d => { window.__sent.push([d.files && d.files[0].name, d.files && d.files[0].type, d.files && d.files[0].size, d.text]); }; });
+  return { ctx, ...(await L.open(ctx, base, hash, 4500)) }; };
+const today = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo' })); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+test('certificates: finishing a khatma gives one, unticking a day takes it back; locked it is only a preview, open it is sent with the name', async (b, base) => {
+  const t = today(), kh = { days: 2, start: t - 1, done: [0], time: '20:00' }, prof = { full: 'مريم أحمد' };
+  for (const own of [0, 1]) { const { ctx, p, errs } = await ctOpen(b, base, { khatma: kh, prof, ...(own ? { pxOwn: 1 } : {}) }, {}, 'khatma');
+    must(!await p.$('#khOut .ctGo'), 'a certificate before the end'); await p.click('#khDone'); await sleep(600);
+    must(await p.evaluate(() => location.hash === '#khatm' && !!document.querySelector('#kmOut .ctGo')), 'no certificate on the khatm page');
+    const ids = () => p.evaluate(() => Object.keys(__t.ct.d)); const [id] = await ids(); must((await ids()).length === 1 && (await p.evaluate(i => __t.ct.d[i].d, id)) === t, 'record');
+    await p.evaluate(() => document.querySelector('#kmOut .ctGo').click()); await p.waitForSelector('.ctV'); must(await p.inputValue('#ctNm') === 'مريم أحمد', 'name not taken from the Profile');
+    const w = await p.evaluate(async () => { const i = document.querySelector('.ctV'); await i.decode(); return i.naturalWidth; }); must(own ? w === 1654 : w < 1100, 'picture width ' + w);
+    must(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wider than the phone');
+    await p.click('#ctShare'); await sleep(300); const sent = await p.evaluate(() => window.__sent);
+    if (!own) must(!sent.length && /مقفلة/.test(await p.textContent('#toast')), 'sent while locked');
+    else must(sent.length === 1 && sent[0][1] === 'image/jpeg' && sent[0][2] > 1e5 && sent[0][3].includes('مريم أحمد'), 'not sent: ' + JSON.stringify(sent));
+    if (own) { const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ctKeep')]); must(dl.suggestedFilename() === 'certificate-khatma.jpg', 'saved as ' + dl.suggestedFilename()); }
+    await p.reload(); await p.waitForTimeout(3500); must((await ids()).join() === id, 'not kept after reopening');
+    await p.evaluate(() => { location.hash = '#khatma'; }); await sleep(400); await p.evaluate(() => document.querySelector('[data-kd="1"]').click()); must(!(await ids()).length, 'kept after unticking'); noErrs(errs); await ctx.close(); }
+});
+test('certificates: a surah is earned by one perfect hidden test or by all its verses being firm, not with a hint or a mistake', async (b, base) => {
+  const n = 6221; // Al-Ikhlas, 4 verses
+  const { ctx, p, errs } = await ctOpen(b, base, {}, {}, 'certs'); const tap = s => p.evaluate(s => document.querySelector(s).click(), s), has = () => p.evaluate(() => !!__t.ct.d.s111);
+  const run = async (hint, bad) => { await p.evaluate(() => { location.hash = '#certs'; }); await sleep(400); await p.selectOption('#ctSu', '111'); await tap('#ctTest'); await sleep(400);
+    for (let i = 0; i < 4; i++) { if (hint && !i) await tap('#hzH'); await tap('#hzShow'); await tap(bad && !i ? '#hzN' : '#hzY'); } await sleep(100); };
+  await run(1, 0); must(!await has(), 'given with a hint'); await tap('#hzEnd'); await sleep(300); await run(0, 1); must(!await has(), 'given with a mistake'); await tap('#hzEnd'); await sleep(300);
+  await run(0, 0); must(await has() && /الإخلاص/.test(await p.textContent('#hzOut .ctGo')), 'not given after a perfect test'); noErrs(errs); await ctx.close();
+  const hz = {}; for (let g = n; g < n + 4; g++) hz[g] = [4, 0]; for (let g = 0; g < 5; g++) hz[g] = [4, 0];
+  const o = await ctOpen(b, base, { hifz: hz, kmC_kh100: 1 }, { lang: 'en', size: [320, 640] }, 'certs'); const d = await o.p.evaluate(() => __t.ct.d);
+  must(d.s111 && !d.s0 && d.okh100 && d.okh100.d === 0, 'firm surah or old khatma: ' + JSON.stringify(d)); must(await o.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wider than a small phone');
+  must(!/[\u0621-\u064A]/.test(await o.p.evaluate(() => document.querySelector('#v-certs').textContent)), 'Arabic left in English');
+  await o.p.click('[data-ct="s111"]'); await o.p.waitForSelector('.ctV'); await o.p.click('#ctDel'); await o.p.click('#ctDel'); await sleep(400); must(!await o.p.$('[data-ct="s111"]') && await o.p.$('[data-ct="okh100"]'), 'not removed'); noErrs(o.errs); await o.ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
