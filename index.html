@@ -2960,7 +2960,8 @@ views.push('names','duas','mt','hijri');Object.assign(a11y,{names:nmView,duas:du
 /* ===== in-app guide: tour, tips, help ===== */
 const TOUR=[
  [null,'👋 أهلًا بك!','هذا تطبيق «الذكر الحكيم». سنعرض لك في دقيقة أهم ما فيه حتى لا يفوتك شيء. ويمكنك تخطي الجولة في أي وقت.'],
- ['#idx','📖 المصحف','اختر أي سورة من هنا لفتحها وقراءتها. ويمكنك الفتح بالجزء أو بالصفحة من الأزرار في الأعلى.'],
+ /* from the surah, juz and page buttons it names down to the list, so they stay in view */
+ ['#idxMode','📖 المصحف','اختر أي سورة من هنا لفتحها وقراءتها. ويمكنك الفتح بالجزء أو بالصفحة من الأزرار في الأعلى.','','#idx'],
  ['#idx','👆 أهم حركة: الضغطة الطويلة','أثناء القراءة، اضغط ضغطة طويلة على أي آية (أو اضغط عليها مرتين). ستظهر نافذة فيها: التفسير الميسر والسعدي، والتفاسير المطولة (ابن كثير والطبري والقرطبي)، وغريب الكلمات، وسبب النزول، والمتشابهات، والترجمة، وزر للاستماع إلى الآية، وحفظها ⭐، وتشاركها كصورة.','hand'],
  ['#idx','💬 اضغط على أي كلمة','داخل نافذة الآية، إذا ضغطت على أي كلمة فسترى «رحلة الكلمة»: جذرها وجميع الآيات التي وردت فيها.'],
  ['#nav a[href="#prophets"]','📜 قصص الأنبياء','قصة كل نبي كاملة بأسلوب سهل، مع العظة والحكمة، وجميع الآيات التي ذُكر فيها.'],
@@ -4592,8 +4593,6 @@ if(EN){
   ['topics'].forEach(n=>{let pr=null;Object.defineProperty(XD,n,{configurable:true,get(){return pr||(pr=Promise.all([fetch('data/x/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),enxGet()]).then(([d,m])=>enxApply(d,m)).catch(e=>{pr=null;throw e}))},set(v){}})});
   const tj0=tjcData;tjcData=async function(){if(TJC)return TJC;const [d,m]=await Promise.all([tj0().then(x=>{TJC=null;return x}),enxGet()]);TJC=enxApply(d,m);return TJC};
 }
-/* English: the step that names the surah, juz and page buttons keeps them in view, from the buttons down to the list */
-if(EN)TOUR[1]=['#idxMode',TOUR[1][1],TOUR[1][2],'','#idx'];
 if(EN)$$('.recSel').forEach(s=>{const w=document.createElement('span'),l=document.createElement('span');w.className='rsw'+(s.closest('.rbar,.pmore')?'':' wide');l.setAttribute('aria-hidden','true');l.setAttribute('data-noi18n','');s.replaceWith(w);w.append(s,l);
   const put=()=>{const o=s.selectedOptions[0],t=o?o.textContent:'';l.innerHTML=`<b>${esc(nn(trS(t),t).replace(/^Sheikh /,'').replace('(teaching Mushaf) (Murattal)','(teaching Mushaf)').replace(/-/g,'\u2011'))}</b><i>▾</i>`};new MutationObserver(put).observe(s,{childList:true,subtree:true,characterData:true});put()});
 function setUil(v){if(v===UIL)return;(async()=>{
