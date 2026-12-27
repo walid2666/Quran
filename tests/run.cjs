@@ -1524,6 +1524,40 @@ test('certificates: a surah is earned by one perfect hidden test or by all its v
   await o.p.click('[data-ct="s111"]'); await o.p.waitForSelector('.ctV'); await o.p.click('#ctDel'); await o.p.click('#ctDel'); await sleep(400); must(!await o.p.$('[data-ct="s111"]') && await o.p.$('[data-ct="okh100"]'), 'not removed'); noErrs(o.errs); await o.ctx.close();
 });
 
+/* ---------------- usage numbers ---------------- */
+test('usage: the server adds up names only, reads need the key, junk and other sites are refused', async () => {
+  const { DatabaseSync } = require('node:sqlite'), W = await import(require('url').pathToFileURL(path.join(L.ROOT, 'relay/src/index.js')).href), db = new DatabaseSync(':memory:');
+  const sql = { exec: (q, ...a) => { const r = db.prepare(q).all(...a); return { toArray: () => r }; } }, o = new W.Usage({ storage: { sql } });
+  const env = { USAGE: { idFromName: x => x, get: () => ({ fetch: (u, i) => o.fetch(new Request(u, i)) }) } }, app = 'https://walid2666.github.io', today = new Date().toISOString().slice(0, 10);
+  const post = async (b, origin = app) => { const r = await W.default.fetch(new Request('https://x/use', { method: 'POST', headers: { origin }, body: typeof b === 'string' ? b : JSON.stringify(b) }), env); return [r.status, await r.json()]; };
+  const rows = () => Object.fromEntries(db.prepare('SELECT d, k, n FROM c').all().map(r => [r.d + ' ' + r.k, r.n]));
+  must((await post({ d: today, k: ['day', 'v-radio', 'day'] }))[1].got === 2, 'not counted'); await post({ d: today, k: ['day', 'name:Ali', 5, "v-x'; DROP TABLE c"] });
+  must(JSON.stringify(rows()) === JSON.stringify({ [today + ' day']: 2, [today + ' v-radio']: 1 }), JSON.stringify(rows()));
+  must((await post({ d: today, k: ['day'] }, 'https://other.example'))[0] === 403, 'another site was counted'); must((await post('{'))[0] === 400, 'broken body');
+  must((await post({ d: '2020-01-01', k: ['day'] }))[1].got === 0 && (await post({ d: '2999-01-01', k: ['day'] }))[1].got === 0, 'a wrong day was counted');
+  for (let i = 0; i < 5; i++) await post({ d: today, k: Array.from({ length: 80 }, (_, j) => 'v-j' + (i * 80 + j)) }); must(Object.keys(rows()).length === 200, 'names are not limited');
+  for (const h of [{}, { authorization: 'Bearer x' }]) must((await W.default.fetch(new Request('https://x/use', { headers: h }), env)).status === 403, 'read without the key');
+  must(!/console\.|cf-connecting-ip|user-agent/i.test(fs.readFileSync(path.join(L.ROOT, 'relay/src/index.js'), 'utf8')), 'the server looks at who is asking');
+});
+test('usage: once a day per phone, nothing that identifies anyone, waits without internet, can be switched off', async (b, base) => {
+  for (const w of ['أعداد الاستخدام', 'Usage numbers', 'Cloudflare']) must(fs.readFileSync(path.join(L.ROOT, 'privacy.html'), 'utf8').includes(w), 'privacy.html lacks ' + w);
+  const { ctx } = await L.phone(b); let up = false; const got = [];
+  await ctx.addInitScript(() => { window.__use = 'https://use.example/use'; });
+  await ctx.route('https://use.example/**', r => { if (!up) return r.abort(); const q = r.request(), o = JSON.parse(q.postData()); must(Object.keys(o).join() === 'd,k', 'more was sent: ' + q.postData()); got.push(...o.k.map(k => o.d + ' ' + k));
+    return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ got: o.k.length }) }); });
+  const p = await ctx.newPage(), errs = L.watch(p), go = async h => { await p.evaluate(h => { location.hash = '#' + h; }, h); await sleep(300); };
+  await p.goto(base + 'index.html?twa=1#more'); await sleep(5000); await go('radio'); await go('adhkar'); await go('radio'); await sleep(3500);
+  must(!got.length && await p.evaluate(() => JSON.parse(localStorage.qa_use).q.length) === 9, 'not kept while the server is away');
+  up = true; await p.reload(); await sleep(8000); const day = await p.evaluate(() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); });
+  const want = ['app', 'day', 'mo', 'new', 'newapp', 'v-adhkar', 'v-radio', 'wk', 'wkapp'].map(k => day + ' ' + k);
+  must(JSON.stringify(got.slice().sort().filter(x => x !== day + ' v-more')) === JSON.stringify(want), 'sent ' + got.join()); must(!await p.evaluate(() => JSON.parse(localStorage.qa_use).q.length), 'left on the phone after sending');
+  await p.reload(); await sleep(7000); must(got.length === want.length, 'counted twice: ' + got.slice(want.length));
+  await go('credits'); must(await p.isChecked('#usSw'), 'the switch is off at first'); await p.click('#usSw'); await go('hadith'); await go('credits'); await sleep(4000);
+  must(!await p.isChecked('#usSw') && !got.some(x => /hadith/.test(x)), 'counted while switched off'); noErrs(errs); await ctx.close();
+  const o = await L.phone(b, { lang: 'en' }), e = await L.open(o.ctx, base, 'credits', 4000); must(!/[\u0600-\u06FF]/.test(await e.p.textContent('#credPriv')), 'Arabic left in English');
+  must(await e.p.evaluate(() => localStorage.getItem('qa_use')) === null, 'counting outside the live address'); await o.ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
