@@ -1666,6 +1666,27 @@ test('qa: Android setup screen stays alive while the phone asks for permissions'
   must(a && !/noHistory/.test(a), 'with noHistory the answer never arrives, so exact alarms are never asked for');
 });
 
+test('smooth: long lists skip the rows outside the screen, then finish them while idle; no row is lost', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'more', 2500);
+  for (const [h, sel, n] of [['mushaf', '#idx .sitem', 114], ['hadith', '.view.on .hrow', 100], ['radio', '#rdL .rdR', 100]]) {
+    await p.evaluate(h => { location.hash = '#' + h; }, h); await p.waitForFunction(([s, n]) => document.querySelectorAll(s).length >= n, [sel, n], { timeout: 15e3, polling: 30 });
+    must(await p.evaluate(s => { const L = [...document.querySelectorAll(s + ':not(.cvw)')]; return L.length > 20 && getComputedStyle(L[L.length - 1]).contentVisibility === 'auto'; }, sel), h + ': every row is laid out at once');
+    await p.waitForFunction(s => !document.querySelector(s + ':not(.cvw)'), sel, { timeout: 30e3 });
+    must(await p.evaluate(s => { const L = [...document.querySelectorAll(s)], e = L[L.length - 1]; e.scrollIntoView(); return e.offsetHeight > 40 && e.innerText.trim().length > 2; }, sel), h + ': the last row is empty');
+  }
+  noErrs(errs); await ctx.close();
+});
+
+test('smooth: opening a surah goes straight to the printed page, and shows the plain text when the page cannot come', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'mushaf', 2500);
+  await p.evaluate(() => { window.__seen = []; new MutationObserver(() => { const P = document.querySelector('#rPage'); __seen.push(P.querySelector('.mpl') ? 'page' : P.querySelector('.ay') ? 'text' : ''); }).observe(document.querySelector('#rPage'), { childList: true }); });
+  await p.tap('.sitem[data-s="2"]'); await p.waitForSelector('#rPage .mpl'); await sleep(700);
+  const seen = await p.evaluate(() => __seen); must(!seen.includes('text') && seen.includes('page'), 'another script flashed first: ' + seen);
+  await p.route(/fonts\/qpc2|data\/mq/, r => r.abort()); await p.evaluate(() => { __t.openPage(399, null, 'none'); }); await sleep(1500);
+  must(await p.evaluate(() => { const P = document.querySelector('#rPage'); return P.querySelectorAll('.ay').length > 3 && !P.querySelector('.mpl') && P.innerText.length > 300; }), 'no text without the page');
+  must(errs.every(e => /net::|Failed/.test(e)), errs.join(' | ')); await ctx.close();
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
