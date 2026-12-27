@@ -721,7 +721,7 @@ test('jump: a screen opens at its top; Back returns to the old place; opening an
   for (const v of ['duas', 'signs', 'rmd', 'names', 'mushaf', 'adhkar']) { await p.evaluate(() => scrollTo(0, 500)); await sleep(80); await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(900); if (await Y() > 5) bad.push(v + ' ' + await Y()); }
   must(!bad.length, 'opened in the middle: ' + bad.join(', '));
   await p.evaluate(() => { location.hash = '#duas'; }); await sleep(900);
-  await p.evaluate(() => document.querySelector('#duL [data-xo]:last-child').click()); await sleep(2500);
+  await p.evaluate(() => document.querySelector('#duL [data-xo]').click()); await sleep(2500);
   const g = await p.evaluate(() => { const e = document.querySelector('#rPage .ay.flash') || document.querySelector('#rPage .ay'), r = e.getBoundingClientRect(); return [location.hash, r.top < innerHeight && r.bottom > 0, !document.querySelector('#reader').hidden]; });
   must(g[0] === '#mushaf' && g[1] && g[2], 'the ayah is not on screen: ' + g);
   await p.evaluate(() => { location.hash = '#names'; }); await sleep(900); await p.evaluate(() => scrollTo(0, 700)); await sleep(200);
@@ -1691,6 +1691,49 @@ test('smooth: opening a surah goes straight to the printed page, and shows the p
   await p.route(/fonts\/qpc2|data\/mq/, r => r.abort()); await p.evaluate(() => { __t.openPage(399, null, 'none'); }); await sleep(1500);
   must(await p.evaluate(() => { const P = document.querySelector('#rPage'); return P.querySelectorAll('.ay').length > 3 && !P.querySelector('.mpl') && P.innerText.length > 300; }), 'no text without the page');
   must(errs.every(e => /net::|Failed/.test(e)), errs.join(' | ')); await ctx.close();
+});
+
+/* ---------------- no page zoom, no browser menu on a long press ---------------- */
+const fingers = async (cdp, p, x, y) => { const at = d => [{ x: x - d, y: y - d, id: 1 }, { x: x + d, y: y + d, id: 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(20) });
+  for (let d = 30; d <= 120; d += 10) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(d) }); await sleep(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(300); return p.evaluate(() => visualViewport.scale); };
+// The test browser never opens a menu on a long press, so the event a phone sends is sent by hand. true: the browser's menu would show; pick: a long press could select the text.
+const menu = (p, sel, pointerType) => p.evaluate(([s, pointerType]) => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); if (!e) return 'missing ' + s;
+  return { menu: e.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType })), pick: getComputedStyle(e).userSelect !== 'none' }; }, [sel, pointerType || 'touch']);
+test('fingers: the page never zooms, and a long press shows no browser menu and selects no word', async (b, base) => {
+  await Promise.all([['more', 0], ['hadith', 0], ['azkar', 0], ['mp/293', 0], ['mushaf', 1]].map(async ([v, rd]) => { const { ctx } = await L.phone(b), { p } = await L.open(ctx, base, v, 4500), cdp = await ctx.newCDPSession(p);
+    if (rd) { await p.evaluate(() => __t.openPage(292)); await sleep(2500); }
+    const z = await fingers(cdp, p, 195, 450); must(z === 1, `${v}: zoomed to ${z}`); await ctx.close(); }));
+  const { ctx } = await L.phone(b), { p, errs } = await L.open(ctx, base, '', 4500);
+  const is = async (sel, want, type) => { const r = await menu(p, sel, type); must(r.menu === want && (type || r.pick === want), sel + ': ' + JSON.stringify(r)); };
+  await is('.view.on a[href]', false); await is('header .brand', false); await is('header .brand', true, 'mouse');
+  for (const v of ['hadith', 'azkar', 'tafsir', 'names']) { await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(1200); await is('.view.on p', false); }
+  await p.evaluate(() => { location.hash = '#hadith'; }); await sleep(1200); await is('.view.on .hq', true);
+  await p.evaluate(() => { document.querySelector('#dlg').classList.add('on'); document.querySelector('#dlgBody').innerHTML = '<img src="icon-192.png">'; }); must((await menu(p, '#dlgBody img')).menu, 'a picture made to be saved lost its menu');
+  noErrs(errs); await ctx.close();
+});
+// The margins grow with large text, so the check is how much of its own width a line fills (it was about a sixth less).
+test('mushaf: with large text the printed page still fills its width', async (b, base) => {
+  await Promise.all([292, 0].map(async pg => { const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'mushaf', 4500);
+    await p.evaluate(n => __t.openPage(n), pg); await sleep(2500);
+    const m = () => p.evaluate(() => { const l = [...document.querySelectorAll('#rPage .mpl')]; return { fill: Math.max(...l.map(x => [...x.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0) / x.getBoundingClientRect().width)), over: l.filter(x => x.scrollWidth > x.clientWidth + 1).length, wide: document.documentElement.scrollWidth - innerWidth }; });
+    const a = await m(); await p.evaluate(() => { document.querySelector('#bigBtn').click(); dispatchEvent(new Event('resize')); }); await sleep(1000); const z = await m();
+    must(z.fill > a.fill * .94 && !z.over && z.wide < 2, `page ${pg + 1}: ${JSON.stringify(a)} then ${JSON.stringify(z)}`); if (process.env.SHOW) console.log(pg, a.fill, z.fill); noErrs(errs); await ctx.close(); }));
+});
+
+test('copy: tafsir, adhkar, duas and stories have a copy button that gives the text alone, and copying a dhikr does not count it', async (b, base) => {
+  await Promise.all(['ar', 'en'].map(async lang => { const { ctx } = await L.phone(b, { lang });
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__c = t; } } })); const { p, errs } = await L.open(ctx, base, 'more', 4500);
+    const word = lang === 'en' ? 'Copy' : 'نسخ';
+    for (const [v, open] of [['tafsir'], ['adhkar'], ['duas'], ['khatm'], ['ruqya'], ['hajj', '.hjtabs .chip:last-child'], ['janaza/2'], ['prophets'], ['kids/q/1'], ['sira'], ['signs', '[data-sg]']]) {
+      await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(1300); if (open) { await p.evaluate(q => document.querySelector(q).click(), open); await sleep(600); }
+      const r = await p.evaluate(async () => { const B = [...document.querySelectorAll('.view.on [data-cpx]')].filter(x => x.getClientRects().length); if (!B[0]) return null; window.__c = ''; const n = localStorage.length, l = B[0].textContent; B[0].click(); await new Promise(r => setTimeout(r, 100)); return { t: __c, l, counted: localStorage.length - n, wide: document.documentElement.scrollWidth - innerWidth }; });
+      must(r, `${lang} ${v}: no copy button`); must(r.t.length > 30 && !/📋|▶|🔊|undefined/.test(r.t) && r.l.includes(word) && !r.counted && r.wide < 2, `${lang} ${v}: ${JSON.stringify(r).slice(0, 300)}`); }
+    await p.evaluate(() => { location.hash = '#mushaf'; }); await sleep(500); await p.evaluate(() => { __t.openPage(1); }); await sleep(2000);
+    await p.evaluate(() => document.querySelector('#rPage .ay').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }))); await sleep(1300);
+    const t = await p.evaluate(() => { document.querySelector('#aCopyT').click(); return __c; }); must(t.startsWith('الٓمٓ ﴿') && t.length > 80, lang + ' tafsir window: ' + t.slice(0, 200));
+    noErrs(errs, lang); await ctx.close(); }));
 });
 
 /* ---------------- runner ---------------- */
