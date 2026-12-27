@@ -25,6 +25,8 @@ float noise(vec2 q){
   vec2 i = floor(q), f = fract(q); f = f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x), f.y);
 }
+/* noise around a circle, without a seam */
+float around(float a, float n, float s){ return noise(vec2(cos(a),sin(a))*n+20.+s); }
 float ease(float k){ k = clamp(k,0.,1.); return k*k*(3.-2.*k); }
 float line(float d, float w){ return smoothstep(w, w*.35, abs(d)); }
 float box(vec2 p, vec2 b, float r){ vec2 d = abs(p)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
@@ -57,7 +59,7 @@ const STYLES = [
 vec4 fx(vec2 q, float k){
   vec2 c = place(vec2(.5,.575)), p = q-c; float r = length(p), a = atan(p.x,-p.y);
   float far = length(vec2(.5,.6*uTall));
-  float rays = .5+.5*noise(vec2(a*7.+uTime*.25,3.)), fine = noise(vec2(a*23.-uTime*.4,8.));
+  float rays = .5+.5*around(a,7.,uTime*.25), fine = around(a,23.,8.-uTime*.4);
   float up = .55+.45*smoothstep(-.6,.8,cos(a));
   float grow = ease(k/.54), R = grow*far*1.75;
   float veil = smoothstep(R, R-far*.75, r)*ease(k/.10);
@@ -177,7 +179,7 @@ vec4 fx(vec2 q, float k){
   col.rgb += vec3(1.,.72,.36)*exp(-r*7.)*.38*come*(1.-away);
   /* soft beams through the star holes */
   float a = atan(q.x-at.x,q.y-at.y);
-  col.rgb += GOLD*pow(noise(vec2(a*6.+swing*4.,1.)),3.)*exp(-r*3.)*.42*come*(1.-ease((k-.5)/.3));
+  col.rgb += GOLD*pow(around(a+swing*.7,6.,1.),3.)*exp(-r*3.)*.42*come*(1.-ease((k-.5)/.3));
   float chain = step(p.y,-1.13)*smoothstep(.030,.018,abs(p.x))*(.65+.35*sin(p.y*42.));
   col = mix(col, vec4(GOLD*.75,1.), step(.01,chain)*smoothstep(0.,.5,chain));
   vec4 L = lantern(p, flame); col = col*(1.-L.a)+vec4(L.rgb,L.a);
