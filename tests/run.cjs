@@ -1359,7 +1359,7 @@ const adOn = async (ctx, status) => { const asked = [];
     body: `{const i=document.querySelector('#adS ins');i.dataset.adStatus='${status}';i.textContent='AD'}` }) : r.abort(); });
   return asked; };
 test('ads: switched off nothing is shown or asked for; the app says it has no ads only while that is true', async (b, base) => {
-  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8'), on = /ADS=Object\.assign\(\{on:1/.test(s);
+  const s = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8'), on = /ADS=Object\.assign\(\{[^}]*(on|fs|rw):1/.test(s);
   const claims = /لا يعرض إعلانات|no advertising/.test(fs.readFileSync(path.join(L.ROOT, 'privacy.html'), 'utf8')) || s.includes('مجانًا دون إعلانات');
   must(!(on && claims), 'ads are on but privacy.html or the credits still say there are none');
   must((s.match(/class="adsbygoogle"/g) || []).length === 1, 'more than one ad place');
@@ -1384,6 +1384,46 @@ test('ads: only at the end of the home screen, never on another screen or while 
     must(asked.length === 1, 'asked ' + asked.length + ' times'); noErrs(errs); await ctx.close(); }
   for (const st of ['unfilled', null]) { const { ctx } = await L.phone(b); const asked = await adOn(ctx, st); const { p } = await L.open(ctx, base, 'more', 4000);
     await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(1500); must(asked.length === 1 && !await p.isVisible('#adS'), 'an empty ad box stays (' + st + ')'); await ctx.close(); }
+});
+
+const fullAds = (ctx, o) => ctx.addInitScript(o => { window.__ads = o.ads; window.__go = []; window.__adGo = u => window.__go.push(u);
+  if (sessionStorage.getItem('adSet')) return; sessionStorage.setItem('adSet', '1'); for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k])); }, o);
+const OLD = () => Date.now() - 9 * 864e5;
+test('ads: the full-screen ad comes only when another quiz round is chosen, not twice in six hours, never to premium, new or web users, nor over a sound', async (b, base) => {
+  const again = async (o, before) => { const { ctx } = await L.phone(b); await fullAds(ctx, o); const { p, errs } = await L.open(ctx, base, 'quiz', 4000);
+    if (before) await before(p);
+    const play = async () => { for (let i = 0; i < 5; i++) { await p.waitForSelector('#qzOut .qo button'); await p.evaluate(() => document.querySelector('#qzOut .qo button').click()); await p.evaluate(() => document.querySelector('#qzGo').click()); }
+      await p.waitForSelector('#qzPr'); const n = await p.evaluate(() => __go.length); await p.evaluate(() => document.querySelector('#qzPr').click()); await p.waitForSelector('#qzOut .qo button'); return n; };
+    const early = await play(); const first = await p.evaluate(() => __go.slice()); await play(); const all = await p.evaluate(() => __go.length);
+    noErrs(errs); return { p, ctx, early, first, all }; };
+  const ads = { fs: 1 }, ls = { qa_twaA: 1, qa_adF: OLD() };
+  { const r = await again({ ads, ls }); must(r.early === 0 && r.first.length === 1 && r.all === 1, 'the ad ' + JSON.stringify([r.early, r.first, r.all]));
+    must(/^intent:\/\/ad\?k=full&l=ar#Intent;scheme=quranapp;package=com\.nilenation\.aldhikr;end$/.test(r.first[0]), r.first[0]);
+    await r.p.evaluate(() => localStorage.setItem('qa_adT', '0')); for (const v of VIEWS) { await r.p.evaluate(v => { location.hash = '#' + v; }, v); await r.p.waitForTimeout(80); }
+    must(await r.p.evaluate(() => __go.length) === 1, 'an ad while moving between the screens'); await r.ctx.close(); }
+  for (const [why, o, before] of [['switched off', { ads: {}, ls }], ['premium', { ads, ls: { ...ls, qa_pxOwn: 1 } }], ['first days', { ads, ls: { qa_twaA: 1 } }], ['web page', { ads, ls: { qa_adF: OLD() } }],
+    ['a sound', { ads, ls }, p => p.evaluate(() => { window.__t.play(0); }).then(() => p.waitForFunction(() => 'adq' in document.documentElement.dataset))]]) {
+    const r = await again(o, before); must(r.all === 0, 'an ad shown: ' + why); await r.ctx.close(); }
+});
+test('ads: watching an ad opens one theme for a day, with its own code only, and it closes after the day', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await fullAds(ctx, { ads: { rw: 1 }, ls: { qa_twaA: 1 } }); const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => ({ px: document.documentElement.dataset.px || '', offer: !!document.querySelector('#pxAdB') && document.querySelector('#pxAdB').getClientRects().length > 0, locks: document.querySelectorAll('.pxC .pxK').length, day: localStorage.getItem('qa_pxDay') }));
+  const back = async q => { await p.goto(`${base}index.html?twa=1&ads=1${q}#profile`); await p.reload(); await sleep(4000); };
+  let s = await S(); must(!s.offer, 'offered before a theme was tapped');
+  await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.offer, 'no offer ' + JSON.stringify(s));
+  must(await p.evaluate(() => { const a = document.querySelector('#pxAdB').getBoundingClientRect(), c = document.querySelector('#pxPv').getBoundingClientRect(); return a.bottom <= c.top && a.left >= 0 && a.right <= innerWidth; }), 'the two buttons touch');
+  for (const v of ['mushaf', 'mp', 'adhkar', 'more']) { await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(300); must(!(await S()).offer, 'offered on ' + v); }
+  await p.evaluate(() => { location.hash = '#profile'; }); await sleep(400); await p.evaluate(() => document.querySelector('#pxAdB').click());
+  const u = await p.evaluate(() => __go[0]), n = (/^intent:\/\/ad\?k=rew&n=([a-z0-9]{6,32})&l=ar#/.exec(u) || [])[1]; must(n, 'address ' + u); must(!(await S()).day, 'opened before the ad was watched');
+  await back('&adr=abcdef123'); s = await S(); must(!s.px && !s.day && s.locks === 10, 'opened with a wrong code');
+  await p.goto(`${base}index.html?twa=1&ads=1&adr=${n}#profile`); await sleep(4500); s = await S(); must(s.px === 'kiswa' && s.day && s.locks === 9 && !s.offer, 'after the ad ' + JSON.stringify(s));
+  must(!/adr=/.test(p.url()), 'the code stays in the address'); const day = s.day;
+  await back('&adr=' + n); s = await S(); must(s.px === 'kiswa' && s.day === day, 'the same code worked twice');
+  await p.evaluate(() => document.querySelector('.pxC[data-px=waha]').click()); await sleep(300); await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === 'kiswa', 'the preview does not go back to the theme of the day ' + s.px);
+  await p.evaluate(() => document.querySelector('#pxOff').click()); await back(''); s = await S(); must(!s.px, 'came back after the regular look was chosen');
+  await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await back(''); s = await S(); must(s.px === 'kiswa', 'cannot be put on again');
+  await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('qa_pxDay')); d.u = Date.now() - 1; localStorage.setItem('qa_pxDay', JSON.stringify(d)); }); await back(''); s = await S(); must(!s.px && s.locks === 10, 'still open after the day');
+  noErrs(errs); await ctx.close();
 });
 
 /* ---------------- memorization plan ---------------- */
