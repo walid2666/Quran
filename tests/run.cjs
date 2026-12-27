@@ -1349,6 +1349,69 @@ test('ads: only at the end of the home screen, never on another screen or while 
     await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(1500); must(asked.length === 1 && !await p.isVisible('#adS'), 'an empty ad box stays (' + st + ')'); await ctx.close(); }
 });
 
+/* ---------------- memorization plan ---------------- */
+test('plan: every ayah is given once and in order, the days are even, rest days stay empty, surah ends are kept', async (b, base) => {
+  const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  const r = await p.evaluate(() => { const H = __t.hf, n = new Date(), t = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5), out = [];
+    const F = (k, d, off, x) => Object.assign({ k, s: 1, a: 1, b: 286, j: 29, f: 77, t: 113, r: 1, e: t + d - 1, off: off || [] }, x);
+    [['juz 30', F('j', 90)], ['juz 1', F('j', 30, [5], { j: 0, r: 0 })], ['whole', F('q', 1095, [4, 5])], ['whole forward', F('q', 365, [], { r: 0 })], ['part', F('s', 10, [], { a: 5, b: 60 })], ['short', F('s', 30, [], { s: 111, a: 1, b: 4 })], ['one day', F('s', 1, [], { s: 66, a: 1, b: 30 })], ['surahs', F('r', 60, [0], { f: 48, t: 57, r: 0 })]].forEach(([name, f]) => {
+      const P = H.make(f), o = H.ord(P), N = H.next(P, t, 0, 9999); let pos = 0, bad = '';
+      N.forEach(([d, a, z]) => { if (a !== pos || z <= a) bad = 'gap at ' + d; pos = z; if (P.off.includes((d + 4) % 7) || d > P.e) bad = 'work on a rest day or after the end'; });
+      if (pos !== o.length) bad = 'left ' + (o.length - pos); if (new Set(o).size !== o.length) bad = 'an ayah twice';
+      const w = N.map(([, a, z]) => o.slice(a, z).reduce((x, g) => x + __t.ws.text(g).split(' ').length, 0)), avg = w.reduce((x, y) => x + y, 0) / w.length;
+      N.forEach(([, a, z], i) => { if (z - a > 1 && w[i] > avg * 2.2) bad = 'a day of ' + w[i] + ' words, average ' + avg.toFixed(0); });
+      if (bad) out.push(name + ': ' + bad); }); return out; });
+  must(!r.length, r.join(' | '));
+  must((await p.evaluate(() => { const o = __t.hf.ord(__t.hf.make({ k: 'j', j: 29, r: 1, e: 1, off: [] })); return [o[0], o[5], o[6], o.length]; })).join() === '6230,6235,6225,564', 'juz 30 does not start from An-Nas');
+  noErrs(errs); await ctx.close();
+});
+test('plan: today’s part, the test, a missed day, rest day, reviews, weak places, undo, late date', async (b, base) => {
+  const { ctx } = await L.phone(b); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1'));
+  const { p, errs } = await L.open(ctx, base, 'plan', 4500); const S = () => p.evaluate(() => JSON.parse(localStorage.qa_hfP || 'null')), tap = async s => { await p.click(s); await sleep(250); };
+  const back = async n => { await p.evaluate(n => { const s = JSON.parse(localStorage.qa_hfP); s.s -= n; s.e -= n; if (s.D) s.D.d -= n; const l = {}; for (const k in s.log) l[k - n] = s.log[k]; s.log = l; localStorage.qa_hfP = JSON.stringify(s);
+    const h = JSON.parse(localStorage.qa_hifz || '{}'); for (const g in h) h[g][1] -= n; localStorage.qa_hifz = JSON.stringify(h); const m = JSON.parse(localStorage.qa_hfM || '{}'); for (const g in m) { m[g].t -= n; if (m[g].l) m[g].l -= n; } localStorage.qa_hfM = JSON.stringify(m); }, n); await p.reload(); await sleep(4000); };
+  await p.selectOption('#hfK', 's'); await p.selectOption('#hfS', '66'); await tap('[data-hfd="14"]'); must(await p.evaluate(() => document.querySelector('[data-hfd="14"]').classList.contains('on')), 'time not chosen');
+  await tap('#hfGo'); let s = await S(); must(s && s.pos === 0 && s.D.a === 0 && s.D.b > 0 && s.L.length === 1, 'started ' + JSON.stringify(s)); const g0 = s.L[0][0], n1 = s.D.b;
+  // the test: first ayah missed, so the part is not finished
+  await tap('[data-hf=test]'); must(await p.isVisible('#v-hifz #hzShow'), 'the test did not open');
+  for (let i = 0; i < n1; i++) { await tap('#hzShow'); await tap(i ? '#hzY' : '#hzN'); } must(/مرة أخرى/.test(await p.textContent('#hzOut')), 'no word to test again'); await tap('#hzEnd'); await sleep(300);
+  must(await p.isVisible('#hfDay'), 'Back does not return to the plan'); s = await S(); must(s.pos === 0 && !s.D.ok, 'finished in spite of a mistake');
+  must((await p.textContent('#hfWeak')).includes('الملك') && await p.evaluate(g => __t.hf.m[g].n === 1, g0), 'the mistake is not in the weak places');
+  await tap('[data-hf=test]'); for (let i = 0; i < n1; i++) { await tap('#hzShow'); await tap('#hzY'); } must(/أتممت ورد اليوم/.test(await p.textContent('#hzOut')), 'no word that the part is done'); await p.goBack(); await sleep(400);
+  s = await S(); must(s.pos === n1 && s.D.ok && Object.values(s.log).join() === String(n1), 'part done ' + JSON.stringify(s));
+  await tap('[data-hf=undo]'); s = await S(); must(s.pos === 0 && !Object.keys(s.log).length, 'undo'); await tap('[data-hf=done]'); s = await S(); must(s.pos === n1, 'done by hand');
+  // two days without opening the app: the rest is divided again, nothing is lost, the reviews are due
+  await back(3); await p.evaluate(() => { location.hash = '#more'; }); await sleep(400); must(await p.isVisible('#tdCard .hfT'), 'not on the home screen'); await p.evaluate(() => { location.hash = '#plan'; }); await sleep(400);
+  s = await S(); must(s.D.a === n1 && s.D.b > n1 && !s.D.ok, 'part after a gap ' + JSON.stringify(s)); must(/فاتك يومان/.test(await p.textContent('#hfDay')), 'missed days: ' + await p.textContent('#hfDay')); must(await p.isVisible('[data-hf=rev]'), 'no review');
+  await tap('[data-hf=rev]'); await tap('#hzShow'); await tap('#hzN'); await p.goBack(); await sleep(400); must(await p.isVisible('#hfDay'), 'leaving a test half way'); s = await S(); must(s.pos === n1 && !s.D.ok, 'a review must not finish the part');
+  // rest day, and taking a part on it
+  await p.evaluate(() => { const s = JSON.parse(localStorage.qa_hfP); s.off = [new Date().getDay()]; s.D = null; localStorage.qa_hfP = JSON.stringify(s); }); await p.reload(); await sleep(4000); must(!await p.$('#hfDay') && await p.isVisible('[data-hf=more]'), 'rest day'); await tap('[data-hf=more]'); must(await p.isVisible('#hfDay [data-hf=done]'), 'part on a rest day');
+  // the date passes, then more time
+  await back(30); must(await p.isVisible('[data-hfx="7"]'), 'no offer of more time'); await tap('[data-hfx="7"]'); s = await S(); must(s.pos === n1 && await p.evaluate(() => __t.hf.next(__t.hf.p, 0, 0, 1).length === 1), 'more time ' + JSON.stringify(s));
+  // the end
+  await p.evaluate(() => { const s = JSON.parse(localStorage.qa_hfP); s.pos = 30; s.D = null; localStorage.qa_hfP = JSON.stringify(s); }); await p.reload(); await sleep(4000); must(/أتممت خطتك/.test(await p.textContent('#hfOut')), 'no end');
+  noErrs(errs); await ctx.close();
+});
+test('plan: listening goes three rounds over the part, surah after surah, then stops', async (b, base) => {
+  const { ctx } = await L.phone(b); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); const { p, errs } = await L.open(ctx, base, 'plan', 4500);
+  await p.selectOption('#hfK', 'r'); await p.selectOption('#hfF', '112'); await p.click('[data-hfd="7"]'); await p.evaluate(() => { const e = document.querySelector('#hfE'); e.value = e.min; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.click('#hfGo'); await sleep(300);
+  // An-Nas (6230..6235) then Al-Falaq (6225..6229); the short sound ends by itself between the steps, so the ends are fired by hand
+  await p.evaluate(() => { HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; }); await p.click('[data-hf=play]'); await sleep(400);
+  const seq = await p.evaluate(() => { const o = [__t.hf.g]; for (let i = 0; i < 60 && __t.hf.on; i++) { __t.hf.ended(); if (__t.hf.on && o[o.length - 1] !== __t.hf.g) o.push(__t.hf.g); } return o; });
+  const one = [6230, 6231, 6232, 6233, 6234, 6235, 6225, 6226, 6227, 6228, 6229]; must(seq.join() === [...one, ...one, ...one].join(), 'order ' + seq.join()); noErrs(errs); await ctx.close();
+});
+test('plan: locked, it can only be previewed; nothing is saved; English has no Arabic labels; narrow phones', async (b, base) => {
+  for (const lang of ['ar', 'en']) { const { ctx } = await L.phone(b, { size: [lang === 'en' ? 320 : 390, 780], ...(lang === 'en' ? { lang } : {}) }); const { p, errs } = await L.open(ctx, base, 'plan', 5000);
+    const fit = async w => { const x = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); must(x <= 1, lang + ' ' + w + ': wider than the screen by ' + x);
+      if (lang === 'en') { const ar = await p.evaluate(() => { const o = document.querySelector('#v-plan').cloneNode(true); o.querySelectorAll('[data-noi18n]').forEach(e => e.remove()); return (o.textContent.match(/[ء-ي]+/g) || []).join(' '); }); must(!ar, w + ', Arabic left in English: ' + ar); } };
+    must(await p.isVisible('#hfLock'), 'no word that it is locked'); for (const k of ['s', 'r', 'q', 'j']) { await p.selectOption('#hfK', k); await sleep(250); await fit('choice ' + k); }
+    await p.click('#hfGo'); await sleep(400); await fit('preview'); must(await p.isVisible('#hfDay') && await p.isVisible('#hfLock'), 'no preview');
+    for (const k of ['done', 'test']) { await p.click(`[data-hf=${k}]`); await sleep(250); must(await p.isVisible('#hfDay [data-hf=done]') && !await p.$('#v-hifz.on'), k + ' works while locked'); }
+    must(await p.evaluate(() => !localStorage.qa_hfP && !localStorage.qa_hifz), 'something was saved'); await p.evaluate(() => { location.hash = '#more'; }); await sleep(300); must(!await p.$('.hfT'), 'a preview shows on the home screen');
+    await p.evaluate(() => { location.hash = '#plan'; }); await sleep(300); await p.click('[data-hf=out]'); await sleep(300); must(await p.isVisible('#hfGo'), 'the preview does not close');
+    await p.evaluate(() => localStorage.setItem('qa_hfP', '{"L":[[0,6]]}')); await p.reload(); await sleep(4000); must(await p.isVisible('#hfGo'), 'a saved plan opens while locked'); noErrs(errs); await ctx.close(); }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
