@@ -20,10 +20,13 @@ plugins {
     id 'com.android.application'
 }
 
+// Full-screen ads (src/ads) are left out of the app unless it is built with -Pads=1.
+def ads = project.hasProperty('ads')
+
 def twaManifest = [
     applicationId: 'com.nilenation.aldhikr',
     hostName: 'walid2666.github.io', // The domain being opened in the TWA.
-    launchUrl: '/Quran/?twa=1', // The start path for the TWA. Must be relative to the domain.
+    launchUrl: '/Quran/?twa=1' + (ads ? '&ads=1' : ''), // The start path for the TWA. Must be relative to the domain.
     name: 'الذكر الحكيم', // The application name.
     launcherName: 'الذكر الحكيم', // The name shown on the Android Launcher.
     themeColor: '#0E1A2B', // The color used for the status bar.
@@ -57,8 +60,8 @@ android {
         applicationId "com.nilenation.aldhikr"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 5
-        versionName "1.3.1"
+        versionCode ads ? 6 : 5
+        versionName ads ? "1.4.0" : "1.3.1"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -150,6 +153,11 @@ android {
 
         
     }
+    if (ads) sourceSets {
+        main.java.srcDirs += 'src/ads/java'
+        debug.manifest.srcFile 'src/ads/AndroidManifest.xml'
+        release.manifest.srcFile 'src/ads/AndroidManifest.xml'
+    }
     signingConfigs {
         release {
             storeFile file(System.getenv("KS_PATH") ?: "../quran-upload.jks")
@@ -161,7 +169,20 @@ android {
     buildTypes {
         release {
             minifyEnabled true
+            if (ads) {
+                resValue "string", "adApp", "ca-app-pub-9342336720478155~7196133462"
+                resValue "string", "adFull", "ca-app-pub-9342336720478155/1093759541"
+                resValue "string", "adRewarded", "ca-app-pub-9342336720478155/5495681160"
+            }
             if (System.getenv("KS_PASS")) { signingConfig signingConfigs.release }
+        }
+        debug {
+            if (ads) {
+                // Google's public test ads: real ads must never be opened while testing
+                resValue "string", "adApp", "ca-app-pub-3940256099942544~3347511713"
+                resValue "string", "adFull", "ca-app-pub-3940256099942544/1033173712"
+                resValue "string", "adRewarded", "ca-app-pub-3940256099942544/5224354917"
+            }
         }
     }
     compileOptions {
@@ -219,5 +240,9 @@ dependencies {
     
         implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
         implementation 'androidx.core:core:1.13.1'
+        if (ads) {
+            implementation 'com.google.android.gms:play-services-ads:25.6.0'
+            implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+        }
     
 }

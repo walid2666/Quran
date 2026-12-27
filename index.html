@@ -1192,6 +1192,9 @@ html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),ht
 .pxK{position:absolute;top:8px;inset-inline-end:8px;width:42px;height:42px;border:1.5px solid #f7dc94;border-radius:50%;background:#000b;display:grid;place-items:center}.pxK svg{width:23px;height:23px;fill:#f7dc94}
 #pxOff{width:100%;margin-top:4px}#pxOff[hidden]{display:none}#pxGo{width:100%;margin:0 0 12px;gap:6px}
 html[data-pvw] #toast{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 72px)}
+#pxAdB{display:none;position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 68px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:0;background:#f7dc94;color:#17120c;font-weight:700;white-space:nowrap}
+html[data-pv="profile"] #pxAdB{display:block}
+html[data-orpv] #pxAdB{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 122px)}
 #pxPv{position:fixed;z-index:90;left:50%;bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid #f7dc94;background:#17120c;color:#f7dc94;font-weight:600;white-space:nowrap}
 @media(min-width:700px){.pxG{flex-wrap:wrap;justify-content:center;overflow:visible}}
 /* premium screens and page ornaments (Profile) */
@@ -1400,6 +1403,9 @@ window.seaScene=function(p,rep){var e=p[8],g=p[5],o='',i,x;
 window.PXT={qadr:1,rawda:0,zellij:0,kiswa:1,hamra:0,shuruq:0,waha:0,qamariya:1,sadaf:1,usturlab:1};
 /* PXLOCK 1: locked, a theme can only be previewed until the app is closed, unless pxOwn is stored. 0: open to everyone. */
 window.PXLOCK=1;window.pxOwn=function(){try{return !PXLOCK||localStorage.getItem('qa_pxOwn')==='1'}catch(e){return !PXLOCK}};
+/* pxPaid: only a person who owns premium (they never see an ad). pxDay: the theme opened for a day by watching an ad, or ''; it is painted at opening, so a theme never vanishes while the app is in use. */
+window.pxPaid=function(){try{return localStorage.getItem('qa_pxOwn')==='1'}catch(e){return false}};
+window.pxDay=function(any){try{var d=JSON.parse(localStorage.getItem('qa_pxDay')),l=d?d.u-Date.now():0;return l>0&&l<=864e5&&d.k in PXT&&(any||!d.off)?d.k:''}catch(e){return ''}};
 /* premium opening screens: key -> [status bar, background top, background bottom]; pictures px/o/<key>.webp */
 window.PXS={haram:['#0b0f28','#101226','#0b0b1a'],fajr:['#0c3428','#0e3a2c','#06221b'],bab:['#0a1a26','#0d1f2b','#050d16'],cairo:['#17101a','#1d1420','#090a20'],gild:['#3a0a13','#47101a','#2a070e'],qamar:['#17110c','#1c1510','#0b0806']};
 /* premium page ornaments; one file for each, asked for only when it is used */
@@ -3186,7 +3192,7 @@ async function quizView(practice){const O=$('#qzOut');const today=dayN(new Date(
 function qzDone(sc,practice){const H=store.get('quiz',{});const today=dayN(new Date());let st=0;for(let d=today;H[d]!=null;d--)st++;const days=Object.keys(H).length,tot=Object.values(H).reduce((a,b)=>a+b,0);
   $('#qzOut').innerHTML=`<div class="qz qzr"><p class="mute">${practice?'نتيجة التدريب':'نتيجة مسابقة اليوم'}</p><b>${ar(sc)} / ${ar(5)}</b><p>${sc===5?'ما شاء الله! إجابات كاملة 🌟':sc>=3?'أحسنت، بارك الله فيك 🤍':'لا بأس، المهم أن تتعلّم. حاول غدًا 🌱'}</p>
   <p class="mute">🔥 أيام متتالية: ${ar(st)} &nbsp;|&nbsp; أيام المشاركة: ${ar(days)} &nbsp;|&nbsp; الإجابات الصحيحة: ${ar(tot)}</p><p class="mute" style="font-size:13px">أسئلة جديدة كل يوم. الأسئلة مولّدة من نص المصحف وبياناته مباشرة.</p><button class="btn" id="qzPr">🔁 تدريب بأسئلة أخرى</button></div>`;
-  $('#qzPr').onclick=()=>{QZ=null;quizView(true)}}
+  $('#qzPr').onclick=()=>{QZ=null;quizView(true);adFull()}}
 FEATS.push(['🧠','المسابقة اليومية','٥ أسئلة جديدة كل يوم عن القرآن','quiz']);
 views.push('quiz');Object.assign(a11y,{quiz:()=>quizView()});
 /* ===== ayah of the day notification ===== */
@@ -5068,16 +5074,32 @@ const PXL=[['qadr','ليلة القدر','Night of Qadr','سماء ليلية و
 function pxSet(k,pv){if(pv===undefined)store.set('px',k);const had=pxCur();if(!k&&!had)return;pxPaint(k);applyStyle();applyTheme();
   try{SEAK='';seaRefresh()}catch(e){}
   $$('.pxC').forEach(b=>{const on=b.dataset.px===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const o=$('#pxOff');if(o)o.hidden=!k;
-  if(pv&&k)document.documentElement.dataset.pvw='';else delete document.documentElement.dataset.pvw;let b=$('#pxPv');if(pv&&k){if(!b){b=document.createElement('button');b.id='pxPv';b.onclick=()=>pxSet(pxOwn()?store.get('px',''):'',0);document.body.append(b)}b.textContent='✕ '+(EN?'End preview':'إنهاء المعاينة')}else if(b)b.remove()}
+  if(pv&&k)document.documentElement.dataset.pvw='';else delete document.documentElement.dataset.pvw;let b=$('#pxPv');if(pv&&k){if(!b){b=document.createElement('button');b.id='pxPv';b.onclick=()=>pxSet(pxOwn()?store.get('px',''):pxDay(),0);document.body.append(b)}b.textContent='✕ '+(EN?'End preview':'إنهاء المعاينة')}else{if(b)b.remove();if($('#pxAdB'))$('#pxAdB').remove()}}
 function pxShelf(){const c=pxCur();return `<section id="pxBox" data-noi18n><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/></svg>${EN?'Premium themes':'ثيمات بريميوم'}</h3><p>${EN?'Ten looks that change the whole app: scenes, icons, shapes and fonts.':'عشرة أشكال تغيّر التطبيق كله: المشاهد والأيقونات والأشكال والخطوط.'} ${!pxOwn()?(EN?'Locked for now. Tap any theme to preview it.':'الثيمات مقفلة حاليًا. اضغط على أي ثيم لمعاينته.'):(EN?'Tap one to use it.':'اضغط على أي ثيم لتطبيقه.')}</p>
-  <div class="pxG">${PXL.map(t=>`<button class="pxC${t[0]===c?' on':''}" data-px="${t[0]}" aria-pressed="${t[0]===c}"><img src="px/s/${t[0]}${EN?'-en':''}.webp" alt="" loading="lazy" width="360" height="640"><b>${EN?t[2]:t[1]}</b><small>${EN?t[4]:t[3]}</small>${pxOwn()?'':'<i class="pxK" role="img" aria-label="'+(EN?'Locked':'مقفل')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg></i>'}</button>`).join('')}</div>
+  <div class="pxG">${PXL.map(t=>`<button class="pxC${t[0]===c?' on':''}" data-px="${t[0]}" aria-pressed="${t[0]===c}"><img src="px/s/${t[0]}${EN?'-en':''}.webp" alt="" loading="lazy" width="360" height="640"><b>${EN?t[2]:t[1]}</b><small>${EN?t[4]:t[3]}</small>${pxOwn()||pxDay(1)===t[0]?'':'<i class="pxK" role="img" aria-label="'+(EN?'Locked':'مقفل')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg></i>'}</button>`).join('')}</div>
   <button class="btn ghost" id="pxOff"${c?'':' hidden'}>${EN?'Back to the regular look':'العودة إلى الشكل العادي'}</button></section>`}
 {const f=profView;profView=function(){f();const a=$('#pfOut .pfcard');if(!a)return;a.insertAdjacentHTML('afterend',pxShelf());
-  $('#pxBox').onclick=e=>{const b=e.target.closest('.pxC');if(e.target.closest('#pxOff')){pxSet('');return}if(!b)return;const k=b.dataset.px,t=PXL.find(x=>x[0]===k),y=b.getBoundingClientRect().top;
-    if(pxOwn()){pxSet(k);toast((EN?'Theme on: ':'تم تطبيق ثيم ')+(EN?t[2]:'«'+t[1]+'»'))}else{pxSet(k,1);toast(EN?'Preview: '+t[2]+'. This theme is locked for now':'معاينة ثيم «'+t[1]+'». الثيم مقفل حاليًا')}
+  $('#pxBox').onclick=e=>{const b=e.target.closest('.pxC');if(e.target.closest('#pxOff')){pxSet('');const d=store.get('pxDay',null);if(d){d.off=1;store.set('pxDay',d)}return}if(!b)return;const k=b.dataset.px,t=PXL.find(x=>x[0]===k),y=b.getBoundingClientRect().top;
+    if(pxOwn()){pxSet(k);toast((EN?'Theme on: ':'تم تطبيق ثيم ')+(EN?t[2]:'«'+t[1]+'»'))}else if(pxDay(1)===k){const d=store.get('pxDay',null);delete d.off;store.set('pxDay',d);pxSet(k,0);toast((EN?'Theme on: ':'تم تطبيق ثيم ')+(EN?t[2]:'«'+t[1]+'»'))}else{pxSet(k,1);adOffer(k);toast(EN?'Preview: '+t[2]+'. This theme is locked for now':'معاينة ثيم «'+t[1]+'». الثيم مقفل حاليًا')}
     /* boxes change height with the theme: keep the tapped one under the finger */
     const l=$('#pxCss'),fix=()=>scrollBy(0,b.getBoundingClientRect().top-y);fix();if(l&&!l.sheet)l.addEventListener('load',fix,{once:true})}};Object.assign(a11y,{profile:profView})}
 {const g=$('#styleList');if(g){const b=document.createElement('a');b.href='#profile';b.className='btn';b.id='pxGo';b.dataset.noi18n='';b.textContent=EN?'👑 Premium themes':'👑 ثيمات بريميوم';g.before(b)}}
+/* ===== full-screen ads: only in the Android app (AdActivity.java), all off until ADS.fs / ADS.rw are 1 =====
+   fs: between two quiz rounds, when «another round» is tapped. Nowhere else: never near the mushaf, a recitation, adhkar or prayer.
+   rw: the person chooses to watch an ad to open the theme they are previewing for a day. */
+const ADS=Object.assign({on:0,client:'',slot:'',fs:0,rw:0},window.__ads);
+if(/[?&]ads=1/.test(location.search))store.set('twaA',1);
+const adCan=()=>!!store.get('twaA',0)&&!pxPaid()&&navigator.onLine!==false&&!('adq' in document.documentElement.dataset);
+function adGo(q){const u='intent://ad?'+q+'&l='+(EN?'en':'ar')+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end';if(window.__adGo)__adGo(u);else location.href=u}
+/* not in the first three days, and at most once in six hours */
+function adFull(){const n=Date.now(),f=store.get('adF',0);if(!f)store.set('adF',n);if(!ADS.fs||!adCan()||!f||n-f<2592e5||Math.abs(n-store.get('adT',0))<216e5)return;store.set('adT',n);adGo('k=full')}
+function adOffer(k){let b=$('#pxAdB');if(!ADS.rw||!adCan()){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='pxAdB';b.dataset.noi18n='';document.body.append(b)}b.textContent=EN?'Watch an ad, open it for a day':'شاهد إعلانًا وافتح الثيم يومًا';
+  b.onclick=()=>{const n=Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set('adW',{n,k,t:Date.now()});adGo('k=rew&n='+n)}}
+/* the ad was watched to the end: the Android app opens the page with the code it was given */
+{const m=/&adr=([a-z0-9]+)/.exec(location.search),w=store.get('adW',null);if(m){history.replaceState(history.state,'',location.pathname+location.search.replace(m[0],'')+location.hash);
+  if(w&&w.n===m[1]&&Date.now()-w.t<36e5&&w.k in PXT){store.set('adW',null);store.set('pxDay',{k:w.k,u:Date.now()+864e5});const t=PXL.find(x=>x[0]===w.k);setTimeout(()=>toast(EN?t[2]+' is yours for a day':'ثيم «'+t[1]+'» مفتوح لك يومًا كاملًا',5000),2500)}}}
+if(!pxOwn()&&pxDay())pxPaint(pxDay());
 if(pxCur()){applyStyle();applyTheme()}
 /* ===== premium opening screens and page ornaments: two more shelves in the Profile, same lock as the themes ===== */
 const EXS=[['haram','الحرم المكي','The Sacred Mosque','الكعبة ليلًا ونور الطائفين','The Kaaba at night, light circling'],['fajr','فجر المدينة','Madinah Dawn','القبة الخضراء عند الفجر','The green dome at dawn'],['bab','باب النور','Door of Light','باب خشبي محفور يفيض نورًا','Carved doors opening onto light'],['cairo','ليل القاهرة','Cairo Night','المآذن والنيل والهلال','Minarets, the Nile and a crescent'],['gild','الجلد المذهّب','Gilded Leather','غلاف مصحف قديم مذهّب','The cover of an old gilded mushaf'],['qamar','نور القمريات','Coloured Glass','زجاج ملوّن ومصحف على حامله','Stained glass and an open mushaf']];
@@ -6063,11 +6085,13 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const top=e.ta
 /* ===== ads: one small silent banner (320x50, Google AdSense) at the end of the home screen. OFF until on:1 with the account numbers.
    Before switching on: privacy.html and the credits line must stop saying the app has no ads (tests/run.cjs checks it), and Auto ads must stay off in the account.
    Never add another place: no ads in the mushaf, tafsir, recitation, adhkar, prayer or any other screen (Walid's rule) ===== */
-{const ADS=Object.assign({on:0,client:'',slot:''},window.__ads),box=$('#adS');
-if(ADS.on&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
+{const box=$('#adS');
+/* no ad of any kind while something plays */
+if(ADS.on||ADS.fs||ADS.rw){
  const live=new Set(),quiet=()=>{live.forEach(a=>{if(a.paused||a.ended)live.delete(a)});if(live.size)document.documentElement.dataset.adq='';else delete document.documentElement.dataset.adq},pl=HTMLMediaElement.prototype.play;
  HTMLMediaElement.prototype.play=function(){if(!this._adq){this._adq=1;['pause','ended','emptied'].forEach(t=>this.addEventListener(t,()=>setTimeout(quiet,0)))}
-  const r=pl.apply(this,arguments);live.add(this);quiet();return r};
+  const r=pl.apply(this,arguments);live.add(this);quiet();return r}}
+if(ADS.on&&!pxPaid()&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
  box.innerHTML=`<small>${L2('إعلان','Ad')}</small><ins class="adsbygoogle" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}"></ins>`;box.hidden=false;
  const ins=box.querySelector('ins'),off=()=>{box.hidden=true};
  new MutationObserver(()=>{if(/^unfill/.test(ins.dataset.adStatus||''))off()}).observe(ins,{attributes:true});
