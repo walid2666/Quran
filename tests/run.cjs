@@ -614,6 +614,26 @@ test('hadith: today, Nawawi, Riyad chapter, explanation and search; Back steps b
   must(await p.evaluate(() => document.querySelectorAll('#rsL .rsH mark').length > 0), 'search found nothing');
   noErrs(errs); await ctx.close();
 });
+test('hadith: HadeethEnc conditions: the source with each hadith, the full text and explanation as published, and no lock', async (b, base) => {
+  const SRC = 'Source: HadeethEnc.com', rd = f => JSON.parse(fs.readFileSync(path.join(L.ROOT, f), 'utf8')), flat = s => s.replace(/\s+/g, ' ').trim();
+  for (const [lang, dir] of [['ar', 'data/h'], ['en', 'data/en/h']]) {
+    const I = rd(dir + '/index.json'), at = I.h.findIndex(h => h[3].includes('\n')) < 0 ? 0 : I.h.findIndex(h => h[3].includes('\n'));
+    must(I.info.includes('(v' + I.version + ')'), lang + ': version'); I.h.forEach((h, i) => { if (i % 100 === 0) must(rd(`${dir}/d/${i / 100}.json`)[h[0]], lang + ': no explanation for ' + h[0]); });
+    const { ctx } = await L.phone(b, { lang }); await ctx.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__cp = t; } } }); });
+    const { p, errs } = await L.open(ctx, base, 'hadith', 4000); await p.waitForSelector('#v-hadith .hrow');
+    must(await p.evaluate(s => [...document.querySelectorAll('#v-hadith .hrow')].every(r => r.textContent.includes(s)), SRC), lang + ': a hadith in the list has no source');
+    for (const i of [0, at, I.h.length - 1]) { const h = I.h[i], d = rd(`${dir}/d/${Math.floor(i / 100)}.json`)[h[0]];
+      await p.fill('#v-hadith .hq', h[1]); await p.waitForSelector(`#v-hadith [data-h="${h[0]}"]`); await p.evaluate(id => document.querySelector(`#v-hadith [data-h="${id}"]`).click(), h[0]); await p.waitForSelector('#hBody .src');
+      const t = flat(await p.evaluate(() => document.querySelector('#hBody').textContent));
+      for (const x of [h[2], h[3], ...d.slice(0, 5)]) if (!/^[.…\s]*$/.test(x)) must(t.includes(flat(x)), lang + ' ' + h[0] + ': not complete: ' + x.slice(0, 60));
+      must(t.includes(SRC), lang + ' ' + h[0] + ': no source'); await p.evaluate(() => document.querySelector('#hCopy').click()); await sleep(100); must((await p.evaluate(() => window.__cp)).startsWith(h[2]) && (await p.evaluate(() => window.__cp)).includes(SRC), lang + ': copied without its source');
+      await p.evaluate(() => document.querySelector('#hClose').click()); await sleep(400); }
+    await p.evaluate(() => { location.hash = '#riyad'; }); await p.waitForSelector('#rsOut .hsr'); must((await p.textContent('#rsOut')).includes(lang === 'ar' ? 'التخريج' : 'Sources'), lang + ': the daily hadith is not complete');
+    await p.evaluate(() => document.querySelector('#rsOut [data-rsc]').click()); await sleep(100); must((await p.evaluate(() => window.__cp)).includes(SRC), lang + ': daily hadith copied without its source');
+    await p.evaluate(() => { location.hash = '#riyad/nawawi/7'; }); await sleep(1200); must((await p.textContent('#rsOut')).includes(SRC), lang + ': Nawawi has no source');
+    noErrs(errs); await ctx.close(); }
+  const ids = new Set(rd('data/h/index.json').h.map(h => h[0])); must(rd('data/rs/index.json').d.every(x => ids.has(String(x[2]))) && rd('data/rs/nw.json').every(x => ids.has(String(x[3]))), 'a daily hadith is no longer in the encyclopedia');
+});
 test('funeral guide: eight parts, steps can be ticked, duas have sources', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'janaza', 4000);

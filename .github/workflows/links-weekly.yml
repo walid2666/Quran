@@ -2,7 +2,7 @@ name: Weekly audio links check
 # Checks that the outside audio the app plays still exists: every reciter folder on everyayah.com,
 # Sheikh Refaat on mp3quran, every adhan and adhkar clip. Not tied to deploys: a site outage
 # should not block app updates, but a red run here means a link failed 10 tries
-# and needs replacing.
+# and needs replacing. It also says when HadeethEnc.com has published a newer version of the hadiths.
 on:
   schedule:
     - cron: '0 6 * * 5'
@@ -18,3 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: node tests/links.cjs
+      # HadeethEnc.com allows its hadiths on condition that the app keeps the latest version
+      - name: Is there a newer version of the HadeethEnc hadiths
+        if: always()
+        run: node tools/hadeethenc.cjs --check
