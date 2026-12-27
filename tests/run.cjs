@@ -721,7 +721,7 @@ test('jump: a screen opens at its top; Back returns to the old place; opening an
   for (const v of ['duas', 'signs', 'rmd', 'names', 'mushaf', 'adhkar']) { await p.evaluate(() => scrollTo(0, 500)); await sleep(80); await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(900); if (await Y() > 5) bad.push(v + ' ' + await Y()); }
   must(!bad.length, 'opened in the middle: ' + bad.join(', '));
   await p.evaluate(() => { location.hash = '#duas'; }); await sleep(900);
-  await p.evaluate(() => document.querySelector('#duL [data-xo]:last-child').click()); await sleep(2500);
+  await p.evaluate(() => document.querySelector('#duL [data-xo]').click()); await sleep(2500);
   const g = await p.evaluate(() => { const e = document.querySelector('#rPage .ay.flash') || document.querySelector('#rPage .ay'), r = e.getBoundingClientRect(); return [location.hash, r.top < innerHeight && r.bottom > 0, !document.querySelector('#reader').hidden]; });
   must(g[0] === '#mushaf' && g[1] && g[2], 'the ayah is not on screen: ' + g);
   await p.evaluate(() => { location.hash = '#names'; }); await sleep(900); await p.evaluate(() => scrollTo(0, 700)); await sleep(200);
