@@ -1394,7 +1394,7 @@ test('words of the day: read, answer, missed words come back in the review, a ne
 const AD_HOST = /googlesyndication\.com/;
 const adOn = async (ctx, status) => { const asked = [];
   await ctx.addInitScript(() => { window.__ads = { on: 1, client: 'ca-pub-0000000000000000', slot: '1' }; });
-  await ctx.route(AD_HOST, r => { asked.push(r.request().url()); return status ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' },
+  await ctx.route(AD_HOST, r => { asked.push(r.request().url()); return status === 'hang' ? null : status ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' },
     body: `{const i=document.querySelector('#adS ins');i.dataset.adStatus='${status}';i.textContent='AD'}` }) : r.abort(); });
   return asked; };
 test('ads: switched off nothing is shown or asked for; the app says it has no ads only while that is true', async (b, base) => {
@@ -1421,8 +1421,14 @@ test('ads: only at the end of the home screen, never on another screen or while 
     await p.evaluate(() => { const a = document.querySelector('#au'); a.pause(); }); await p.waitForTimeout(500);
     await p.evaluate(() => { location.hash = '#more'; }); await p.waitForTimeout(500); must(await p.isVisible('#adS'), 'gone after the recitation stopped');
     must(asked.length === 1, 'asked ' + asked.length + ' times'); noErrs(errs); await ctx.close(); }
-  for (const st of ['unfilled', null]) { const { ctx } = await L.phone(b); const asked = await adOn(ctx, st); const { p } = await L.open(ctx, base, 'more', 4000);
-    await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(1500); must(asked.length === 1 && !await p.isVisible('#adS'), 'an empty ad box stays (' + st + ')'); await ctx.close(); }
+  // hang: the ad server never answers. early: the end of the home screen is reached while the opening picture is still up
+  for (const [st, early] of [['unfilled'], [null], ['hang'], ['unfilled', 1], [null, 1], ['filled', 1]]) { const { ctx } = await L.phone(b); const asked = await adOn(ctx, st);
+    const { p } = await L.open(ctx, base, 'more', early ? 900 : 4000), why = ' (' + st + (early ? ', early' : '') + ')', gone = () => p.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 20000 });
+    if (early) must(await p.evaluate(() => !!document.getElementById('splash')), 'the opening picture left too soon for this test'); else await gone();
+    await p.evaluate(() => scrollTo(0, 1e6)); if (early) { await p.waitForTimeout(300); must(!asked.length, 'asked behind the opening picture' + why); await gone(); }
+    await p.waitForFunction(f => { const x = document.querySelector('#adS'), i = x.querySelector('ins'); return f ? i.dataset.adStatus === 'filled' && x.getClientRects().length : !x.getClientRects().length; }, st === 'filled', { timeout: 12000 })
+      .catch(() => { throw new Error((st === 'filled' ? 'no ad' : 'an empty ad box stays') + why); });
+    must(asked.length === 1, 'asked ' + asked.length + ' times' + why); await ctx.close(); }
 });
 
 const fullAds = (ctx, o) => ctx.addInitScript(o => { window.__ads = o.ads; window.__go = []; window.__adGo = u => window.__go.push(u);
