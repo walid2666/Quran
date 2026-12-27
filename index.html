@@ -119,7 +119,7 @@ mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 1px;box-shad
 .shact{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px 18px;border-top:1px solid var(--line)}
 .shact select{background:var(--soft);border:0;border-radius:10px;color:var(--lap);font-size:14px}.shact button{flex:none;white-space:nowrap;background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:6px 10px;color:var(--lap);font-size:14px}
 .ref{color:var(--gtx);font-weight:700}
-.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--hd2);color:var(--hink);border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:80;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--hd2);color:var(--hink);border:1px solid var(--gold);padding:10px 18px;border-radius:22px;width:max-content;max-width:min(88%,460px);text-align:center;line-height:1.6;z-index:80;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 /* search */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -517,7 +517,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 #hSpk,#hSpkS,#hStop,#hVoice{display:none!important}
 .qbig{background:linear-gradient(160deg,var(--hd1),var(--hd2,var(--hd1)));color:#fff;border-radius:22px;padding:16px;text-align:center;border:2px solid var(--gold);box-shadow:0 8px 24px #0003}
 .qbig h2{margin:0 0 4px;color:#fff;font-size:22px}.qbig .mute{color:#ffffffcc}
-.qbig .compass{margin:12px auto;background:var(--paper);width:230px;height:230px}
+.qbig .compass{margin:12px auto;background:var(--paper);width:230px;height:230px;flex:none}
 .qbig .qdeg{font-size:30px;font-weight:800;color:var(--gold);margin:4px 0}
 .qbig .btn{background:var(--gold);color:#1b1b1b;border:0}
 .qbig .btn.ghost{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
@@ -940,6 +940,10 @@ body.ptOn #bnav{display:none}
 .hmR .tx small{font-size:12px;color:var(--mute);line-height:1.4}
 .hmR::after{content:"‹";color:var(--mute);font-size:18px;opacity:.6}
 html[dir=ltr] .hmR::after{content:"›"}
+html[dir=ltr] .mqGo i{display:inline-block;transform:scaleX(-1)}
+html.enq .hsw{display:none!important}
+html.enq input.hq{direction:ltr;text-align:left;font-family:inherit}
+html.enq .tle :is(h3,p,.tlp){direction:ltr;text-align:left}
 .hmT:active,.hmR:active,.hmGh:active{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 #hmRes .hmG{display:block}#hmRes .hmGb{display:block;border-top:0}
 #hmNo{color:var(--mute);text-align:center;padding:18px 0;font-size:14px}
@@ -1691,7 +1695,7 @@ async function load(n){
 let Q,S,ST=[],FL=[],SN=[],PGof,JZof;
 const DIAC=/[\u08F0-\u08F2ً-ٰٟۖ-ۭـ]/g;
 const base=t=>t.replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
-const normA=t=>base(t.replace(DIAC,''));
+const normA=t=>base(t.replace(DIAC,'').replace(/\u200c/g,''));
 const normB=t=>base(t.replace(/ٰ/g,'ا').replace(DIAC,''));
 const ref=g=>`سورة ${SN[FL[g][0]]} · آية ${ar(FL[g][1])}`;
 const gOf=(s,a)=>ST[s]+a-1;
@@ -1725,7 +1729,7 @@ $('#sFsP').onclick=()=>{$('#fontP').click();showFs()};$('#sFsM').onclick=()=>{$(
 const views=['mushaf','tafsir','search','stats','listen','hadith','qudsi','akhira'];
 function route(){const hb=location.hash.slice(1).split('/')[0],v=views.includes(hb)?hb:'more';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.documentElement.dataset.pv=v;$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(a11y[v])a11y[v]();const al=document.querySelector('#nav a[aria-current]');if(al)al.scrollIntoView({inline:'center',block:'nearest'});}
-const a11y={stats:()=>drawStats(),listen:()=>renderListen(),hadith:()=>hView('hadith'),qudsi:()=>hView('qudsi'),akhira:()=>hView('akhira')};
+const a11y={tafsir:()=>{if(FL.length&&(tfBad||!$('#tOut .tf')))renderTafsir()},stats:()=>drawStats(),listen:()=>renderListen(),hadith:()=>hView('hadith'),qudsi:()=>hView('qudsi'),akhira:()=>hView('akhira')};
 addEventListener('hashchange',route);
 /* ayah span html */
 const JL=/^[اء]?[وف]?[بت]?(الله|لله)م?$/;
@@ -1734,8 +1738,8 @@ const ayHtml=(g,hl)=>`<span class="ay" data-g="${g}"${typeof FV!=='undefined'&&F
 /* ===== index ===== */
 let idxMode='s';
 function renderIdx(){
-  const f=normA($('#sFilter').value.trim());let h='';
-  if(idxMode==='s'){Q.s.forEach((s,i)=>{if(f&&!normA(s[0]).includes(f)&&String(i+1)!==f&&ar(i+1)!==$('#sFilter').value.trim())return;
+  const f=normA($('#sFilter').value.trim());let h='';const lt=x=>x.toLowerCase().replace(/[^a-z]/g,''),fe=EN?lt($('#sFilter').value):'';
+  if(idxMode==='s'){Q.s.forEach((s,i)=>{if(f&&!normA(s[0]).includes(f)&&!(fe&&lt(SNEN[i]||'').includes(fe))&&String(i+1)!==f&&ar(i+1)!==$('#sFilter').value.trim())return;
     h+=`<button class="sitem" data-s="${i}"><span class="star">${ar(i+1)}</span><span><span class="sname">${esc(s[0])}</span><br><span class="mute">${s[1]==='m'?'مكية':'مدنية'} · ${cn(s[2].length,'aya')} · ص ${ar(PGof[ST[i]]+1)}</span></span></button>`})}
   else if(idxMode==='j'){Q.jz.slice(0,30).forEach((st,j)=>{const g=st-1;h+=`<button class="sitem" data-j="${j}"><span class="star">${ar(j+1)}</span><span><span class="sname">الجزء ${ar(j+1)}</span><br><span class="mute">يبدأ من ${esc(SN[FL[g][0]])} ${ar(FL[g][1])}</span></span></button>`})}
   else{const n=parseInt(f.replace(/[٠-٩]/g,d=>AD.indexOf(d)))||0;
@@ -1812,7 +1816,7 @@ function tafArr(kind,s){const big='d-'+(kind==='m'?'muyassar':'saadi');
   if(document.getElementById(big))return load(kind==='m'?'muyassar':'saadi').then(d=>d.slice(ST[s],ST[s]+Q.s[s][2].length));
   const key=kind+s;if(!TC[key])TC[key]=fetch(`data/t/${kind}/${s+1}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete TC[key];throw e});return TC[key]}
 const prefetch=(kind,s)=>{if(s>=0&&s<114&&!document.getElementById('d-muyassar'))tafArr(kind,s).catch(()=>{})};
-async function tafText(kind,g){const s=FL[g][0],a=FL[g][1]-1;let d;try{d=await tafArr(kind,s)}catch(e){return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى.'}
+async function tafText(kind,g){const s=FL[g][0],a=FL[g][1]-1;let d;try{d=await tafArr(kind,s)}catch(e){tfBad=1;return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى.'}
   prefetch(kind,s+1);prefetch(kind==='m'?'s':'m',s);let t=d[a];
   if(!t&&kind==='s'){let k=a;while(k>0&&!d[k])k--;t=d[k]?`(تفسير هذه الآية مذكور مع الآيات من آية ${ar(k+1)})\n\n`+d[k]:'لا يوجد تفسير منفصل لهذه الآية.'}
   return t.replace(/\n{3,}/g,'\n\n')}
@@ -1926,7 +1930,8 @@ $('#tKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;tKind=b.
 $('#tSurah').onchange=()=>{$('#tFrom').value=1;$('#tTo').value=Math.min(10,Q.s[+$('#tSurah').value][2].length);renderTafsir()};
 $('#tGo').onclick=renderTafsir;
 $('#tMore').onclick=()=>{const n=Q.s[+$('#tSurah').value][2].length,t=+$('#tTo').value;$('#tFrom').value=t+1;$('#tTo').value=Math.min(n,t+10);renderTafsir();$('#v-tafsir').scrollIntoView()};
-async function renderTafsir(){const s=+$('#tSurah').value,n=Q.s[s][2].length;let f=Math.max(1,Math.min(n,+$('#tFrom').value||1)),t=Math.max(f,Math.min(n,+$('#tTo').value||f));$('#tFrom').value=f;$('#tTo').value=t;$('#tFrom').max=$('#tTo').max=n;
+let tfBad=0;/* a part could not be loaded: tried again the next time the screen opens */
+async function renderTafsir(){tfBad=0;const s=+$('#tSurah').value,n=Q.s[s][2].length;let f=Math.max(1,Math.min(n,+$('#tFrom').value||1)),t=Math.max(f,Math.min(n,+$('#tTo').value||f));$('#tFrom').value=f;$('#tTo').value=t;$('#tFrom').max=$('#tTo').max=n;
   store.set('tPos',[s,f,t,tKind]);$('#tOut').innerHTML='<div class="load">جاري تحميل التفسير…</div>';let h='';
   for(let a=f;a<=t;a++){const g=gOf(s,a);h+=`<div class="tf"><span class="ref">${esc(ref(g))}</span><div class="qtext">${ayHtml(g)}</div>`;
     if(TXS[tKind])h+=`<span class="lbl">${TXS[tKind][0]}</span><div class="tx">${tfx(await tafText(tKind,g))}</div>`;else{
@@ -2482,7 +2487,7 @@ async function tdView(){const O=$('#tdOut'),d=new Date(Date.now()+tdOff*864e5),n
   <h2 style="margin-top:20px">معناها</h2><div class="seg" id="tdKind"><button data-k="m" class="${tdK==='m'?'on':''}">الميسر</button><button data-k="s" class="${tdK==='s'?'on':''}">السعدي (مفصّل)</button></div><div class="card" id="tdTaf" style="margin-top:8px;white-space:pre-line;line-height:1.95">جاري التحميل…</div>
   <h2 style="margin-top:20px">سؤال للتدبر</h2><div class="card" style="font-size:18px">🤍 ${esc(TQ[((n%TQ.length)+TQ.length)%TQ.length])}</div>
   <h3 style="margin-top:14px">خواطري حول هذه الآية</h3><textarea id="tdNote" placeholder="اكتب ما شعرت به أو فهمته…">${esc(mine?mine.t:'')}</textarea><div class="row" style="margin-top:8px"><button class="btn" id="tdSave">حفظ في المفكرة</button><span class="mute">🔒 محفوظة على جهازك فقط</span></div>
-  <h2 style="margin-top:22px">📓 مفكرة التدبر <span class="cnt">${ar(notes.length)}</span></h2>${notes.length?notes.slice().sort((a,b)=>b.day-a.day).map(x=>`<div class="note"><div class="row" style="justify-content:space-between"><b class="ref">${esc(ref(x.g))}</b><span class="mute">${esc(new Date(x.day*864e5).toLocaleDateString(WD_LOC(),{day:'numeric',month:'short',year:'numeric'}))}</span></div>${esc(x.t)}<div class="row" style="margin-top:6px"><button class="chip" data-xo="${x.g}">افتح الآية</button><button class="chip" data-nd="${x.day}">🗑 احذف</button></div></div>`).join(''):'<p class="mute">لا توجد خواطر بعد. اكتب أولاها في الأعلى.</p>'}`;
+  <h2 style="margin-top:22px">📓 مفكرة التدبر <span class="cnt">${ar(notes.length)}</span></h2>${notes.length?notes.slice().sort((a,b)=>b.day-a.day).map(x=>`<div class="note"><div class="row" style="justify-content:space-between"><b class="ref">${esc(ref(x.g))}</b><span class="mute">${esc(new Date(x.day*864e5).toLocaleDateString(WD_LOC(),{day:'numeric',month:'short',year:'numeric'}))}</span></div><div data-noi18n dir="auto">${esc(x.t)}</div><div class="row" style="margin-top:6px"><button class="chip" data-xo="${x.g}">افتح الآية</button><button class="chip" data-nd="${x.day}">🗑 احذف</button></div></div>`).join(''):'<p class="mute">لا توجد خواطر بعد. اكتب أولاها في الأعلى.</p>'}`;
   $('#tdTaf').innerHTML=tfx(await tafText(tdK,g));
   $('#tdPrev').onclick=()=>{tdOff--;tdView()};const tn=$('#tdNext');if(tn)tn.onclick=()=>{tdOff++;tdView()};const tt=$('#tdToday');if(tt)tt.onclick=()=>{tdOff=0;tdView()};
   $('#tdKind').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;tdK=b.dataset.k;$$('#tdKind button').forEach(x=>x.classList.toggle('on',x===b));$('#tdTaf').textContent='جاري التحميل…';$('#tdTaf').innerHTML=tfx(await tafText(tdK,g))};
@@ -2626,7 +2631,7 @@ function favEdit(g){curG=g;const f=FV[g]||{c:FCOL[0][0],n:''};const st=history.s
 let favF='';
 function favView(){const L=Object.entries(FV).map(([g,f])=>[+g,f]).filter(([g,f])=>!favF||f.c===favF).sort((a,b)=>b[1].t-a[1].t);
   $('#favOut').innerHTML=`<div class="chips"><button class="chip ${favF?'':'on'}" data-ff="">الكل · ${ar(Object.keys(FV).length)}</button>${FCOL.map(([c,n])=>{const k=Object.values(FV).filter(f=>f.c===c).length;return k?`<button class="chip ${favF===c?'on':''}" data-ff="${c}"><span class="dot" style="background:${c}"></span> ${n} · ${ar(k)}</button>`:''}).join('')}</div>`+
-  (L.length?L.map(([g,f])=>`<div class="pass" style="border-inline-start:5px solid ${f.c}"><div class="ph"><b class="ref">${esc(ref(g))}</b><span class="row" style="gap:6px"><button class="btn ghost" data-fe="${g}" style="min-height:36px;padding:4px 12px">✏️ تعديل</button><button class="btn ghost" data-xo="${g}" style="min-height:36px;padding:4px 12px">افتح في المصحف</button></span></div><div class="qtext">${ayHtml(g)}</div>${f.n?`<div class="note">📝 ${esc(f.n)}</div>`:''}</div>`).join(''):'<p class="mute">لا توجد آيات في المفضلة بعد. اضغط ضغطة طويلة على أي آية ثم اضغط «⭐ مفضلة».</p>')}
+  (L.length?L.map(([g,f])=>`<div class="pass" style="border-inline-start:5px solid ${f.c}"><div class="ph"><b class="ref">${esc(ref(g))}</b><span class="row" style="gap:6px"><button class="btn ghost" data-fe="${g}" style="min-height:36px;padding:4px 12px">✏️ تعديل</button><button class="btn ghost" data-xo="${g}" style="min-height:36px;padding:4px 12px">افتح في المصحف</button></span></div><div class="qtext">${ayHtml(g)}</div>${f.n?`<div class="note" data-noi18n>📝 ${esc(f.n)}</div>`:''}</div>`).join(''):'<p class="mute">لا توجد آيات في المفضلة بعد. اضغط ضغطة طويلة على أي آية ثم اضغط «⭐ مفضلة».</p>')}
 $('#favOut').onclick=e=>{let b;if(b=e.target.closest('[data-ff]')){favF=b.dataset.ff;favView()}else if(b=e.target.closest('[data-fe]'))favEdit(+b.dataset.fe)};
 /* ---------- tasbih ---------- */
 const TSP=['سُبْحَانَ اللَّهِ','الْحَمْدُ لِلَّهِ','اللَّهُ أَكْبَرُ','لَا إِلَٰهَ إِلَّا اللَّهُ','أَسْتَغْفِرُ اللَّهَ','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','سُبْحَانَ اللَّهِ الْعَظِيمِ','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ','حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ'];
@@ -2749,7 +2754,7 @@ function khView(){const O=$('#khOut');if(!KH){O.innerHTML=`<div class="card"><h2
   const next=[...Array(KH.days).keys()].find(i=>!KH.done.includes(i));const [a,b]=khPart(next==null?KH.days-1:next);const behind=Math.max(0,cur+1-KH.done.length);
   O.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ختمة في ${ar(KH.days)} ${KH.days>=3&&KH.days<=10?'أيام':'يومًا'}</h2><span class="cnt">${ar(pct)}٪</span></div><div class="prog" style="margin:10px 0"><i style="width:${pct}%"></i></div>
   <p>اليوم ${ar(cur+1)} من ${ar(KH.days)} · ${ar(per)} صفحة كل يوم ${behind>1?`<br><b style="color:var(--red)">متأخر ${ar(behind-1)} ${behind-1===1?'ورد':'أوراد'}، لا بأس، أكمل 🤍</b>`:''}</p>
-  ${next==null?'<h3>🎉 ما شاء الله، ختمت القرآن! تقبّل الله منك.</h3><p><a class="btn" href="#khatm" style="text-decoration:none;display:inline-flex">🎉 صفحة ختم القرآن والدعاء</a></p>':`<h3>وردك: من الصفحة ${ar(a+1)} إلى الصفحة ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ← ${esc(ref((Q.pg[b+1]||6237)-2))}</p><div class="row"><button class="btn" id="khOpen">📖 افتح الورد</button><button class="btn ghost" id="khDone">✓ أتممت هذا الورد</button></div>`}</div>
+  ${next==null?'<h3>🎉 ما شاء الله، ختمت القرآن! تقبّل الله منك.</h3><p><a class="btn" href="#khatm" style="text-decoration:none;display:inline-flex">🎉 صفحة ختم القرآن والدعاء</a></p>':`<h3>وردك: من الصفحة ${ar(a+1)} إلى الصفحة ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ${EN?'→':'←'} ${esc(ref((Q.pg[b+1]||6237)-2))}</p><div class="row"><button class="btn" id="khOpen">📖 افتح الورد</button><button class="btn ghost" id="khDone">✓ أتممت هذا الورد</button></div>`}</div>
   <div class="khgrid">${[...Array(KH.days).keys()].map(i=>`<button class="${KH.done.includes(i)?'on':''} ${i===cur?'cur':''}" data-kd="${i}" title="اليوم ${i+1}">${ar(i+1)}</button>`).join('')}</div>
   <p class="mute">⏰ تذكير يومي الساعة ${esc(ar(KH.time))} (عندما يكون التطبيق مفتوحًا، وكإشعار إن سمحت بالإشعارات).</p><button class="btn ghost" id="khNew">ابدأ ختمة جديدة</button>`;
   const o=$('#khOpen');if(o)o.onclick=()=>{location.hash='#mushaf';openPage(a)};const d=$('#khDone');if(d)d.onclick=()=>{KH.done.push(next);store.set('khatma',KH);toast('تقبّل الله 🤍');khView();if(KH.done.length>=KH.days)kmCelebrate('kh'+KH.start)};
@@ -3253,7 +3258,8 @@ function adTest(f,btn){const was=btn&&btn.dataset.on;$$('#ptTest,#ptTestF').forE
 adAu.addEventListener('ended',()=>$$('#ptTest,#ptTestF').forEach(b=>{delete b.dataset.on;b.textContent=b.id==='ptTestF'?'▶ تجربة أذان الفجر':'▶ تجربة صوت الأذان'}));
 function locSet(label,lat,lng,cc){PR.loc=[label,+(+lat).toFixed(4),+(+lng).toFixed(4)];if(cc){PR.cc=cc;const g=CC2AD[cc];if(g&&!PR.adPicked){const L=(ADG.find(x=>x[0]===g)||[])[1];if(L){const r=L.find(x=>!x[2]&&cc==='EG'&&/Refaat/.test(x[1]))||L.find(x=>!x[2]),f=L.find(x=>x[2]);if(r)PR.adR=r[1];if(f)PR.adF=f[1]}}if(cc==='EG'&&PR.meth!=='egypt')PR.meth='egypt';if(cc==='SA'&&PR.meth!=='umm')PR.meth='umm'}
   prSave();schedAdhan();const h=location.hash.slice(1);if(h==='qibla')qbView();else ptView()}
-function locGPS(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح على هذا الجهاز');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>locSet('موقعي الحالي',p.coords.latitude,p.coords.longitude),()=>{toast('تعذّر تحديد الموقع، فاختر الدولة والمدينة');locPick()},{timeout:15000,enableHighAccuracy:true})}
+function locGPS(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح على هذا الجهاز');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{let cc;try{cc={'Africa/Cairo':'EG','Asia/Riyadh':'SA'}[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}/* only the first time, so a method the person chose stays */
+  locSet('موقعي الحالي',p.coords.latitude,p.coords.longitude,cc&&cc!==PR.cc?cc:undefined)},()=>{toast('تعذّر تحديد الموقع، فاختر الدولة والمدينة');locPick()},{timeout:15000,enableHighAccuracy:true})}
 let GEOI=null;const GEOC={};
 async function geoJ(p){const r=await fetch('data/geo/'+p+'.json');if(!r.ok)throw 0;return r.json()}
 async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="locDlg" role="dialog" aria-modal="true" aria-label="اختيار المكان"><div class="lbox"><h3>🗺️ اختر مكانك</h3><label for="lcC">١. الدولة</label><input id="lcQ" type="search" placeholder="ابحث عن الدولة…" autocomplete="off"><select id="lcC"></select><label for="lcS">٢. المحافظة</label><select id="lcS"></select><label for="lcT">٣. المدينة</label><input id="lcTQ" type="search" placeholder="ابحث عن المدينة…" autocomplete="off"><select id="lcT"></select><label for="lcD">٤. الحي أو القرية</label><input id="lcDQ" type="search" placeholder="ابحث عن الحي أو القرية…" autocomplete="off"><select id="lcD"></select><p class="mute" id="lcInfo" style="font-size:13px"></p><div class="lrow"><button class="btn" id="lcOk">✓ اعتماد هذا المكان</button><button class="btn ghost" id="lcX">إلغاء</button></div></div></div>');d=$('#locDlg');
@@ -3398,7 +3404,7 @@ async function txOne(slug,s,a){const k=slug+'/'+s+'/'+a;if(TXC[k])return TXC[k];
 {const _tt=tafText;tafText=async function(kind,g){if(!TXS[kind])return _tt(kind,g);const slug=TXS[kind][1],s=FL[g][0]+1,a=FL[g][1];
   try{let t=await txOne(slug,s,a);if(!t){for(let k=a-1;k>=Math.max(1,a-20);k--){const u=await txOne(slug,s,k);if(u){t='(تفسير هذه الآية مذكور مع الآيات من آية '+ar(k)+')\n\n'+u;break}}}
     if(a<Q.s[s-1][2].length)txOne(slug,s,a+1).catch(()=>{});
-    return (t||'لا يوجد تفسير منفصل لهذه الآية في هذا الكتاب.').replace(/\n{3,}/g,'\n\n')}catch(e){return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى. (هذه التفاسير المطوّلة تُحمَّل من الإنترنت عند الطلب)'}}}
+    return (t||'لا يوجد تفسير منفصل لهذه الآية في هذا الكتاب.').replace(/\n{3,}/g,'\n\n')}catch(e){tfBad=1;return 'تعذّر تحميل التفسير، تحقق من اتصالك بالإنترنت وحاول مرة أخرى. (هذه التفاسير المطوّلة تُحمَّل من الإنترنت عند الطلب)'}}}
 CRED.splice(CRED.findIndex(x=>/السعدي/.test(x[0]+x[1]))+1,0,['تفاسير ابن كثير والطبري والقرطبي','نصوص تراثية لمؤلفين من القرون الأولى (في الملك العام)، بنسختها الرقمية من مشروع tafsir_api (spa5k، رخصة MIT). تُعرض كما هي دون تعديل.']);
 
 
@@ -3450,7 +3456,8 @@ function exCnt(from){let n=0;for(let d=from;d<=todayK();d++)if(exDay(d))n++;retu
 function exToggle(v){exS();if(v){EXC.on=1;EXC.since=todayK()}else if(EXC.on){for(let d=EXC.since;d<=todayK();d++)if(!EXC.d.includes(d))EXC.d.push(d);EXC.d=EXC.d.filter(d=>d>todayK()-400);EXC.on=0}excSave();if(window.PRX)PRX.sched();try{schedKh()}catch(e){}}
 function prAdj(T){try{const a=(window.PRX&&PRX.PR.adj)||{};for(const k in a)if(a[k]&&T[k])T[k]=new Date(+T[k]+a[k]*6e4)}catch(e){}return T}
 function notif(t,b,tag){try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,{body:b||'',icon:'icon-192.png',tag:tag||'q'}):new Notification(t,{body:b||''}))}catch(e){}}
-function preAlert(k){const m=PRX.PR.pre;const t='بعد '+ar(m)+' دقائق يحين أذان '+PRX.PN[k];toast('⏰ '+t);notif('⏰ '+t,PRX.PR.loc?PRX.PR.loc[0]:'','pre')}
+const PLEN={f:'Fajr',d:'Dhuhr',a:'Asr',m:'Maghrib',i:'Isha'};
+function preAlert(k){const m=PRX.PR.pre;const t=EN?PLEN[k]+' adhan is in '+m+' minutes':'بعد '+cn(m,'min',1)+' يحين أذان '+PRX.PN[k];toast('⏰ '+t);notif('⏰ '+t,PRX.PR.loc?PRX.PR.loc[0]:'','pre')}
 var PLOG;function plS(){return PLOG||(PLOG=store.get('plog',{}))}function plogSave(){store.set('plog',PLOG)}
 var PK=['f','d','a','m','i'];var PLD=null;
 function plEN(){return localStorage.getItem('qa_uil')==='"en"'}
@@ -3628,7 +3635,7 @@ function salahView(){if(!SLMEM){SLMEM=store.get('slM',null)||[...SLDEF];SLU=stor
   const age=x=>SLU[x]?d-SLU[x]:null;
   const stale=SLMEM.filter(x=>age(x)===null||age(x)>14).length;
   O.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">✨ اقتراح لصلاتك القادمة</h3><p class="mute" style="margin:0;font-size:13.5px">نختار لك من محفوظك أقل السور التي قرأت بها مؤخرًا، فتتنوع قراءتك ويثبت حفظك.</p>
-   <div class="slp">${SLP.map((x,i)=>`<div><small>الركعة ${i?'الثانية':'الأولى'}</small><b>${esc(SN[x])}</b><small>${cn(Q.s[x][2].length,'aya')}${age(x)!==null?' · آخر مرة قبل '+cn(age(x),'day',1):' · لم تُسجَّل بعد'}</small></div>`).join('')}</div>
+   <div class="slp">${SLP.map((x,i)=>`<div><small>الركعة ${i?'الثانية':'الأولى'}</small><b>${esc(SN[x])}</b><small>${cn(Q.s[x][2].length,'aya')}${age(x)===null?' · لم تُسجَّل بعد':age(x)<1?' · آخر مرة اليوم':' · آخر مرة قبل '+cn(age(x),'day',1)}</small></div>`).join('')}</div>
    <div class="row" style="gap:8px"><button class="btn" id="slDone">✓ صليت بهما</button><button class="btn ghost" id="slNew">🔄 اقتراح آخر</button></div>
    <p class="mute" style="font-size:13px;margin:8px 0 0">${ar(stale)} من محفوظك لم تقرأ بها منذ أكثر من أسبوعين.</p></div>
   <h2 style="margin-top:16px">📗 سوري المحفوظة</h2><p class="mute" style="margin:0 0 8px">اضغط على السورة لإضافتها إلى محفوظك أو إزالتها.</p>
@@ -3659,7 +3666,7 @@ function trView(){if(!TRW)TRW=store.get('trw',{nights:30,per:0,start:1,ov:0,done
    ${TRW.per?`<label style="display:block;margin-top:8px">عدد الصفحات كل ليلة<input type="number" id="trPer" min="1" max="60" value="${TRW.per}"></label>`:''}</div>
   <div class="card" style="text-align:center">${auto?'':`<p class="mute" style="margin:0 0 6px">لسنا في رمضان الآن، فاختر الليلة لتطّلع على وردها.</p>`}
    <div class="trn"><button class="btn ghost" id="trM" aria-label="الليلة السابقة">−</button><span>الليلة</span><b>${ar(n)}</b><button class="btn ghost" id="trP" aria-label="الليلة التالية">+</button></div>
-   ${a>b||n>Math.ceil(604/per)?'<p>🎉 تمت الختمة في الليالي السابقة.</p>':`<h3 style="margin:6px 0">من الصفحة ${ar(a+1)} إلى ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ← ${esc(ref((Q.pg[b+1]||6237)-2))}</p>
+   ${a>b||n>Math.ceil(604/per)?'<p>🎉 تمت الختمة في الليالي السابقة.</p>':`<h3 style="margin:6px 0">من الصفحة ${ar(a+1)} إلى ${ar(b+1)}</h3><p class="mute">${esc(ref(Q.pg[a]-1))} ${EN?'→':'←'} ${esc(ref((Q.pg[b+1]||6237)-2))}</p>
    <div class="row" style="justify-content:center;gap:8px"><button class="btn" id="trOpen">📖 اقرأ ورد الليلة</button><button class="btn ghost" id="trPlay">▶ استمع إليه</button><button class="btn ghost" id="trTf">📚 تفسيره</button></div>
    <button class="chip ${TRW.done[n]?'ok':''}" id="trDone" style="margin-top:10px">${TRW.done[n]?'✓ استعددت لهذه الليلة':'✓ استعددت'}</button>`}</div>
   <p class="mute" style="font-size:13px">قال النبي ﷺ: «من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه». رواه البخاري ومسلم. وخطط المساجد تختلف، فإن تقدّم إمامك أو تأخّر فغيّر رقم الليلة.</p>`;
@@ -3689,7 +3696,7 @@ function famImport(t){let x;try{x=b64u.dec(t)}catch(e){toast('الرابط غي�
 if(location.hash.startsWith('#fam=')){const t=location.hash.slice(5);history.replaceState(history.state,'','#family');setTimeout(()=>{famImport(t);if(location.hash==='#family')famView()},400)}
 function famView(){const O=$('#fmOut'),f=famLoad();
   if(!f){O.innerHTML=`<p class="mute" style="margin:0 0 8px">قسّم الأجزاء الثلاثين على أفراد العائلة، وتابعوا الختمة معًا دون حساب ولا خادم: يُحفظ كل شيء في رابط تتبادلونه أو كود QR.</p>
-   <div class="card pf"><label>اسم الختمة<input id="fmN" value="ختمة العائلة"></label><label>أسماء المشاركين (اسم في كل سطر)<textarea id="fmM" rows="5" placeholder="أبي&#10;أمي&#10;أنا"></textarea></label>
+   <div class="card pf"><label>اسم الختمة<input id="fmN" value="${L2('ختمة العائلة','Family khatma')}"></label><label>أسماء المشاركين (اسم في كل سطر)<textarea id="fmM" rows="5" placeholder="أبي&#10;أمي&#10;أنا"></textarea></label>
    <button class="btn" id="fmGo">🚀 أنشئ الختمة</button></div>`;
    $('#fmGo').onclick=()=>{const m=$('#fmM').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);if(!m.length)return toast('أضف اسمًا واحدًا على الأقل');
      const a=[...Array(30).keys()].map(j=>Math.floor(j*m.length/30));FAM={i:Date.now().toString(36),n:$('#fmN').value.trim()||'ختمة العائلة',m,a,d:Array(30).fill(0),me:-1};store.set('fam',FAM);famView()};return}
@@ -3823,7 +3830,7 @@ function ckShingles(n){const w=n.replace(/[0-9]/g,' ').replace(/\s+/g,' ').trim(
 const KBN=['صحيح البخاري','صحيح مسلم','سنن أبي داود','جامع الترمذي','سنن النسائي','سنن ابن ماجه'];
 function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.replace(/([.!؟?])\s+/g,'$1\n').split(/\n+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if(ckN(x).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
 function checkView(){const O=$('#ckOut');O.innerHTML=`<p class="mute" style="margin:0 0 8px">الصق الرسالة التي وصلتك، وسيبحث التطبيق عن الأحاديث التي فيها في المصادر الموجودة فيه، ويُنبّهك إلى الأحاديث المكذوبة المشهورة وإلى رسائل «انشرها ولك أجر».</p>
-  <textarea id="ckT" dir="rtl" rows="7" placeholder="الصق الرسالة هنا…" style="width:100%"></textarea>
+  <textarea id="ckT" dir="${EN?'auto':'rtl'}" rows="7" placeholder="الصق الرسالة هنا…" style="width:100%"></textarea>
   <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="ckGo">🔍 افحص الرسالة</button><button class="btn ghost" id="ckPaste">📋 لصق</button></div>
   <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;line-height:1.6"><input type="checkbox" id="ckDeep" style="flex:none;width:20px;height:20px;margin-top:3px" ${store.get('ckDeep',0)?'checked':''}><span>ابحث أيضًا في الكتب الستة (تحميل نحو ٥ ميجابايت مرة واحدة)</span></label>
   <div id="ckRes"></div>
@@ -4501,7 +4508,7 @@ CRED.push(['دروس التجويد','مبنية على «تحفة الأطفا�
 /* ===== i18n (English UI) ===== */
 const UIL=store.get('uil','ar'),EN=UIL==='en';
 let I18={},I18P=[],SNE=null,SNEN=[];
-const I18SKIP='script,style,textarea,[data-noi18n],.qtext,.pass>:not(.ph),.sgtx,.note';
+const I18SKIP='script,style,textarea,[data-noi18n],.qtext,.pass>:not(.ph),.sgtx';
 const QMARK=/[ۖ-ࣰٰۭ-ࣲ]/;
 function i18Load(j){I18=j.d||{};SNEN=j.s||[];I18P=[];
   for(const k in I18){if(k.indexOf('#')<0)continue;
@@ -4511,6 +4518,8 @@ function i18Load(j){I18=j.d||{};SNEN=j.s||[];I18P=[];
     I18P.push({r:re,l:lit,e:I18[k],n:lit.length,q})}
   I18P.sort((a,b)=>b.n-a.n)}
 function snMap(){if(SNE||!SN.length||!SNEN.length)return SNE||{};SNE={};SN.forEach((n,i)=>{if(n){SNE[n]=SNEN[i];SNE['سورة '+n]='Surah '+SNEN[i]}});return SNE}
+/* 1 verses → 1 verse */
+const I18ONE=/(^|[ (])(1 (?:verse|hadith|surah|word|page|topic|chapter|reflection|paragraph|passage|place|day|time|year|minute|lesson))s\b/g;
 const i18d=t=>t.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
 const HASAR=t=>/[ء-ي]/.test(t);
 function i18T(k){const x=/^([\d٠-٩]{1,2}:[\d٠-٩]{2})\s*([صم])$/.exec(k);return x?i18d(x[1])+(x[2]==='ص'?' AM':' PM'):null}
@@ -4534,7 +4543,7 @@ function trS(t,pe){if(!t)return null;const k=t.replace(/\s+/g,' ').trim();
   if(k.length>900)return null;
   for(const p of I18P){if(k.indexOf(p.l)<0)continue;const r=p.r.exec(k);if(!r)continue;
     let bad=false;const c=r.slice(1).map((s,j)=>{const o=i18Cap(s);if(HASAR(o)&&!p.q[j])bad=true;return o});if(bad)continue;
-    let i=0;return /%\d/.test(p.e)?p.e.replace(/%(\d)/g,(_,n)=>nn(c[n-1],'')):p.e.replace(/#/g,()=>nn(c[i++],''))}
+    let i=0;return (/%\d/.test(p.e)?p.e.replace(/%(\d)/g,(_,n)=>nn(c[n-1],'')):p.e.replace(/#/g,()=>nn(c[i++],''))).replace(I18ONE,'$1$2')}
   x=/^(.+?) ([\d٠-٩][\d٠-٩,.٬٫]*)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' '+i18d(x[2]);
   x=/^([\d٠-٩][\d٠-٩,.٬٫]*) (.+)$/.exec(k);if(x&&I18[x[2]])return i18d(x[1])+' '+I18[x[2]];
   x=/^(.+?) \(([\d٠-٩][\d٠-٩,.٬٫]*)\)$/.exec(k);if(x&&I18[x[1]])return I18[x[1]]+' ('+i18d(x[2])+')';
@@ -6126,7 +6135,9 @@ if(URL_&&window.MutationObserver){const E=document.documentElement;hello();later
   $('#usSw').onchange=e=>{const off=!e.target.checked,o=store.get('use',{})||{};store.set('usOff',off?1:0);if(off){delete o.q;store.set('use',o)}else if(URL_)hello()}};Object.assign(a11y,{credits:credView})}}
 
 /* ===== boot ===== */
-(async()=>{splP(.3);try{Q=await load('quran');splP(.8);Q.s.forEach(s=>{s[2]=s[2].map(fixQT)})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';splDone();return}
+(async()=>{splP(.3);try{Q=await load('quran');splP(.8);Q.s.forEach(s=>{s[2]=s[2].map(fixQT)});
+  /* English: these surah names are also everyday words (الفجر = Fajr prayer). An unseen mark keeps them surah names, so they are not translated as the word */
+  if(EN)[21,28,30,38,44,54,62,89,91,92,94,103,114].forEach(n=>{Q.s[n-1][0]+='\u200c'})}catch(e){$('#boot').textContent='حدثت مشكلة في تحميل المصحف. حاول فتح الصفحة مرة أخرى.';splDone();return}
   let g=0;Q.s.forEach((s,i)=>{ST[i]=g;SN[i]=s[0];s[2].forEach((t,j)=>FL.push([i,j+1,t]));g+=s[2].length});
   PGof=new Array(6236);JZof=new Array(6236);for(let p=0,k=0;k<6236;k++){while(p<603&&Q.pg[p+1]-1<=k)p++;PGof[k]=p}for(let j=0,k=0;k<6236;k++){while(j<29&&Q.jz[j+1]-1<=k)j++;JZof[k]=j}
   const opts=Q.s.map((s,i)=>`<option value="${i}">${ar(i+1)}. ${esc(s[0])}</option>`).join('');$('#tSurah').innerHTML=opts;$('#lSurah').innerHTML=opts;
@@ -6143,8 +6154,12 @@ if(URL_&&window.MutationObserver){const E=document.documentElement;hello();later
   splDone(()=>{try{sessionStorage.setItem('qa_spl','1')}catch(e){}});
   window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 })();
+/* the app name never goes under the buttons beside it: with large text or on a narrow phone it gets smaller */
+{const B=document.querySelector('.brand'),T=B.parentElement,L=B.querySelector('.blogo'),fit=()=>{B.style.fontSize='';L.style.display='';if(!T.clientWidth)return;
+  const over=()=>B.scrollWidth>B.clientWidth+1;let f=parseFloat(getComputedStyle(B).fontSize);while(over()&&f>12){f-=1;B.style.fontSize=f+'px'}if(over())L.style.display='none'};
+ fit();new ResizeObserver(fit).observe(T);new MutationObserver(fit).observe(B,{childList:true,characterData:true,subtree:true});new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-uz','data-style','data-px','dir']});document.fonts&&document.fonts.ready.then(fit)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={trS:t=>trS(t),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>
