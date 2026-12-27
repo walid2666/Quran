@@ -1722,6 +1722,20 @@ test('mushaf: with large text the printed page still fills its width', async (b,
     must(z.fill > a.fill * .94 && !z.over && z.wide < 2, `page ${pg + 1}: ${JSON.stringify(a)} then ${JSON.stringify(z)}`); if (process.env.SHOW) console.log(pg, a.fill, z.fill); noErrs(errs); await ctx.close(); }));
 });
 
+test('copy: tafsir, adhkar, duas and stories have a copy button that gives the text alone, and copying a dhikr does not count it', async (b, base) => {
+  await Promise.all(['ar', 'en'].map(async lang => { const { ctx } = await L.phone(b, { lang });
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__c = t; } } })); const { p, errs } = await L.open(ctx, base, 'more', 4500);
+    const word = lang === 'en' ? 'Copy' : 'نسخ';
+    for (const [v, open] of [['tafsir'], ['adhkar'], ['duas'], ['khatm'], ['ruqya'], ['hajj', '.hjtabs .chip:last-child'], ['janaza/2'], ['prophets'], ['kids/q/1'], ['sira'], ['signs', '[data-sg]']]) {
+      await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(1300); if (open) { await p.evaluate(q => document.querySelector(q).click(), open); await sleep(600); }
+      const r = await p.evaluate(async () => { const B = [...document.querySelectorAll('.view.on [data-cpx]')].filter(x => x.getClientRects().length); if (!B[0]) return null; window.__c = ''; const n = localStorage.length, l = B[0].textContent; B[0].click(); await new Promise(r => setTimeout(r, 100)); return { t: __c, l, counted: localStorage.length - n, wide: document.documentElement.scrollWidth - innerWidth }; });
+      must(r, `${lang} ${v}: no copy button`); must(r.t.length > 30 && !/📋|▶|🔊|undefined/.test(r.t) && r.l.includes(word) && !r.counted && r.wide < 2, `${lang} ${v}: ${JSON.stringify(r).slice(0, 300)}`); }
+    await p.evaluate(() => { location.hash = '#mushaf'; }); await sleep(500); await p.evaluate(() => { __t.openPage(1); }); await sleep(2000);
+    await p.evaluate(() => document.querySelector('#rPage .ay').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }))); await sleep(1300);
+    const t = await p.evaluate(() => { document.querySelector('#aCopyT').click(); return __c; }); must(t.startsWith('الٓمٓ ﴿') && t.length > 80, lang + ' tafsir window: ' + t.slice(0, 200));
+    noErrs(errs, lang); await ctx.close(); }));
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
