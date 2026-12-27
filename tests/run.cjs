@@ -1558,6 +1558,54 @@ test('usage: once a day per phone, nothing that identifies anyone, waits without
   must(await e.p.evaluate(() => localStorage.getItem('qa_use')) === null, 'counting outside the live address'); await o.ctx.close();
 });
 
+test('qa: with large text the app name stays clear of the buttons, and long messages keep a readable shape', async (b, base) => {
+  for (const [lang, w] of [['ar', 360], ['ar', 412], ['en', 360], ['en', 412]]) for (const uz of ['1.2', '1big']) {
+    const { ctx } = await L.phone(b, { lang: lang === 'en' ? 'en' : undefined, size: [w, 760] });
+    await ctx.addInitScript(u => localStorage.setItem('qa_uz', u), uz === '1.2' ? '1.2' : '1');
+    const { p } = await L.open(ctx, base, 'hijri', 2500), at = `${lang} ${w} ${uz}: `;
+    if (uz === '1big') await p.evaluate(() => [...document.querySelectorAll('.top button')].find(x => /خط كبير|Big text/.test(x.textContent)).click());
+    await sleep(700);
+    const r = await p.evaluate(() => {
+      const B = document.querySelector('.brand'), n = [...B.childNodes].find(x => x.nodeType === 3 && x.data.trim()), g = document.createRange(); g.selectNodeContents(n);
+      const a = g.getBoundingClientRect(), hit = [...document.querySelectorAll('.top button,.top a')].some(e => { const c = e.getBoundingClientRect(); return c.width && c.left < a.right - 1 && c.right > a.left + 1; });
+      const t = document.querySelector('.toast'), c = t.getBoundingClientRect(); return { hit, on: t.classList.contains('on'), rad: parseFloat(getComputedStyle(t).borderTopLeftRadius), w: c.width, h: c.height, l: c.left, r: innerWidth - c.right };
+    });
+    must(!r.hit, at + 'the app name is under a button');
+    if (uz === '1big') must(r.on && r.rad < 40 && r.w > r.h * 1.8 && r.l >= 0 && r.r >= 0, at + 'message shape ' + JSON.stringify(r));
+    await ctx.close();
+  }
+});
+
+test('qa: tafsir comes back after the internet returns', async (b, base) => {
+  const { ctx } = await L.phone(b); let down = true; await ctx.route(/data\/t\//, r => down ? r.abort() : r.fallback());
+  const { p } = await L.open(ctx, base, 'tafsir', 2500); must(/تعذّر/.test(await p.innerText('#tOut')), 'the test did not cut the internet');
+  down = false; await p.evaluate(() => { location.hash = '#more'; }); await sleep(300); await p.evaluate(() => { location.hash = '#tafsir'; });
+  await sleep(1500); const t = await p.innerText('#tOut'); must(!/تعذّر/.test(t) && t.length > 400, 'still the error'); await ctx.close();
+});
+
+test('qa: English surah names are not translated as words, search finds them, and no Arabic is left', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); await ctx.addInitScript(() => localStorage.setItem('qa_notes', JSON.stringify([{ day: 20800, g: 5, t: 'خاطرتي أنا' }])));
+  const { p, errs } = await L.open(ctx, base, 'mushaf', 2500), txt = () => p.evaluate(() => document.querySelector('.view.on').innerText), find = async q => { await p.fill('#sFilter', q); await sleep(500); return txt(); };
+  let t = await txt(); must(/Al-Fajr/.test(t) && /Ash-Sharh/.test(t) && /Al-Asr/.test(t) && !/\n(Fajr|Explanation|Asr|The Romans)\n/.test(t), 'a surah name was translated');
+  for (const [q, n] of [['fajr', 'Al-Fajr'], ['الفجر', 'Al-Fajr'], ['rahman', 'Ar-Rahman']]) must((await find(q)).includes(n), 'not found: ' + q);
+  must(!/Al-Fajr/.test(await find('rahman')), 'search shows every surah');
+  const tr = s => p.evaluate(s => window.__t.trS(s), s);
+  for (const [a, e] of [['من أول سورة البقرة', 'From the start of Surah Al-Baqarah'], ['→ الفهرس', '← Index'], ['١ آية', '1 verse'], ['سورة الفجر · آية ١', 'Surah Al-Fajr · Verse 1']]) must(await tr(a) === e, a + ' => ' + await tr(a));
+  await p.evaluate(() => { location.hash = '#tadabbur'; }); await sleep(2000); t = await txt(); must(/خاطرتي أنا/.test(t) && !/افتح الآية|احذف/.test(t), 'notebook buttons are Arabic, or the note was changed');
+  noErrs(errs); await ctx.close();
+});
+
+test('qa: first GPS fix in Saudi Arabia uses Umm al-Qura, and a method picked by hand stays', async (b, base) => {
+  const { ctx } = await L.phone(b, { tz: 'Asia/Riyadh' }); await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 24.7136, longitude: 46.6753 });
+  const { p } = await L.open(ctx, base, 'prayer', 2000), gps = async () => { await p.evaluate(() => [...document.querySelectorAll('.view.on button')].find(x => /موقعي/.test(x.textContent)).click()); await sleep(1200); return p.evaluate(() => JSON.parse(localStorage.qa_pray).meth); };
+  must(await gps() === 'umm', 'method in Riyadh'); await p.evaluate(() => { PRX.PR.meth = 'mwl'; PRX.PR.loc = null; location.hash = '#more'; }); await sleep(300); await p.evaluate(() => { location.hash = '#prayer'; }); await sleep(800); must(await gps() === 'mwl', 'the chosen method was changed'); await ctx.close();
+});
+
+test('qa: Android setup screen stays alive while the phone asks for permissions', async () => {
+  const m = fs.readFileSync(path.join(__dirname, '../android/app/src/main/AndroidManifest.xml'), 'utf8'), a = (m.match(/<activity[^>]*SyncActivity[^>]*>/) || [''])[0];
+  must(a && !/noHistory/.test(a), 'with noHistory the answer never arrives, so exact alarms are never asked for');
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
