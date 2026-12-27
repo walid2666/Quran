@@ -6166,9 +6166,13 @@ if(ADS.on||ADS.fs||ADS.rw){
 if(ADS.on&&!pxPaid()&&ADS.client&&ADS.slot&&'IntersectionObserver' in window){
  box.innerHTML=`<small>${L2('إعلان','Ad')}</small><ins class="adsbygoogle" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}"></ins>`;box.hidden=false;
  const ins=box.querySelector('ins'),off=()=>{box.hidden=true};
- new MutationObserver(()=>{if(/^unfill/.test(ins.dataset.adStatus||''))off()}).observe(ins,{attributes:true});
+ new MutationObserver(()=>{const t=ins.dataset.adStatus||'';if(/^unfill/.test(t))off();else if(t)box.hidden=false}).observe(ins,{attributes:true});
  /* asked for once each time the app is opened, only when the person reaches the end of the home screen */
- const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||document.getElementById('splash'))return;io.disconnect();
+ const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
+  /* the opening picture is still up: nothing would call this again if the place stays in view, so look again shortly */
+  if(document.getElementById('splash')){setTimeout(()=>io.observe(box),300);return}
+  /* no answer in time (slow or cut connection): no empty box. It shows again if the ad comes after all */
+  setTimeout(()=>{if(!ins.dataset.adStatus)off()},6000);
   const q=window.adsbygoogle=window.adsbygoogle||[];q.requestNonPersonalizedAds=1;try{q.push({})}catch(e){off()}
   const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.onerror=off;sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);document.head.append(sc)},{rootMargin:'100px'});
  io.observe(box)}}
