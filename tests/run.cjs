@@ -1687,6 +1687,34 @@ test('smooth: opening a surah goes straight to the printed page, and shows the p
   must(errs.every(e => /net::|Failed/.test(e)), errs.join(' | ')); await ctx.close();
 });
 
+/* ---------------- no page zoom, no browser menu on a long press ---------------- */
+const fingers = async (cdp, p, x, y) => { const at = d => [{ x: x - d, y: y - d, id: 1 }, { x: x + d, y: y + d, id: 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(20) });
+  for (let d = 30; d <= 120; d += 10) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(d) }); await sleep(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(300); return p.evaluate(() => visualViewport.scale); };
+// The test browser never opens a menu on a long press, so the event a phone sends is sent by hand. true: the browser's menu would show; pick: a long press could select the text.
+const menu = (p, sel, pointerType) => p.evaluate(([s, pointerType]) => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); if (!e) return 'missing ' + s;
+  return { menu: e.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType })), pick: getComputedStyle(e).userSelect !== 'none' }; }, [sel, pointerType || 'touch']);
+test('fingers: the page never zooms, and a long press shows no browser menu and selects no word', async (b, base) => {
+  await Promise.all([['more', 0], ['hadith', 0], ['azkar', 0], ['mp/293', 0], ['mushaf', 1]].map(async ([v, rd]) => { const { ctx } = await L.phone(b), { p } = await L.open(ctx, base, v, 4500), cdp = await ctx.newCDPSession(p);
+    if (rd) { await p.evaluate(() => __t.openPage(292)); await sleep(2500); }
+    const z = await fingers(cdp, p, 195, 450); must(z === 1, `${v}: zoomed to ${z}`); await ctx.close(); }));
+  const { ctx } = await L.phone(b), { p, errs } = await L.open(ctx, base, '', 4500);
+  const is = async (sel, want, type) => { const r = await menu(p, sel, type); must(r.menu === want && (type || r.pick === want), sel + ': ' + JSON.stringify(r)); };
+  await is('.view.on a[href]', false); await is('header .brand', false); await is('header .brand', true, 'mouse');
+  for (const v of ['hadith', 'azkar', 'tafsir', 'names']) { await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(1200); await is('.view.on p', false); }
+  await p.evaluate(() => { location.hash = '#hadith'; }); await sleep(1200); await is('.view.on .hq', true);
+  await p.evaluate(() => { document.querySelector('#dlg').classList.add('on'); document.querySelector('#dlgBody').innerHTML = '<img src="icon-192.png">'; }); must((await menu(p, '#dlgBody img')).menu, 'a picture made to be saved lost its menu');
+  noErrs(errs); await ctx.close();
+});
+test('mushaf: large text never makes the printed page smaller', async (b, base) => {
+  await Promise.all([292, 0].map(async pg => { const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'mushaf', 4500);
+    await p.evaluate(n => __t.openPage(n), pg); await sleep(2500);
+    const m = () => p.evaluate(() => { const l = [...document.querySelectorAll('#rPage .mpl')]; return { w: Math.max(...l.map(x => [...x.children].reduce((a, c) => a + c.getBoundingClientRect().width, 0))), over: l.filter(x => x.scrollWidth > x.clientWidth + 1).length, wide: document.documentElement.scrollWidth - innerWidth }; });
+    const a = await m(); await p.evaluate(() => { document.querySelector('#bigBtn').click(); dispatchEvent(new Event('resize')); }); await sleep(1000); const z = await m();
+    must(z.w > a.w * .95 && !z.over && z.wide < 2, `page ${pg + 1}: ${JSON.stringify(a)} then ${JSON.stringify(z)}`); noErrs(errs); await ctx.close(); }));
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();

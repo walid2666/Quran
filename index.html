@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0e1a2b">
 <title>الذكر الحكيم</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,9 @@
 :root[data-skin=night_purple]{color-scheme:dark;--bg:#120d18;--paper:#201c26;--ink:#efe7d4;--mute:#a9a08b;--lap:#c9a8e6;--hd1:#3a1d4f;--hd2:#140920;--hink:#f1dfae;--gold:#d6b25e;--line:#332f38;--hl:#4b3e17;--soft:#2a252f;--red:#ff8a78;--lapbg:var(--hd2);--hbg:var(--hd2)}
 
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:120px;touch-action:pan-x pan-y}
+/* fingers only: no page zoom (above) and no browser menu or word selection on a long press. Fields keep both, a mouse still selects */
+@media(pointer:coarse){html{-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}#dlgBody img,.ctV{-webkit-touch-callout:default}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;padding-bottom:90px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -745,7 +747,7 @@ html.fsr .mpbar{display:none!important}
 #rPage.rq .mpl,.rq.rPx .mpl,#rPage.rq .mpb,.rq.rPx .mpb{color:#1d1a14}#rPage.rq .mjl,.rq.rPx .mjl{color:#b3221a}
 #rTjLeg{margin:8px 12px 0;padding:6px 8px;border:1px solid #c9a54a;border-radius:10px;background:#f6efdc;color:#1d1a14;font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}#rTjLeg[hidden]{display:none}#rTjLeg span{display:inline-flex;align-items:center;gap:4px}#rTjLeg i{display:inline-block;width:10px;height:10px;border-radius:50%}
 #rPage.rq .ay.cur,#rPage.rq .ay.flash{background:#f0dc9c}
-#mpOut,#reader{position:relative;overflow-x:clip}.mpw.mfB,.page.mfB{--hl:transparent!important;background-image:none!important}#rPage{touch-action:pan-y pinch-zoom}.rPx.mfB{background:var(--paper)}.rPx.mfB>*:not(.mfBt){opacity:.12}.mfB .mpLx,.mfB .mphd,.mfB .mpft{opacity:.12}.mfB{overflow:hidden}.mfBt,.mfSh{position:absolute;inset:0;pointer-events:none}.mfSh{z-index:5}.mfOn .mpw{will-change:clip-path}
+#mpOut,#reader{position:relative;overflow-x:clip}.mpw.mfB,.page.mfB{--hl:transparent!important;background-image:none!important}#rPage{touch-action:pan-y}.rPx.mfB{background:var(--paper)}.rPx.mfB>*:not(.mfBt){opacity:.12}.mfB .mpLx,.mfB .mphd,.mfB .mpft{opacity:.12}.mfB{overflow:hidden}.mfBt,.mfSh{position:absolute;inset:0;pointer-events:none}.mfSh{z-index:5}.mfOn .mpw{will-change:clip-path}
 
 /* ===== writing styles of the mushaf page: html[data-ws], none = the printed Madinah page ===== */
 :root[data-ws] :is(#mpW,.mpw.mpFx,.mpw.mfB,#rPage.rq,.rq.rPx){--paper:var(--wp);--ink:var(--wi);--red:var(--wr);--gold:var(--wg);--line:var(--wl);--mute:var(--wm);--hd1:var(--w1);--hd2:var(--w2);--hink:var(--wh);color:var(--wi)}
@@ -1828,7 +1830,10 @@ document.addEventListener('pointerdown',e=>{const a=e.target.closest('.ay');if(!
   lp={x,y,t:setTimeout(()=>{lpFired=true;openSheet(+a.dataset.g);navigator.vibrate&&navigator.vibrate(15)},480)}});
 const cancelLp=e=>{if(lp&&(!e||e.type!=='pointermove'||Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12)){clearTimeout(lp.t);lp=null}};
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,cancelLp,{passive:true}));
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.ay'))e.preventDefault()});
+/* the browser's own menu (open in a new tab, copy link…) never shows under a finger, except in a field (paste) and on a picture made to be saved */
+{const own=e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t||t.closest('input,textarea,[contenteditable],#dlgBody img,.ctV'))return;
+  if(t.closest('.ay')||(e.pointerType?e.pointerType!=='mouse':matchMedia('(pointer:coarse)').matches))e.preventDefault()};
+ document.addEventListener('contextmenu',own);document.addEventListener('dragstart',own)}
 document.addEventListener('click',e=>{const a=e.target.closest('.ay');if(!a)return;if(lpFired){e.preventDefault();lpFired=false;return}
   if(a.closest('#lText')){playFrom(+a.dataset.g);return}
   if(e.detail===2)openSheet(+a.dataset.g)});
@@ -4165,7 +4170,7 @@ async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(
   lvRemap();markCur();rbMarkMp();scrollTo(0,0)}
 function mpHTML(p,L){const g0=Q.pg[p-1]-1,sn=SN[FL[g0][0]],jz=JZof[g0]+1,ctr=p<=2,ws=wsOn();if(ws)L=wsLines(L);const T=`<div id="mpL" style="font-family:qp${p}">${(ctr?L.filter(l=>l[0]!=="h"):L).map(l=>l[0]==='h'?`<div class="mpsh"><span>${esc('سورة '+SN[l[1]-1])}</span></div>`:l[0]==='b'?(l[1]&&!ws?`<div class="mpb q2">${esc(l[1])}</div>`:`<div class="mpb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`):`<div class="mpl${ctr?' c':''}">${l.map(w=>`<span class="ay mpa${w[2]?' mjl':''}" data-g="${w[0]}">${ws?w[1]:esc(w[1])}</span>`).join('')}</div>`).join('')}</div>`;if(ctr)return opnHtml(p-1,T)+`<div class="mpft">${ar(p)}</div>`;return `<div class="mphd"><span>${esc('سورة '+sn)}</span><span>الجزء ${ar(jz)}</span></div>${T}<div class="mpft">${ar(p)}</div>`}
 const oplh=()=>wsOn()?WSC[4]*.92:1.74;
-function opnFit(L,W){const R=W/2*.965,C=[...L.children],m=(C.length-1)/2;let fs=44;C.forEach((l,i)=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width/20;w=l.classList.contains('mpl')?w+(l.children.length-1)*.22:8.2;fs=Math.min(fs,R/Math.hypot(w/2,(Math.abs(i-m)+.3)*oplh()))});return fs}
+function opnFit(L,W){const Z=mpZ(L),R=W/2*.965,C=[...L.children],m=(C.length-1)/2;let fs=44;C.forEach((l,i)=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width/Z/20;w=l.classList.contains('mpl')?w+(l.children.length-1)*.22:8.2;fs=Math.min(fs,R/Math.hypot(w/2,(Math.abs(i-m)+.3)*oplh()))});return fs}
 /* flowing text (tajweed): shrink it until every line is inside the circle, whatever the chosen font */
 function opnFitT(root){const o=root&&root.querySelector('.onx');if(!o||!o.clientWidth)return;const q=o.querySelector('.qtext'),g=document.createRange();g.selectNodeContents(q);
   for(let k=1;k>.55;k-=.04){o.style.setProperty('--ofs',k.toFixed(2));const B=o.getBoundingClientRect(),X=B.left+B.width/2,Y=B.top+B.height/2,R=B.width/2*.975;
@@ -4175,11 +4180,13 @@ function opnFitT(root){const o=root&&root.querySelector('.onx');if(!o||!o.client
 let MPCX=null;
 function mpWide(L,ls){const p=/^"?qp(\d+)"?$/.exec(L.style.fontFamily);if(!p||!MPFR[p[1]]||wsOn())return 0;if(!MPCX)MPCX=document.createElement('canvas').getContext('2d');MPCX.font='20px qp'+p[1];
   let mx=0;for(const l of ls){let w=0;for(const c of l.children)if(c.classList.contains('mpa'))w+=MPCX.measureText(c.textContent).width+.8;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))}return mx}
-function mpFit(L,cap){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const op=L.closest('.opn');let W;
+/* with large text the whole page is zoomed and measured widths come zoomed too: turn them back, or the mushaf page gets smaller instead of filling the width */
+const mpZ=L=>L.currentCSSZoom||1;
+function mpFit(L,cap){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const op=L.closest('.opn'),Z=mpZ(L);let W;
   /* the lines stay out of the way while the width is read, or the phone lays them all out at a size that is about to change */
   if(op)W=L.clientWidth;else{const B=L.parentElement,c=getComputedStyle(B);L.style.display='none';W=Math.round(B.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight));L.style.display=''}if(!(W>0))return;let fs=20;
   const ls=[...L.querySelectorAll('.mpl')],spp=L.closest('.spp'),ws=wsOn(),sh=[...L.querySelectorAll('.mpsh')],bs=[...L.querySelectorAll('.mpb')];let mx=op?0:mpWide(L,ls);
-  if(!mx){L.style.fontSize=fs+'px';mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))})}
+  if(!mx){L.style.fontSize=fs+'px';mx=1;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width/Z;mx=Math.max(mx,w*(l.classList.contains('c')?1.25:1))})}
   if(op)fs=opnFit(L,W);else fs=Math.min(44,fs*W*(ws?.94:.97)/mx);
   const put=()=>{
     /* two pages side by side: the lines spread or tighten a little so that the 15 lines fill the height of the open screen */
@@ -4190,7 +4197,7 @@ function mpFit(L,cap){L=L&&L.nodeType?L:$('#mpL');if(!L)return;const op=L.closes
   if(!op&&cap>0)fs=Math.min(fs,cap);
   put();
   /* letter widths are rounded on some screens, so check the real line at the chosen size and shrink again if it is too wide */
-  if(!op)for(let k=0;k<4;k++){let r=0;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width;r=Math.max(r,w/W)});if(r<=.99)break;fs*=.975/r;put()}
+  if(!op)for(let k=0;k<4;k++){let r=0;ls.forEach(l=>{let w=0;for(const c of l.children)w+=c.getBoundingClientRect().width/Z;r=Math.max(r,w/W)});if(r<=.99)break;fs*=.975/r;put()}
   return fs}
 /* ===== two pages side by side, like an open mushaf, when a foldable or a tablet is wide enough (odd page on the right, even page on the left) ===== */
 let SP2=store.get('sp2',1);
