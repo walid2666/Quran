@@ -1634,7 +1634,7 @@ test('qa: English surah names are not translated as words, search finds them, an
   noErrs(errs); await ctx.close();
 });
 
-test('qa: English player labels, arrows, reciter name and tour step 2; Arabic stays as it was', async (b, base) => {
+test('qa: English player labels, arrows, reciter name and tour step 2, in both languages', async (b, base) => {
   for (const lang of ['en', 'ar']) {
     const { ctx } = await L.phone(b, { lang }), en = lang === 'en';
     const { p, errs } = await L.open(ctx, base, 'mushaf', 3500);
@@ -1650,7 +1650,7 @@ test('qa: English player labels, arrows, reciter name and tour step 2; Arabic st
     must(en ? m[0][0] === '← Previous' && m[1][0] === 'Next →' && m[0][1] < m[1][1] : m[0][0] === '→ السابقة' && m[0][1] > m[1][1], 'page arrows: ' + m);
     await p.evaluate(() => { location.hash = '#help'; }); await sleep(500); await p.evaluate(() => document.querySelector('#hTour').click()); await sleep(1500);
     await p.evaluate(() => document.querySelector('#tNext').click()); await sleep(800);
-    if (en) must(await p.evaluate(() => { const r = document.querySelector('#idxMode').getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect().bottom, c = document.querySelector('#tourC').getBoundingClientRect(); return r.top >= h - 2 && r.bottom < c.top; }), 'the buttons named in tour step 2 are not in view');
+    must(await p.evaluate(() => { const r = document.querySelector('#idxMode').getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect().bottom, c = document.querySelector('#tourC').getBoundingClientRect(); return r.top >= h - 2 && r.bottom < c.top; }), 'the buttons named in tour step 2 are not in view');
     noErrs(errs, lang); await ctx.close();
   }
 });
