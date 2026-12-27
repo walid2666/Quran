@@ -1634,6 +1634,27 @@ test('qa: English surah names are not translated as words, search finds them, an
   noErrs(errs); await ctx.close();
 });
 
+test('qa: English player labels, arrows, reciter name and tour step 2; Arabic stays as it was', async (b, base) => {
+  for (const lang of ['en', 'ar']) {
+    const { ctx } = await L.phone(b, { lang }), en = lang === 'en';
+    const { p, errs } = await L.open(ctx, base, 'mushaf', 3500);
+    const lab = await p.evaluate(() => ['pPrev', 'pNext', 'pStop', 'pMore'].map(i => document.getElementById(i).dataset.l).join());
+    must(lab === (en ? 'Previous,Next,Stop,More' : 'السابقة,التالية,إيقاف,المزيد'), 'player labels: ' + lab);
+    await p.evaluate(() => document.querySelector('#v-mushaf [data-s="1"]').click()); await sleep(1500);
+    const a = await p.evaluate(() => ['#rPrev', '#rNext'].map(s => document.querySelector(s).textContent.trim()));
+    must(en ? /^←/.test(a[0]) && /→$/.test(a[1]) : /^→/.test(a[0]) && /←$/.test(a[1]), 'reader arrows: ' + a);
+    const cut = await p.evaluate(() => { const W = document.querySelector('#reader .rsw'); if (!W) return null; const B = W.querySelector('b'); return [B.textContent, B.offsetHeight <= W.offsetHeight && B.scrollWidth <= B.clientWidth]; });
+    must(en ? cut && cut[1] && /Husary/.test(cut[0]) : !cut, 'reciter name: ' + cut);
+    await p.evaluate(() => { location.hash = '#mp/50'; }); await sleep(2000);
+    const m = await p.evaluate(() => ['#mpPv', '#mpN'].map(s => { const e = document.querySelector(s); return [e.textContent, e.getBoundingClientRect().left]; }));
+    must(en ? m[0][0] === '← Previous' && m[1][0] === 'Next →' && m[0][1] < m[1][1] : m[0][0] === '→ السابقة' && m[0][1] > m[1][1], 'page arrows: ' + m);
+    await p.evaluate(() => { location.hash = '#help'; }); await sleep(500); await p.evaluate(() => document.querySelector('#hTour').click()); await sleep(1500);
+    await p.evaluate(() => document.querySelector('#tNext').click()); await sleep(800);
+    if (en) must(await p.evaluate(() => { const r = document.querySelector('#idxMode').getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect().bottom, c = document.querySelector('#tourC').getBoundingClientRect(); return r.top >= h - 2 && r.bottom < c.top; }), 'the buttons named in tour step 2 are not in view');
+    noErrs(errs, lang); await ctx.close();
+  }
+});
+
 test('qa: first GPS fix in Saudi Arabia uses Umm al-Qura, and a method picked by hand stays', async (b, base) => {
   const { ctx } = await L.phone(b, { tz: 'Asia/Riyadh' }); await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 24.7136, longitude: 46.6753 });
   const { p } = await L.open(ctx, base, 'prayer', 2000), gps = async () => { await p.evaluate(() => [...document.querySelectorAll('.view.on button')].find(x => /موقعي/.test(x.textContent)).click()); await sleep(1200); return p.evaluate(() => JSON.parse(localStorage.qa_pray).meth); };
