@@ -1,4 +1,5 @@
 // App health tests. Run: node tests/run.cjs   (needs Playwright + Chromium)
+// PART=2/4 runs every fourth test starting from the second, so parts can run side by side.
 // Every check that fails prints why; the process exits 1 if anything failed.
 const fs = require('fs');
 const path = require('path');
@@ -1544,13 +1545,96 @@ test('certificates: a surah is earned by one perfect hidden test or by all its v
   await o.p.click('[data-ct="s111"]'); await o.p.waitForSelector('.ctV'); await o.p.click('#ctDel'); await o.p.click('#ctDel'); await sleep(400); must(!await o.p.$('[data-ct="s111"]') && await o.p.$('[data-ct="okh100"]'), 'not removed'); noErrs(o.errs); await o.ctx.close();
 });
 
+/* ---------------- usage numbers ---------------- */
+test('usage: the server adds up names only, reads need the key, junk and other sites are refused', async () => {
+  const { DatabaseSync } = require('node:sqlite'), W = await import(require('url').pathToFileURL(path.join(L.ROOT, 'relay/src/index.js')).href), db = new DatabaseSync(':memory:');
+  const sql = { exec: (q, ...a) => { const r = db.prepare(q).all(...a); return { toArray: () => r }; } }, o = new W.Usage({ storage: { sql } });
+  const env = { USAGE: { idFromName: x => x, get: () => ({ fetch: (u, i) => o.fetch(new Request(u, i)) }) } }, app = 'https://walid2666.github.io', today = new Date().toISOString().slice(0, 10);
+  const post = async (b, origin = app) => { const r = await W.default.fetch(new Request('https://x/use', { method: 'POST', headers: { origin }, body: typeof b === 'string' ? b : JSON.stringify(b) }), env); return [r.status, await r.json()]; };
+  const rows = () => Object.fromEntries(db.prepare('SELECT d, k, n FROM c').all().map(r => [r.d + ' ' + r.k, r.n]));
+  must((await post({ d: today, k: ['day', 'v-radio', 'day'] }))[1].got === 2, 'not counted'); await post({ d: today, k: ['day', 'name:Ali', 5, "v-x'; DROP TABLE c"] });
+  must(JSON.stringify(rows()) === JSON.stringify({ [today + ' day']: 2, [today + ' v-radio']: 1 }), JSON.stringify(rows()));
+  must((await post({ d: today, k: ['day'] }, 'https://other.example'))[0] === 403, 'another site was counted'); must((await post('{'))[0] === 400, 'broken body');
+  must((await post({ d: '2020-01-01', k: ['day'] }))[1].got === 0 && (await post({ d: '2999-01-01', k: ['day'] }))[1].got === 0, 'a wrong day was counted');
+  for (let i = 0; i < 5; i++) await post({ d: today, k: Array.from({ length: 80 }, (_, j) => 'v-j' + (i * 80 + j)) }); must(Object.keys(rows()).length === 200, 'names are not limited');
+  for (const h of [{}, { authorization: 'Bearer x' }]) must((await W.default.fetch(new Request('https://x/use', { headers: h }), env)).status === 403, 'read without the key');
+  must(!/console\.|cf-connecting-ip|user-agent/i.test(fs.readFileSync(path.join(L.ROOT, 'relay/src/index.js'), 'utf8')), 'the server looks at who is asking');
+});
+test('usage: once a day per phone, nothing that identifies anyone, waits without internet, can be switched off', async (b, base) => {
+  for (const w of ['أعداد الاستخدام', 'Usage numbers', 'Cloudflare']) must(fs.readFileSync(path.join(L.ROOT, 'privacy.html'), 'utf8').includes(w), 'privacy.html lacks ' + w);
+  const { ctx } = await L.phone(b); let up = false; const got = [];
+  await ctx.addInitScript(() => { window.__use = 'https://use.example/use'; });
+  await ctx.route('https://use.example/**', r => { if (!up) return r.abort(); const q = r.request(), o = JSON.parse(q.postData()); must(Object.keys(o).join() === 'd,k', 'more was sent: ' + q.postData()); got.push(...o.k.map(k => o.d + ' ' + k));
+    return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ got: o.k.length }) }); });
+  const p = await ctx.newPage(), errs = L.watch(p), go = async h => { await p.evaluate(h => { location.hash = '#' + h; }, h); await sleep(300); };
+  await p.goto(base + 'index.html?twa=1#more'); await sleep(5000); await go('radio'); await go('adhkar'); await go('radio'); await sleep(3500);
+  must(!got.length && await p.evaluate(() => JSON.parse(localStorage.qa_use).q.length) === 9, 'not kept while the server is away');
+  up = true; await p.reload(); await sleep(8000); const day = await p.evaluate(() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); });
+  const want = ['app', 'day', 'mo', 'new', 'newapp', 'v-adhkar', 'v-radio', 'wk', 'wkapp'].map(k => day + ' ' + k);
+  must(JSON.stringify(got.slice().sort().filter(x => x !== day + ' v-more')) === JSON.stringify(want), 'sent ' + got.join()); must(!await p.evaluate(() => JSON.parse(localStorage.qa_use).q.length), 'left on the phone after sending');
+  await p.reload(); await sleep(7000); must(got.length === want.length, 'counted twice: ' + got.slice(want.length));
+  await go('credits'); must(await p.isChecked('#usSw'), 'the switch is off at first'); await p.click('#usSw'); await go('hadith'); await go('credits'); await sleep(4000);
+  must(!await p.isChecked('#usSw') && !got.some(x => /hadith/.test(x)), 'counted while switched off'); noErrs(errs); await ctx.close();
+  const o = await L.phone(b, { lang: 'en' }), e = await L.open(o.ctx, base, 'credits', 4000); must(!/[\u0600-\u06FF]/.test(await e.p.textContent('#credPriv')), 'Arabic left in English');
+  must(await e.p.evaluate(() => localStorage.getItem('qa_use')) === null, 'counting outside the live address'); await o.ctx.close();
+});
+
+test('qa: with large text the app name stays clear of the buttons, and long messages keep a readable shape', async (b, base) => {
+  for (const [lang, w] of [['ar', 360], ['ar', 412], ['en', 360], ['en', 412]]) for (const uz of ['1.2', '1big']) {
+    const { ctx } = await L.phone(b, { lang: lang === 'en' ? 'en' : undefined, size: [w, 760] });
+    await ctx.addInitScript(u => localStorage.setItem('qa_uz', u), uz === '1.2' ? '1.2' : '1');
+    const { p } = await L.open(ctx, base, 'hijri', 2500), at = `${lang} ${w} ${uz}: `;
+    if (uz === '1big') await p.evaluate(() => [...document.querySelectorAll('.top button')].find(x => /خط كبير|Big text/.test(x.textContent)).click());
+    await sleep(700);
+    const r = await p.evaluate(() => {
+      const B = document.querySelector('.brand'), n = [...B.childNodes].find(x => x.nodeType === 3 && x.data.trim()), g = document.createRange(); g.selectNodeContents(n);
+      const a = g.getBoundingClientRect(), hit = [...document.querySelectorAll('.top button,.top a')].some(e => { const c = e.getBoundingClientRect(); return c.width && c.left < a.right - 1 && c.right > a.left + 1; });
+      const t = document.querySelector('.toast'), c = t.getBoundingClientRect(); return { hit, on: t.classList.contains('on'), rad: parseFloat(getComputedStyle(t).borderTopLeftRadius), w: c.width, h: c.height, l: c.left, r: innerWidth - c.right };
+    });
+    must(!r.hit, at + 'the app name is under a button');
+    if (uz === '1big') must(r.on && r.rad < 40 && r.w > r.h * 1.8 && r.l >= 0 && r.r >= 0, at + 'message shape ' + JSON.stringify(r));
+    await ctx.close();
+  }
+});
+
+test('qa: tafsir comes back after the internet returns', async (b, base) => {
+  const { ctx } = await L.phone(b); let down = true; await ctx.route(/data\/t\//, r => down ? r.abort() : r.fallback());
+  const { p } = await L.open(ctx, base, 'tafsir', 2500); must(/تعذّر/.test(await p.innerText('#tOut')), 'the test did not cut the internet');
+  down = false; await p.evaluate(() => { location.hash = '#more'; }); await sleep(300); await p.evaluate(() => { location.hash = '#tafsir'; });
+  await sleep(1500); const t = await p.innerText('#tOut'); must(!/تعذّر/.test(t) && t.length > 400, 'still the error'); await ctx.close();
+});
+
+test('qa: English surah names are not translated as words, search finds them, and no Arabic is left', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); await ctx.addInitScript(() => localStorage.setItem('qa_notes', JSON.stringify([{ day: 20800, g: 5, t: 'خاطرتي أنا' }])));
+  const { p, errs } = await L.open(ctx, base, 'mushaf', 2500), txt = () => p.evaluate(() => document.querySelector('.view.on').innerText), find = async q => { await p.fill('#sFilter', q); await sleep(500); return txt(); };
+  let t = await txt(); must(/Al-Fajr/.test(t) && /Ash-Sharh/.test(t) && /Al-Asr/.test(t) && !/\n(Fajr|Explanation|Asr|The Romans)\n/.test(t), 'a surah name was translated');
+  for (const [q, n] of [['fajr', 'Al-Fajr'], ['الفجر', 'Al-Fajr'], ['rahman', 'Ar-Rahman']]) must((await find(q)).includes(n), 'not found: ' + q);
+  must(!/Al-Fajr/.test(await find('rahman')), 'search shows every surah');
+  const tr = s => p.evaluate(s => window.__t.trS(s), s);
+  for (const [a, e] of [['من أول سورة البقرة', 'From the start of Surah Al-Baqarah'], ['→ الفهرس', '← Index'], ['١ آية', '1 verse'], ['سورة الفجر · آية ١', 'Surah Al-Fajr · Verse 1']]) must(await tr(a) === e, a + ' => ' + await tr(a));
+  await p.evaluate(() => { location.hash = '#tadabbur'; }); await sleep(2000); t = await txt(); must(/خاطرتي أنا/.test(t) && !/افتح الآية|احذف/.test(t), 'notebook buttons are Arabic, or the note was changed');
+  noErrs(errs); await ctx.close();
+});
+
+test('qa: first GPS fix in Saudi Arabia uses Umm al-Qura, and a method picked by hand stays', async (b, base) => {
+  const { ctx } = await L.phone(b, { tz: 'Asia/Riyadh' }); await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 24.7136, longitude: 46.6753 });
+  const { p } = await L.open(ctx, base, 'prayer', 2000), gps = async () => { await p.evaluate(() => [...document.querySelectorAll('.view.on button')].find(x => /موقعي/.test(x.textContent)).click()); await sleep(1200); return p.evaluate(() => JSON.parse(localStorage.qa_pray).meth); };
+  must(await gps() === 'umm', 'method in Riyadh'); await p.evaluate(() => { PRX.PR.meth = 'mwl'; PRX.PR.loc = null; location.hash = '#more'; }); await sleep(300); await p.evaluate(() => { location.hash = '#prayer'; }); await sleep(800); must(await gps() === 'mwl', 'the chosen method was changed'); await ctx.close();
+});
+
+test('qa: Android setup screen stays alive while the phone asks for permissions', async () => {
+  const m = fs.readFileSync(path.join(__dirname, '../android/app/src/main/AndroidManifest.xml'), 'utf8'), a = (m.match(/<activity[^>]*SyncActivity[^>]*>/) || [''])[0];
+  must(a && !/noHistory/.test(a), 'with noHistory the answer never arrives, so exact alarms are never asked for');
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
   const b = await L.browser();
   const t0 = Date.now();
-  for (const [name, fn] of T) {
-    if (only && !only.test(name)) continue;
+  const [part, parts] = (process.env.PART || '1/1').split('/').map(Number); must(part >= 1 && part <= parts, 'bad PART');
+  const run = T.filter(([name]) => !only || only.test(name)).filter((_, i) => i % parts === part - 1);
+  for (const [name, fn] of run) {
     const s = Date.now();
     try { await Promise.race([fn(b, base), sleep(8 * 60e3).then(() => { throw new Error('timed out'); })]); results.push([name, null]); console.log(`✔ ${name} (${((Date.now() - s) / 1000).toFixed(0)}s)`); }
     catch (e) { results.push([name, e.message]); console.log(`✘ ${name}\n    ${e.message}`); }

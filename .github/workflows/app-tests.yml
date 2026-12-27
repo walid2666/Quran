@@ -13,9 +13,14 @@ concurrency:
   group: app-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  app-tests:
+  # The suite takes about 40 minutes in one go, so it runs in four parts side by side.
+  part:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,3 +30,13 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium
       - name: Run tests
         run: node tests/run.cjs
+        env:
+          PART: ${{ matrix.part }}/4
+  # Green only when every part is green. Keep this name: it is the check that allows a change to go live.
+  app-tests:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.part.result }}" = success
