@@ -1285,6 +1285,7 @@ if(!gap){/* the engine of Safari 13 freezes on a conic gradient with a zero-size
 T.textContent=pre+c+post})();</script>
 </head>
 <body>
+<script src="splash-exit.js" async></script>
 <div id="splash" class="zmn zboot" role="img" aria-label="الذكر الحكيم"><div class="zfrm"></div></div>
 <script>(function(){var A=function(){try{return +JSON.parse(localStorage.getItem('qa_hAdj')||'0')||0}catch(e){return 0}};var O=Intl.DateTimeFormat,isl=function(l,o){return /islamic/.test(String(l||''))||!!(o&&/islamic/.test(o.calendar||''))},sh=function(d){var a=A(),t=d==null?Date.now():+d;return a?new Date(t+a*864e5):(d==null?new Date(t):d)};
 function W(l,o){var f=new O(l,o);if(!isl(l,o))return f;return {format:function(d){return f.format(sh(d))},formatToParts:function(d){return f.formatToParts(sh(d))},resolvedOptions:function(){return f.resolvedOptions()}}}
@@ -1349,7 +1350,12 @@ window.splShow=function(el,i,boot){var px=PXS[i];el.classList.toggle('zmn',i===-
 window.splP=function(v){var b=document.querySelector('#splash .zbar');if(!b)return;v=Math.round(Math.max(4,Math.min(1,v)*100,+b.getAttribute('aria-valuenow')||0));b.setAttribute('aria-valuenow',v);b.style.setProperty('--p',v+'%')};
 /* opens as soon as loading ends; on a fast start the splash still stays long enough to be seen (the older animated designs need longer) */
 window.splDone=function(cb){var el=document.getElementById('splash');if(!el)return;var now=Date.now(),m=el.classList.contains('zmn'),w=Math.max((window.__t0||now)+(m?1500:3200)-now,m&&el.__t?el.__t+900-now:0,350);
- splP(.9);setTimeout(function(){splP(1)},w-350);setTimeout(function(){el.classList.add('out');delete el.dataset.boot;barPaint();if(cb)cb();setTimeout(function(){el.remove();if(window.__swPend)location.reload()},500)},w+80)};
+ var X=m&&window.SplashExit;if(X)X.prepare();
+ splP(.9);setTimeout(function(){splP(1)},w-350);setTimeout(function(){
+  var end=function(){el.remove();if(window.__swPend)location.reload()},bar=function(){delete el.dataset.boot;barPaint()},fade=function(){el.classList.add('out');bar();setTimeout(end,500)};
+  if(cb)cb();
+  /* the picture leaves in one of the ways of splash-exit.js; the plain fade is for the other designs and for phones that can't draw it */
+  if(X)X.run(el,bar).then(function(ok){if(ok){bar();end()}else fade()},fade);else fade()},w+80)};
 /* the phone's status bar: the colour of the splash while the app starts, then the colour of the header in the chosen theme */
 window.barPaint=function(){var el=document.getElementById('splash'),R=document.documentElement,c;if(el&&el.dataset.boot)c=el.dataset.boot;
  else{var t=document.createElement('i');t.style.cssText='display:none;color:var('+(R.dataset.style==='minimal'?'--paper':'--hd1')+')';document.body.appendChild(t);c=getComputedStyle(t).color;t.remove()}
