@@ -1226,6 +1226,43 @@ test('premium: all ten are locked; a tap only previews, and the preview ends by 
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- premium opening screens and page ornaments ---------------- */
+const PSK = ['haram', 'fajr', 'bab', 'cairo', 'gild', 'qamar'], ORK = ['tazhib', 'mamluk', 'andalus', 'dafira', 'isfahan', 'kiswa'];
+test('premium extras: every picture and ornament file exists', () => {
+  const miss = []; for (const k of PSK) for (const f of [`${k}.webp`, `s/${k}.webp`]) if (!fs.existsSync(path.join(L.ROOT, 'px/o', f))) miss.push(f);
+  for (const k of ORK) { if (!fs.existsSync(path.join(L.ROOT, `px/o/s/${k}.webp`))) miss.push('s/' + k); const c = fs.readFileSync(path.join(L.ROOT, `px/o/${k}.css`), 'utf8'); for (const v of ['--o1', '--o2', '--o3', '--o4', '--oF', '--oE', '--oG', '--oM']) if (!c.includes(v + ':')) miss.push(k + ' ' + v); }
+  must(!miss.length, miss.join(', '));
+});
+test('premium extras: locked; a tap only previews, nothing is kept, a saved one does not open', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => { if (!localStorage.getItem('qa_orn')) { localStorage.setItem('qa_orn', '"dafira"'); localStorage.setItem('qa_pspl', '"gild"'); } });
+  const p = await ctx.newPage(); const errs = L.watch(p); await p.goto(base + 'index.html#profile', { waitUntil: 'commit' }); await p.waitForSelector('#splash.zmn img.on'); must(await p.evaluate(() => !document.querySelector('#splash.zpx')), 'a saved premium screen opened while locked');
+  await p.waitForFunction(() => !document.querySelector('#splash') && document.querySelector('#pxOrn'), null, { timeout: 12000 });
+  const S = () => p.evaluate(() => ({ orn: document.documentElement.dataset.orn || '', pill: !!document.querySelector('#orPv'), locks: document.querySelectorAll('.pxE .pxK').length, saved: localStorage.getItem('qa_orn') + localStorage.getItem('qa_pspl') + localStorage.getItem('qa_splash') }));
+  let s = await S(); must(s.locks === 12 && !s.orn && !s.pill, 'start ' + JSON.stringify(s)); const saved = s.saved;
+  await p.evaluate(() => document.querySelector('[data-ps=bab]').click()); await p.waitForSelector('#splash.zpx img.on'); must(await p.evaluate(() => /مقفلة/.test(document.querySelector('#splash .zpv').textContent)), 'the preview does not say it is locked');
+  await p.evaluate(() => document.querySelector('#splash').click()); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 4000 });
+  await p.evaluate(() => document.querySelector('[data-or=kiswa]').click()); await p.waitForSelector('#mpW .mpl'); s = await S(); must(s.orn === 'kiswa' && s.pill && s.saved === saved, 'preview ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#orPv').click()); s = await S(); must(!s.orn && !s.pill && s.saved === saved, 'preview ended ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+test('premium extras: unlocked, the screen opens the app, offline falls back to the main one, a regular choice switches it off', async (b, base) => {
+  const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  await p.evaluate(() => { document.querySelector('[data-ps=cairo]').click(); document.querySelector('#splash').remove(); document.querySelector('[data-or=isfahan]').click(); sessionStorage.removeItem('qa_spl'); });
+  await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('#splash.zpx img.on'); const s = await p.evaluate(() => ({ src: document.querySelector('#splash img').getAttribute('src'), bar: !!document.querySelector('#splash .zbar'), orn: document.documentElement.dataset.orn, tc: document.querySelector('meta[name=theme-color]').content }));
+  must(s.src === 'px/o/cairo.webp' && s.bar && s.orn === 'isfahan' && s.tc === '#17101a', JSON.stringify(s)); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 9000 }); noErrs(errs);
+  await ctx.route(/px\/o\/cairo\.webp/, r => r.abort()); await p.evaluate(() => sessionStorage.removeItem('qa_spl')); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('#splash.zmn:not(.zpx) img.on'); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 9000 });
+  must(await p.evaluate(() => { __t.renderSpl(); document.querySelector('#splList [data-sp="-2"]').click(); return localStorage.getItem('qa_pspl') === '""' && !!document.querySelector('#splList [data-sp="-2"].on'); }), 'the regular choice did not switch the premium one off'); await ctx.close();
+});
+test('premium extras: the frame stays on the screen, off the words and off the buttons, and the lines keep their width', async (b, base) => {
+  await Promise.all([[320, 640], [390, 844], [820, 1100], [900, 800]].map(async (size, i) => { const { ctx } = await L.phone(b, { size }); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); const { p, errs } = await L.open(ctx, base, 'mp/50', 4000);
+    const m = r => p.evaluate(r => { const W = document.querySelector(r), L = W.querySelector('#mpL,.mpLx'), B = W.getBoundingClientRect(), T = L.getBoundingClientRect(), c = getComputedStyle(W), px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0, out = px('--ow') - 4, top = px('--oh') - 5, bar = W.parentNode.querySelector('.mpbar'), nav = document.querySelector(r === '#mpW' ? '.mpnav' : '#rNext');
+      return { w: T.width, left: B.left - out, right: innerWidth - B.right - out, gap: Math.min(T.left - B.left, B.right - T.right), img: c.borderImageSource.slice(0, 10), wide: document.documentElement.scrollWidth > innerWidth + 1, nav: nav && nav.offsetHeight ? nav.getBoundingClientRect().top - B.bottom - top : 9, bar: bar ? B.top + scrollY - top - bar.getBoundingClientRect().bottom - scrollY : 9 }; }, r);
+    for (const r of ['#mpW', '#rPage']) { if (r === '#rPage') { await p.evaluate(() => { __t.orn(''); location.hash = '#mushaf'; }); await p.waitForTimeout(500); await p.evaluate(() => __t.openPage(49)); await p.waitForTimeout(1200); }
+      const a = await m(r); await p.evaluate(k => __t.orn(k), ORK[i]); await p.waitForTimeout(700); const z = await m(r);
+      must(z.img === 'url("data:' && z.left >= -.5 && z.right >= -.5 && z.gap >= 5 && !z.wide && z.nav >= 0 && z.bar >= -.5, `${size} ${r} ${JSON.stringify(z)}`); must(size[0] >= 600 ? z.w > a.w * .95 : z.w >= a.w - 1, `${size} ${r} lines got narrower ${a.w} ${z.w}`); }
+    noErrs(errs); await ctx.close(); }));
+});
+
 test('my mistakes: «صحّحني» saves the missed ayah, the hidden review counts right recitations and removes it after three', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'mp/604', 6000);
