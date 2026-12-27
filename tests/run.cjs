@@ -931,6 +931,24 @@ test('splash: the bar never shows without the picture, and the status bar matche
     await ctx.close();
   }
 });
+// The picture leaves in one of several ways (splash-exit.js). Phones that can't draw them get the plain fade.
+test('splash: every way out opens the app, and the plain fade is there without WebGL', async (b, base) => {
+  const { chromium } = require('playwright'), gpu = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const { ctx } = await L.phone(gpu, { size: [320, 568] }), { p, errs } = await L.open(ctx, base, 'more', 500);
+    await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
+    const n = await p.evaluate(() => SplashExit.STYLES.length); must(n >= 6, 'ways: ' + n);
+    for (let i = 0; i < n; i++) {
+      const r = await p.evaluate(async i => { const e = document.createElement('div'); e.id = 'splash'; document.body.appendChild(e); splShow(e, -2, true); const m = e.querySelector('img'); if (!m.complete) await new Promise(ok => { m.onload = ok; });
+        SplashExit.prepare(i); let half = 0; const ok = await SplashExit.run(e, () => half++); const hid = getComputedStyle(e).display === 'none'; e.remove(); return [SplashExit.STYLES[i].name, ok, half, hid, document.querySelectorAll('body>canvas[aria-hidden]').length].join(); }, i);
+      must(/^\w+,true,[01],true,0$/.test(r), r);
+    }
+    noErrs(errs); await ctx.close();
+  } finally { await gpu.close(); }
+  const { ctx } = await L.phone(b); await ctx.addInitScript(() => { HTMLCanvasElement.prototype.getContext = (g => function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); })(HTMLCanvasElement.prototype.getContext); });
+  const { p, errs } = await L.open(ctx, base, 'more', 500); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
+  noErrs(errs); await ctx.close();
+});
 test('splash: a failed start shows its message instead of staying on the picture', async (b, base) => {
   const { ctx } = await L.phone(b); await ctx.route(/data\/quran\.json/, r => r.abort()); const p = await ctx.newPage();
   await p.goto(base + 'index.html'); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 8000 });
