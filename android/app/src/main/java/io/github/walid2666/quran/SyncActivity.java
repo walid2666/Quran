@@ -41,7 +41,7 @@ public class SyncActivity extends Activity {
                 okSync = true;
             }
         } catch (Exception e) { okSync = false; }
-        Toast.makeText(this, okSync ? "تم تفعيل الأذان في التطبيق، وسيعمل حتى وهو مغلق" : "تعذّر حفظ إعدادات الأذان", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, okSync ? Prefs.texts(this).synced() : Prefs.texts(this).notSynced(), Toast.LENGTH_LONG).show();
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
             return;
@@ -55,7 +55,7 @@ public class SyncActivity extends Activity {
     private void askExact() {
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-            Toast.makeText(this, "اسمح للتطبيق بضبط المنبّهات ليأتي الأذان في وقته بالضبط", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Prefs.texts(this).allowExact(), Toast.LENGTH_LONG).show();
             try { startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
         }
         finish();

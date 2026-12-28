@@ -29,7 +29,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         } else if (a.endsWith(".PRE")) {
             if (Prefs.cfg(c).optInt("ex", 0) != 1) {
                 int pre = Prefs.cfg(c).optInt("pre", 0);
-                notify(c, k, "بعد " + Health.minutes(pre) + " يحين أذان " + Prefs.NAMES[k]);
+                notify(c, k, Prefs.texts(c).adhanSoon(k, pre));
             }
         }
         AdhanScheduler.schedule(c);
@@ -39,13 +39,13 @@ public class AdhanReceiver extends BroadcastReceiver {
     static void loud(Context c, int k) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel("adhan_fb", "الأذان (تنبيه احتياطي)", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel("adhan_fb", Prefs.texts(c).channelBackup(), NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
             nm.createNotificationChannel(ch);
         }
         PendingIntent open = PendingIntent.getActivity(c, 1, new Intent(c, LauncherActivity.class), PendingIntent.FLAG_IMMUTABLE);
         nm.notify(100, new NotificationCompat.Builder(c, "adhan_fb").setSmallIcon(R.drawable.ic_notification_icon)
-                .setContentTitle("حان الآن موعد أذان " + Prefs.NAMES[k]).setContentText(Prefs.cfg(c).optString("lb", ""))
+                .setContentTitle(Prefs.texts(c).adhanNow(k)).setContentText(Prefs.cfg(c).optString("lb", ""))
                 .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
                 .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open).setAutoCancel(true).build());
@@ -53,7 +53,7 @@ public class AdhanReceiver extends BroadcastReceiver {
 
     static void notify(Context c, int k, String text) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("pre", "تنبيه قبل الأذان", NotificationManager.IMPORTANCE_HIGH));
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("pre", Prefs.texts(c).channelBefore(), NotificationManager.IMPORTANCE_HIGH));
         PendingIntent open = PendingIntent.getActivity(c, 1, new Intent(c, LauncherActivity.class), PendingIntent.FLAG_IMMUTABLE);
         nm.notify(200 + k, new NotificationCompat.Builder(c, "pre").setSmallIcon(R.drawable.ic_notification_icon)
                 .setContentTitle(text).setContentText(Prefs.cfg(c).optString("lb", "")).setContentIntent(open).setAutoCancel(true).build());
