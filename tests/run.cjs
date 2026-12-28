@@ -608,7 +608,7 @@ test('language: phone notifications are in English', async (b, base) => {
 // Presses the buttons of every screen in English mode, and of the windows they open, and looks for interface text left in Arabic: lists, hints and labels too.
 // Quran, hadith and other Arabic content is recognised by its container or its vowel marks.
 const LEFT = () => {
-  const R = [], AR = /[\u0621-\u064A]/, V = /[\u064B-\u0655\u0670\u0671\u06D6-\u06ED]/, S = '.qtext,.w,.jl,.hw,.irl,.ay,.mpl,.tdq,.sgtx,.pass>:not(.ph),[lang="ar"],script,style,textarea,.mrh,[data-uil]';
+  const R = [], AR = /[\u0621-\u064A]/, V = /[\u064B-\u065F\u0670\u0671\u06D6-\u06ED]/, S = '.qtext,.ayt,.qa,.hzq,.w,.jl,.hw,.irl,.ay,.mpl,.tdq,.sgtx,.pass>:not(.ph),[lang="ar"],script,style,textarea,.mrh,[data-uil]';
   const vis = e => /^OPT/.test(e.tagName) ? !!e.closest('select').getClientRects().length : e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const add = (t, e) => { t = t.trim(); if (AR.test(t) && !V.test(t) && !e.closest(S) && vis(e) && !/e\.g\.|Type a word|اللغة · Language/.test(t)) R.push(t.slice(0, 90)); };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (AR.test(n.data)) add(n.data, n.parentElement);
