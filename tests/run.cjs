@@ -1452,6 +1452,12 @@ test('premium extras: the frame stays on the screen, off the words and off the b
     noErrs(errs); await ctx.close(); }));
 });
 
+test('premium: the pictures in the Profile are half size, in two rows that scroll sideways, and the names fit', async (b, base) => {
+  await Promise.all([['ar', 320], ['en', 390], ['ar', 820]].map(async ([lang, w]) => { const { ctx } = await L.phone(b, { lang, size: [w, 844] }); const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+    const r = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth + 1, G: [...document.querySelectorAll('.pxG')].map(g => { const c = [...g.children], y = c.map(x => Math.round(x.getBoundingClientRect().top)); return { rows: new Set(y).size, w: Math.max(...c.map(x => x.offsetWidth)), cut: c.filter(x => { const n = x.querySelector('b'); return n.scrollWidth > n.clientWidth + 1; }).map(x => x.textContent), first: Math.min(...c.map(x => { const q = x.getBoundingClientRect(), h = g.getBoundingClientRect(); return document.dir === 'ltr' ? q.left - h.left : h.right - q.right; })) }; }) }));
+    must(!r.wide && r.G.length === 3 && r.G.every(g => g.w <= 80 && !g.cut.length && (w >= 700 || (g.rows === 2 && g.first >= 10))), lang + w + ' ' + JSON.stringify(r)); noErrs(errs); await ctx.close(); }));
+});
+
 test('my mistakes: «صحّحني» saves the missed ayah, the hidden review counts right recitations and removes it after three', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'mp/604', 6000);
