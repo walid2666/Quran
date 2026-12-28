@@ -13,6 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: Test the widgets
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest -Dwidgets.out=/tmp/widgets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: widgets, path: /tmp/widgets, if-no-files-found: ignore }
       - name: Build unsigned release AAB and test APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleDebug

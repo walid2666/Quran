@@ -228,11 +228,77 @@
 
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
 
-        <receiver android:name=".QuranWidget" android:exported="false" android:label="الذكر الحكيم">
+        <receiver android:name=".Widgets$Kiswa" android:exported="false" android:label="@string/w_kiswa">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_kiswa"/>
+        </receiver>
+        <receiver android:name=".Widgets$Sky" android:exported="false" android:label="@string/w_sky">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_sky"/>
+        </receiver>
+        <receiver android:name=".Widgets$Lantern" android:exported="false" android:label="@string/w_lantern">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_lantern"/>
+        </receiver>
+        <receiver android:name=".Widgets$Glass" android:exported="false" android:label="@string/w_glass">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_glass"/>
+        </receiver>
+        <receiver android:name=".QuranWidget" android:exported="false" android:label="@string/w_ayah">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_ayah"/>
+        </receiver>
+        <receiver android:name=".Widgets$Ring" android:exported="false" android:label="@string/w_ring">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_ring"/>
+        </receiver>
+        <receiver android:name=".Widgets$Moon" android:exported="false" android:label="@string/w_moon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_moon"/>
+        </receiver>
+        <receiver android:name=".Widgets$Leaf" android:exported="false" android:label="@string/w_leaf">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_leaf"/>
+        </receiver>
+        <receiver android:name=".Widgets$Mini" android:exported="false" android:label="@string/w_mini">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini"/>
+        </receiver>
+        <receiver android:name=".Widgets$Bar" android:exported="false" android:label="@string/w_bar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_bar"/>
+        </receiver>
+        <receiver android:name=".Widgets$Mihrab" android:exported="false" android:label="@string/w_mihrab">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mihrab"/>
+        </receiver>
+        <receiver android:name=".Widgets$All" android:exported="false" android:label="@string/w_all">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_all"/>
         </receiver>
     </application>
 </manifest>

@@ -26,9 +26,13 @@ public final class Prefs {
     public static Texts texts(Context c) { return new Texts(en(c)); }
 
     /** Times (with the user's minute offsets) for the local day at offset dayOff from today. */
-    public static long[] times(Context c, int dayOff) {
+    public static long[] times(Context c, int dayOff) { return times(c, System.currentTimeMillis(), dayOff); }
+
+    /** The same, counted from the local day of the moment now. */
+    static long[] times(Context c, long now, int dayOff) {
         JSONObject o = cfg(c);
         Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(now);
         cal.add(Calendar.DAY_OF_YEAR, dayOff);
         long[] t = PrayerCalc.times(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH),
                 o.optDouble("la"), o.optDouble("lo"), o.optDouble("fa", 19.5), o.optDouble("ia", 17.5), o.optDouble("im", 0), o.optDouble("as", 1));

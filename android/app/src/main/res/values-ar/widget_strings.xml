@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widgetDesc">الصلاة القادمة وآية اليوم</string>
+    <string name="w_kiswa">الذكر الحكيم: مواقيت الكسوة</string>
+    <string name="w_kiswa_d">كل مواقيت اليوم والباقي والتاريخ الهجري</string>
+    <string name="w_sky">الذكر الحكيم: سماء الصلاة</string>
+    <string name="w_sky_d">سماء تتغير مع وقت اليوم، والصلاة القادمة</string>
+    <string name="w_lantern">الذكر الحكيم: القناديل</string>
+    <string name="w_lantern_d">خمسة قناديل، يضيء منها قنديل الصلاة القادمة</string>
+    <string name="w_glass">الذكر الحكيم: الزجاجي</string>
+    <string name="w_glass_d">شفاف فوق خلفية هاتفك</string>
+    <string name="w_ayah">الذكر الحكيم: آية اليوم</string>
+    <string name="w_ayah_d">آية اليوم والصلاة القادمة</string>
+    <string name="w_ring">الذكر الحكيم: حلقة الوقت</string>
+    <string name="w_ring_d">الباقي على الصلاة القادمة</string>
+    <string name="w_moon">الذكر الحكيم: قمر اليوم</string>
+    <string name="w_moon_d">شكل القمر والتاريخ الهجري</string>
+    <string name="w_leaf">الذكر الحكيم: ورقة التقويم</string>
+    <string name="w_leaf_d">التاريخ الهجري والميلادي</string>
+    <string name="w_mini">الذكر الحكيم: كل المواقيت</string>
+    <string name="w_mini_d">الصلوات الخمس في مساحة صغيرة</string>
+    <string name="w_bar">الذكر الحكيم: شريط الصلاة</string>
+    <string name="w_bar_d">الصلاة القادمة في سطر واحد</string>
+    <string name="w_mihrab">الذكر الحكيم: المحراب</string>
+    <string name="w_mihrab_d">مواقيت اليوم داخل محراب كبير</string>
+    <string name="w_all">الذكر الحكيم: الجامع</string>
+    <string name="w_all_d">المواقيت والتاريخ والقمر وآية اليوم معًا</string>
 </resources>

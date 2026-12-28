@@ -1,0 +1,172 @@
+package io.github.walid2666.quran;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Chronometer;
+import android.widget.FrameLayout;
+import android.widget.RemoteViews;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowAlarmManager;
+import org.robolectric.Shadows;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Calendar;
+import java.util.TimeZone;
+
+/** Puts every widget on a pretend home screen. With -Dwidgets.out=FOLDER it also saves what they look like. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, application = android.app.Application.class, qualifiers = "w411dp-h891dp-xxhdpi")
+public class WidgetsTest {
+    private Context c;
+    private Activity host;
+
+    @Before
+    public void setUp() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Africa/Cairo"));
+        java.util.Locale.setDefault(java.util.Locale.US);
+        c = RuntimeEnvironment.getApplication();
+        host = Robolectric.buildActivity(Activity.class).setup().get();
+        config("");
+    }
+
+    private void config(String more) {
+        Prefs.sp(c).edit().putString("cfg", "{\"la\":30.0444,\"lo\":31.2357,\"lb\":\"Cairo\",\"fa\":19.5,\"ia\":17.5,\"im\":0,\"as\":1" + more + "}").commit();
+    }
+
+    private static long at(int day, int h, int m) {
+        Calendar q = Calendar.getInstance();
+        q.clear();
+        q.set(2026, 11, day, h, m, 20);
+        return q.getTimeInMillis();
+    }
+
+    private View show(RemoteViews v, int w, int h) {
+        float den = c.getResources().getDisplayMetrics().density;
+        FrameLayout f = new FrameLayout(host);
+        View x = v.apply(host, f);
+        f.addView(x);
+        f.measure(View.MeasureSpec.makeMeasureSpec(Math.round(w * den), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(Math.round(h * den), View.MeasureSpec.EXACTLY));
+        f.layout(0, 0, f.getMeasuredWidth(), f.getMeasuredHeight());
+        return f;
+    }
+
+    private static void save(String name, Bitmap b) throws Exception {
+        String dir = System.getProperty("widgets.out", "");
+        if (dir.isEmpty()) return;
+        new File(dir).mkdirs();
+        try (FileOutputStream o = new FileOutputStream(new File(dir, name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
+    private static Bitmap shot(View f) {
+        Bitmap b = Bitmap.createBitmap(f.getWidth(), f.getHeight(), Bitmap.Config.ARGB_8888);
+        f.draw(new Canvas(b));
+        return b;
+    }
+
+    private void each(String tag, long now, float kw, float kh) throws Exception {
+        WidgetData d = WidgetData.at(c, now);
+        for (Widgets.Base b : Widgets.LIST) {
+            int[] n = WidgetArt.size(b.design());
+            int w = Math.round(n[0] * kw), h = Math.round(n[1] * kh);
+            View f = show(Widgets.one(c, b.design(), d, w, h), w, h);
+            Chronometer k = f.findViewById(R.id.wCount);
+            boolean dates = b.design().equals("moon") || b.design().equals("leaf") || b.design().equals("mini"); // no countdown on these
+            assertEquals(b.design(), d.ready && !dates, k.getVisibility() == View.VISIBLE);
+            if (d.ready && !dates) {
+                assertTrue(k.isCountDown());
+                assertTrue(b.design() + " clock inside", k.getLeft() >= 0 && k.getRight() <= f.getWidth() && k.getTop() >= 0 && k.getBottom() <= f.getHeight());
+                // the clock counts from the real time, the picture is of a pretend one: show the pretend one
+                k.stop();
+                k.setText(d.countdown());
+                f.measure(View.MeasureSpec.makeMeasureSpec(f.getWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(f.getHeight(), View.MeasureSpec.EXACTLY));
+                f.layout(0, 0, f.getMeasuredWidth(), f.getMeasuredHeight());
+            }
+            save(tag + "-" + b.design(), shot(f));
+        }
+    }
+
+    @Test
+    public void everyWidgetDrawsAtEveryTimeOfDay() throws Exception {
+        int[][] times = {{2, 0}, {6, 0}, {9, 30}, {13, 0}, {15, 40}, {17, 30}, {23, 10}};
+        int[] next = {0, 2, 2, 3, 4, 5, 0};
+        for (int i = 0; i < times.length; i++) {
+            assertEquals(next[i], WidgetData.at(c, at(28, times[i][0], times[i][1])).next);
+            each("ar" + times[i][0], at(28, times[i][0], times[i][1]), 1, 1);
+        }
+    }
+
+    @Test
+    public void english() throws Exception { config(",\"en\":1"); each("en", at(29, 15, 40), 1, 1); }
+
+    @Test
+    public void otherSizes() throws Exception { each("tall", at(30, 15, 40), 1, 1.5f); each("wide", at(31, 15, 40), 1.4f, 1); each("small", at(27, 15, 40), .75f, .9f); }
+
+    @Test
+    public void beforeTheCityIsChosen() throws Exception { Prefs.sp(c).edit().clear().commit(); each("new", at(28, 15, 40), 1, 1); java.util.Locale.setDefault(new java.util.Locale("ar", "EG")); each("newar", at(28, 15, 40), 1, 1); }
+
+    @Test
+    public void samplesForTheWidgetList() throws Exception {
+        for (String lang : new String[]{"ar", "en"}) {
+            config(lang.equals("en") ? ",\"en\":1" : "");
+            WidgetData d = WidgetData.sample(c);
+            assertEquals("1:23:23", d.countdown());
+            for (Widgets.Base b : Widgets.LIST) {
+                int[] n = WidgetArt.size(b.design());
+                save("pv-" + lang + "-" + b.design(), new WidgetArt(c, d, true).draw(b.design(), n[0], n[1], 2));
+                assertNotNull(c.getPackageManager().getReceiverInfo(new ComponentName(c, b.getClass()), 0));
+            }
+        }
+    }
+
+    @Test
+    public void datesAndMoon() {
+        WidgetData d = WidgetData.at(c, at(28, 15, 40));
+        assertEquals(19, d.hd); assertEquals(6, d.hm); assertEquals(1448, d.hy);
+        assertEquals(19, d.moonAge(), 1); // full moon was on 24 December 2026
+    }
+
+    @Test
+    public void redrawIsPlannedOnlyWhileAWidgetIsOnTheHomeScreen() {
+        ShadowAlarmManager am = Shadows.shadowOf((AlarmManager) c.getSystemService(Context.ALARM_SERVICE));
+        Widgets.refresh(c);
+        assertEquals(0, am.getScheduledAlarms().size());
+        int id = Shadows.shadowOf(AppWidgetManager.getInstance(c)).createWidget(Widgets.Sky.class, R.layout.widget_wait);
+        Bundle o = new Bundle();
+        o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 360); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180);
+        o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 700); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 100);
+        AppWidgetManager.getInstance(c).updateAppWidgetOptions(id, o);
+        Widgets.refresh(c);
+        assertEquals(2, am.getScheduledAlarms().size());
+    }
+
+    @Test
+    public void tapOpensTheRightPage() {
+        View f = show(Widgets.one(c, "moon", WidgetData.at(c, at(28, 15, 40)), 164, 164), 164, 164);
+        f.findViewById(R.id.wRoot).performClick();
+        Intent i = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+        assertEquals("hijri", Uri.parse(i.getDataString()).getFragment());
+    }
+}
