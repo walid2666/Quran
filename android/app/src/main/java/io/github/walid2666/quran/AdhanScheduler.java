@@ -18,7 +18,7 @@ public final class AdhanScheduler {
         am.cancel(pi(c, "io.github.walid2666.quran.ADHAN", 0));
         am.cancel(pi(c, "io.github.walid2666.quran.PRE", 0));
         Widgets.refresh(c);
-        if (!Prefs.ready(c)) return;
+        if (!Prefs.adhan(c)) return;
         long now = System.currentTimeMillis();
         int pre = Prefs.cfg(c).optInt("pre", 0);
         long nextAdhan = -1, nextPre = -1; int ka = 0, kp = 0;
