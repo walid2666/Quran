@@ -6,11 +6,10 @@ import android.content.SharedPreferences;
 import org.json.JSONObject;
 
 import java.util.Calendar;
+import java.util.Locale;
 
 /** Settings synced from the web app (prayer location, method, adhan choices). */
 public final class Prefs {
-    public static final String[] NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
-
     static SharedPreferences sp(Context c) { return c.getSharedPreferences("adhan", Context.MODE_PRIVATE); }
 
     public static JSONObject cfg(Context c) {
@@ -18,6 +17,13 @@ public final class Prefs {
     }
 
     public static boolean ready(Context c) { return cfg(c).has("la"); }
+
+    /** The app's language, sent with the settings ("en":1). Until the first sync, the phone's language. */
+    public static boolean en(Context c) {
+        return ready(c) ? cfg(c).optInt("en", 0) == 1 : !"ar".equals(Locale.getDefault().getLanguage());
+    }
+
+    public static Texts texts(Context c) { return new Texts(en(c)); }
 
     /** Times (with the user's minute offsets) for the local day at offset dayOff from today. */
     public static long[] times(Context c, int dayOff) {

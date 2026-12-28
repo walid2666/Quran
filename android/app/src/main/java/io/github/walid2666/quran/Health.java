@@ -47,13 +47,14 @@ public final class Health {
         int today = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
         if (Prefs.sp(c).getInt("warnDay", -1) == today) return;
         Prefs.sp(c).edit().putInt("warnDay", today).apply();
+        Texts t = Prefs.texts(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("setup", "إعداد الأذان", NotificationManager.IMPORTANCE_DEFAULT));
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("setup", t.channelSetup(), NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent pi = PendingIntent.getActivity(c, 9, exactSettings(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
         nm.notify(300, new NotificationCompat.Builder(c, "setup").setSmallIcon(R.drawable.ic_notification_icon)
-                .setContentTitle("الأذان قد يتأخر أو يأتي بلا صوت")
-                .setContentText("اضغط هنا واسمح للتطبيق بـ«المنبهات والتذكيرات»")
-                .setStyle(new NotificationCompat.BigTextStyle().bigText("أندرويد يمنع الأذان في وقته بالضبط حتى تسمح للتطبيق بـ«المنبهات والتذكيرات». اضغط هنا وفعّل الخيار."))
+                .setContentTitle(t.lateTitle())
+                .setContentText(t.lateText())
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(t.lateLong()))
                 .setContentIntent(pi).setAutoCancel(true).build());
     }
 
@@ -83,12 +84,5 @@ public final class Health {
                 try { Thread.sleep(5000L * (attempt + 1)); } catch (InterruptedException e) { return; }
             }
         }).start();
-    }
-
-    /** «بعد ١٥ دقيقة» with correct Arabic number agreement. */
-    public static String minutes(int m) {
-        if (m == 1) return "دقيقة واحدة";
-        if (m == 2) return "دقيقتين";
-        return QuranWidget.digits(String.valueOf(m)) + (m >= 3 && m <= 10 ? " دقائق" : " دقيقة");
     }
 }

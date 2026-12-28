@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -13,9 +14,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import java.util.TimeZone;
 
 /** Home-screen widget: next prayer + ayah of the day (same pick as the web app). */
@@ -50,22 +48,17 @@ public class QuranWidget extends AppWidgetProvider {
         for (int id : ids) m.updateAppWidget(id, v);
     }
 
-    static String digits(String s) {
-        StringBuilder b = new StringBuilder();
-        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
-        return b.toString();
-    }
-
     static RemoteViews views(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_quran);
+        Texts t = Prefs.texts(c);
+        v.setInt(R.id.wRoot, "setLayoutDirection", Prefs.en(c) ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
         if (Prefs.ready(c)) {
             long[] n = Prefs.next(c);
-            SimpleDateFormat f = new SimpleDateFormat("h:mm a", new Locale("ar"));
-            v.setTextViewText(R.id.wPrayer, "الصلاة القادمة: " + Prefs.NAMES[(int) n[0]]);
-            v.setTextViewText(R.id.wTime, digits(f.format(new Date(n[1]))));
+            v.setTextViewText(R.id.wPrayer, t.nextPrayer((int) n[0]));
+            v.setTextViewText(R.id.wTime, t.time(n[1]));
         } else {
-            v.setTextViewText(R.id.wPrayer, "افتح «الصلاة» في التطبيق");
-            v.setTextViewText(R.id.wTime, "واضغط «فعّل الأذان»");
+            v.setTextViewText(R.id.wPrayer, t.openPrayer());
+            v.setTextViewText(R.id.wTime, t.tapEnable());
         }
         String[] a = ayah(c);
         v.setTextViewText(R.id.wAyah, a[0]);
@@ -96,11 +89,11 @@ public class QuranWidget extends AppWidgetProvider {
             for (int guard = 0; guard < 6236; guard++) {
                 if (dayOk(g)) {
                     int s = FLAT[g][0], gg = FLAT[g][1];
-                    return new String[]{"\uFD3F" + text(g) + "\uFD3E", digits("سورة " + SUR.getJSONArray(s).getString(0) + " · " + (gg + 1))};
+                    return new String[]{"\uFD3F" + text(g) + "\uFD3E", Prefs.texts(c).ref(s, SUR.getJSONArray(s).getString(0), gg + 1)};
                 }
                 g = (g + 1) % 6236;
             }
         } catch (Exception ignored) { }
-        return new String[]{"﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾", "سورة الرعد · ٢٨"};
+        return new String[]{"﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾", Prefs.texts(c).ref(12, "الرعد", 28)};
     }
 }

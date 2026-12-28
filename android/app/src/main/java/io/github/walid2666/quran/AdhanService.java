@@ -29,17 +29,18 @@ public class AdhanService extends Service {
         if (in != null && "stop".equals(in.getAction())) { stopAll(); return START_NOT_STICKY; }
         int k = in == null ? 0 : in.getIntExtra("k", 0);
         boolean silent = in != null && in.getBooleanExtra("silent", false);
+        Texts t = Prefs.texts(this);
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel("adhan", "الأذان", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel("adhan", t.channelAdhan(), NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
             nm.createNotificationChannel(ch);
         }
         PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, AdhanService.class).setAction("stop"), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, LauncherActivity.class), PendingIntent.FLAG_IMMUTABLE);
         Notification n = new NotificationCompat.Builder(this, "adhan").setSmallIcon(R.drawable.ic_notification_icon)
-                .setContentTitle("حان الآن موعد أذان " + Prefs.NAMES[k]).setContentText(Prefs.cfg(this).optString("lb", ""))
-                .setContentIntent(open).setDeleteIntent(stop).addAction(0, "إيقاف الأذان", stop)
+                .setContentTitle(t.adhanNow(k)).setContentText(Prefs.cfg(this).optString("lb", ""))
+                .setContentIntent(open).setDeleteIntent(stop).addAction(0, t.stopAdhan(), stop)
                 .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_HIGH).setOngoing(!silent).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(100, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(100, n);
