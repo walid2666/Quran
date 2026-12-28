@@ -1,4 +1,4 @@
-const C='quran-v166';
+const C='quran-v167';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','splash-exit.js','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -31,8 +31,10 @@ self.addEventListener('periodicsync',e=>{if(e.tag!=='ayah-day')return;e.waitUnti
   const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);const sp=t=>{const p=t.replace(/[ؐ-ًؚ-ٰٟۖ-ࣰۭ-ࣳ]/g,'');return /(^| )[وف]?(قال|قالوا|قالت|قالتا|يقول|يقولون|يقولوا|تقول|تقولون|نقول|قيل|نادى)( |$)/.test(p)||p.includes('كفروا')};
   const ok=g=>{if(FL[g][2].split(' ').length<6)return false;for(let k=0;k<3;k++){const x=g-k;if(x<0||FL[x][0]!==FL[g][0])break;if(sp(FL[x][2]))return false}return true};
   let g=((n*7919)%6236+6236)%6236;while(!ok(g))g=(g+1)%6236;
-  const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' (سورة '+FL[g][3]+')';
-  await c.put(key,new Response('1'));await self.registration.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}})})())});
+  let body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' (سورة '+FL[g][3]+')';
+  const L=await c.match('https://ui.local/lang');let en=!!L&&await L.text()==='en';
+  if(en)try{const u='data/en/q/'+(FL[g][0]+1)+'.json',t=await caches.match(u)||await fetch(u),d=await t.json();body=d[FL[g][1]-1][0].replace(/\[\d+\]/g,'').slice(0,160)+' ('+(FL[g][0]+1)+':'+FL[g][1]+')'}catch(e){en=false}
+  await c.put(key,new Response('1'));await self.registration.showNotification(en?'🌿 Verse of the day':'🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:en?'en':'ar',dir:en?'ltr':'rtl',data:{url:'./#tadabbur'}})})())});
 /* «أخطائي»: on the day an ayah is due, one notification. The list is left in the cache by the page */
 self.addEventListener('periodicsync',e=>{if(e.tag!=='er-due')return;e.waitUntil((async()=>{const now=new Date(),h=now.getHours();if(h<8||h>22)return;
   const c=await caches.open(DC),r=await c.match('https://er-due.local/list');if(!r)return;const o=await r.json(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),L=o.l.filter(x=>x[0]<=n);if(!L.length)return;

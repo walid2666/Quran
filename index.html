@@ -2454,13 +2454,13 @@ function renderMap(){const O=$('#mapOut');const B=TP.babs,N=B.length,cx=260,cy=2
     svg+=`<g data-bab="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${on?'var(--gold)':'var(--lap)'}" fill-opacity="${MS.bab<0||on?.9:.35}" stroke="var(--paper)" stroke-width="2"><title>${esc(lbl)}</title></circle><text class="mn" x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" fill-opacity="${MS.bab<0||on?1:.6}">${ar(k+1)}</text></g>`});
   svg+='</svg><div class="mapleg">'+B.map((i,k)=>`<button class="chip ${MS.bab===i?'on':''}" data-bab="${i}"><b>${ar(k+1)}</b> ${esc(tShort(TP.n[i][0]))}</button>`).join('')+'</div>';
   let tree='';if(MS.bab>=0){const rows=[];const walk=(i,d)=>{(TP.kids[i]||[]).forEach(k=>{rows.push([k,d]);walk(k,d+1)})};walk(MS.bab,0);
-    tree=`<h2 style="margin-top:14px">${esc(tShort(TP.n[MS.bab][0]))}</h2><div class="ttree">`+rows.map(([k,d])=>{const c=tAll(k).length;return `<button data-tp="${k}" class="${MS.t===k?'on':''}" style="padding-inline-start:${4+d*18}px"><span>${esc(TP.n[k][0])}</span>${c?`<span class="c">${cn(c,'aya')}</span>`:''}</button>`}).join('')+'</div>'}
+    tree=`<h2 style="margin-top:14px">${esc(tShort(TP.n[MS.bab][0]))}</h2><div class="ttree">`+rows.map(([k,d])=>{const c=tAll(k).length;return `<button data-tp="${k}" class="${MS.t===k?'on':''}" style="padding-inline-start:${4+d*18}px"><span>${esc(EN?TP.n[k][0].replace(/\s*ـ\s*/g,'. '):TP.n[k][0])}</span>${c?`<span class="c">${cn(c,'aya')}</span>`:''}</button>`}).join('')+'</div>'}
   const sel=MS.t>=0?tAll(MS.t):MS.bab>=0?tAll(MS.bab):null;const per=new Array(114).fill(0);if(sel)sel.forEach(g=>per[sOf(g)]++);const pm=Math.max(1,...per);
   const grid=`<h3 style="margin-top:16px">${sel?'السور التي تحدثت عن '+esc(tShort(TP.n[MS.t>=0?MS.t:MS.bab][0])):'السور (اضغط على سورة لعرض موضوعاتها)'}</h3><div class="sgrid">`+Q.s.map((s,i)=>{const v=per[i]/pm;return `<button data-ms="${i}" class="${MS.s===i?'on':''}" title="${esc(s[0])}" style="${per[i]?`background:color-mix(in srgb,var(--lap) ${Math.round(20+v*80)}%,var(--paper));color:${v>.45?'var(--paper)':'var(--ink)'}`:sel?'opacity:.35':''}">${ar(i+1)}</button>`}).join('')+'</div>';
   let list='';
-  if(MS.t>=0){const a=tAll(MS.t);list=`<h3>${esc(TP.n[MS.t][0])} <span class="cnt">${cn(a.length,'aya')} في ${cn(per.filter(x=>x).length,'sura',1)}</span></h3>`+(a.length?'':'<p class="mute">هذا الموضوع عنوان فقط، اختر موضوعًا مما تحته.</p>')+a.slice(0,MS.n).map(g=>passHtml(g,g)).join('')+(a.length>MS.n?'<button class="btn ghost" id="mapMore">اعرض المزيد</button>':'')}
+  if(MS.t>=0){const a=tAll(MS.t);list=`<h3>${esc(EN?TP.n[MS.t][0].replace(/\s*ـ\s*/g,'. '):TP.n[MS.t][0])} <span class="cnt">${cn(a.length,'aya')} في ${cn(per.filter(x=>x).length,'sura',1)}</span></h3>`+(a.length?'':'<p class="mute">هذا الموضوع عنوان فقط، اختر موضوعًا مما تحته.</p>')+a.slice(0,MS.n).map(g=>passHtml(g,g)).join('')+(a.length>MS.n?'<button class="btn ghost" id="mapMore">اعرض المزيد</button>':'')}
   else if(MS.s>=0){const hit=[];TP.own.forEach((o,i)=>{const c=o.filter(g=>sOf(g)===MS.s).length;if(c)hit.push([i,c])});hit.sort((a,b)=>b[1]-a[1]);
-    list=`<h3>مواضيع سورة ${esc(SN[MS.s])} <span class="cnt">${cn(hit.length,'topic')}</span></h3><div class="chips">`+hit.map(([i,c])=>`<button class="chip" data-tp="${i}">${esc(TP.n[i][0].replace(/^[٠-٩0-9]+\s*ـ\s*|^[أ-يa-z]{1,2}\s*ـ\s*/,''))} · ${ar(c)}</button>`).join('')+'</div>'}
+    list=`<h3>مواضيع سورة ${esc(SN[MS.s])} <span class="cnt">${cn(hit.length,'topic')}</span></h3><div class="chips">`+hit.map(([i,c])=>`<button class="chip" data-tp="${i}">${esc(TP.n[i][0].replace(/^[٠-٩0-9]+\s*ـ\s*|^[أ-يa-z]{1,2}\s*ـ\s*/,'').replace(/\s*ـ\s*/g,EN?'. ':' ـ '))} · ${ar(c)}</button>`).join('')+'</div>'}
   O.innerHTML=svg+tree+grid+list+`<p class="mute" style="margin-top:18px">المصدر: ${esc(TP.src)}</p>`}
 $('#mapOut').onclick=e=>{let b;
   if(b=e.target.closest('[data-bab]')){const i=+b.dataset.bab;MS.bab=MS.bab===i?-1:i;MS.t=-1;MS.s=-1;MS.n=40;renderMap();return}
@@ -2972,7 +2972,7 @@ const fastTomorrow=()=>{const R=store.get('fastR',{});const t=new Date();t.setDa
   if(R.wd&&o.some(x=>x[1].includes('البيض')))r.push(`غدًا ${ar(p.d)} ${HM[p.m-1]}، من الأيام البيض`);
   if(R.sp){const s=o.find(x=>/عرفة|عاشوراء|تاسوعاء/.test(x[1]));if(s)r.push('غدًا '+s[1].split(':')[0])}return r};
 function fastCheck(){const r=fastTomorrow();if(!r.length)return;const now=new Date();if(now.getHours()<17)return;const key='fastN'+now.toDateString();if(store.get(key,0))return;store.set(key,1);
-  const body=r.join(' • ')+'. لا تنسَ نية الصيام 🤲';try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(s=>s.showNotification('تذكير بالصيام',{body,icon:'icon-192.png',lang:'ar',dir:'rtl'}))}catch(e){}
+  const body=EN?r.map(x=>nn(trS(x),x)).join(' • ')+'. Remember to make the intention to fast 🤲':r.join(' • ')+'. لا تنسَ نية الصيام 🤲';try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(s=>s.showNotification('تذكير بالصيام',{body,icon:'icon-192.png',lang:'ar',dir:'rtl'}))}catch(e){}
   const h=$('#home');if(h&&!$('#fastBn'))h.insertAdjacentHTML('afterbegin',`<div class="card" id="fastBn" style="margin:0 0 10px;border-color:var(--gold)">🌙 ${esc(body)}</div>`)}
 setTimeout(fastCheck,4000);setInterval(fastCheck,15*60*1000);
 
@@ -3239,9 +3239,9 @@ FEATS.push(['🧠','المسابقة اليومية','٥ أسئلة جديدة �
 views.push('quiz');Object.assign(a11y,{quiz:()=>quizView()});
 /* ===== ayah of the day notification ===== */
 const AYN=store.get('ayN',{on:0,t:'08:00'});let aynT=0;
-function aynNotify(){const k='aynD'+dayN(new Date());if(store.get(k,0))return;const g=dayAyah(dayN(new Date()));store.set(k,1);
-  const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' ('+ref(g)+')';
-  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('🌿 آية اليوم',{body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}}))}catch(e){}}
+async function aynNotify(){const k='aynD'+dayN(new Date());if(store.get(k,0))return;const g=dayAyah(dayN(new Date()));store.set(k,1);
+  const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' ('+ref(g)+')',en=EN?await jget(`data/en/q/${FL[g][0]+1}.json`).then(d=>d[FL[g][1]-1][0].replace(/\[\d+\]/g,'').slice(0,160)+' ('+nn(trS(ref(g)),'')+')').catch(()=>0):0;
+  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('🌿 آية اليوم',{body:en||body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}}))}catch(e){}}
 function aynSched(){clearTimeout(aynT);if(!AYN.on)return;const [h,m]=AYN.t.split(':').map(Number);const now=new Date(),t=new Date();t.setHours(h,m,0,0);
   if(now>=t)aynNotify();else aynT=setTimeout(()=>{aynNotify();aynSched()},t-now);
   try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{if(r.periodicSync)r.periodicSync.register('ayah-day',{minInterval:12*3600e3}).catch(()=>{})})}catch(e){}}
@@ -3297,30 +3297,50 @@ function locSet(label,lat,lng,cc){PR.loc=[label,+(+lat).toFixed(4),+(+lng).toFix
   prSave();schedAdhan();const h=location.hash.slice(1);if(h==='qibla')qbView();else ptView()}
 function locGPS(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح على هذا الجهاز');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{let cc;try{cc={'Africa/Cairo':'EG','Asia/Riyadh':'SA'}[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}/* only the first time, so a method the person chose stays */
   locSet('موقعي الحالي',p.coords.latitude,p.coords.longitude,cc&&cc!==PR.cc?cc:undefined)},()=>{toast('تعذّر تحديد الموقع، فاختر الدولة والمدينة');locPick()},{timeout:15000,enableHighAccuracy:true})}
-let GEOI=null;const GEOC={};
+let GEOI=null,GEOL=[],GEOS=[];const GEOC={};
 async function geoJ(p){const r=await fetch('data/geo/'+p+'.json');if(!r.ok)throw 0;return r.json()}
+/* English mode: the names come from data/geo/en/, in the same order. If that file does not load, the Arabic names stay */
+const geoE=p=>EN?geoJ('en/'+p).catch(()=>null):null;
+async function geoIdx(){if(!GEOI){const [L,E]=await Promise.all([geoJ('index'),geoE('index')]);if(E)L.forEach(c=>c.e=E[c[0]]);if(E||!EN)GEOI=L;return L}return GEOI}
+async function geoCC(cc){if(!GEOC[cc]){const [D,E]=await Promise.all([geoJ(cc),geoE(cc)]);
+  if(E)D.forEach((s,i)=>{s.e=E[i][0];s[3].forEach((c,j)=>{const x=E[i][1][j];if(!Array.isArray(x)){c.e=x;return}c.e=x[0];(c[3]||[]).forEach((d,k)=>d.e=x[1][k])})});if(E||!EN)GEOC[cc]=D;return D}return GEOC[cc]}
+const geoN=x=>String(x.e||x[0]).replace(/\u200b/g,'');
+const geoF=t=>normA(String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ı/g,'i').replace(/ł/g,'l').replace(/ø/g,'o').replace(/đ/g,'d').replace(/ß/g,'ss').replace(/[\u200b'’‘`ʻʼ]/g,'').replace(/-/g,' '));
+const geoHit=(x,q)=>!q||geoF(geoN(x)).includes(q)||(!!x.e&&geoF(x[0]).includes(q));
+/* rows of one list as [place, index, text]: sorted in English; of two places with one name the near one (same prayer times) is left out, a far one shows where it is */
+function geoRows(A,q,keep){let L=A.map((x,i)=>[x,i,geoN(x)]).filter(([x])=>geoHit(x,q));if(EN){const c=new Intl.Collator('en');L.sort((a,b)=>c.compare(a[2],b[2]))}
+  const by={};L.forEach(r=>{(by[' '+r[2]]=by[' '+r[2]]||[]).push(r)});const out=new Set();
+  for(const n in by){const G=by[n];if(G.length<2)continue;const K=[];G.sort((a,b)=>(b[1]===keep)-(a[1]===keep)||((b[0][3]||[]).length-(a[0][3]||[]).length));
+    G.forEach(r=>{if(r[1]!==keep&&!(r[0][3]||[]).length&&K.some(k=>Math.abs(k[0][1]-r[0][1])<.1&&Math.abs(k[0][2]-r[0][2])<.1))out.add(r);else K.push(r)});
+    if(K.length>1)K.forEach(r=>{r[2]+=' ('+r[0][1].toFixed(2)+'°, '+r[0][2].toFixed(2)+'°)'})}
+  return L.filter(r=>!out.has(r))}
+function geoLabel(cc,x,c,d){const cn=(GEOI||GEOL).find(k=>k[0]===cc),P=[d&&geoN(d),c&&geoN(c),geoN(x),cn?(EN&&cn.e||cn[1]):''].filter(Boolean);return P.filter((v,i)=>P.indexOf(v)===i).join(EN?', ':'، ')}
+/* a place chosen in the other language gets its name in this one */
+async function geoRelabel(){const P=PR.place;if(!PR.loc||!P||(PR.ll||'ar')===UIL)return;try{await geoIdx();const x=(await geoCC(P[0]))[P[1]],c=x&&P[2]>=0?x[3][P[2]]:null,d=c&&c[3]&&P[3]!=null?c[3][P[3]]:null,p=d||c||x;
+  if(!p||!GEOI||!GEOC[P[0]]||Math.abs(p[1]-PR.loc[1])>1e-3||Math.abs(p[2]-PR.loc[2])>1e-3)return;
+  PR.loc[0]=geoLabel(P[0],x,c,d);PR.ll=UIL;prSave();schedAdhan();const h=location.hash.slice(1);if(h==='prayer')ptView();else if(h==='qibla')qbView()}catch(e){}}
+setTimeout(geoRelabel,2500);
 async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="locDlg" role="dialog" aria-modal="true" aria-label="اختيار المكان"><div class="lbox"><h3>🗺️ اختر مكانك</h3><label for="lcC">١. الدولة</label><input id="lcQ" type="search" placeholder="ابحث عن الدولة…" autocomplete="off"><select id="lcC"></select><label for="lcS">٢. المحافظة</label><select id="lcS"></select><label for="lcT">٣. المدينة</label><input id="lcTQ" type="search" placeholder="ابحث عن المدينة…" autocomplete="off"><select id="lcT"></select><label for="lcD">٤. الحي أو القرية</label><input id="lcDQ" type="search" placeholder="ابحث عن الحي أو القرية…" autocomplete="off"><select id="lcD"></select><p class="mute" id="lcInfo" style="font-size:13px"></p><div class="lrow"><button class="btn" id="lcOk">✓ اعتماد هذا المكان</button><button class="btn ghost" id="lcX">إلغاء</button></div></div></div>');d=$('#locDlg');
     const lcClose=()=>{if(!d.classList.contains('on'))return;d.classList.remove('on');if(history.state&&history.state.ld)history.back()};d._close=lcClose;d.onclick=e=>{if(e.target===d)lcClose()};$('#lcX').onclick=lcClose;addEventListener('popstate',e=>{if(d.classList.contains('on')&&!(e.state&&e.state.ld))d.classList.remove('on')});
     const pl=()=>PR.place||[];
-    const fillC=()=>{const q=normA($('#lcQ').value.trim());const L=GEOI.filter(c=>!q||normA(c[1]).includes(q)||c[0].toLowerCase()===q.toLowerCase());const v0=$('#lcC').value,cur=/^[A-Z]{2}$/.test(v0)?v0:(PR.cc||'EG');$('#lcC').innerHTML=L.map(c=>`<option value="${c[0]}" ${c[0]===cur?'selected':''}>${c[2]} ${esc(c[1])}</option>`).join('');if(L.length&&!L.some(c=>c[0]===cur))$('#lcC').value=L[0][0];loadC()};
-    const loadC=async()=>{const cc=$('#lcC').value;if(!cc)return;$('#lcS').innerHTML='<option>جارٍ التحميل…</option>';$('#lcT').innerHTML='';$('#lcD').innerHTML='';try{GEOC[cc]=GEOC[cc]||await geoJ(cc)}catch(e){$('#lcS').innerHTML='<option>تعذّر التحميل، تحقّق من الاتصال</option>';return}
-      const S=GEOC[cc];$('#lcS').innerHTML=S.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('');$('#lcS').value=pl()[0]===cc?Math.min(pl()[1],S.length-1):0;fillT()};
-    const st=()=>(GEOC[$('#lcC').value]||[])[+$('#lcS').value];
-    const fillT=()=>{const x=st();if(!x)return;const q=normA($('#lcTQ').value.trim());const L=x[3].map((c,i)=>[c,i]).filter(([c])=>!q||normA(c[0]).includes(q));
-      $('#lcT').innerHTML=(x[3].length?'':`<option value="-1">${esc(x[0])}</option>`)+L.map(([c,i])=>`<option value="${i}">${esc(c[0])}${c[3]&&c[3].length?' ('+ar(c[3].length)+')':''}</option>`).join('');
-      const P=pl(),cc=$('#lcC').value;const pt=P[0]===cc&&P[1]===+$('#lcS').value?P[2]:null;if(pt!=null&&L.some(([c,i])=>i===pt))$('#lcT').value=pt;$('#lcDQ').value='';fillD()};
+    const fillC=()=>{const q=geoF($('#lcQ').value.trim());const cN=c=>EN&&c.e||c[1],L=GEOL.filter(c=>!q||geoF(cN(c)).includes(q)||geoF(c[1]).includes(q)||c[0].toLowerCase()===q);if(EN)L.sort((a,b)=>cN(a).localeCompare(cN(b),'en'));const v0=$('#lcC').value,cur=/^[A-Z]{2}$/.test(v0)?v0:(PR.cc||'EG');$('#lcC').innerHTML=L.map(c=>`<option value="${c[0]}" ${c[0]===cur?'selected':''}>${c[2]} ${esc(cN(c))}</option>`).join('');if(L.length&&!L.some(c=>c[0]===cur))$('#lcC').value=L[0][0];loadC()};
+    const loadC=async()=>{const cc=$('#lcC').value;if(!cc)return;$('#lcS').innerHTML='<option>جارٍ التحميل…</option>';$('#lcT').innerHTML='';$('#lcD').innerHTML='';let S;try{S=await geoCC(cc)}catch(e){$('#lcS').innerHTML='<option>تعذّر التحميل، تحقّق من الاتصال</option>';return}
+      if($('#lcC').value!==cc)return;GEOS=S;const R=S.map((x,i)=>[geoN(x),i]);if(EN)R.sort((a,b)=>a[0].localeCompare(b[0],'en'));$('#lcS').innerHTML=R.map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('');$('#lcS').value=pl()[0]===cc?Math.min(pl()[1],S.length-1):R.length?R[0][1]:0;fillT()};
+    const st=()=>GEOS[+$('#lcS').value];
+    const fillT=()=>{const x=st();if(!x)return;const q=geoF($('#lcTQ').value.trim()),P=pl(),pt=P[0]===$('#lcC').value&&P[1]===+$('#lcS').value?P[2]:null,L=geoRows(x[3],q,pt);
+      $('#lcT').innerHTML=(x[3].length?'':`<option value="-1">${esc(geoN(x))}</option>`)+L.map(([c,i,n])=>`<option value="${i}">${esc(n)}${c[3]&&c[3].length?' ('+ar(c[3].length)+')':''}</option>`).join('');
+      if(pt!=null&&L.some(([c,i])=>i===pt))$('#lcT').value=pt;$('#lcDQ').value='';fillD()};
     const city=()=>{const x=st();if(!x)return null;const ti=+$('#lcT').value;return ti>=0?x[3][ti]:null};
-    const fillD=()=>{const c=city();const D=(c&&c[3])||[];const q=normA($('#lcDQ').value.trim());const L=D.map((v,i)=>[v,i]).filter(([v])=>!q||normA(v[0]).includes(q));
-      $('#lcD').innerHTML=`<option value="-1">— ${c?'وسط '+esc(c[0]):'المركز'}${D.length?'':' (لا توجد أحياء مسجّلة لهذه المدينة)'} —</option>`+L.map(([v,i])=>`<option value="${i}">${esc(v[0])}</option>`).join('');$('#lcD').disabled=!D.length;$('#lcDQ').hidden=!D.length;
-      const P=pl(),cc=$('#lcC').value;if(!q&&P[0]===cc&&P[1]===+$('#lcS').value&&P[2]===+$('#lcT').value&&P[3]!=null&&L.some(([v,i])=>i===P[3]))$('#lcD').value=P[3];else if(q&&L.length)$('#lcD').value=L[0][1];info()};
+    const fillD=()=>{const c=city();const D=(c&&c[3])||[];const q=geoF($('#lcDQ').value.trim()),P=pl(),cc=$('#lcC').value,mine=P[0]===cc&&P[1]===+$('#lcS').value&&P[2]===+$('#lcT').value;const L=geoRows(D,q,mine?P[3]:null);
+      $('#lcD').innerHTML=`<option value="-1">— ${EN?(c?'Centre of '+esc(geoN(c)):'Centre')+(D.length?'':' (no districts listed)'):(c?'وسط '+esc(geoN(c)):'المركز')+(D.length?'':' (لا توجد أحياء مسجّلة لهذه المدينة)')} —</option>`+L.map(([v,i,n])=>`<option value="${i}">${esc(n)}</option>`).join('');$('#lcD').disabled=!D.length;$('#lcDQ').hidden=!D.length;
+      if(!q&&mine&&P[3]!=null&&L.some(([v,i])=>i===P[3]))$('#lcD').value=P[3];else if(q&&L.length)$('#lcD').value=L[0][1];info()};
     const pick=()=>{const x=st(),c=city(),di=+$('#lcD').value,dd=c&&c[3]&&di>=0?c[3][di]:null;return {x,c,dd,p:dd||c||x}};
     const info=()=>{const {p}=pick();if(!p)return;$('#lcInfo').textContent=`الإحداثيات: ${p[1]}، ${p[2]} · اتجاه القبلة ${Math.round(qibla(p[1],p[2]))}°`};
     $('#lcQ').oninput=fillC;$('#lcC').onchange=()=>{$('#lcTQ').value='';loadC()};$('#lcS').onchange=()=>{$('#lcTQ').value='';fillT()};$('#lcTQ').oninput=fillT;$('#lcT').onchange=()=>{$('#lcDQ').value='';fillD()};$('#lcDQ').oninput=fillD;$('#lcD').onchange=info;
-    $('#lcOk').onclick=()=>{const cc=$('#lcC').value;const {x,c,dd,p}=pick();if(!p)return;const cn=(GEOI.find(k=>k[0]===cc)||[])[1]||'';
-      const parts=[dd&&dd[0],c&&c[0],x[0]!==(c&&c[0])?x[0]:null,cn].filter(Boolean);const label=parts.filter((v,i)=>parts.indexOf(v)===i).join('، ');
+    $('#lcOk').onclick=()=>{const cc=$('#lcC').value;const {x,c,dd,p}=pick();if(!p)return;const label=geoLabel(cc,x,c,dd);PR.ll=UIL;
       PR.place=[cc,+$('#lcS').value,c?+$('#lcT').value:-1,dd?+$('#lcD').value:null];d._close();locSet(label,p[1],p[2],cc);toast('📍 '+label)};
     d._fillC=fillC}
-  if(!d.classList.contains('on'))history.pushState({...(history.state||{}),ld:1},'');d.classList.add('on');if(!GEOI){$('#lcC').innerHTML='<option>جارٍ التحميل…</option>';try{GEOI=await geoJ('index')}catch(e){toast('يحتاج اختيار المكان إلى اتصال بالإنترنت أول مرة');d._close();return}}d._fillC()}
+  if(!d.classList.contains('on'))history.pushState({...(history.state||{}),ld:1},'');d.classList.add('on');if(!GEOI)$('#lcC').innerHTML='<option>جارٍ التحميل…</option>';if(!GEOI||!GEOL.length){try{GEOL=await geoIdx()}catch(e){toast('يحتاج اختيار المكان إلى اتصال بالإنترنت أول مرة');d._close();return}}d._fillC()}
 XF.qibla=['🧭','القبلة','اتجاه الكعبة من مكانك بالبوصلة'];
 XF.prophets[0]='<svg class="lant" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5a2.2 2.2 0 0 1 2.2 2.2h-4.4A2.2 2.2 0 0 1 16 2.5z" fill="#b8892b"/><path d="M10 7h12l-1.6 3H11.6z" fill="#c9a03a"/><path d="M11.4 10h9.2c1.6 3 2.4 6 2.4 9s-.8 5-2.4 6h-9.2C9.8 24 9 22 9 19s.8-6 2.4-9z" fill="#f4c542" stroke="#9a6f1c" stroke-width="1.2"/><path d="M16 12.5c1.8 2 2.6 3.8 2.6 5.6a2.6 2.6 0 0 1-5.2 0c0-1.8.8-3.6 2.6-5.6z" fill="#fff6d0"/><path d="M16 15.2c.9 1.1 1.3 2 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.9.4-1.8 1.3-2.9z" fill="#e8742a"/><path d="M13.2 10.4v14.4M18.8 10.4v14.4" stroke="#9a6f1c" stroke-width=".9" opacity=".7"/><path d="M10.6 25h10.8l-1.4 3.2h-8z" fill="#c9a03a" stroke="#9a6f1c" stroke-width=".8"/></svg>';
 HELP.push(['🧭 القبلة','افتح «القبلة» من الرئيسية أو من أعلى تبويب «الصلاة». حدّد موقعك بزر «📍 استخدم موقعي»، أو اختر الدولة ثم المحافظة ثم المدينة ثم الحي أو القرية. ثم اضغط «تشغيل البوصلة» واستدر حتى تصبح الكعبة في الأعلى.'],['🔊 صوت الأذان','في تبويب «الصلاة» ← إعدادات المواقيت: اختر صوت الأذان من قائمة مرتبة بحسب البلد (الحرم المكي، والحرم المدني، ومصر، وغيرها)، واختر أذان الفجر بصيغته الخاصة «الصلاة خير من النوم». وعند اختيار مكانك يُقترح أذان بلدك تلقائيًا.']);
@@ -3529,7 +3549,7 @@ function prExtra(){const O=$('#ptOut');if(!O||!PRX.PR.loc)return;const PR=PRX.PR
   <p class="mute" style="font-size:13px;margin:6px 0 0">يبدأ الضحى بارتفاع الشمس بعد الشروق بنحو ربع ساعة، وينتهي قبيل الظهر. والليل من المغرب إلى الفجر. قال النبي ﷺ: «ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له». متفق عليه.</p></div>
   <h2 style="margin-top:18px">⏱️ ضبط المواقيت والتنبيه</h2><div class="card">
   <p class="mute" style="margin:0 0 8px">إن اختلف توقيت مسجدك عن المحسوب، فأضف أو أنقص دقائق لكل صلاة.</p>
-  <div class="adjg">${PK.map(k=>{const v=(PR.adj||{})[k]||0;return `<b>${PN[k]}</b><button class="btn ghost" data-adj="${k}" data-v="-1">−</button><span class="cnt">${v>0?'+':''}${ar(v)} د</span><button class="btn ghost" data-adj="${k}" data-v="1">+</button>`}).join('')}</div>
+  <div class="adjg">${PK.map(k=>{const v=(PR.adj||{})[k]||0;return `<b>${PN[k]}</b><button class="btn ghost" data-adj="${k}" data-v="-1">−</button><span class="cnt">${v>0?'+':''}${plEN()?v+' min':ar(v)+' د'}</span><button class="btn ghost" data-adj="${k}" data-v="1">+</button>`}).join('')}</div>
   <label style="display:block;margin-top:12px">تنبيه قبل الأذان<select id="prPre">${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${m===(PR.pre||0)?'selected':''}>${m?'قبل '+cn(m,'min',1):'بدون تنبيه'}</option>`).join('')}</select></label></div>`;
   const old=$('#prX');if(old)old.remove();
   const tip=[...O.children].reverse().find(e=>e.tagName==='P'&&e.textContent.includes('⚠️'));if(tip)O.insertBefore(box,tip);else O.appendChild(box);
@@ -4380,7 +4400,7 @@ async function rcRecord(){const btn=$('#rcRec');if(RC.mr&&RC.mr.state==='recordi
   rcShStop();const ch=[];RC.mr=new MediaRecorder(st);RC.mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};const t0=Date.now();
   RC.mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const bl=new Blob(ch,{type:RC.mr.mimeType||'audio/webm'});const [a,b]=rcRange();RC.recs.unshift({u:URL.createObjectURL(bl),t:new Date(),d:Math.round((Date.now()-t0)/1000),lab:SN[RC.s-1]+' '+ar(RC.a)+'–'+ar(RC.b),ext:(bl.type.includes('mp4')?'m4a':bl.type.includes('ogg')?'ogg':'webm')});RC.recs=RC.recs.slice(0,8);btn.classList.remove('recon');btn.textContent='🎙️ سجّل صوتك';rcList();toast('حُفظ التسجيل، استمع إليه وقارنه بالشيخ')};
   RC.mr.start();btn.classList.add('recon');btn.textContent='⏹ إنهاء التسجيل'}
-function rcList(){const L=$('#rcList');if(!L)return;L.innerHTML=RC.recs.length?RC.recs.map((r,i)=>`<div><b style="font-size:13px">${esc(r.lab)}<br><small class="mute">${ar(r.d)} ث</small></b><audio controls src="${r.u}"></audio><a class="chip" href="${r.u}" download="تلاوتي-${i+1}.${r.ext}" aria-label="حفظ التسجيل">💾</a></div>`).join(''):'<p class="mute" style="margin:0">لا توجد تسجيلات بعد. التسجيلات تبقى على جهازك فقط وتُمسح عند إغلاق التطبيق، فاحفظ ما تريد بزر 💾.</p>'}
+function rcList(){const L=$('#rcList');if(!L)return;L.innerHTML=RC.recs.length?RC.recs.map((r,i)=>`<div><b style="font-size:13px">${esc(r.lab)}<br><small class="mute">${ar(r.d)} ${L2('ث','sec')}</small></b><audio controls src="${r.u}"></audio><a class="chip" href="${r.u}" download="تلاوتي-${i+1}.${r.ext}" aria-label="حفظ التسجيل">💾</a></div>`).join(''):'<p class="mute" style="margin:0">لا توجد تسجيلات بعد. التسجيلات تبقى على جهازك فقط وتُمسح عند إغلاق التطبيق، فاحفظ ما تريد بزر 💾.</p>'}
 function rcCheck(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('التحقق من الكلمات غير متاح في هذا المتصفح، جرّب Chrome');
   rcShStop();const b=$('#rcChk');if(RC.sr){RC.sr.stop();return}const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;let fin='';RC.sr=r;b.classList.add('recon');b.textContent='⏹ انتهيت';
   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=' '+e.results[i][0].transcript;else it+=' '+e.results[i][0].transcript}rcMark(fin+' '+it)};
@@ -4599,6 +4619,7 @@ function trS1(k,m){
   if(m[k])return m[k];
   let x=/^([\d٠-٩]+)\. (.+)$/.exec(k);if(x&&m[x[2]])return i18d(x[1])+'. '+m[x[2]];
   if(v=i18T(k))return v;
+  {const w=k.replace(/([\d٠-٩]{1,2}:[\d٠-٩]{2})\s*([صم])(?![ء-ي])/g,(a,h,c)=>i18d(h)+(c==='ص'?' AM':' PM'));if(w!==k){if(!HASAR(w))return w;const u=trS(w);if(u!=null)return u}}
   x=/^([^؀-ۿ\w«"(]+)\s*(.+)$/.exec(k);if(x&&HASAR(x[2])){const r=trS(x[2]);if(r!=null)return x[1]+' '+r}
   if(k.indexOf(' · ')>0){const P=k.split(' · ');let ok=0;const R=P.map(p=>{if(!HASAR(p))return i18d(p);const r=trS(p);if(r!=null){ok++;return r}return p});if(ok)return R.join(' · ')}
   x=/^(.+) \(([^()]+)\)$/.exec(k);if(x){const a=trS(x[1]),b=trS(x[2]);if(a!=null&&b!=null)return a+' ('+b+')'}
@@ -4612,7 +4633,7 @@ function trS1(k,m){
   return i18Tok(k)}
 function trNode(n,ok){const v=n.nodeValue;if(n._i18===v)return;const pe=n.parentElement;if(!pe||(ok?pe.tagName==='TEXTAREA':pe.closest(I18SKIP))){n._i18=v;return}
   const e=trS(v,pe);if(e!=null){const lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0];const nv=lead+e+tail;n._i18=nv;if(nv!==v)n.nodeValue=nv}else n._i18=v}
-const I18A=['placeholder','title','aria-label','data-l'];
+const I18A=['placeholder','title','aria-label','data-l','label'];
 function trEl(el,ok){if(el.nodeType!==1)return;if(!ok){const sk=el.closest(I18SKIP);if(sk&&!(sk===el&&el.tagName==='TEXTAREA'))return}for(const a of I18A){const v=el.getAttribute(a);if(v&&el['_i18'+a]!==v){const e=trS(v);const nv=e!=null?e:v;el['_i18'+a]=nv;if(nv!==v)el.setAttribute(a,nv)}}}
 function trTree(root){if(root.nodeType===3)return trNode(root);if(root.nodeType!==1)return;if(root.closest&&root.closest(I18SKIP)){if(root.tagName==='TEXTAREA')trEl(root);return}
   trEl(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches(I18SKIP)&&n.tagName!=='TEXTAREA'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -4622,12 +4643,16 @@ const arL=t=>EN&&trS(t)==null?' lang="ar" dir="rtl"':'';
 function i18Start(){trTree(document.body);if(document.title){const t=trS(document.title);if(t)document.title=t}
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else trEl(m.target)}})
    .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18A});
+  if(window.ServiceWorkerRegistration&&ServiceWorkerRegistration.prototype.showNotification){const P=ServiceWorkerRegistration.prototype,sn=P.showNotification,t=x=>nn(trS(String(x||'')),x);
+    P.showNotification=function(a,o){o={...(o||{})};a=t(a);if(o.body)o.body=t(o.body);if(!HASAR(String(o.body||''))){o.lang='en';o.dir='ltr'}return sn.call(this,a,o)}}
   const oc=window.confirm.bind(window),oa=window.alert.bind(window),op=window.prompt.bind(window);
   window.confirm=m=>oc(nn(trS(String(m)),m));window.alert=m=>oa(nn(trS(String(m)),m));window.prompt=(m,d)=>op(nn(trS(String(m)),m),d)}
 if(EN){document.documentElement.lang='en';document.documentElement.dir='ltr';
   let c=null;try{c=JSON.parse(localStorage.getItem('qa_enD')||'null')}catch(e){}
   if(c){i18Load(c);i18Start()}
   fetch('data/en.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const fresh=!c;try{localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){}i18Load(j);SNE=null;if(fresh)i18Start();else trTree(document.body)}).catch(()=>{})}
+/* the service worker writes the verse of the day while the app is closed, so it needs the language */
+try{if(window.caches)caches.open('quran-data').then(c=>c.put('https://ui.local/lang',new Response(UIL))).catch(()=>{})}catch(e){}
 $$('#uilSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.uil===UIL);b.onclick=async()=>{const v=b.dataset.uil;if(v===UIL)return;
   if(v==='en'){try{const j=await (await fetch('data/en.json',{cache:'no-cache'})).json();localStorage.setItem('qa_enD',JSON.stringify(j))}catch(e){if(!localStorage.getItem('qa_enD')){toast(netErr.replace(/<[^>]+>/g,''));return}}}
   store.set('uil',v);location.reload()}});
@@ -5222,7 +5247,7 @@ const MRH={ /* key: [singular, plural, english singular, english plural, max] */
 const mrName=(k,n)=>MRH[k][(EN?2:0)+(n>1?1:0)];
 /* evidence: [ayah of an-Nisa, first word, last word] or 'h:key' */
 const MRE={dauAll:[11,3,7],dau2:[11,8,16],dau1:[11,17,21],par6:[11,22,32],mo3:[11,33,41],moB:[11,42,47],hus2:[12,0,9],hus4:[12,10,17],wif4:[12,25,33],wif8:[12,34,41],mat1:[12,49,63],mat3:[12,64,72],sis1:[176,6,17],sis2:[176,25,31],sibs:[176,32,40]};
-const MRT={asb:['«أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهُوَ لِأَوْلَى رَجُلٍ ذَكَرٍ»','البخاري (6732)، ومسلم (1615)'],mas:['قضى النبي ﷺ: «لِلِابْنَةِ النِّصْفُ، وَلِابْنَةِ الِابْنِ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ»','البخاري (6736) عن ابن مسعود رضي الله عنه'],gm:['للجدة السدس إذا لم تكن دونها أم، وتشترك الجدتان فيه إذا اجتمعتا.','إجماع أهل العلم، نقله ابن المنذر وغيره'],umr:['للأم ثلث الباقي بعد نصيب الزوج أو الزوجة، وتسمى «المسألة العُمَرية».','قضاء عمر رضي الله عنه، وبه أخذ جمهور الصحابة والأئمة الأربعة']};
+const MRT={asb:['«أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهُوَ لِأَوْلَى رَجُلٍ ذَكَرٍ»','البخاري (6732)، ومسلم (1615)','Al-Bukhari (6732) and Muslim (1615)'],mas:['قضى النبي ﷺ: «لِلِابْنَةِ النِّصْفُ، وَلِابْنَةِ الِابْنِ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ»','البخاري (6736) عن ابن مسعود رضي الله عنه','Al-Bukhari (6736), from Ibn Mas\'ud, may Allah be pleased with him'],gm:['للجدة السدس إذا لم تكن دونها أم، وتشترك الجدتان فيه إذا اجتمعتا.','إجماع أهل العلم، نقله ابن المنذر وغيره','Consensus of the scholars, reported by Ibn al-Mundhir and others'],umr:['للأم ثلث الباقي بعد نصيب الزوج أو الزوجة، وتسمى «المسألة العُمَرية».','قضاء عمر رضي الله عنه، وبه أخذ جمهور الصحابة والأئمة الأربعة','The ruling of Umar, may Allah be pleased with him, followed by most Companions and the four imams']};
 function mrCalc(h,opt){opt=Object.assign({gf:'share',mush:1},opt||{});
  const c=k=>+h[k]||0,rows=[],out=[],notes=[];
  const son=c('son'),dau=c('dau'),ss=c('ss'),sd=c('sd'),fa=c('fa'),mo=c('mo'),spK=c('hus')?'hus':c('wif')?'wif':null;
@@ -5308,7 +5333,7 @@ function mrCalc(h,opt){opt=Object.assign({gf:'share',mush:1},opt||{});
 window.mrCalc=mrCalc;
 let MR=Object.assign({g:'m',h:{},est:'',fun:'',debt:'',wil:'',gf:'share',mush:1},store.get('mr',{})||{});
 const mrSave=()=>store.set('mr',MR);
-const mrQ=e=>{if(typeof e==='string'){const t=MRT[e.slice(2)];return `<p class="mrh note" data-noi18n>${esc(t[0])}<small>📚 ${esc(ar(t[1]))}</small></p>`}
+const mrQ=e=>{if(typeof e==='string'){const t=MRT[e.slice(2)];return `<p class="mrh note" data-noi18n>${esc(t[0])}<small>📚 ${esc(EN?t[2]:ar(t[1]))}</small></p>`}
  const x=MRE[e]||e,g=ST[3]+x[0]-1,w=FL[g][2].split(' ').slice(x[1],x[2]+1).join(' ').replace(/۞/g,'');return `<div class="qtext mrq">﴿${esc(w)}﴾</div><small class="mute mrr">${L2('سورة النساء، الآية ','Surah An-Nisa, verse ')}${ar(x[0])}</small>`};
 const mrEv=e=>e.startsWith('h:')?mrQ(e):mrQ(MRE[e]);
 const mrFr=f=>f[1]===1?ar(f[0]):`<span class="mrf" dir="ltr">${ar(f[0])}/${ar(f[1])}</span>`;
@@ -5626,7 +5651,7 @@ async function raFire(){if(!RAL.d)RAL.on=0;RAL.at=RAL.on?raNext():0;raSave();awa
  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}toast(L2('⏰ حان موعد المنبّه','⏰ Your radio alarm'));
  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(L2('⏰ منبّه الإذاعة','⏰ Radio alarm'),{body:radN(s),icon:'icon-192.png',tag:'rad-al'}))}catch(e){}raCard()}
 setInterval(()=>{if(!RAL.on)return;const now=Date.now();if(RAL.at&&now>=RAL.at){if(now-RAL.at<3e5)raFire();else{if(!RAL.d)RAL.on=0;RAL.at=RAL.on?raNext():0;raSave();raCard()}}else{const t=raNext();if(t!==RAL.at){RAL.at=t;raSave();raCard()}}},5000);
-const raWhen=()=>{const d=new Date(RAL.at),same=d.getDate()===new Date().getDate();return (same?L2('اليوم','today'):L2('غدًا','tomorrow'))+L2(' الساعة ',' at ')+fmtT(d)};
+const raWhen=()=>{const d=new Date(RAL.at),same=d.getDate()===new Date().getDate();return (same?L2('اليوم','today'):L2('غدًا','tomorrow'))+L2(' الساعة ',' at ')+(EN?nn(i18T(fmtT(d)),fmtT(d)):fmtT(d))};
 function raCard(){const O=$('#rdA');if(!O||!RDS)return;const op=O.querySelector('details'),open=op?op.open:0,id=RAL.id||RAD.id||store.get('radL','')||'cairo',s=radBy(RAL.id);
  const opt=(v,x,on)=>`<option value="${v}" ${on?'selected':''}>${x}</option>`;
  O.innerHTML=`<details class="card rdA" ${open?'open':''}><summary>⏰ ${L2('منبّه بالإذاعة','Radio alarm')}<small>${RAL.on&&RAL.at&&s?esc(radN(s))+' · '+raWhen():L2('استيقظ على إذاعة تختارها، مثلًا قبل الفجر','Wake up to a station, e.g. before Fajr')}</small></summary>

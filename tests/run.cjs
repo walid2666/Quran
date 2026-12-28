@@ -571,6 +571,79 @@ test('language: stories, adhkar, signs, funeral guide, names and word window are
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- a user from another country, in English ---------------- */
+test('data: every place has an English name, and no two regions of a country look the same', () => {
+  const J = f => JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/geo', f), 'utf8')), AR = /[\u0600-\u06FF]/, bad = [], nm = x => Array.isArray(x) ? x[0] : x;
+  const E = J('en/index.json'); J('index.json').forEach(c => { if (!E[c[0]] || AR.test(E[c[0]])) bad.push('country ' + c[0]); });
+  for (const f of fs.readdirSync(path.join(L.ROOT, 'data/geo')).filter(f => /^[A-Z]{2}\.json$/.test(f))) {
+    const A = J(f), B = J('en/' + f); if (A.length !== B.length) { bad.push(f + ' regions'); continue; }
+    for (const N of [A.map(x => x[0]), B.map(x => x[0])]) if (new Set(N).size !== N.length) bad.push(f + ' same name: ' + N.find((n, i) => N.indexOf(n) !== i));
+    A.forEach((s, i) => { if (!B[i][0] || AR.test(B[i][0]) || s[3].length !== B[i][1].length) return bad.push(f + ' ' + s[0]);
+      s[3].forEach((c, j) => { const e = B[i][1][j], n = nm(e); if (!n || AR.test(n) || ((c[3] || []).length !== (Array.isArray(e) ? e[1].length : 0)) || (Array.isArray(e) && e[1].some(d => !d || AR.test(d)))) bad.push(f + ' ' + s[0] + ' / ' + c[0]); }); });
+  }
+  must(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(' | '));
+});
+
+test('language: a user in Kazakhstan picks a city in English, sees it in English, and in Arabic after switching', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en', tz: 'Asia/Almaty' }), { p, errs } = await L.open(ctx, base, 'prayer', 4000), AR = /[\u0621-\u064A]/;
+  const opts = s => p.evaluate(s => [...document.querySelectorAll(s + ' option')].map(o => o.textContent), s), clean = async w => { for (const s of ['#lcC', '#lcS', '#lcT', '#lcD', '#locDlg']) { const t = s === '#locDlg' ? [await p.innerText(s)] : await opts(s); must(t.length && !t.some(x => AR.test(x)), `${w} ${s}: ` + t.find(x => AR.test(x))); } };
+  await p.evaluate(() => [...document.querySelectorAll('.view.on button')].find(x => /country|location/i.test(x.textContent) && !/use my/i.test(x.textContent)).click()); await p.waitForFunction(() => document.querySelectorAll('#lcT option').length > 1); await clean('Egypt');
+  await p.fill('#lcQ', 'kazakh'); await p.waitForFunction(() => [...document.querySelectorAll('#lcS option')].some(o => /Almaty/.test(o.textContent))); await clean('Kazakhstan');
+  const S = await opts('#lcS'), al = S.filter(x => /^Almaty/.test(x)); must(al.length === 2 && al[0] !== al[1] && al.some(x => /city/.test(x)) && al.some(x => /region/.test(x)), 'Almaty: ' + al); must(S.join() === [...S].sort((a, b) => a.localeCompare(b, 'en')).join(), 'regions are not in alphabetical order');
+  await p.selectOption('#lcS', { label: al.find(x => /city/.test(x)) }); await clean('Almaty'); await p.click('#lcOk'); await sleep(1000);
+  const v = await p.innerText('#v-prayer'); must(/Almaty/.test(v) && /Kazakhstan/.test(v), 'the city is not shown in English'); must(!/[\d\u0660-\u0669] ?د/.test(v) && /0 min/.test(v), 'the minutes of «Adjust times» are not in English');
+  await p.evaluate(() => document.querySelector('[data-adj="f"][data-v="1"]').click()); must(/\+1 min/.test(await p.innerText('#prX')), 'minutes after a change');
+  await p.evaluate(() => { const d = document.querySelector('#ptAdR'); window.__g = [...d.querySelectorAll('optgroup')].map(o => o.label).join(); }); must(!AR.test(await p.evaluate(() => __g)), 'countries of the adhan list are in Arabic');
+  await p.evaluate(() => localStorage.setItem('qa_uil', '"ar"')); await p.reload(); await p.waitForFunction(() => /ألماتي/.test(document.querySelector('#v-prayer').innerText), null, { timeout: 15e3 });
+  noErrs(errs); await ctx.close();
+});
+
+test('language: phone notifications are in English', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); await ctx.addInitScript(() => { window.__n = []; ServiceWorkerRegistration.prototype.showNotification = function (t, o) { __n.push([t, (o || {}).body, (o || {}).lang]); return Promise.resolve(); }; });
+  const { p, errs } = await L.open(ctx, base, 'more', 4000);
+  await p.evaluate(async () => { const s = ServiceWorkerRegistration.prototype.showNotification; for (const [t, b] of [['حان موعد صلاة الفجر', 'Almaty'], ['وردك من القرآن', 'بقي ورد اليوم، افتح التطبيق وأكمله 🤍'], ['📖 سورة الكهف', 'اليوم الجمعة، اقرأ سورة الكهف'], ['🌿 آية اليوم', ''], ['تذكير بالصيام', '']]) await s.call({}, t, { body: b }); });
+  const N = await p.evaluate(() => __n); must(N.length === 5 && !/[\u0621-\u064A]/.test(JSON.stringify(N)) && /Fajr/.test(N[0][0]), JSON.stringify(N)); noErrs(errs); await ctx.close();
+});
+
+// Presses the buttons of every screen in English mode, and of the windows they open, and looks for interface text left in Arabic: lists, hints and labels too.
+// Quran, hadith and other Arabic content is recognised by its container or its vowel marks.
+const LEFT = () => {
+  const R = [], AR = /[\u0621-\u064A]/, V = /[\u064B-\u065F\u0670\u0671\u06D6-\u06ED]/, S = '.qtext,.ayt,.qa,.hzq,.w,.jl,.hw,.irl,.ay,.mpl,.tdq,.sgtx,.pass>:not(.ph),[lang="ar"],script,style,textarea,.mrh,[data-uil]';
+  const vis = e => /^OPT/.test(e.tagName) ? !!e.closest('select').getClientRects().length : e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  const add = (t, e) => { t = t.trim(); if (AR.test(t) && !V.test(t) && !e.closest(S) && vis(e) && !/e\.g\.|Type a word|اللغة · Language/.test(t)) R.push(t.slice(0, 90)); };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (AR.test(n.data)) add(n.data, n.parentElement);
+  document.querySelectorAll('[placeholder],[title],[aria-label],[data-l],optgroup[label]').forEach(e => ['placeholder', 'title', 'aria-label', 'data-l', 'label'].forEach(a => { const v = e.getAttribute(a); if (v && !/^بسم الله/.test(v)) add(v, e); }));
+  return R;
+};
+const NEXT = ([scope, ns]) => {
+  const root = document.querySelector(scope); if (!root) return null; const D = (window.__done = window.__done || {})[ns] = window.__done[ns] || { keys: {}, kinds: {} };
+  for (const e of root.querySelectorAll('button,summary,.chip,[role=tab],[role=button],select,label,a[href^="#"]')) {
+    if (!e.getClientRects().length || e.disabled || e.dataset.uil || /delete|clear|reset|erase|العربية/i.test(e.textContent)) continue;
+    const kind = e.tagName + '.' + String(e.className || '').replace(/\b(on|sel|s\d)\b/g, '').trim() + Object.keys(e.dataset).join(), key = kind + (e.id || '') + e.textContent.trim().slice(0, 40);
+    if (D.keys[key]) continue; D.keys[key] = 1; if (!e.id && (D.kinds[kind] = (D.kinds[kind] || 0) + 1) > 4) continue;
+    if (e.tagName === 'SELECT') { if (e.options.length > 1) { e.selectedIndex = 1; e.dispatchEvent(new Event('change', { bubbles: true })); } } else e.click();
+    return (e.id || e.textContent.trim().slice(0, 25)) || '?';
+  }
+  return null;
+};
+for (let q = 0; q < 8; q++) test(`language: no Arabic is left in English after pressing the buttons, screens ${q + 1} of 8`, async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en', tz: 'Asia/Almaty' }); await ctx.addInitScript(() => { if (!localStorage.qa_pray) localStorage.setItem('qa_pray', JSON.stringify({ meth: 'mwl', asr: 1, loc: ['Almaty', 43.25, 76.95], adh: 0, on: { f: 1, d: 1, a: 1, m: 1, i: 1 }, night: 0 })); });
+  const { p, errs } = await L.open(ctx, base, 'more', 4000), OV = '.sheet.on,dialog[open],[role=dialog].on,.b9sh.on', left = new Map(); let clicks = 0;
+  const rec = async at => { for (const t of await p.evaluate(LEFT).catch(() => [])) if (!left.has(t)) left.set(t, at); };
+  const next = (sc, ns) => p.evaluate(NEXT, [sc, ns]).catch(() => '?'), over = () => p.evaluate(OV => { const l = document.querySelectorAll(OV), e = l[l.length - 1]; if (!e) return null; if (!e.id) e.id = 'ovx'; return '#' + e.id; }, OV).catch(() => null);
+  const reset = async v => { await p.evaluate(v => { document.querySelectorAll('.sheet.on,[role=dialog].on,.b9sh.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('dialog[open]').forEach(x => x.close()); location.hash = '#' + v; }, v).catch(() => {}); await sleep(400); };
+  const scopes = VIEWS.filter((v, i) => i % 8 === q).map(v => [v, '#v-' + v]); if (q === 0) scopes.unshift(['more', 'header'], ['mushaf', 'header']); const seen = {};
+  for (const [v, sc] of scopes) {
+    await reset(v); await sleep(500); await rec(v); const T = Date.now();
+    while (Date.now() - T < 12e3) {
+      const l = await next(sc, v + sc); if (l === null) break; clicks++; await sleep(180); await rec(v + ' > ' + l);
+      const ov = await over(); if (ov) { if (!seen[ov]) await sleep(600); await rec(v + ' > ' + l + ' ' + ov); seen[ov] = seen[ov] || 0; while (seen[ov] < 40 && Date.now() - T < 25e3) { const m = await next(ov, ov); if (m === null) break; seen[ov]++; clicks++; await sleep(180); await rec(v + ' > ' + l + ' ' + ov + ' > ' + m); if (await over() !== ov) break; } }
+      if (await p.evaluate(([v, OV]) => !location.hash.startsWith('#' + v) || !!document.querySelector(OV), [v, OV]).catch(() => true)) await reset(v);
+    }
+  }
+  must(clicks > 20, 'only ' + clicks + ' buttons were pressed'); must(!left.size, left.size + ' left: ' + [...left].slice(0, 12).map(([t, at]) => `«${t}» in ${at}`).join(' | ')); await ctx.close();
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');
