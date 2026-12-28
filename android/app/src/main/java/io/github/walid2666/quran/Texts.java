@@ -69,6 +69,17 @@ public final class Texts {
     public String era(int y) { return hijriYear(y) + t(" هـ", " AH"); }
     public String weekday(long at) { return format("EEEE", at); }
     public String gregorian(long at) { return digits(format("d MMMM yyyy", at)); }
+    /** Three letters in English, without «ال» in Arabic, to fit seven side by side. */
+    public String shortDay(long at) { return en ? format("EEE", at) : weekday(at).replaceFirst("^ال", ""); }
+    public String gregorianMonth(long at) { return digits(format("MMMM yyyy", at)); }
+    public String gregorianShort(long at) { return digits(format("d MMMM", at)); }
+    public String dayOf(long at) { return digits(format("d", at)); }
+    public String prayersTitle() { return t("مواقيت الصلاة", "PRAYER TIMES"); }
+    public String nextIs(int k) { return en ? "NEXT  " + prayer(k).toUpperCase(Locale.ENGLISH) : "القادمة: " + prayer(k); }
+    public String capitals(String s) { return en ? s.toUpperCase(Locale.ENGLISH) : s; }
+    /** The list of languages a widget can be set to; the same in every language. */
+    public static String[] languageChoices() { return new String[]{"العربية", "English", "مثل لغة التطبيق · Same as the app"}; }
+    public static String languageTitle() { return "لغة الودجت · Widget language"; }
     public String comma() { return t("، ", ", "); }
     public String number(int n) { return digits(String.valueOf(n)); }
     private String format(String f, long at) { return new SimpleDateFormat(f, en ? Locale.ENGLISH : new Locale("ar", "EG")).format(new Date(at)); }
@@ -95,7 +106,7 @@ public final class Texts {
     public String leftToAdhan() { return t("باقي على الأذان", "left to the adhan"); }
     public String nextLabel() { return t("الصلاة القادمة", "Next prayer"); }
     public String setupTitle() { return t("اختر مدينتك لتظهر المواقيت", "Choose your city to see the times"); }
-    public String setupText() { return t("اضغط هنا، ثم «فعّل الأذان» في صفحة الصلاة", "Tap here, then “Enable adhan” on the Prayer page"); }
+    public String setupText() { return t("اضغط هنا واختر الدولة والمدينة، وسيظهر كل شيء وحده", "Tap here and choose your country and city"); }
     /** Shown if the Quran text cannot be read. */
     public String[] calmAyah() { return new String[]{"أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ", ayahRef(12, "الرعد", 28)}; }
     /** s counts from 0, ayah from 1. */

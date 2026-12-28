@@ -41,7 +41,7 @@ public final class Health {
 
     /** Called when the app opens: at most one warning a day while exact alarms are blocked. */
     public static void check(Context c) {
-        if (!Prefs.ready(c)) return;
+        if (!Prefs.adhan(c)) return;
         ensureVoices(c);
         if (!anyOn(c) || exactOk(c)) return;
         int today = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);

@@ -31,12 +31,21 @@ public final class Widgets {
     /** One widget in the phone's list. The class name is what the phone remembers, so never rename one. */
     public abstract static class Base extends AppWidgetProvider {
         abstract String design();
+        /** The language it begins with: "ar", "en", or null for the app's own. The person can change it for each widget. */
+        String lang() { return null; }
 
         @Override
-        public void onUpdate(Context c, AppWidgetManager m, int[] ids) { show(c, m, design(), ids); plan(c); }
+        public void onDeleted(Context c, int[] ids) {
+            android.content.SharedPreferences.Editor e = Prefs.sp(c).edit();
+            for (int id : ids) e.remove("lang_" + id);
+            e.apply();
+        }
 
         @Override
-        public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { show(c, m, design(), new int[]{id}); }
+        public void onUpdate(Context c, AppWidgetManager m, int[] ids) { show(c, m, this, ids); plan(c); }
+
+        @Override
+        public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { show(c, m, this, new int[]{id}); }
     }
 
     public static class Kiswa extends Base { String design() { return "kiswa"; } }
@@ -50,8 +59,30 @@ public final class Widgets {
     public static class Bar extends Base { String design() { return "bar"; } }
     public static class Mihrab extends Base { String design() { return "mihrab"; } }
     public static class All extends Base { String design() { return "all"; } }
+    public static class Zellige extends Base { String design() { return "zellige"; } @Override String lang() { return "ar"; } }
+    public static class Kufi extends Base { String design() { return "kufi"; } @Override String lang() { return "ar"; } }
+    public static class Beads extends Base { String design() { return "beads"; } @Override String lang() { return "ar"; } }
+    public static class Dunes extends Base { String design() { return "dunes"; } @Override String lang() { return "ar"; } }
+    public static class Week extends Base { String design() { return "week"; } @Override String lang() { return "ar"; } }
+    public static class Paper extends Base { String design() { return "paper"; } @Override String lang() { return "en"; } }
+    public static class Dial extends Base { String design() { return "dial"; } @Override String lang() { return "en"; } }
+    public static class Board extends Base { String design() { return "board"; } @Override String lang() { return "en"; } }
+    public static class Marble extends Base { String design() { return "marble"; } @Override String lang() { return "en"; } }
+    public static class Lake extends Base { String design() { return "lake"; } @Override String lang() { return "en"; } }
+    public static class Duo extends Base { String design() { return "duo"; } @Override String lang() { return "ar"; } }
+    public static class Both extends Base { String design() { return "both"; } @Override String lang() { return "ar"; } }
 
-    static final Base[] LIST = {new Kiswa(), new Sky(), new Lantern(), new Glass(), new QuranWidget(), new Ring(), new Moon(), new Leaf(), new Mini(), new Bar(), new Mihrab(), new All()};
+    static final Base[] LIST = {new Kiswa(), new Sky(), new Lantern(), new Glass(), new QuranWidget(), new Ring(), new Moon(), new Leaf(), new Mini(), new Bar(), new Mihrab(), new All(),
+            new Zellige(), new Kufi(), new Beads(), new Dunes(), new Week(), new Paper(), new Dial(), new Board(), new Marble(), new Lake(), new Duo(), new Both()};
+
+    /** "ar", "en" or "app", as the person set it for this one widget; "" if they never did. */
+    static String chosen(Context c, int id) { return Prefs.sp(c).getString("lang_" + id, ""); }
+
+    static boolean en(Context c, Base b, int id) {
+        String s = chosen(c, id);
+        if (s.isEmpty() && b.lang() != null) s = b.lang();
+        return s.equals("en") || !s.equals("ar") && Prefs.en(c);
+    }
 
     static int[] ids(Context c, Base b) { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, b.getClass())); }
 
@@ -65,16 +96,20 @@ public final class Widgets {
     private static void all(Context c) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
-            for (Base b : LIST) show(c, m, b.design(), ids(c, b));
+            for (Base b : LIST) show(c, m, b, ids(c, b));
             plan(c);
             previews(c, m);
         } catch (RuntimeException ignored) { }
     }
 
-    private static void show(Context c, AppWidgetManager m, String design, int[] ids) {
-        if (ids.length == 0) return;
-        WidgetData d = WidgetData.now(c);
-        for (int id : ids) m.updateAppWidget(id, views(c, design, d, m.getAppWidgetOptions(id)));
+    private static void show(Context c, AppWidgetManager m, Base b, int[] ids) {
+        WidgetData[] d = new WidgetData[2];
+        for (int id : ids) {
+            boolean en = en(c, b, id);
+            int i = en ? 1 : 0;
+            if (d[i] == null) d[i] = WidgetData.now(c, en);
+            m.updateAppWidget(id, views(c, b.design(), d[i], m.getAppWidgetOptions(id)));
+        }
     }
 
     /** Next redraw: at the next prayer or at midnight, and about every ten minutes in between while the phone is awake. */
@@ -136,7 +171,7 @@ public final class Widgets {
             v.setChronometerCountDown(R.id.wCount, true);
             v.setChronometer(R.id.wCount, SystemClock.elapsedRealtime() + d.nextAt - System.currentTimeMillis(), null, true);
         }
-        String page = !d.ready && design.equals("ayah") ? "prayer" : design.equals("moon") || design.equals("leaf") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
+        String page = !d.ready && design.equals("ayah") ? "prayer" : design.equals("moon") || design.equals("leaf") || design.equals("week") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
         Uri u = Uri.parse(c.getString(R.string.launchUrl) + "#" + page);
         Intent open = new Intent(c, LauncherActivity.class).setAction(Intent.ACTION_VIEW).setData(u);
         v.setOnClickPendingIntent(R.id.wRoot, PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
@@ -149,10 +184,10 @@ public final class Widgets {
         try {
             String key = BuildInfo.code(c) + (Prefs.en(c) ? "en" : "ar");
             int done = key.equals(Prefs.sp(c).getString("pvKey", "")) ? Prefs.sp(c).getInt("pvN", 0) : 0;
-            WidgetData d = done < LIST.length ? WidgetData.sample(c) : null;
             for (; done < LIST.length; done++) {
                 String g = LIST[done].design();
                 int[] n = WidgetArt.size(g);
+                WidgetData d = WidgetData.sample(c, en(c, LIST[done], 0));
                 RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_center);
                 v.setImageViewBitmap(R.id.wPic, new WidgetArt(c, d, true).draw(g, n[0], n[1], 2));
                 v.setViewVisibility(R.id.wCount, View.GONE);

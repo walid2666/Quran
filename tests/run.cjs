@@ -687,6 +687,12 @@ test('language: the Android app is told the language, and its own texts follow i
   const S = JSON.parse('[' + T.match(/SURAHS = \{([\s\S]*?)\};/)[1] + ']'); must(JSON.stringify(S) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/en.json'), 'utf8')).s), 'surah names differ from the app');
 });
 
+test('language: how long ago a surah was read in prayer is in English', async (b, base) => {
+  const { ctx } = await L.phone(b, { lang: 'en' }); const { p, errs } = await L.open(ctx, base, 'salah', 4000);
+  const r = await p.evaluate(() => ['19 آية · آخر مرة اليوم', '5 آية · آخر مرة قبل 1 يوم', '5 آية · آخر مرة قبل 12 يوم', '5 آية · لم تُسجَّل بعد'].map(t => __t.trS(t)));
+  must(r.join('|') === '19 verses · last read today|5 verses · last read 1 day ago|5 verses · last read 12 days ago|5 verses · not recorded yet', r.join('|')); noErrs(errs); await ctx.close();
+});
+
 test('profile city: one choice with the prayer place, a typed city is found, and the widgets get it by themselves', async (b, base) => {
   const pray = p => p.evaluate(() => JSON.parse(localStorage.getItem('qa_pray') || '{}').loc || null);
   /* typed by hand in the old Profile box, in either language; an unknown one is left for the person to choose */

@@ -29,18 +29,19 @@ public class SyncActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Uri u = getIntent().getData();
-        boolean okSync = false;
+        boolean okSync = false, quiet = false;
         try {
             String d = u == null ? null : u.getQueryParameter("d");
             if (d != null) {
                 JSONObject o = new JSONObject(new String(Base64.decode(d, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING), "UTF-8"));
-                JSONObject old = Prefs.cfg(this);
-                Prefs.sp(this).edit().putString("cfg", o.toString()).apply();
-                Health.ensureVoices(this);
+                quiet = o.optInt("q", 0) == 1;
+                Prefs.save(this, o);
+                if (Prefs.adhan(this)) Health.ensureVoices(this);
                 AdhanScheduler.schedule(this);
                 okSync = true;
             }
         } catch (Exception e) { okSync = false; }
+        if (quiet) { finish(); return; } // a new city on its way to the widgets: nothing to say or ask
         Toast.makeText(this, okSync ? Prefs.texts(this).synced() : Prefs.texts(this).notSynced(), Toast.LENGTH_LONG).show();
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);

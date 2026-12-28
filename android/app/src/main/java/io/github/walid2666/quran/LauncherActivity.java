@@ -52,11 +52,15 @@ public class LauncherActivity
 
     @Override
     protected Uri getLaunchingUrl() {
-        // Get the original launch Url.
-        Uri uri = super.getLaunchingUrl();
+        return stamp(this, super.getLaunchingUrl());
+    }
 
-        
-
+    /** Tells the web app what is stored here (s: 0 nothing, 1 the place for the widgets, 2 the adhan too), and when this opening was. */
+    static Uri stamp(android.content.Context c, Uri uri) {
+        try {
+            if ("1".equals(uri.getQueryParameter("twa")) && uri.getQueryParameter("t") == null) return uri.buildUpon().appendQueryParameter("w", "1")
+                    .appendQueryParameter("s", Prefs.adhan(c) ? "2" : Prefs.ready(c) ? "1" : "0").appendQueryParameter("t", String.valueOf(System.currentTimeMillis())).build();
+        } catch (RuntimeException ignored) { }
         return uri;
     }
 }

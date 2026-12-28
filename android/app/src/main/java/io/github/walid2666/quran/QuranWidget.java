@@ -34,10 +34,10 @@ public class QuranWidget extends Widgets.Base {
     String design() { return "ayah"; }
 
     /** dayAyah(n) from the web app: g=(n*7919)%6236, skip ayat shorter than 6 words. n = local days since epoch. */
-    static synchronized String[] ayah(Context c, long now) {
+    static synchronized String[] ayah(Context c, long now, Texts t) {
         long n = Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86400000L);
-        String key = n + (Prefs.en(c) ? "en" : "ar");
-        String[] kept = Prefs.sp(c).getString("ayah", "").split("\n");
+        String key = n + (t.isEnglish() ? "en" : "ar"), slot = t.isEnglish() ? "ayahEn" : "ayah";
+        String[] kept = Prefs.sp(c).getString(slot, "").split("\n");
         if (kept.length == 3 && kept[0].equals(key)) return new String[]{kept[1], kept[2]};
         try {
             if (SUR == null) {
@@ -56,13 +56,13 @@ public class QuranWidget extends Widgets.Base {
             for (int guard = 0; guard < 6236; guard++) {
                 if (dayOk(g)) {
                     int s = FLAT[g][0], gg = FLAT[g][1];
-                    String[] a = {text(g), Prefs.texts(c).ayahRef(s, SUR.getJSONArray(s).getString(0), gg + 1)};
-                    Prefs.sp(c).edit().putString("ayah", key + "\n" + a[0] + "\n" + a[1]).apply();
+                    String[] a = {text(g), t.ayahRef(s, SUR.getJSONArray(s).getString(0), gg + 1)};
+                    Prefs.sp(c).edit().putString(slot, key + "\n" + a[0] + "\n" + a[1]).apply();
                     return a;
                 }
                 g = (g + 1) % 6236;
             }
         } catch (Exception ignored) { }
-        return Prefs.texts(c).calmAyah();
+        return t.calmAyah();
     }
 }
