@@ -2621,26 +2621,31 @@ const salam=n=>store.get('uil','ar')==='en'?'As-salamu alaykum'+(n?', '+n:''):'�
 function profApply(){const p=store.get('prof',{});const gr=$('#greet');if(p.nick||p.name){gr.hidden=false;gr.textContent=salam(p.nick||p.name)+' 🌙'}else gr.hidden=true;
   $('#profBtn').innerHTML=p.photo?`<img src="${p.photo}" alt="">`:'<svg class="pfi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.5c.8-4.4 4-6.6 8.2-6.6s7.4 2.2 8.2 6.6"/></svg>'}
 function ageOf(b){if(!b)return null;const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<130?a:null}
+/* the city here is the same one the prayer times, the qibla and the home screen widgets use */
+const pfWhere=()=>PR.loc?PR.loc[0]:store.get('prof',{}).city||'';
+function pfPlace(){const E=$('#pfPlace');if(!E)return;const w=PR.loc&&PR.loc[0],c=$('#pfWhere');if(c){c.hidden=!pfWhere();c.textContent='📍 '+pfWhere()}
+  E.innerHTML=`${w?`<b id="pfCityN">📍 ${esc(w)}</b>`:''}<p class="mute" style="margin:4px 0 8px">تُحسب بها مواقيت الصلاة واتجاه القبلة، وتظهر في ودجت الشاشة الرئيسية.</p><div class="locbar" style="justify-content:flex-start"><button class="btn ${w?'ghost':''}" data-loc="pick">${w?'🗺️ تغيير المكان':'🗺️ اختر الدولة والمدينة'}</button><button class="btn ghost" data-loc="gps">📍 استخدم موقعي</button></div>`;qbBind(E)}
 function profView(){const p=store.get('prof',{});if(!store.get('first',0))store.set('first',Date.now());const days=Math.max(1,Math.ceil((Date.now()-store.get('first',Date.now()))/864e5));
   const age=ageOf(p.birth);let hb='';try{if(p.birth)hb=new Date(p.birth).toLocaleDateString(WD_LOC()+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   const inp=(id,l,t='text',ph='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(p[id.slice(2)]||'')}" placeholder="${ph}"></label>`;
   $('#pfOut').innerHTML=`<div class="card pfcard"><label class="av" title="غيّر الصورة" style="cursor:pointer">${p.photo?`<img src="${p.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:'👤'}<input type="file" id="pfPhoto" accept="image/*" hidden></label>
-    <div style="flex:1"><h2 style="margin:0">${esc(p.full||p.name||'ضيف كريم')}</h2>${p.nick?`<div class="mute">«${esc(p.nick)}»</div>`:''}<div class="row" style="margin-top:8px;gap:6px">${age!=null?`<span class="cnt">${ar(age)} سنة</span>`:''}${p.nat?`<span class="cnt">${esc(p.nat)}</span>`:''}${p.city?`<span class="cnt">📍 ${esc(p.city)}</span>`:''}<span class="cnt">معنا منذ ${cn(days,'day',1)}</span><span class="cnt">📓 ${cn(store.get('notes',[]).length,'note')}</span></div>${hb?`<div class="mute" style="margin-top:6px">تاريخ ميلادك بالهجري: ${esc(hb)}</div>`:''}</div></div>
+    <div style="flex:1"><h2 style="margin:0">${esc(p.full||p.name||'ضيف كريم')}</h2>${p.nick?`<div class="mute">«${esc(p.nick)}»</div>`:''}<div class="row" style="margin-top:8px;gap:6px">${age!=null?`<span class="cnt">${ar(age)} سنة</span>`:''}${p.nat?`<span class="cnt">${esc(p.nat)}</span>`:''}<span class="cnt" id="pfWhere" ${pfWhere()?'':'hidden'}>📍 ${esc(pfWhere())}</span><span class="cnt">معنا منذ ${cn(days,'day',1)}</span><span class="cnt">📓 ${cn(store.get('notes',[]).length,'note')}</span></div>${hb?`<div class="mute" style="margin-top:6px">تاريخ ميلادك بالهجري: ${esc(hb)}</div>`:''}</div></div>
     <h3 class="seth" data-noi18n>🌐 اللغة · Language</h3><div class="seg pfLang" data-noi18n><button data-uil="ar" class="${UIL==='ar'?'on':''}">العربية</button><button data-uil="en" class="${UIL==='en'?'on':''}">English</button></div>
     <p class="mute">🔒 هذه البيانات كلها محفوظة على جهازك فقط، ولا تُرسل إلى أي شخص أو خادم.</p>
+    <h3 class="seth">📍 مدينتك</h3><div id="pfPlace"></div>
     <h3 class="seth">البيانات الأساسية</h3><div class="pf">${inp('pfnick','اسم الشهرة (اللقب)','text','الاسم الذي سنناديك به')}${inp('pfname','الاسم')}${inp('pffull','الاسم بالكامل')}
     <label>النوع${sel('pfgender',['—','ذكر','أنثى'],p.gender)}</label>${inp('pfbirth','تاريخ الميلاد','date')}
     <label>الديانة${sel('pfrel',['—','الإسلام','المسيحية','اليهودية','أخرى'],p.rel)}</label>
     <label>الجنسية<input id="pfnat" list="ctry" value="${esc(p.nat||'')}"></label><datalist id="ctry">${COUNTRIES.map(c=>`<option value="${c}">`).join('')}</datalist>
-    <label>بلد الإقامة<input id="pfcountry" list="ctry" value="${esc(p.country||'')}"></label>${inp('pfcity','المدينة')}${inp('pfjob','الوظيفة / الدراسة')}
+    ${inp('pfjob','الوظيفة / الدراسة')}
     <label>الحالة الاجتماعية${sel('pfmar',['—','أعزب','متزوج','مطلق','أرمل'],p.mar)}</label>${inp('pflang','اللغات التي تتحدثها','text','عربي، إنجليزي…')}</div>
     <h3 class="seth">علاقتك بالقرآن</h3><div class="pf"><label>القارئ المفضل<select id="pfrec">${(o=>['',...Object.keys(CTY),'-'].map(c=>{const L=RECS.filter(r=>c===''?TOPR.includes(r.id):!TOPR.includes(r.id)&&(r.c||'-')===c);return L.length?`<optgroup label="${c===''?rT('الأشهر','Best known'):c==='-'?rT('لم يُحدَّد البلد','Country not stated'):recCty(L[0])}">${L.map(o).join('')}</optgroup>`:''}).join(''))(r=>`<option value="${r.id}" ${r.id===(p.rec||rec)?'selected':''}>${esc(r.n)}${r.w?' ('+r.w+')':''}</option>`)}</select></label>
     <label>سورتك المفضلة<select id="pfsurah"><option value="">—</option>${Q.s.map((s,i)=>`<option value="${i}" ${String(i)===String(p.surah)?'selected':''}>${ar(i+1)}. ${esc(s[0])}</option>`).join('')}</select></label>
     ${inp('pfgoal','هدفك اليومي (عدد الصفحات)','number','مثلًا ٤')}${inp('pfhifz','محفوظك (أجزاء أو سور)','text','مثلًا جزء عمّ')}</div>
     <label style="display:block;margin-top:12px;color:var(--mute);font-size:14px">نيّتك أو كلمة عن نفسك<textarea id="pfbio">${esc(p.bio||'')}</textarea></label>
     <div class="row" style="margin-top:12px"><button class="btn" id="pfSave">💾 حفظ</button>${p.surah!==undefined&&p.surah!==''?`<button class="btn ghost" data-xo="${ST[+p.surah]}">افتح سورتك المفضلة</button>`:''}<button class="btn ghost" id="pfDel">احذف الملف الشخصي</button></div>`;
-  $('#pfPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=256,m=Math.min(im.width,im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);const q=store.get('prof',{});q.photo=c.toDataURL('image/jpeg',.85);store.set('prof',q);profApply();profView();toast('حُفظت الصورة')};im.src=r.result};r.readAsDataURL(f)};
+  pfPlace();$('#pfPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=256,m=Math.min(im.width,im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);const q=store.get('prof',{});q.photo=c.toDataURL('image/jpeg',.85);store.set('prof',q);profApply();profView();toast('حُفظت الصورة')};im.src=r.result};r.readAsDataURL(f)};
   $('#pfSave').onclick=()=>{const q=store.get('prof',{});['nick','name','full','gender','birth','rel','nat','country','city','job','mar','lang','rec','surah','goal','hifz','bio'].forEach(k=>{const el=$('#pf'+k);if(el)q[k]=el.value.trim()});
     if(q.rec&&q.rec!==rec){rec=q.rec;store.set('rec',rec);renderRecs()}store.set('prof',q);profApply();profView();toast('حُفظ الملف الشخصي'+(q.nick?' يا '+q.nick:''))};
   $('#pfDel').onclick=e=>{const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='هل أنت متأكد؟ اضغط مرة أخرى';return}store.set('prof',{});profApply();profView();toast('حُذف الملف الشخصي')}}
@@ -3298,7 +3303,18 @@ function adTest(f,btn){const was=btn&&btn.dataset.on;$$('#ptTest,#ptTestF').forE
   if(!adAu.paused)adAu.pause();if(was)return;f=adUse(f);adAu.src=ADURL(f);adAu.play().then(()=>{if(btn){btn.dataset.on=1;btn.textContent='⏹ إيقاف'}toast('🔊 '+adName(f))}).catch(()=>toast('يحتاج الصوت إلى اتصال بالإنترنت'))}
 adAu.addEventListener('ended',()=>$$('#ptTest,#ptTestF').forEach(b=>{delete b.dataset.on;b.textContent=b.id==='ptTestF'?'▶ تجربة أذان الفجر':'▶ تجربة صوت الأذان'}));
 function locSet(label,lat,lng,cc){PR.loc=[label,+(+lat).toFixed(4),+(+lng).toFixed(4)];if(cc){PR.cc=cc;if(cc==='EG'&&PR.meth!=='egypt')PR.meth='egypt';if(cc==='SA'&&PR.meth!=='umm')PR.meth='umm'}
-  prSave();schedAdhan();const h=location.hash.slice(1);if(h==='qibla')qbView();else ptView()}
+  prSave();schedAdhan();pfPlace();const h=location.hash.slice(1);if(h==='qibla')qbView();else ptView()}
+/* a city typed in the Profile before it became one choice with the prayer place: find it in the lists once */
+async function locTyped(){const P=store.get('prof',{});if(PR.loc||!P.city)return;try{
+  const f=t=>geoF(t).replace(/^(مدينه|محافظه|مدينة|محافظة) /,'').trim(),q=f(P.city),n=P.country?f(P.country):'';if(!q)return;
+  const [I,X]=await Promise.all([geoJ('index'),geoJ('en/index').catch(()=>({}))]);let cc;
+  if(n){const N=I.map(c=>[c[0],f(c[1]),f(X[c[0]]||'')]),h=N.find(c=>c[1]===n||c[2]===n)||N.find(c=>n.length>3&&(' '+c[1]+' ').includes(' '+n+' '));cc=h&&h[0]}
+  else cc={'Africa/Cairo':'EG','Asia/Riyadh':'SA'}[Intl.DateTimeFormat().resolvedOptions().timeZone];
+  if(!cc)return;const D=await geoCC(cc),E=await geoJ('en/'+cc).catch(()=>null),nm=(x,e)=>f(x[0])===q||(!!e&&f(e)===q),e1=x=>Array.isArray(x)?x[0]:x,H=[];
+  D.forEach((s,i)=>{const es=E&&E[i],st=nm(s,es&&es[0]);let hit=0;s[3].forEach((c,j)=>{if(nm(c,es&&e1(es[1][j]))){H.push([st?0:1,i,j,s,c]);hit=1}});if(st&&!hit)H.push([0,i,-1,s,null])});
+  H.sort((a,b)=>a[0]-b[0]);const h=H[0];if(!h||(h[0]&&H.length>1)||PR.loc)return;/* two towns with one name: the person chooses */
+  await geoIdx();const p=h[4]||h[3];PR.place=[cc,h[1],h[2],null];PR.ll=UIL;const label=geoLabel(cc,h[3],h[4],null);locSet(label,p[1],p[2],cc);toast('📍 '+label)}catch(e){}}
+setTimeout(locTyped,3000);
 function locGPS(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح على هذا الجهاز');toast('جارٍ تحديد موقعك…');navigator.geolocation.getCurrentPosition(p=>{let cc;try{cc={'Africa/Cairo':'EG','Asia/Riyadh':'SA'}[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}/* only the first time, so a method the person chose stays */
   locSet('موقعي الحالي',p.coords.latitude,p.coords.longitude,cc&&cc!==PR.cc?cc:undefined)},()=>{toast('تعذّر تحديد الموقع، فاختر الدولة والمدينة');locPick()},{timeout:15000,enableHighAccuracy:true})}
 let GEOI=null,GEOL=[],GEOS=[];const GEOC={};
@@ -3322,7 +3338,7 @@ function geoLabel(cc,x,c,d){const cn=(GEOI||GEOL).find(k=>k[0]===cc),P=[d&&geoN(
 /* a place chosen in the other language gets its name in this one */
 async function geoRelabel(){const P=PR.place;if(!PR.loc||!P||(PR.ll||'ar')===UIL)return;try{await geoIdx();const x=(await geoCC(P[0]))[P[1]],c=x&&P[2]>=0?x[3][P[2]]:null,d=c&&c[3]&&P[3]!=null?c[3][P[3]]:null,p=d||c||x;
   if(!p||!GEOI||!GEOC[P[0]]||Math.abs(p[1]-PR.loc[1])>1e-3||Math.abs(p[2]-PR.loc[2])>1e-3)return;
-  PR.loc[0]=geoLabel(P[0],x,c,d);PR.ll=UIL;prSave();schedAdhan();const h=location.hash.slice(1);if(h==='prayer')ptView();else if(h==='qibla')qbView()}catch(e){}}
+  PR.loc[0]=geoLabel(P[0],x,c,d);PR.ll=UIL;prSave();schedAdhan();const h=location.hash.slice(1);if(h==='prayer')ptView();else if(h==='qibla')qbView();pfPlace()}catch(e){}}
 setTimeout(geoRelabel,2500);
 async function locPick(){let d=$('#locDlg');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="locDlg" role="dialog" aria-modal="true" aria-label="اختيار المكان"><div class="lbox"><h3>🗺️ اختر مكانك</h3><label for="lcC">١. الدولة</label><input id="lcQ" type="search" placeholder="ابحث عن الدولة…" autocomplete="off"><select id="lcC"></select><label for="lcS">٢. المحافظة</label><select id="lcS"></select><label for="lcT">٣. المدينة</label><input id="lcTQ" type="search" placeholder="ابحث عن المدينة…" autocomplete="off"><select id="lcT"></select><label for="lcD">٤. الحي أو القرية</label><input id="lcDQ" type="search" placeholder="ابحث عن الحي أو القرية…" autocomplete="off"><select id="lcD"></select><p class="mute" id="lcInfo" style="font-size:13px"></p><div class="lrow"><button class="btn" id="lcOk">✓ اعتماد هذا المكان</button><button class="btn ghost" id="lcX">إلغاء</button></div></div></div>');d=$('#locDlg');
     const lcClose=()=>{if(!d.classList.contains('on'))return;d.classList.remove('on');if(history.state&&history.state.ld)history.back()};d._close=lcClose;d.onclick=e=>{if(e.target===d)lcClose()};$('#lcX').onclick=lcClose;addEventListener('popstate',e=>{if(d.classList.contains('on')&&!(e.state&&e.state.ld))d.classList.remove('on')});
@@ -4510,12 +4526,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('#rLv,#mpLv');if(
 HELP.push(['🎙️ صحّحني وأنت تقرأ','في المصحف أو صفحات المصحف اضغط «🎙️ صحّحني» واقرأ بصوتك من أول الصفحة الظاهرة. الكلمة التي وصلت إليها تُظلَّل بالأخضر، وما قرأته صحيحًا يصير أخضر، والكلمة التي فاتتك أو خالفتها تصير حمراء ويُكتب الصواب تحتها؛ اضغطها لترى ما سُمع منك وتستمع إلى الشيخ يتلو الآية. وتنتقل الصفحة وحدها عند آخرها. التعرف يتم عبر خدمة جوجل ويحتاج الإنترنت، وهو تقريبي ولا يحكم على أحكام التجويد.']);
 /* --- Android app bridge: native adhan + widget --- */
 var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
+/* from Android 1.5 the app says at each opening what it holds (s: 0 nothing, 1 the place for the widgets, 2 the adhan too) and takes the place quietly.
+   The site's memory outlives an uninstall, so after a reinstall "already sent" is forgotten. t = the opening, so that a reload does not count twice */
+if(TWA)(function(){const q=location.search,m=/[?&]s=(\d)&t=(\d+)/.exec(q);if(!/[?&]twa=1/.test(q))return;store.set('twaW',m?1:0);if(!m||store.get('twaT','')===m[2])return;store.set('twaT',m[2]);
+  if(m[1]!=='2')store.set('twaS','');if(m[1]!=='1')store.set('twaQ','')})();
 function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
   return {la:PR.loc[1],lo:PR.loc[2],lb:PR.loc[0],fa:m[1],ia:typeof m[2]==='string'?0:m[2],im:typeof m[2]==='string'?+m[2]:0,as:PR.asr||1,
     adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(adUse(PR.adR||'')),fj:ADURL(adUse(PR.adF||PR.adR||'')),...(plEN()?{en:1}:{})}}/* the language only in English: with no change in Arabic nobody is asked to send the settings again */
 function twaB64(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أولًا');return}const d=twaB64(o);store.set('twaS',d);
   location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
+/* a new city or prayer setting goes to the widgets by itself (and to the adhan, once it was switched on). It leaves shortly after a tap, because the phone opens an app only then */
+function twaAuto(){if(!TWA||!store.get('twaW',0))return;const o=twaPayload();if(!o)return;const d=twaB64(o),k=store.get('twaS','')?'twaS':'twaQ';if(store.get(k,'')===d)return;store.set(k,d);
+  location.href='intent://sync?d='+twaB64({...o,q:1})+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end'}
+{let t;if(TWA)document.addEventListener('click',()=>{clearTimeout(t);t=setTimeout(twaAuto,1200)},true)}
 function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();
