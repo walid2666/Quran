@@ -2735,8 +2735,8 @@ function prayTimes(date,lat,lng,meth,asrF){const m=PMETH[meth]||PMETH.egypt,jd0=
   if(typeof m[2]==='string')T.i=T.m+(+m[2])/60;
   const base=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());const o={};for(const k in T)o[k]=new Date(base+(T[k]-lng/15)*3600e3+(k==='d'?60e3:0));return o}
 const PN={f:'الفجر',s:'الشروق',d:'الظهر',a:'العصر',m:'المغرب',i:'العشاء'};
-/* every adhan here is under a licence that allows use in an app with ads; sources and licences are in «المصادر والحقوق» and adhan/README.md */
-const ADG=[["أذان الصلوات",[["عاصم جاويد","asim-javed.mp3",0],["عاقب عزيز (أذان قصير)","aaqib-azeez.mp3",0],["باغوستريس (أذان بين الأشجار)","bagustris.mp3",0]]],["أذان الفجر",[["بسيم عظيمي (مسجد مالمو)","fajr-besim-azemi.mp3",1]]]];
+/* where each adhan comes from and why it may be used is in «المصادر والحقوق» and adhan/README.md */
+const ADG=[["أذان الصلوات",[["الشيخ محمد رفعت","mohamed-refaat.mp3",0],["عاقب عزيز (أذان قصير)","aaqib-azeez.mp3",0]]],["أذان الفجر",[["بسيم عظيمي (مسجد مالمو)","fajr-besim-azemi.mp3",1]]]];
 const ADURL=f=>new URL('adhan/'+f,document.baseURI).href;
 let PR=store.get('pray',{meth:'egypt',asr:1,loc:null,adh:0,on:{f:1,d:1,a:1,m:1,i:1},night:0});const prSave=()=>store.set('pray',PR);window.PRX={get PR(){return PR},prSave:()=>prSave(),tt:o=>todayTimes(o),PN,get fmtT(){return fmtT},sched:()=>schedAdhan(),view:()=>ptView()};
 const fmtT=d=>d.toLocaleTimeString(WD_LOC(),{hour:'numeric',minute:'2-digit'});
@@ -2775,7 +2775,7 @@ function schedAdhan(){adhT.forEach(clearTimeout);adhT=[];const t=todayTimes(0);i
   ['f','d','a','m','i'].forEach(k=>{if(exOn()&&PR.exMute!==0)return;const ms=t[k]-now;if(PR.on[k]&&ms>0&&ms<864e5)adhT.push(setTimeout(()=>fireAdhan(k),ms));const pm=(PR.pre||0)*6e4;if(PR.on[k]&&pm&&ms-pm>0&&ms<864e5)adhT.push(setTimeout(()=>preAlert(k),ms-pm))});
   const mid=new Date();mid.setHours(24,0,30,0);adhT.push(setTimeout(schedAdhan,mid-now))}
 function fireAdhan(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
-  adAu.src=ADURL(k==='f'?PR.adF:PR.adR);adAu.play().catch(()=>{});nightAuto()}
+  adAu.src=ADURL(adUse(k==='f'?PR.adF:PR.adR));adAu.play().catch(()=>{});nightAuto()}
 let nightPrev=null;
 function nightAuto(){const nc=$('#setNightA');if(nc)nc.checked=!!PR.night;if(!PR.night||!PR.loc){if(skin==='warm'&&(nightPrev||store.get('skin',null)!=='warm')){skin=nightPrev||store.get('skin',null)||'madina';nightPrev=null;applyTheme()}return}const t=todayTimes(0),now=Date.now(),isN=now>=t.m||now<t.f;
   if(isN&&skin!=='warm'){nightPrev=skin;skin='warm';applyTheme();toast('🌙 تم تشغيل ألوان القراءة الليلية تلقائيًا. لإيقافها: ⚙️ الإعدادات ← الشكل والألوان',5000)}else if(!isN&&skin==='warm'&&nightPrev){skin=nightPrev;nightPrev=null;applyTheme()}}
@@ -3044,7 +3044,7 @@ const CRED=[
 ['خريطة المواضيع','«معجم مواضيع القرآن الكريم»، رقمنة مشروع QuranSubjectsIndex (رخصة MIT).'],
 ['التلاوات','everyayah.com وmp3quran.net وأرشيف الإنترنت archive.org. حقوق التلاوات محفوظة للقرّاء، ويعرضها التطبيق مجانًا دون إعلانات.'],
 ['تزامن التلاوة مع الكلمات','مشروع quran-align (cpfair، رخصة MIT) ومشروع quran-app (REHMANMAZHAR، CC BY 4.0).'],
-['الأذان','أربعة تسجيلات برخص تسمح باستخدامها هنا: عاصم جاويد (archive.org، رخصة CC0)، وباغوستريس (freesound.org، رخصة CC0)، وعاقب عزيز (ويكيميديا كومنز، المستخدم Atcovi، رخصة CC BY-SA 4.0)، وأذان الفجر بصوت بسيم عظيمي (المركز الإسلامي في مالمو، ويكيميديا كومنز، رخصة CC BY 3.0). قُصّ أول التسجيلات وآخرها وضُبط مستوى الصوت، والنسخة المعدّلة من تسجيل عاقب عزيز متاحة بالرخصة نفسها.',[['Asim Javed','https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed'],['bagustris','https://freesound.org/people/bagustris/sounds/508441/'],['Aaqib Azeez','https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],['Besim Azemi','https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm'],['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'],['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/']]],
+['الأذان','الشيخ محمد رفعت (١٨٨٢–١٩٥٠): تسجيل قديم من قبل عام ١٩٤٣ تقريبًا، ونسخته من مجموعة «نوادر التلاوات» على archive.org. مدة حماية التسجيلات الصوتية في القانون المصري خمسون سنة، ولا يُعرض هذا التسجيل لمن هم في الولايات المتحدة لأن مدة الحماية فيها أطول. ومن كان له حق في التسجيل فليراسلنا عبر موقع nilenation.com لنزيله. وعاقب عزيز (ويكيميديا كومنز، المستخدم Atcovi، رخصة CC BY-SA 4.0)، وأذان الفجر بصوت بسيم عظيمي (المركز الإسلامي في مالمو، ويكيميديا كومنز، رخصة CC BY 3.0). قُصّ أول التسجيلات وآخرها وضُبط مستوى الصوت، والنسخة المعدّلة من تسجيل عاقب عزيز متاحة بالرخصة نفسها.',[['Mohamed Refaat','https://archive.org/details/Refaat071'],['Aaqib Azeez','https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],['Besim Azemi','https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm'],['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/']]],
 ['الدول والمدن والأحياء','الدول والمحافظات والمدن من قاعدة Countries States Cities (dr5hn) برخصة ODbL، وأحياء مصر وقراها من مشروع egypt-geo-navigator (رخصة MIT) المبني على GeoNames، وأحياء الدول الأخرى من GeoNames (رخصة CC BY 4.0).'],
 ['الأذكار','مشروع Islamic-Pro-azkar-API (رخصة MIT).'],
 ['قصص الأنبياء','النص الأصلي: «قصص الأنبياء» لابن كثير، و«الفصول في سيرة الرسول ﷺ»، عن مكتبة OpenITI. القصص المبسطة والعِظات مكتوبة خصيصًا للتطبيق، وكل آية فيها مُراجَعة على المصحف.'],
@@ -3265,11 +3265,16 @@ HELP.push(['🧠 المسابقة اليومية','٥ أسئلة جديدة كل
 const ADF=[].concat(...ADG.map(g=>g[1]));
 const adName=f=>{const e=ADF.find(x=>x[1]===f);return e?e[0]:''};
 const AD_R=ADF.find(x=>!x[2])[1],AD_F=ADF.find(x=>x[2])[1];
-/* a voice chosen from the old collection is replaced once by the first licensed one */
-if(!adName(PR.adR)||!adName(PR.adF)){if(!adName(PR.adR))PR.adR=AD_R;if(!adName(PR.adF))PR.adF=AD_F;prSave()}
-function adOpts(sel,fajr){return ADG.map(([g,L])=>{const it=L.filter(x=>fajr?true:!x[2]);if(!it.length)return'';const o=fajr?[...it.filter(x=>x[2]),...it.filter(x=>!x[2])]:it;return `<optgroup label="${esc(g)}">${o.map(x=>`<option value="${esc(x[1])}" ${x[1]===sel?'selected':''}>${esc(x[0])}</option>`).join('')}</optgroup>`}).join('')}
+/* everyone gets Sheikh Refaat once; a voice chosen after that is kept */
+if(!PR.adV||!adName(PR.adR)||!adName(PR.adF)){if(!PR.adV||!adName(PR.adR))PR.adR=AD_R;if(!adName(PR.adF))PR.adF=AD_F;PR.adV=170;prSave()}
+/* old recordings are still protected in the USA (the boxes below are rough and take in nearby places too), so Sheikh Refaat is not offered or played there; where the person is comes from the chosen place, or from the time zone before there is one */
+const AD_NOUS='mohamed-refaat.mp3',AD_US='aaqib-azeez.mp3';
+function adInUS(){const l=PR.loc;if(l){const a=l[1],o=l[2],b=(s,n,w,e)=>a>=s&&a<=n&&o>=w&&o<=e;return b(24.3,49.4,-125,-66.9)||b(51,71.6,-180,-129.9)||b(18.5,28.6,-178.5,-154.5)||b(17.6,18.6,-67.5,-64.5)}
+  try{return /^(US\/|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Puerto_Rico|Indiana|Kentucky|North_Dakota)|Pacific\/Honolulu)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}}
+const adUse=f=>f===AD_NOUS&&adInUS()?AD_US:f;
+function adOpts(sel,fajr){sel=adUse(sel);const us=adInUS();return ADG.map(([g,L])=>{const it=L.filter(x=>(fajr||!x[2])&&!(us&&x[1]===AD_NOUS));if(!it.length)return'';const o=fajr?[...it.filter(x=>x[2]),...it.filter(x=>!x[2])]:it;return `<optgroup label="${esc(g)}">${o.map(x=>`<option value="${esc(x[1])}" ${x[1]===sel?'selected':''}>${esc(x[0])}</option>`).join('')}</optgroup>`}).join('')}
 fireAdhan=function(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
-  adAu.src=ADURL(k==='f'?PR.adF:PR.adR);adAu.play().catch(()=>{});nightAuto()};
+  adAu.src=ADURL(adUse(k==='f'?PR.adF:PR.adR));adAu.play().catch(()=>{});nightAuto()};
 /* --- qibla card --- */
 function qbCard(){if(!PR.loc)return `<div class="qbig"><h2>🧭 القبلة</h2><p class="mute">حدّد موقعك لعرض اتجاه القبلة ومواقيت الصلاة.</p><div class="locbar"><button class="btn" data-loc="gps">📍 استخدم موقعي</button><button class="btn ghost" data-loc="pick">🗺️ اختر الدولة والمدينة</button></div><p class="mute" style="font-size:13px">🔒 يُحفظ الموقع على جهازك فقط.</p></div>`;
   const q=qibla(PR.loc[1],PR.loc[2]);
@@ -3290,7 +3295,7 @@ ptView=function(){const qb=$('#qbOut');if(qb)qb.innerHTML='';_ptView();const O=$
     $("#ptAdR").onchange=e=>{PR.adR=e.target.value;prSave();adTest(PR.adR)};$("#ptAdF").onchange=e=>{PR.adF=e.target.value;prSave();adTest(PR.adF)}}
   const t=$('#ptTest');if(t){t.textContent='▶ تجربة صوت الأذان';t.onclick=()=>adTest(PR.adR,t);t.insertAdjacentHTML('afterend','<button class="btn ghost" id="ptTestF">▶ تجربة أذان الفجر</button>');$('#ptTestF').onclick=()=>adTest(PR.adF,$('#ptTestF'))}};
 function adTest(f,btn){const was=btn&&btn.dataset.on;$$('#ptTest,#ptTestF').forEach(b=>{if(b.dataset.on){delete b.dataset.on;b.textContent=b.id==='ptTestF'?'▶ تجربة أذان الفجر':'▶ تجربة صوت الأذان'}});
-  if(!adAu.paused)adAu.pause();if(was)return;adAu.src=ADURL(f);adAu.play().then(()=>{if(btn){btn.dataset.on=1;btn.textContent='⏹ إيقاف'}toast('🔊 '+adName(f))}).catch(()=>toast('يحتاج الصوت إلى اتصال بالإنترنت'))}
+  if(!adAu.paused)adAu.pause();if(was)return;f=adUse(f);adAu.src=ADURL(f);adAu.play().then(()=>{if(btn){btn.dataset.on=1;btn.textContent='⏹ إيقاف'}toast('🔊 '+adName(f))}).catch(()=>toast('يحتاج الصوت إلى اتصال بالإنترنت'))}
 adAu.addEventListener('ended',()=>$$('#ptTest,#ptTestF').forEach(b=>{delete b.dataset.on;b.textContent=b.id==='ptTestF'?'▶ تجربة أذان الفجر':'▶ تجربة صوت الأذان'}));
 function locSet(label,lat,lng,cc){PR.loc=[label,+(+lat).toFixed(4),+(+lng).toFixed(4)];if(cc){PR.cc=cc;if(cc==='EG'&&PR.meth!=='egypt')PR.meth='egypt';if(cc==='SA'&&PR.meth!=='umm')PR.meth='umm'}
   prSave();schedAdhan();const h=location.hash.slice(1);if(h==='qibla')qbView();else ptView()}
@@ -4507,7 +4512,7 @@ HELP.push(['🎙️ صحّحني وأنت تقرأ','في المصحف أو صف
 var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
 function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
   return {la:PR.loc[1],lo:PR.loc[2],lb:PR.loc[0],fa:m[1],ia:typeof m[2]==='string'?0:m[2],im:typeof m[2]==='string'?+m[2]:0,as:PR.asr||1,
-    adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(PR.adR||''),fj:ADURL(PR.adF||PR.adR||''),...(plEN()?{en:1}:{})}}/* the language only in English: with no change in Arabic nobody is asked to send the settings again */
+    adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(adUse(PR.adR||'')),fj:ADURL(adUse(PR.adF||PR.adR||'')),...(plEN()?{en:1}:{})}}/* the language only in English: with no change in Arabic nobody is asked to send the settings again */
 function twaB64(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أولًا');return}const d=twaB64(o);store.set('twaS',d);
   location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
