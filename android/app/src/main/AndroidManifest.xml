@@ -300,5 +300,84 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_all"/>
         </receiver>
+        <receiver android:name=".Widgets$Zellige" android:exported="false" android:label="@string/w_zellige">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_zellige"/>
+        </receiver>
+        <receiver android:name=".Widgets$Kufi" android:exported="false" android:label="@string/w_kufi">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_kufi"/>
+        </receiver>
+        <receiver android:name=".Widgets$Beads" android:exported="false" android:label="@string/w_beads">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_beads"/>
+        </receiver>
+        <receiver android:name=".Widgets$Dunes" android:exported="false" android:label="@string/w_dunes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_dunes"/>
+        </receiver>
+        <receiver android:name=".Widgets$Week" android:exported="false" android:label="@string/w_week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_week"/>
+        </receiver>
+        <receiver android:name=".Widgets$Paper" android:exported="false" android:label="@string/w_paper">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_paper"/>
+        </receiver>
+        <receiver android:name=".Widgets$Dial" android:exported="false" android:label="@string/w_dial">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_dial"/>
+        </receiver>
+        <receiver android:name=".Widgets$Board" android:exported="false" android:label="@string/w_board">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_board"/>
+        </receiver>
+        <receiver android:name=".Widgets$Marble" android:exported="false" android:label="@string/w_marble">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_marble"/>
+        </receiver>
+        <receiver android:name=".Widgets$Lake" android:exported="false" android:label="@string/w_lake">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_lake"/>
+        </receiver>
+        <receiver android:name=".Widgets$Duo" android:exported="false" android:label="@string/w_duo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_duo"/>
+        </receiver>
+        <receiver android:name=".Widgets$Both" android:exported="false" android:label="@string/w_both">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_both"/>
+        </receiver>
+        <!-- the launcher opens this one, so it must be exported -->
+        <activity android:name=".WidgetLang" android:exported="true" android:excludeFromRecents="true" android:taskAffinity=""
+            android:label="@string/appName" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

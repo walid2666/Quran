@@ -18,6 +18,19 @@ public final class Prefs {
 
     public static boolean ready(Context c) { return cfg(c).has("la"); }
 
+    /** The person switched the adhan on. "wo" (widgets only): the app sent the place by itself, only for the widgets. */
+    public static boolean adhan(Context c) { return ready(c) && cfg(c).optInt("wo", 0) != 1; }
+
+    /** Saves settings from the web app. Sent by itself ("q"), they never switch the adhan on. Returns whether it was sent by itself. */
+    static boolean save(Context c, JSONObject o) throws org.json.JSONException {
+        boolean quiet = o.optInt("q", 0) == 1;
+        o.remove("q");
+        o.remove("wo");
+        if (quiet && !adhan(c)) o.put("wo", 1);
+        sp(c).edit().putString("cfg", o.toString()).apply();
+        return quiet;
+    }
+
     /** The app's language, sent with the settings ("en":1). Until the first sync, the phone's language. */
     public static boolean en(Context c) {
         return ready(c) ? cfg(c).optInt("en", 0) == 1 : !"ar".equals(Locale.getDefault().getLanguage());

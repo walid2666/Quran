@@ -27,10 +27,12 @@ final class WidgetData {
     private Context c;
     private String[] ayah;
 
-    static WidgetData now(Context c) { return at(c, System.currentTimeMillis()); }
+    static WidgetData now(Context c, boolean en) { return at(c, System.currentTimeMillis(), en); }
 
-    static WidgetData at(Context c, long now) {
-        WidgetData d = base(c, now);
+    static WidgetData at(Context c, long now) { return at(c, now, Prefs.en(c)); }
+
+    static WidgetData at(Context c, long now, boolean en) {
+        WidgetData d = base(c, now, en);
         d.ready = Prefs.ready(c);
         if (d.ready) {
             d.south = Prefs.cfg(c).optDouble("la") < 0;
@@ -40,7 +42,7 @@ final class WidgetData {
     }
 
     /** Cairo on an ordinary afternoon, for the pictures in the phone's widget list. */
-    static WidgetData sample(Context c) {
+    static WidgetData sample(Context c, boolean en) {
         TimeZone z = TimeZone.getDefault();
         Calendar q = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         q.clear();
@@ -49,22 +51,28 @@ final class WidgetData {
         int[] m = {317, 409, 717, 884, 1023, 1106};
         long[][] x = new long[3][6];
         for (int k = 0; k < 6; k++) for (int d = 0; d < 3; d++) x[d][k] = base + (d - 1) * 86400000L + m[k] * 60000L;
-        WidgetData d = base(c, base + (15 * 60 + 39) * 60000L + 37000);
+        WidgetData d = base(c, base + (15 * 60 + 39) * 60000L + 37000, en);
         d.ready = true;
         d.fill(x[0], x[1], x[2]);
         return d;
     }
 
-    private static WidgetData base(Context c, long now) {
+    private static WidgetData base(Context c, long now, boolean en) {
         WidgetData d = new WidgetData();
-        d.t = Prefs.texts(c);
+        d.t = new Texts(en);
         d.now = now;
-        IslamicCalendar h = new IslamicCalendar();
-        h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-        h.setTime(new Date(now));
-        d.hd = h.get(IslamicCalendar.DAY_OF_MONTH); d.hm = h.get(IslamicCalendar.MONTH); d.hy = h.get(IslamicCalendar.YEAR);
+        int[] h = hijri(now);
+        d.hd = h[0]; d.hm = h[1]; d.hy = h[2];
         d.c = c;
         return d;
+    }
+
+    /** Day, month (from 0) and year. */
+    static int[] hijri(long at) {
+        IslamicCalendar h = new IslamicCalendar();
+        h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+        h.setTime(new Date(at));
+        return new int[]{h.get(IslamicCalendar.DAY_OF_MONTH), h.get(IslamicCalendar.MONTH), h.get(IslamicCalendar.YEAR)};
     }
 
     private void fill(long[] y, long[] t0, long[] t1) {
@@ -89,7 +97,7 @@ final class WidgetData {
 
     /** Text and place of the ayah of the day, read only by the widgets that show it. */
     String[] ayah() {
-        if (ayah == null) ayah = QuranWidget.ayah(c, now);
+        if (ayah == null) ayah = QuranWidget.ayah(c, now, t);
         return ayah;
     }
 

@@ -55,9 +55,9 @@ final class WidgetArt {
 
     static int[] size(String design) {
         switch (design) {
-            case "ring": case "moon": case "leaf": case "mini": return new int[]{164, 164};
-            case "bar": return new int[]{344, 76};
-            case "mihrab": case "all": return new int[]{344, 344};
+            case "ring": case "moon": case "leaf": case "mini": case "kufi": case "dial": case "marble": return new int[]{164, 164};
+            case "bar": case "both": return new int[]{344, 76};
+            case "mihrab": case "all": case "dunes": case "lake": return new int[]{344, 344};
             default: return new int[]{344, 164};
         }
     }
@@ -70,7 +70,7 @@ final class WidgetArt {
         Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(wDp * px)), Math.max(1, Math.round(hDp * px)), Bitmap.Config.ARGB_8888);
         g = new Canvas(b);
         g.scale(b.getWidth() / w, b.getHeight() / h);
-        boolean dates = design.equals("moon") || design.equals("leaf") || design.equals("ayah");
+        boolean dates = design.equals("moon") || design.equals("leaf") || design.equals("ayah") || design.equals("marble");
         if (!d.ready && !dates) { setup(); round(26); return b; }
         switch (design) {
             case "kiswa": kiswa(); break;
@@ -84,9 +84,21 @@ final class WidgetArt {
             case "bar": bar(); break;
             case "mihrab": mihrab(); break;
             case "all": all(); break;
+            case "zellige": zellige(); break;
+            case "kufi": kufi(); break;
+            case "beads": beads(); break;
+            case "dunes": dunes(); break;
+            case "week": week(); break;
+            case "paper": paper(); break;
+            case "dial": dayDial(); break;
+            case "board": board(); break;
+            case "marble": marble(); break;
+            case "lake": lake(); break;
+            case "duo": duo(); break;
+            case "both": both(); break;
             default: ayah();
         }
-        round(design.equals("bar") ? Math.min(38, h / 2) : 26);
+        round(size(design)[1] == 76 ? Math.min(38, h / 2) : 26);
         return b;
     }
 
@@ -101,7 +113,7 @@ final class WidgetArt {
         g.drawPath(p, q);
     }
 
-    /* ---------- the twelve designs ---------- */
+    /* ---------- the designs ---------- */
 
     private void kiswa() {
         fill(linear(0, 0, w * .35f, h, 0xFF1C1A17, 0xFF0B0A09));
@@ -368,6 +380,355 @@ final class WidgetArt {
         text(d.ayah()[1], w / 2, h - 22, 12, "alm", 0xFF8A6420, CENTER, w - 60);
     }
 
+    private static final int[] FIVE = {0, 2, 3, 4, 5};
+
+    /** Text at a real place, not mirrored with the language. side: -1 begins at x, 0 centred, 1 ends at x. */
+    private float put(String s, float x, float y, float size, String font, int color, int side, float max) {
+        TextPaint p = font(font, size, color);
+        float n = p.measureText(s);
+        if (n > max) { p.setTextSize(size * max / n); n = p.measureText(s); }
+        g.drawText(s, side == 0 ? x - n / 2 : side > 0 ? x - n : x, y, p);
+        return n;
+    }
+
+    /** A wall of glazed tiles with a paper panel. */
+    private void zellige() {
+        fill(0xFF17386F);
+        float s = 27.4f;
+        int nx = Math.round(w / s), ny = Math.round(h / s);
+        float sx = w / nx, sy = h / ny;
+        int[] tile = {0xFFF6EFDC, 0xFF1C9A9A, 0xFFE0A83B, 0xFF1C9A9A};
+        for (int i = 0; i <= nx; i++) for (int j = 0; j <= ny; j++) {
+            float x = i * sx, y = j * sy;
+            g.drawPath(star(x, y, 12.6f), paint(tile[(i + 2 * (j % 2)) % 4]));
+            g.drawPath(star(x, y, 6), paint(0xFF17386F));
+            circle(x, y, 2, 0xFFF6EFDC);
+            Path k = new Path();
+            float cx = x + sx / 2, cy = y + sy / 2;
+            k.moveTo(cx, cy - 6); k.lineTo(cx + 6, cy); k.lineTo(cx, cy + 6); k.lineTo(cx - 6, cy); k.close();
+            g.drawPath(k, paint(0xFF5FC2BD));
+        }
+        RectF card = new RectF(15, 15, w - 15, h - 15);
+        g.drawRoundRect(card, 14, 14, paint(0xFFFDF9EC));
+        g.drawRoundRect(card, 14, 14, stroke(0xFFE0A83B, 2));
+        int ink = 0xFF17386F, sea = 0xFF0E7F80;
+        float line = 15 + (h - 30) * .5f;
+        text(t.prayer(d.next), 28, line - 27, 27, "reem", ink, START, w * .36f);
+        text(t.weekday(d.now) + " " + t.hijriDay(d.hd, d.hm) + " " + t.hijriYear(d.hy), 28, line - 8, 12.5f, "alex", 0xD017386F, START, w * .5f);
+        clock(w - 28, line - 35, 25, sea, END);
+        text(t.leftToAdhan(), w - 28, line - 8, 12, "alex", 0xD017386F, END, w * .33f);
+        float cw = (w - 44) / 6, mid = (line + h - 15) / 2;
+        for (int k = 0; k < 6; k++) {
+            float x = 22 + k * cw;
+            boolean on = k == d.next;
+            if (on) g.drawRoundRect(new RectF(left(x + 1, cw - 2), mid - 25, left(x + 1, cw - 2) + cw - 2, mid + 24), 10, 10, paint(sea));
+            text(t.prayer(k), x + cw / 2, mid - 5, 13, "alexb", on ? Color.WHITE : ink, CENTER, cw - 5);
+            text(t.clock(d.times[k], false), x + cw / 2, mid + 15, 15.5f, "almb", on ? Color.WHITE : ink, CENTER, cw - 5);
+        }
+    }
+
+    /** A poster: the prayer's name in Kufi letters over a setting sun. */
+    private void kufi() {
+        fill(0xFFF4E6CE);
+        float r = Math.min(w * .43f, h * .43f), cy = h + 2;
+        for (int i = 3; i > 0; i--) g.drawCircle(w / 2, cy, r + i * 11, stroke(((90 - i * 20) << 24) | 0xC2502F, 2));
+        g.drawCircle(w / 2, cy, r, shade(linear(0, cy - r, 0, cy, 0xFFE4833F, 0xFFB93F2B)));
+        text(t.prayer(d.next), w / 2, h * .29f, en ? 34 : 38, "reem", 0xFF262433, CENTER, w - 24);
+        clock(w / 2, h * .43f, 23, 0xFFB93F2B, CENTER);
+        text(t.clock(d.nextAt, true), w / 2, h - 34, 20, "almb", Color.WHITE, CENTER, r * 1.3f);
+        text(t.hijriDay(d.hd, d.hm), w / 2, h - 14, 13.5f, "reem", 0xFFFFE9C9, CENTER, r * 1.5f);
+    }
+
+    /** The five prayers as the large beads of a misbaha: the ones behind us have turned gold. */
+    private void beads() {
+        fill(linear(0, 0, w * .3f, h, 0xFF33251D, 0xFF17100C));
+        stars8(0xFFE2B774, .07f, 26);
+        float k = Math.min(1.4f, h / 164), top = (h - 164 * k) / 2;
+        float sag = 30 * k, y0 = top + 15 * k;
+        for (int i = 0; i <= 46; i++) {
+            float q = i / 46f;
+            bead(w * q, y0 + sag * 4 * q * (1 - q), 4.2f * k, 0xFFB98A55, 0xFF5E3D20);
+        }
+        for (int i = 0; i < 5; i++) {
+            int n = FIVE[i];
+            boolean on = n == d.next, past = !on && d.times[n] <= d.now;
+            float x = 38 + i * (w - 76) / 4, q = at(x) / w, y = y0 + sag * 4 * q * (1 - q), r = (on ? 17 : 12.5f) * k;
+            if (on) {
+                Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+                glow.setShader(new RadialGradient(at(x), y, r * 2.1f, 0x90FFC45E, 0x00FFC45E, Shader.TileMode.CLAMP));
+                g.drawCircle(at(x), y, r * 2.1f, glow);
+            }
+            bead(at(x), y, r, on ? 0xFFFFE7A6 : past ? 0xFFE7BC6C : 0xFF4FA38C, on ? 0xFFE08A1E : past ? 0xFF8C5D22 : 0xFF114A3D);
+            float m = top + 86 * k;
+            text(t.prayer(n), x, m, 15 * k, "reem", on ? 0xFFFFD27A : 0xFFF4E8D6, CENTER, 62);
+            text(t.clock(d.times[n], false), x, m + 19 * k, 16 * k, "almb", on ? 0xFFFFD27A : 0xFFF4E8D6, CENTER, 62);
+        }
+        float line = top + 120 * k, y = top + 146 * k;
+        g.drawRect(20, line, w - 20, line + .8f, paint(0x50E2B774));
+        float said = text(t.prayerIn(d.next), 20, y, 14.5f, "reem", 0xFFF4E8D6, START, w * .3f);
+        clock(20 + said + 6, y - 5, 19, 0xFFFFD27A, START);
+        text(t.hijriDay(d.hd, d.hm) + " " + t.era(d.hy), w - 20, y, 14, "reem", 0xFFE2B774, END, w * .42f);
+    }
+
+    private void bead(float x, float y, float r, int light, int dark) {
+        g.drawCircle(x, y, r, shade(new RadialGradient(x - r * .35f, y - r * .4f, r * 1.5f, light, dark, Shader.TileMode.CLAMP)));
+        circle(x - r * .35f, y - r * .42f, r * .16f, 0xB0FFFFFF);
+    }
+
+    private static final int[][] DUNE = {{0xFF8C86B8, 0xFF6E689F}, {0xFFEBB08C, 0xFFD9926F}, {0xFFEFC56A, 0xFFDDA845}, {0xFFDD9444, 0xFFC4782F}, {0xFFB4502F, 0xFF953B24}, {0xFF3D2A55, 0xFF291A3D}};
+
+    /** The day as six dunes, from dawn to night, one for each time. */
+    private void dunes() {
+        fill(linear(0, 0, 0, h * .4f, 0xFF27315F, 0xFF7E77AE, 0xFFF0C3A4));
+        dots(w, 60, 26, 17, 0);
+        float top = h * .32f, row = (h - top) / 6;
+        text(t.prayer(d.next), 22, h * .115f, 30, "reem", Color.WHITE, START, w * .45f);
+        clock(22, h * .175f, 27, 0xFFFFE6B0, START);
+        text(t.hijriDay(d.hd, d.hm), w - 22, h * .1f, 21, "reem", 0xFFFFE6B0, END, w * .42f);
+        text(t.weekday(d.now) + t.comma() + t.era(d.hy), w - 22, h * .1f + 21, 13, "alex", Color.WHITE, END, w * .42f);
+        for (int k = 0; k < 6; k++) {
+            float y = top + row * k, a = (k % 2 == 0 ? 1 : -1) * 9;
+            Path p = new Path();
+            p.moveTo(0, y + a * .5f);
+            p.cubicTo(w * .25f, y - a * 1.3f, w * .45f, y + a * 1.2f, w * .62f, y);
+            p.cubicTo(w * .78f, y - a, w * .9f, y - a * .4f, w, y + a * .5f);
+            p.lineTo(w, h); p.lineTo(0, h); p.close();
+            if (k == 0) { palm(at(w * .5f), y + 3, 1.05f); palm(at(w * .5f) + 26, y + 4, .72f); }
+            g.drawPath(p, shade(linear(0, y - 8, 0, y + row + 6, DUNE[k])));
+        }
+        for (int k = 0; k < 6; k++) {
+            float m = top + row * (k + .5f) + 3, r = Math.min(16, row / 2 - 1);
+            boolean on = k == d.next, dark = !on && k > 0 && k < 4;
+            int col = on ? 0xFF3A1D10 : dark ? 0xFF3B2213 : Color.WHITE;
+            if (on) g.drawRoundRect(new RectF(14, m - r, w - 14, m + r), r, r, paint(0xFFFFF6E0));
+            text(t.prayer(k), 30, m + 6, 18.5f, "reem", col, START, w * .4f);
+            text(t.clock(d.times[k], true), w - 30, m + 6, 17.5f, "almb", col, END, w * .4f);
+        }
+    }
+
+    private void palm(float x, float y, float s) {
+        g.save();
+        g.translate(x, y);
+        g.scale(s, s);
+        int c = 0xFF2A2140;
+        g.drawPath(svg("M-2.5 0C-1 -14 1 -26 4 -40L7 -40C4.500 -26 3 -14 3 0Z"), paint(c));
+        g.drawPath(svg("M5 -40C-3 -52 -17 -50 -23 -38C-14 -44 -4 -44 5 -39ZM5 -40C13 -52 27 -50 33 -38C24 -44 14 -44 5 -39ZM5 -40C-4 -46 -14 -38 -15 -25C-9 -34 -2 -38 5 -38ZM5 -40C14 -46 24 -38 25 -25C19 -34 12 -38 5 -38ZM5 -40C1 -52 -6 -57 -14 -57C-6 -53 0 -47 4 -39ZM5 -40C9 -52 16 -57 24 -57C16 -53 10 -47 6 -39Z"), paint(c));
+        g.restore();
+    }
+
+    /** This week in both calendars, with the next prayer under it. */
+    private void week() {
+        fill(0xFFFFFAF3);
+        int plum = 0xFF5A2247, soft = 0xFF8A6A7D;
+        g.drawRect(0, 0, w, 40, paint(plum));
+        text(t.hijriMonth(d.hm) + " " + t.era(d.hy), 18, 27, 19, "reem", 0xFFFBE3B8, START, w * .55f);
+        text(t.gregorianMonth(d.now), w - 18, 26, 13.5f, "alex", 0xFFF3DCE8, END, w * .38f);
+        java.util.Calendar q = java.util.Calendar.getInstance();
+        q.setTimeInMillis(d.now);
+        q.set(java.util.Calendar.HOUR_OF_DAY, 12);
+        int today = (q.get(java.util.Calendar.DAY_OF_WEEK) - (en ? java.util.Calendar.SUNDAY : java.util.Calendar.SATURDAY) + 7) % 7;
+        q.add(java.util.Calendar.DAY_OF_YEAR, -today);
+        float cw = (w - 16) / 7, bottom = h - 37, mid = (40 + bottom) / 2;
+        for (int i = 0; i < 7; i++) {
+            long at = q.getTimeInMillis();
+            boolean on = i == today, friday = q.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+            float x = 8 + i * cw;
+            if (on) g.drawRoundRect(new RectF(left(x + 2, cw - 4), mid - 40, left(x + 2, cw - 4) + cw - 4, mid + 40), 14, 14, shade(linear(0, mid - 40, 0, mid + 40, 0xFF7A2F60, plum)));
+            text(t.shortDay(at), x + cw / 2, mid - 22, 12, "alex", on ? 0xFFFBE3B8 : friday ? 0xFF0F7A56 : soft, CENTER, cw - 5);
+            text(t.number(WidgetData.hijri(at)[0]), x + cw / 2, mid + 10, 27, "reem", on ? Color.WHITE : friday ? 0xFF0F7A56 : plum, CENTER, cw - 6);
+            text(t.dayOf(at), x + cw / 2, mid + 30, 12.5f, "alex", on ? 0xE0FFFFFF : soft, CENTER, cw - 6);
+            q.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        }
+        g.drawRect(18, bottom + 3, w - 18, bottom + 3.8f, paint(0x405A2247));
+        text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), 18, h - 13, 16, "almb", plum, START, w * .45f);
+        clock(w - 18, h - 18.5f, 18, 0xFFB0475F, END);
+        text(t.left(), w - 18 - width("0:00:00", 18, "almb") - 8, h - 13, 14, "alm", soft, END, w * .2f);
+    }
+
+    /** Ink on paper, a thin line of the day. */
+    private void paper() {
+        fill(0xFFF8F6F0);
+        int ink = 0xFF1B1B1D, grey = 0xFF77736B, red = 0xFFC8412F;
+        String f = en ? "play" : "reem";
+        text(t.capitals(t.nextLabel()), 20, 28, 10.5f, "alexb", grey, START, w * .4f);
+        text(t.prayer(d.next), 20, h * .4f, 38, f, ink, START, w * .46f);
+        clock(w - 20, h * .335f, 34, ink, END);
+        text(t.weekday(d.now) + t.comma() + t.hijriDay(d.hd, d.hm), w - 20, 28, 11.5f, "alex", grey, END, w * .5f);
+        float y = h * .61f, a = 44, len = w - 88;
+        g.drawRect(20, y - .6f, w - 20, y + .6f, paint(0xFFCFCABE));
+        for (int i = 0; i < 5; i++) {
+            int k = FIVE[i];
+            float x = a + len * i / 4;
+            boolean on = k == d.next, past = !on && d.times[k] <= d.now;
+            if (on) { circle(at(x), y, 7.5f, red); circle(at(x), y, 3, 0xFFF8F6F0); }
+            else { circle(at(x), y, 5, past ? ink : 0xFFF8F6F0); g.drawCircle(at(x), y, 4.4f, stroke(past ? ink : 0xFFA9A496, 1.3f)); }
+            text(t.prayer(k), x, y + 27, 14, f, on ? red : ink, CENTER, 62);
+            text(t.clock(d.times[k], false), x, y + 45, 13.5f, on ? "alexb" : "alex", on ? red : grey, CENTER, 62);
+        }
+    }
+
+    private static final int[] PARTS = {0xFF6C7BD9, 0xFFF3B95F, 0xFFF08A4B, 0xFFE0567A, 0xFF8A58C9, 0xFF2F3A66};
+
+    /** The 24 hours as a ring: noon above, midnight below, a colour from each time to the next. */
+    private void dayDial() {
+        fill(0xFF0E1118);
+        float x = w / 2, y = h / 2, r = Math.min(w, h) / 2 - 17;
+        RectF box = new RectF(x - r, y - r, x + r, y + r);
+        for (int k = 0; k < 6; k++) {
+            float a = angle(d.times[k]), b = angle(d.times[(k + 1) % 6]);
+            Paint p = stroke(PARTS[k], 11);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            float s = ((b - a) % 360 + 360) % 360;
+            g.drawArc(box, a + 5.5f, Math.max(1, s - 11), false, p);
+        }
+        double q = Math.toRadians(angle(d.now));
+        float hx = x + r * (float) Math.cos(q), hy = y + r * (float) Math.sin(q);
+        circle(hx, hy, 10, 0xFF0E1118); circle(hx, hy, 7.5f, Color.WHITE);
+        text(t.leftUntil(d.next), x, y - 22, 12.5f, "alex", 0xFFB9BECC, CENTER, r * 1.45f);
+        clock(x, y, 27, Color.WHITE, CENTER);
+        text(t.clock(d.nextAt, true), x, y + 30, 15, "almb", d.next == 5 ? 0xFFB9BECC : PARTS[d.next], CENTER, r * 1.3f);
+    }
+
+    private static float angle(long at) {
+        java.util.Calendar q = java.util.Calendar.getInstance();
+        q.setTimeInMillis(at);
+        return 90 + (q.get(java.util.Calendar.HOUR_OF_DAY) * 60 + q.get(java.util.Calendar.MINUTE)) / 4f;
+    }
+
+    /** A departures board. */
+    private void board() {
+        fill(linear(0, 0, 0, h, 0xFF24262B, 0xFF131417));
+        int amber = 0xFFFFC23D;
+        text(t.prayersTitle(), 18, 27, 13.5f, "alexb", amber, START, w * .42f);
+        text(t.capitals(t.hijriDay(d.hd, d.hm) + " " + t.hijriYear(d.hy)), w - 18, 27, 13.5f, "alexb", 0xFFE9E6DD, END, w * .46f);
+        float cw = (w - 28) / 5, top = 40, bottom = h - 41, th = Math.min(44, (bottom - top) - 22), ty = top + (bottom - top + 18 - th) / 2;
+        for (int i = 0; i < 5; i++) {
+            int k = FIVE[i];
+            boolean on = k == d.next;
+            float x = 14 + i * cw, a = left(x + 2.5f, cw - 5), b = a + cw - 5;
+            text(t.capitals(t.prayer(k)), x + cw / 2, ty - 6, 11.5f, "alexb", on ? amber : 0xFFA9ABB2, CENTER, cw - 6);
+            RectF box = new RectF(a, ty, b, ty + th);
+            g.drawRoundRect(box, 6, 6, paint(on ? amber : 0xFF08090A));
+            g.save();
+            g.clipRect(a, ty, b, ty + th / 2);
+            g.drawRoundRect(box, 6, 6, paint(on ? 0xFFFFD672 : 0xFF33363D));
+            g.restore();
+            text(t.clock(d.times[k], false), x + cw / 2, ty + th / 2 + 8, 22, "almb", on ? 0xFF1A1405 : 0xFFF6F3EA, CENTER, cw - 12);
+            g.drawRect(a, ty + th / 2 - .6f, b, ty + th / 2 + .6f, paint(on ? 0x70A06C00 : 0x900D0E10));
+            circle(a, ty + th / 2, 2, 0xFF131417); circle(b, ty + th / 2, 2, 0xFF131417);
+        }
+        g.drawRect(0, h - 34, w, h, paint(0xFF08090A));
+        text(t.nextIs(d.next), 18, h - 12, 14, "alexb", amber, START, w * .5f);
+        clock(w - 18, h - 17, 19, amber, END);
+    }
+
+    /** White marble and gold: the date, with the next prayer under it. */
+    private void marble() {
+        fill(linear(0, 0, w, h, 0xFFFFFFFF, 0xFFF0EEEC, 0xFFFAF9F7));
+        long a = 5;
+        for (int i = 0; i < 9; i++) {
+            float[] r = new float[5];
+            for (int j = 0; j < 5; j++) { a = a * 16807 % 2147483647L; r[j] = a / 2147483647f; }
+            Path v = new Path();
+            float x = w * (r[0] * 1.4f - .4f), y = -6;
+            v.moveTo(x, y);
+            v.cubicTo(x + w * .3f * r[1], h * .35f, x + w * (.25f + .3f * r[2]), h * .45f, x + w * (.4f + .3f * r[3]), h + 6);
+            g.drawPath(v, stroke(0x0E5A5F6A, 7));
+            g.drawPath(v, stroke(i % 3 == 0 ? 0x55C9A255 : 0x30606470, .5f + r[4]));
+        }
+        Paint gold = shade(linear(0, 0, w, h, 0xFFD9B45C, 0xFF9A6E22, 0xFFE3C273));
+        gold.setStyle(Paint.Style.STROKE);
+        gold.setStrokeWidth(2);
+        g.drawRoundRect(new RectF(9, 9, w - 9, h - 9), 18, 18, gold);
+        gold.setStrokeWidth(.7f);
+        g.drawRoundRect(new RectF(13, 13, w - 13, h - 13), 15, 15, gold);
+        String f = en ? "play" : "reem";
+        int ink = 0xFF2B2A2E, deep = 0xFF94691E;
+        text(t.capitals(t.weekday(d.now)), w / 2, 34, 11.5f, "alexb", deep, CENTER, w - 40);
+        text(t.number(d.hd), w / 2, h * .5f, 50, f, ink, CENTER, w - 50);
+        text(t.hijriMonth(d.hm) + " " + t.hijriYear(d.hy), w / 2, h * .5f + 21, 16, f, ink, CENTER, w - 34);
+        g.drawRect(w / 2 - 34, h * .5f + 30, w / 2 + 34, h * .5f + 30.8f, paint(0xFFC9A255));
+        if (d.ready) text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), w / 2, h - 28, 14, "almb", deep, CENTER, w - 36);
+        else text(t.gregorianShort(d.now), w / 2, h - 28, 13, "alm", deep, CENTER, w - 36);
+    }
+
+    /** A mosque at blue hour and its reflection. */
+    private void lake() {
+        float shore = h * .6f;
+        fill(linear(0, 0, 0, shore, 0xFF13294F, 0xFF4A5C9B, 0xFFC58DAE, 0xFFFFC79A));
+        dots(w, shore * .5f, 46, 23, 0);
+        circle(w * .5f, shore - 26, 58, 0x30FFF0C8); circle(w * .5f, shore - 26, 42, 0x50FFF0C8); circle(w * .5f, shore - 26, 29, 0xFFFFF1CC);
+        float s = Math.min(1.35f, w / 250);
+        mosque(w * .5f, shore, s, 0xFF17244A);
+        g.save();
+        g.clipRect(0, shore, w, h);
+        g.drawRect(0, shore, w, h, shade(linear(0, shore, 0, h, 0xFFE3A294, 0xFF5A5C96, 0xFF14264B)));
+        g.scale(1, -.75f, w / 2, shore);
+        mosque(w * .5f, shore, s, 0x9017244A);
+        g.restore();
+        for (int i = 0; i < 9; i++) { float y = shore + 5 + i * 7, l = 26 + (i * 37 % 40); g.drawRoundRect(new RectF(w / 2 - l + (i * 53 % 30) - 15, y, w / 2 + l + (i * 53 % 30) - 15, y + 1.2f), 1, 1, paint(0x60FFF1CC)); }
+        String f = en ? "play" : "reem";
+        text(t.prayer(d.next), 22, 46, 32, f, Color.WHITE, START, w * .45f);
+        clock(22, 66, 25, 0xFFFFE2B0, START);
+        text(t.hijriDay(d.hd, d.hm), w - 22, 38, 20, f, Color.WHITE, END, w * .44f);
+        text(t.weekday(d.now) + t.comma() + t.gregorianShort(d.now), w - 22, 59, 12.5f, "alex", 0xE8FFFFFF, END, w * .44f);
+        float top = Math.max(shore + 26, h - 112);
+        g.drawRoundRect(new RectF(14, top, w - 14, h - 14), 18, 18, paint(0xB00C1836));
+        g.drawRoundRect(new RectF(14, top, w - 14, h - 14), 18, 18, stroke(0x50FFFFFF, 1));
+        float cw = (w - 40) / 6, mid = (top + h - 14) / 2;
+        for (int k = 0; k < 6; k++) {
+            float x = 20 + k * cw;
+            boolean on = k == d.next;
+            if (on) g.drawRoundRect(new RectF(left(x + 1, cw - 2), mid - 29, left(x + 1, cw - 2) + cw - 2, mid + 29), 13, 13, paint(0xFFFFD9A0));
+            text(t.prayer(k), x + cw / 2, mid - 5, 13.5f, "alexb", on ? 0xFF14244A : 0xFFDCE2F5, CENTER, cw - 5);
+            text(t.clock(d.times[k], false), x + cw / 2, mid + 17, 16.5f, "almb", on ? 0xFF14244A : Color.WHITE, CENTER, cw - 5);
+        }
+    }
+
+    /** Both languages together: English on the left, Arabic on the right, the same in every setting. */
+    private void duo() {
+        Texts a = new Texts(false), e = new Texts(true);
+        fill(linear(0, 0, w, 0, 0xFF0B3B4C, 0xFF0E5560, 0xFF0B3B4C));
+        stars8(0xFFF2CF8A, .09f, 26);
+        int gold = 0xFFF6D48F;
+        put(e.prayer(d.next), 18, 34, 25, "play", Color.WHITE, -1, w * .26f);
+        put(a.prayer(d.next), w - 18, 35, 26, "reem", Color.WHITE, 1, w * .3f);
+        put(e.hijriDay(d.hd, d.hm), 18, 54, 13, "alex", gold, -1, w * .31f);
+        put(a.hijriDay(d.hd, d.hm), w - 18, 54, 14.5f, "reem", gold, 1, w * .31f);
+        clock(w / 2, 34, 27, gold, CENTER);
+        float cw = (w - 16) / 6, top = 66, bottom = h - 9, mid = (top + bottom) / 2, half = Math.min(42, (bottom - top) / 2);
+        for (int i = 0; i < 6; i++) {
+            int k = en ? i : 5 - i;
+            boolean on = k == d.next;
+            float x = 8 + i * cw, m = x + cw / 2;
+            RectF box = new RectF(x + 2, mid - half, x + cw - 2, mid + half);
+            g.drawRoundRect(box, 13, 13, paint(on ? 0xFFFBE3AE : 0x1CFFFFFF));
+            if (!on) g.drawRoundRect(box, 13, 13, stroke(0x38F2CF8A, .8f));
+            int col = on ? 0xFF0B3B4C : Color.WHITE;
+            put(a.prayer(k), m, mid - half + 23, 16, "reem", col, 0, cw - 8);
+            put(t.clock(d.times[k], false), m, mid + 6, 17, "almb", on ? 0xFF0B3B4C : gold, 0, cw - 8);
+            put(e.prayer(k), m, mid + half - 13, 11.5f, "alexb", col, 0, cw - 8);
+        }
+    }
+
+    /** A narrow one in both languages. */
+    private void both() {
+        Texts a = new Texts(false), e = new Texts(true);
+        g.drawRect(0, 0, w / 2, h, paint(0xFFFBF4E2));
+        g.drawRect(w / 2, 0, w, h, paint(0xFF174A3A));
+        float m = h / 2, c = Math.min(54, w * .16f);
+        RectF pill = new RectF(w / 2 - c, m - 25, w / 2 + c, m + 25);
+        g.drawRoundRect(pill, 25, 25, shade(linear(w / 2 - c, 0, w / 2 + c, 0, GOLD[0], 0xFFE3BD66)));
+        g.drawRoundRect(pill, 25, 25, stroke(Color.WHITE, 2));
+        clock(w / 2, m, 23, 0xFF2B2006, CENTER);
+        float room = w / 2 - c - 28;
+        put(e.prayer(d.next) + " " + e.clock(d.nextAt, true), 20, m - 4, 17, "play", 0xFF174A3A, -1, room);
+        put(e.hijriDay(d.hd, d.hm) + " " + e.hijriYear(d.hy), 20, m + 17, 12.5f, "alex", 0xFF6B5A2E, -1, room);
+        put(a.prayer(d.next) + " " + a.clock(d.nextAt, true), w - 20, m - 4, 18, "reem", Color.WHITE, 1, room);
+        put(a.hijriDay(d.hd, d.hm) + " " + a.hijriYear(d.hy), w - 20, m + 17, 14, "reem", 0xFFF2CF8A, 1, room);
+    }
+
+
     /** Shown until the person has chosen a city in the app. */
     private void setup() {
         fill(linear(0, 0, w * .35f, h, 0xFF1C1A17, 0xFF0B0A09));
@@ -582,6 +943,7 @@ final class WidgetArt {
         }
         p.setTextSize(size);
         p.setColor(color);
+        if (name.equals("play")) p.setFontFeatureSettings("lnum");
         p.setTextLocale(en ? Locale.ENGLISH : new Locale("ar"));
         return p;
     }

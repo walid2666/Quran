@@ -87,13 +87,13 @@ public class WidgetsTest {
     }
 
     private void each(String tag, long now, float kw, float kh) throws Exception {
-        WidgetData d = WidgetData.at(c, now);
         for (Widgets.Base b : Widgets.LIST) {
+            WidgetData d = WidgetData.at(c, now, tag.startsWith("x") != Widgets.en(c, b, 0)); // x: in the other language
             int[] n = WidgetArt.size(b.design());
             int w = Math.round(n[0] * kw), h = Math.round(n[1] * kh);
             View f = show(Widgets.one(c, b.design(), d, w, h), w, h);
             Chronometer k = f.findViewById(R.id.wCount);
-            boolean dates = b.design().equals("moon") || b.design().equals("leaf") || b.design().equals("mini"); // no countdown on these
+            boolean dates = b.design().equals("moon") || b.design().equals("leaf") || b.design().equals("mini") || b.design().equals("marble"); // no countdown on these
             assertEquals(b.design(), d.ready && !dates, k.getVisibility() == View.VISIBLE);
             if (d.ready && !dates) {
                 assertTrue(k.isCountDown());
@@ -122,6 +122,9 @@ public class WidgetsTest {
     public void english() throws Exception { config(",\"en\":1"); each("en", at(29, 15, 40), 1, 1); }
 
     @Test
+    public void theOtherLanguage() throws Exception { each("x", at(29, 17, 30), 1, 1); }
+
+    @Test
     public void otherSizes() throws Exception { each("tall", at(30, 15, 40), 1, 1.5f); each("wide", at(31, 15, 40), 1.4f, 1); each("small", at(27, 15, 40), .75f, .9f); }
 
     @Test
@@ -131,9 +134,9 @@ public class WidgetsTest {
     public void samplesForTheWidgetList() throws Exception {
         for (String lang : new String[]{"ar", "en"}) {
             config(lang.equals("en") ? ",\"en\":1" : "");
-            WidgetData d = WidgetData.sample(c);
-            assertEquals("1:23:23", d.countdown());
             for (Widgets.Base b : Widgets.LIST) {
+                WidgetData d = WidgetData.sample(c, Widgets.en(c, b, 0));
+                assertEquals("1:23:23", d.countdown());
                 int[] n = WidgetArt.size(b.design());
                 save("pv-" + lang + "-" + b.design(), new WidgetArt(c, d, true).draw(b.design(), n[0], n[1], 2));
                 assertNotNull(c.getPackageManager().getReceiverInfo(new ComponentName(c, b.getClass()), 0));
@@ -160,6 +163,54 @@ public class WidgetsTest {
         AppWidgetManager.getInstance(c).updateAppWidgetOptions(id, o);
         Widgets.refresh(c);
         assertEquals(2, am.getScheduledAlarms().size());
+    }
+
+    @Test
+    public void eachWidgetKeepsItsOwnLanguage() {
+        Widgets.Base board = null, sky = null;
+        for (Widgets.Base b : Widgets.LIST) { if (b.design().equals("board")) board = b; if (b.design().equals("sky")) sky = b; }
+        assertTrue(Widgets.en(c, board, 5)); // English from the start, though the app is Arabic
+        assertTrue(!Widgets.en(c, sky, 6));
+        WidgetLang w = Robolectric.buildActivity(WidgetLang.class, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 6)).setup().get();
+        android.app.AlertDialog q = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertEquals(2, q.getListView().getCheckedItemPosition());
+        Shadows.shadowOf(q.getListView()).performItemClick(1);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(Activity.RESULT_OK, Shadows.shadowOf(w).getResultCode());
+        assertTrue(w.isFinishing());
+        assertTrue(Widgets.en(c, sky, 6) && !Widgets.en(c, sky, 7));
+        sky.onDeleted(c, new int[]{6});
+        assertTrue(!Widgets.en(c, sky, 6));
+    }
+
+    @Test
+    public void aCitySentByItselfReachesTheWidgetsAndLeavesTheAdhanAlone() throws Exception {
+        ShadowAlarmManager am = Shadows.shadowOf((AlarmManager) c.getSystemService(Context.ALARM_SERVICE));
+        String place = "\"la\":31.2,\"lo\":29.9,\"fa\":19.5,\"ia\":17.5,\"im\":0,\"as\":1";
+        Prefs.sp(c).edit().clear().commit();
+        assertTrue(opening().contains("&w=1&s=0&t="));
+        sync("{" + place + ",\"q\":1}");
+        assertTrue(Prefs.ready(c) && !Prefs.adhan(c));
+        assertEquals(0, am.getScheduledAlarms().size());
+        assertEquals(null, org.robolectric.shadows.ShadowToast.getLatestToast());
+        assertTrue(opening().contains("&w=1&s=1&t=") && opening().endsWith("#prayer"));
+        sync("{" + place + "}"); // the person switches the adhan on
+        assertTrue(Prefs.adhan(c));
+        assertEquals(1, am.getScheduledAlarms().size());
+        assertNotNull(org.robolectric.shadows.ShadowToast.getLatestToast());
+        sync("{" + place.replace("31.2", "24.1") + ",\"q\":1}"); // a new city later: the adhan stays on and moves with it
+        assertTrue(Prefs.adhan(c));
+        assertEquals(24.1, Prefs.cfg(c).optDouble("la"), 0);
+        assertTrue(opening().contains("&s=2&t="));
+    }
+
+    private void sync(String json) throws Exception {
+        String d = android.util.Base64.encodeToString(json.getBytes("UTF-8"), android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+        Robolectric.buildActivity(SyncActivity.class, new Intent(Intent.ACTION_VIEW, Uri.parse("quranapp://sync?d=" + d))).create();
+    }
+
+    private String opening() {
+        return LauncherActivity.stamp(c, Uri.parse(c.getString(R.string.launchUrl) + "#prayer")).toString();
     }
 
     @Test
