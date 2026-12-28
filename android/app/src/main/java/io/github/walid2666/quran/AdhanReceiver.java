@@ -19,7 +19,8 @@ public class AdhanReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent in) {
         String a = in.getAction() == null ? "" : in.getAction();
         int k = in.getIntExtra("k", 0);
-        if (a.endsWith(".WIDGET")) { QuranWidget.updateAll(c); AdhanScheduler.schedule(c); return; }
+        if (a.endsWith(".TICK")) { Widgets.refresh(c); return; }
+        if (a.endsWith(".WIDGET")) { AdhanScheduler.schedule(c); return; }
         if (a.endsWith(".ADHAN")) {
             boolean muted = Prefs.cfg(c).optInt("ex", 0) == 1;
             if (!muted) {

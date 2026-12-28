@@ -49,12 +49,6 @@ public final class Texts {
                 "Android holds back the exact adhan time until you allow “Alarms & reminders” for this app. Tap here and turn it on.");
     }
 
-    public String nextPrayer(int k) { return t("الصلاة القادمة: ", "Next prayer: ") + prayer(k); }
-    public String time(long at) { return digits(new SimpleDateFormat("h:mm a", en ? Locale.ENGLISH : new Locale("ar")).format(new Date(at))); }
-    public String openPrayer() { return t("افتح «الصلاة» في التطبيق", "Open “Prayer” in the app"); }
-    public String tapEnable() { return t("واضغط «فعّل الأذان»", "Tap “Enable adhan”"); }
-    /** s counts from 0, ayah from 1. */
-    public String ref(int s, String arabicName, int ayah) { return digits((en ? "Surah " + SURAHS[s] : "سورة " + arabicName) + " · " + ayah); }
 
     /** «بعد ١٥ دقيقة» with correct Arabic number agreement. */
     public String minutes(int m) {
@@ -63,6 +57,49 @@ public final class Texts {
         if (m == 2) return "دقيقتين";
         return digits(String.valueOf(m)) + (m >= 3 && m <= 10 ? " دقائق" : " دقيقة");
     }
+
+    /* ----- home screen widgets ----- */
+    private static final String[] HIJRI_AR = {"محرّم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوّال", "ذو القعدة", "ذو الحجة"};
+    private static final String[] HIJRI_EN = {"Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul-Qadah", "Dhul-Hijjah"};
+
+    /** m counts from 0. */
+    public String hijriMonth(int m) { return (en ? HIJRI_EN : HIJRI_AR)[m]; }
+    public String hijriDay(int d, int m) { return digits(d + " ") + hijriMonth(m); }
+    public String hijriYear(int y) { return digits(String.valueOf(y)); }
+    public String era(int y) { return hijriYear(y) + t(" هـ", " AH"); }
+    public String weekday(long at) { return format("EEEE", at); }
+    public String gregorian(long at) { return digits(format("d MMMM yyyy", at)); }
+    public String comma() { return t("، ", ", "); }
+    public String number(int n) { return digits(String.valueOf(n)); }
+    private String format(String f, long at) { return new SimpleDateFormat(f, en ? Locale.ENGLISH : new Locale("ar", "EG")).format(new Date(at)); }
+
+    /** Clock time in the phone's own digits, the same ones the phone uses for the running countdown. half: with ص/م. */
+    public String clock(long at, boolean half) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        int h = c.get(java.util.Calendar.HOUR), m = c.get(java.util.Calendar.MINUTE);
+        String s = phoneDigits((h == 0 ? 12 : h) + ":" + (m < 10 ? "0" : "") + m);
+        if (!half) return s;
+        boolean am = c.get(java.util.Calendar.AM_PM) == java.util.Calendar.AM;
+        return s + (en ? (am ? " AM" : " PM") : (am ? " ص" : " م"));
+    }
+    public static String phoneDigits(String s) {
+        char zero = java.text.DecimalFormatSymbols.getInstance().getZeroDigit();
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) (zero + (ch - '0')) : ch);
+        return b.toString();
+    }
+    public String leftUntil(int k) { return en ? "Until " + prayer(k) : "باقي على " + prayer(k); }
+    public String prayerIn(int k) { return en ? prayer(k) + " in" : prayer(k) + " بعد"; }
+    public String left() { return t("باقي", "Left"); }
+    public String leftToAdhan() { return t("باقي على الأذان", "left to the adhan"); }
+    public String nextLabel() { return t("الصلاة القادمة", "Next prayer"); }
+    public String setupTitle() { return t("اختر مدينتك لتظهر المواقيت", "Choose your city to see the times"); }
+    public String setupText() { return t("اضغط هنا، ثم «فعّل الأذان» في صفحة الصلاة", "Tap here, then “Enable adhan” on the Prayer page"); }
+    /** s counts from 0, ayah from 1. */
+    public String ayahRef(int s, String arabicName, int ayah) { return en ? "Surah " + SURAHS[s] + ", " + ayah : digits("سورة " + arabicName + "، آية " + ayah); }
+
+    public boolean isEnglish() { return en; }
 
     String digits(String s) {
         if (en) return s;

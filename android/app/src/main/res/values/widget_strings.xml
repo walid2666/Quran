@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widgetDesc">Next prayer and verse of the day</string>
+    <string name="w_kiswa">Al-Dhikr Al-Hakeem: Kiswa times</string>
+    <string name="w_kiswa_d">All prayer times, time left and Hijri date</string>
+    <string name="w_sky">Al-Dhikr Al-Hakeem: Prayer sky</string>
+    <string name="w_sky_d">A sky that changes through the day, with the next prayer</string>
+    <string name="w_lantern">Al-Dhikr Al-Hakeem: Lanterns</string>
+    <string name="w_lantern_d">Five lanterns; the next prayer is lit</string>
+    <string name="w_glass">Al-Dhikr Al-Hakeem: Glass</string>
+    <string name="w_glass_d">See-through, over your wallpaper</string>
+    <string name="w_ayah">Al-Dhikr Al-Hakeem: Verse of the day</string>
+    <string name="w_ayah_d">Verse of the day and next prayer</string>
+    <string name="w_ring">Al-Dhikr Al-Hakeem: Time ring</string>
+    <string name="w_ring_d">Time left to the next prayer</string>
+    <string name="w_moon">Al-Dhikr Al-Hakeem: Tonight’s moon</string>
+    <string name="w_moon_d">Moon phase and Hijri date</string>
+    <string name="w_leaf">Al-Dhikr Al-Hakeem: Calendar leaf</string>
+    <string name="w_leaf_d">Hijri and Gregorian date</string>
+    <string name="w_mini">Al-Dhikr Al-Hakeem: All times</string>
+    <string name="w_mini_d">The five prayers in a small space</string>
+    <string name="w_bar">Al-Dhikr Al-Hakeem: Prayer bar</string>
+    <string name="w_bar_d">The next prayer in one line</string>
+    <string name="w_mihrab">Al-Dhikr Al-Hakeem: Mihrab</string>
+    <string name="w_mihrab_d">The day’s times inside a large mihrab</string>
+    <string name="w_all">Al-Dhikr Al-Hakeem: All in one</string>
+    <string name="w_all_d">Times, date, moon and verse together</string>
 </resources>

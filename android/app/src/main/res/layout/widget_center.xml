@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A picture with a running clock over it. The app sets the padding of wBox, which places the clock. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr">
+    <ImageView android:id="@+id/wPic" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"/>
+    <FrameLayout android:id="@+id/wBox" android:layout_width="match_parent" android:layout_height="match_parent">
+        <Chronometer android:id="@+id/wCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|center_vertical"
+            android:includeFontPadding="false" android:textStyle="bold" android:textDirection="ltr" android:maxLines="1" android:importantForAccessibility="no"/>
+    </FrameLayout>
+</FrameLayout>

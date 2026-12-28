@@ -1,13 +1,6 @@
 package io.github.walid2666.quran;
 
-import android.app.PendingIntent;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.view.View;
-import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -17,7 +10,7 @@ import java.io.InputStream;
 import java.util.TimeZone;
 
 /** Home-screen widget: next prayer + ayah of the day (same pick as the web app). */
-public class QuranWidget extends AppWidgetProvider {
+public class QuranWidget extends Widgets.Base {
     private static JSONArray SUR;
     private static int[][] FLAT;
     private static final java.util.regex.Pattern MARKS = java.util.regex.Pattern.compile("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F3]");
@@ -38,38 +31,14 @@ public class QuranWidget extends AppWidgetProvider {
     }
 
     @Override
-    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { for (int id : ids) m.updateAppWidget(id, views(c)); }
-
-    public static void updateAll(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, QuranWidget.class));
-        if (ids.length == 0) return;
-        RemoteViews v = views(c);
-        for (int id : ids) m.updateAppWidget(id, v);
-    }
-
-    static RemoteViews views(Context c) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_quran);
-        Texts t = Prefs.texts(c);
-        v.setInt(R.id.wRoot, "setLayoutDirection", Prefs.en(c) ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
-        if (Prefs.ready(c)) {
-            long[] n = Prefs.next(c);
-            v.setTextViewText(R.id.wPrayer, t.nextPrayer((int) n[0]));
-            v.setTextViewText(R.id.wTime, t.time(n[1]));
-        } else {
-            v.setTextViewText(R.id.wPrayer, t.openPrayer());
-            v.setTextViewText(R.id.wTime, t.tapEnable());
-        }
-        String[] a = ayah(c);
-        v.setTextViewText(R.id.wAyah, a[0]);
-        v.setTextViewText(R.id.wRef, a[1]);
-        Intent open = new Intent(c, LauncherActivity.class);
-        v.setOnClickPendingIntent(R.id.wRoot, PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        return v;
-    }
+    String design() { return "ayah"; }
 
     /** dayAyah(n) from the web app: g=(n*7919)%6236, skip ayat shorter than 6 words. n = local days since epoch. */
-    static String[] ayah(Context c) {
+    static synchronized String[] ayah(Context c, long now) {
+        long n = Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86400000L);
+        String key = n + (Prefs.en(c) ? "en" : "ar");
+        String[] kept = Prefs.sp(c).getString("ayah", "").split("\n");
+        if (kept.length == 3 && kept[0].equals(key)) return new String[]{kept[1], kept[2]};
         try {
             if (SUR == null) {
                 InputStream in = c.getAssets().open("quran.json");
@@ -80,20 +49,20 @@ public class QuranWidget extends AppWidgetProvider {
             }
             if (FLAT == null) {
                 java.util.ArrayList<int[]> fl = new java.util.ArrayList<>();
-                for (int s = 0; s < SUR.length(); s++) { int n = SUR.getJSONArray(s).getJSONArray(2).length(); for (int a = 0; a < n; a++) fl.add(new int[]{s, a}); }
+                for (int s = 0; s < SUR.length(); s++) { int len = SUR.getJSONArray(s).getJSONArray(2).length(); for (int a = 0; a < len; a++) fl.add(new int[]{s, a}); }
                 FLAT = fl.toArray(new int[0][]);
             }
-            long now = System.currentTimeMillis();
-            long n = Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86400000L);
             int g = (int) (((n * 7919) % 6236 + 6236) % 6236);
             for (int guard = 0; guard < 6236; guard++) {
                 if (dayOk(g)) {
                     int s = FLAT[g][0], gg = FLAT[g][1];
-                    return new String[]{"\uFD3F" + text(g) + "\uFD3E", Prefs.texts(c).ref(s, SUR.getJSONArray(s).getString(0), gg + 1)};
+                    String[] a = {text(g), Prefs.texts(c).ayahRef(s, SUR.getJSONArray(s).getString(0), gg + 1)};
+                    Prefs.sp(c).edit().putString("ayah", key + "\n" + a[0] + "\n" + a[1]).apply();
+                    return a;
                 }
                 g = (g + 1) % 6236;
             }
         } catch (Exception ignored) { }
-        return new String[]{"﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾", Prefs.texts(c).ref(12, "الرعد", 28)};
+        return new String[]{"\uFD3Fأَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ\uFD3E", Prefs.texts(c).ayahRef(12, "الرعد", 28)};
     }
 }
