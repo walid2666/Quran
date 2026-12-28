@@ -2736,7 +2736,7 @@ function prayTimes(date,lat,lng,meth,asrF){const m=PMETH[meth]||PMETH.egypt,jd0=
   const base=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());const o={};for(const k in T)o[k]=new Date(base+(T[k]-lng/15)*3600e3+(k==='d'?60e3:0));return o}
 const PN={f:'الفجر',s:'الشروق',d:'الظهر',a:'العصر',m:'المغرب',i:'العشاء'};
 /* every adhan here is under a licence that allows use in an app with ads; sources and licences are in «المصادر والحقوق» and adhan/README.md */
-const ADG=[["أذان الصلوات",[["عاصم جاويد","asim-javed.mp3",0],["عاقب عزيز (أذان قصير)","aaqib-azeez.mp3",0],["باغوستريس (أذان بين الأشجار)","bagustris.mp3",0]]],["أذان الفجر",[["بسيم عظيمي (مسجد مالمو)","fajr-besim-azemi.mp3",1]]]];
+const ADG=[["أذان الصلوات",[["عاقب عزيز (أذان قصير)","aaqib-azeez.mp3",0],["عاصم جاويد","asim-javed.mp3",0],["باغوستريس (أذان بين الأشجار)","bagustris.mp3",0]]],["أذان الفجر",[["بسيم عظيمي (مسجد مالمو)","fajr-besim-azemi.mp3",1]]]];
 const ADURL=f=>new URL('adhan/'+f,document.baseURI).href;
 let PR=store.get('pray',{meth:'egypt',asr:1,loc:null,adh:0,on:{f:1,d:1,a:1,m:1,i:1},night:0});const prSave=()=>store.set('pray',PR);window.PRX={get PR(){return PR},prSave:()=>prSave(),tt:o=>todayTimes(o),PN,get fmtT(){return fmtT},sched:()=>schedAdhan(),view:()=>ptView()};
 const fmtT=d=>d.toLocaleTimeString(WD_LOC(),{hour:'numeric',minute:'2-digit'});
@@ -3267,6 +3267,8 @@ const adName=f=>{const e=ADF.find(x=>x[1]===f);return e?e[0]:''};
 const AD_R=ADF.find(x=>!x[2])[1],AD_F=ADF.find(x=>x[2])[1];
 /* a voice chosen from the old collection is replaced once by the first licensed one */
 if(!adName(PR.adR)||!adName(PR.adF)){if(!adName(PR.adR))PR.adR=AD_R;if(!adName(PR.adF))PR.adF=AD_F;prSave()}
+/* v169 gave everyone Asim Javed; Aaqib Azeez is the default since v170, so move them over once */
+if(!PR.adV){if(PR.adR==='asim-javed.mp3')PR.adR=AD_R;PR.adV=170;prSave()}
 function adOpts(sel,fajr){return ADG.map(([g,L])=>{const it=L.filter(x=>fajr?true:!x[2]);if(!it.length)return'';const o=fajr?[...it.filter(x=>x[2]),...it.filter(x=>!x[2])]:it;return `<optgroup label="${esc(g)}">${o.map(x=>`<option value="${esc(x[1])}" ${x[1]===sel?'selected':''}>${esc(x[0])}</option>`).join('')}</optgroup>`}).join('')}
 fireAdhan=function(k){toast('حان الآن موعد أذان '+PN[k]);try{if(Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حان موعد صلاة '+PN[k],{body:PR.loc?PR.loc[0]:'',icon:'icon-192.png',tag:'adhan'}):new Notification('حان موعد صلاة '+PN[k]))}catch(e){}
   adAu.src=ADURL(k==='f'?PR.adF:PR.adR);adAu.play().catch(()=>{});nightAuto()};

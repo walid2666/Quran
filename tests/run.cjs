@@ -452,7 +452,7 @@ test('prayer: times for Cairo, adhan fires on time, countdown passes the prayer'
   const txt = await p.evaluate(() => document.querySelector('#v-prayer').innerText);
   must(/الظهر الساعة ١١:٥٤/.test(txt), 'next prayer should be Dhuhr 11:54 in Cairo');
   await p.clock.runFor(3 * 60 * 1000);
-  must(adhan.some(u => /adhan\/asim-javed\.mp3$/.test(u)), 'adhan sound was not played at Dhuhr');
+  must(adhan.some(u => /adhan\/aaqib-azeez\.mp3$/.test(u)), 'adhan sound was not played at Dhuhr');
   must(/العصر/.test(await p.evaluate(() => document.querySelector('#v-prayer').innerText.match(/الصلاة القادمة[^\n]*/)[0])), 'countdown did not move to Asr');
   noErrs(errs); await ctx.close();
 });
@@ -467,12 +467,19 @@ test('adhan: only the licensed voices, a voice of the old collection is replaced
   await ctx.addInitScript(() => { if (!localStorage.getItem('qa_pray')) { localStorage.setItem('qa_pray', JSON.stringify({ meth: 'egypt', asr: 1, loc: ['Cairo', 30.04, 31.23], adh: 2, on: { f: 1, d: 1, a: 1, m: 1, i: 1 }, adPicked: 1, adR: 'Ali_Ibn_Ahmad_Mala_HQ.mp3', adF: 'Adhan_Fajr_Cairo_Egypt.mp3' })); localStorage.setItem('qa_twa', '1'); localStorage.setItem('qa_twaS', '"old"'); } });
   const { p, errs } = await L.open(ctx, base, 'prayer');
   const r = await p.evaluate(() => { const dirty = !document.querySelector('#twaCard').classList.contains('ok'); document.querySelector('#twaBtn').click(); const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(JSON.parse(localStorage.getItem('qa_twaS')).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); return { r: o.r, fj: o.fj, dirty, sel: [document.querySelector('#ptAdR').value, document.querySelector('#ptAdF').value] }; }); await sleep(1200);
-  must(r.r === base + 'adhan/asim-javed.mp3' && r.fj === base + 'adhan/fajr-besim-azemi.mp3', 'the phone app gets ' + r.r + ' ' + r.fj); must(r.dirty, 'the person is not asked to update the phone app');
-  must(r.sel.join() === 'asim-javed.mp3,fajr-besim-azemi.mp3', 'chosen: ' + r.sel);
+  must(r.r === base + 'adhan/aaqib-azeez.mp3' && r.fj === base + 'adhan/fajr-besim-azemi.mp3', 'the phone app gets ' + r.r + ' ' + r.fj); must(r.dirty, 'the person is not asked to update the phone app');
+  must(r.sel.join() === 'aaqib-azeez.mp3,fajr-besim-azemi.mp3', 'chosen: ' + r.sel);
   const got = []; p.on('request', q => { if (/\/adhan\//.test(q.url())) got.push(q.url().split('/').pop()); });
-  for (const [id, f] of [['#ptTest', 'asim-javed.mp3'], ['#ptTestF', 'fajr-besim-azemi.mp3']]) { await p.click(id); await p.waitForFunction(i => /إيقاف/.test(document.querySelector(i).textContent), id, { timeout: 15e3 }); must(got.includes(f), f + ' was not played'); await p.click(id); }
+  for (const [id, f] of [['#ptTest', 'aaqib-azeez.mp3'], ['#ptTestF', 'fajr-besim-azemi.mp3']]) { await p.click(id); await p.waitForFunction(i => /إيقاف/.test(document.querySelector(i).textContent), id, { timeout: 15e3 }); must(got.includes(f), f + ' was not played'); await p.click(id); }
   await p.selectOption('#ptAdR', 'bagustris.mp3'); await p.reload(); await p.waitForSelector('#ptAdR'); must(await p.evaluate(() => document.querySelector('#ptAdR').value) === 'bagustris.mp3', 'the choice was not kept');
   noErrs(errs); await ctx.close();
+  /* v169 put everyone on Asim Javed: moved once to the default, and kept when the person picks it again */
+  const { ctx: c2 } = await L.phone(b, {});
+  await c2.addInitScript(() => { if (!localStorage.getItem('qa_pray')) localStorage.setItem('qa_pray', JSON.stringify({ meth: 'egypt', asr: 1, loc: ['Cairo', 30.04, 31.23], adh: 2, on: { f: 1, d: 1, a: 1, m: 1, i: 1 }, adR: 'asim-javed.mp3', adF: 'fajr-besim-azemi.mp3' })); });
+  const q = await L.open(c2, base, 'prayer'), voice = () => q.p.evaluate(() => document.querySelector('#ptAdR').value);
+  must(await voice() === 'aaqib-azeez.mp3', 'the v169 default was not moved: ' + await voice());
+  await q.p.selectOption('#ptAdR', 'asim-javed.mp3'); await q.p.reload(); await q.p.waitForSelector('#ptAdR'); must(await voice() === 'asim-javed.mp3', 'a voice the person picked was changed');
+  noErrs(q.errs); await c2.close();
 });
 
 test('qibla: compass arrow points to Makkah (136° from Cairo)', async (b, base) => {
