@@ -687,6 +687,34 @@ test('language: the Android app is told the language, and its own texts follow i
   const S = JSON.parse('[' + T.match(/SURAHS = \{([\s\S]*?)\};/)[1] + ']'); must(JSON.stringify(S) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/en.json'), 'utf8')).s), 'surah names differ from the app');
 });
 
+test('profile city: one choice with the prayer place, a typed city is found, and the widgets get it by themselves', async (b, base) => {
+  const pray = p => p.evaluate(() => JSON.parse(localStorage.getItem('qa_pray') || '{}').loc || null);
+  /* typed by hand in the old Profile box, in either language; an unknown one is left for the person to choose */
+  for (const [prof, tz, la, lo, lang] of [[{ city: 'القاهرة', country: 'مصر' }, 'Africa/Cairo', 30.06, 31.25], [{ city: 'الاسكندريه' }, 'Africa/Cairo', 31.2, 29.9], [{ city: 'Jeddah', country: 'Saudi Arabia' }, 'Asia/Riyadh', 21.5, 39.2, 'en'], [{ city: 'دبي', country: 'الإمارات' }, 'Asia/Dubai', 25.1, 55.3], [{ city: 'مدينة لا وجود لها', country: 'مصر' }, 'Africa/Cairo', null]]) {
+    const { ctx } = await L.phone(b, { tz, lang }); await ctx.addInitScript(o => { localStorage.setItem('qa_prof', JSON.stringify(o)); }, prof);
+    const { p, errs } = await L.open(ctx, base, 'profile', 6000), l = await pray(p);
+    must(la === null ? !l : l && Math.abs(l[1] - la) < .4 && Math.abs(l[2] - lo) < .4, prof.city + ' gave ' + JSON.stringify(l));
+    if (la !== null) must((await p.evaluate(() => document.querySelector('#pfCityN').textContent)).includes(l[0]), 'the Profile does not show ' + l[0]);
+    noErrs(errs); await ctx.close();
+  }
+  /* chosen in the Profile, inside the Android app: it is sent quietly after the tap, once, and what was typed elsewhere in the Profile stays */
+  const { ctx } = await L.phone(b, {}); const p = await ctx.newPage(), errs = L.watch(p), q = s => `${base}index.html?twa=1&w=1&s=${s[0]}&t=${s[1]}#profile`;
+  const st = () => p.evaluate(() => ({ S: JSON.parse(localStorage.getItem('qa_twaS') || '""'), Q: JSON.parse(localStorage.getItem('qa_twaQ') || '""') }));
+  await p.goto(q([0, 1])); await sleep(5000); await p.fill('#pfnick', 'أبو أحمد'); await p.click('#pfPlace [data-loc="pick"]'); await p.waitForFunction(() => document.querySelector('#lcS').options.length > 5);
+  await p.click('#lcOk'); await sleep(2500); const l = await pray(p); must(l, 'the city was not saved');
+  must(await p.evaluate(() => document.querySelector('#pfnick').value) === 'أبو أحمد', 'choosing the city lost what was typed'); must((await p.evaluate(() => document.querySelector('#pfWhere').textContent)).includes(l[0]), 'the city is not shown');
+  let x = await st(); must(x.Q && !x.S, 'the widgets did not get the city ' + JSON.stringify(x)); must(JSON.parse(Buffer.from(x.Q, 'base64url').toString()).la === l[1], 'another place was sent');
+  /* same opening again (a reload) changes nothing; after a reinstall the app holds nothing and gets it again at the first tap */
+  await p.goto(q([1, 2])); await p.reload(); await sleep(4000); must((await st()).Q === x.Q, 'a normal opening forgot what was sent');
+  await p.evaluate(() => localStorage.setItem('qa_twaS', '"old"')); await p.goto(q([0, 3])); await p.reload(); await sleep(4000); x = await st(); must(!x.Q && !x.S, 'after a reinstall ' + JSON.stringify(x));
+  await p.click('#pfnick'); await sleep(2000); must((await st()).Q, 'not sent again after a reinstall');
+  must(await p.evaluate(async () => { let n = 0; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (/[?&]twa=/.test(r.url)) n++; return n; }) === 0, 'every opening saved another copy of the app');
+  /* the adhan already on: a tap updates it too. An older Android app is never sent anything by itself */
+  await p.evaluate(() => localStorage.setItem('qa_twaS', '"old"')); await p.goto(q([2, 4])); await p.reload(); await sleep(4000); await p.click('#pfnick'); await sleep(2000); must((await st()).S.length > 9, 'the adhan was not updated');
+  await p.evaluate(() => { localStorage.setItem('qa_twaS', '""'); localStorage.setItem('qa_twaQ', '""'); }); await p.goto(base + 'index.html?twa=1#profile'); await p.reload(); await sleep(4000); await p.click('#pfnick'); await sleep(2000); x = await st(); must(!x.S && !x.Q, 'an older app was sent something');
+  noErrs(errs.filter(e => !/quranapp|intent/.test(e))); await ctx.close();
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');
