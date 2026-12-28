@@ -1,6 +1,6 @@
 name: Weekly audio links check
 # Checks that the outside audio the app plays still exists: every reciter folder on everyayah.com,
-# Sheikh Refaat on mp3quran, every adhan and adhkar clip. Not tied to deploys: a site outage
+# Sheikh Refaat on mp3quran, every adhkar clip. Not tied to deploys: a site outage
 # should not block app updates, but a red run here means a link failed 10 tries
 # and needs replacing. It also says when HadeethEnc.com has published a newer version of the hadiths.
 on:

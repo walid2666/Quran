@@ -1,4 +1,4 @@
-const C='quran-v167';
+const C='quran-v169';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','splash-exit.js','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -11,6 +11,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(/(^|\.)(gold-api\.com|openstreetmap\.org|overpass-api\.de|private\.coffee|mail\.ru|kumi\.systems|currency-api\.pages\.dev)$/.test(u.hostname)||u.pathname.includes('currency-api'))return;
   /* ads are never saved on the phone */
   if(/(^|\.)(googlesyndication\.com|doubleclick\.net|googleadservices\.com|googletagservices\.com|adtrafficquality\.google|google\.com)$/.test(u.hostname))return;
+  /* the adhan: the whole file is saved the first time, so it still plays without internet */
+  if(u.origin===location.origin&&u.pathname.includes('/adhan/')){e.respondWith(caches.open(AC).then(c=>c.match(u.href).then(r=>r||fetch(u.href).then(res=>{if(res.ok)c.put(u.href,res.clone());return res}))));return}
   if(u.hostname==='everyayah.com'){e.respondWith(caches.open(AC).then(c=>c.match(u.href,{ignoreVary:true})).then(r=>r||fetch(e.request)));return}
   if(u.origin===location.origin&&(u.pathname.endsWith('/')||u.pathname.endsWith('index.html'))){
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});

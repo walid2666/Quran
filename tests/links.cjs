@@ -16,11 +16,6 @@ JSON.parse(s.match(/const XR=(\[[\s\S]*?\n\]);/)[1]).forEach(x => {
   const base = (x[5][0] === 'm' ? 'https://cdn.mp3quran.net/audio/' : 'https://archive.org/download/') + x[5].slice(2) + (/[/_]$/.test(x[5]) ? '' : '/');
   new Set([n[0], n[n.length >> 1], n[n.length - 1]]).forEach(k => urls.push(base + String(k).padStart(3, '0') + '.mp3'));
 });
-// adhan
-const adBase = s.match(/const ADURL=f=>'([^']+)'/)[1];
-const i = s.indexOf('const ADG=') + 10; let d = 0, k = i;
-for (; k < s.length; k++) { if (s[k] === '[') d++; else if (s[k] === ']' && --d === 0) break; }
-JSON.parse(s.slice(i, k + 1)).forEach(g => g[1].forEach(x => urls.push(adBase + encodeURIComponent(x[1]))));
 // adhkar clips
 const azBase = s.match(/const AZURL='([^']+)'/)[1];
 const az = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/x/azkar.json'), 'utf8'));
