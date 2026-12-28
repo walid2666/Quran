@@ -3239,7 +3239,7 @@ FEATS.push(['🧠','المسابقة اليومية','٥ أسئلة جديدة �
 views.push('quiz');Object.assign(a11y,{quiz:()=>quizView()});
 /* ===== ayah of the day notification ===== */
 const AYN=store.get('ayN',{on:0,t:'08:00'});let aynT=0;
-async function aynNotify(){const k='aynD'+dayN(new Date());if(store.get(k,0))return;const g=dayAyah(dayN(new Date()));store.set(k,1);
+async function aynNotify(){if(!FL.length){clearTimeout(aynT);aynT=setTimeout(aynNotify,1000);return}/* when the app opens the text is not there yet */const k='aynD'+dayN(new Date());if(store.get(k,0))return;const g=dayAyah(dayN(new Date()));store.set(k,1);
   const body=FL[g][2].replace(/[ؐ-ًؚ-ٟۖ-ࣰٰۭ-ࣲ]/g,'').slice(0,160)+' ('+ref(g)+')',en=EN?await jget(`data/en/q/${FL[g][0]+1}.json`).then(d=>d[FL[g][1]-1][0].replace(/\[\d+\]/g,'').slice(0,160)+' ('+nn(trS(ref(g)),'')+')').catch(()=>0):0;
   try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('🌿 آية اليوم',{body:en||body,icon:'icon-192.png',tag:'ayah-day',lang:'ar',dir:'rtl',data:{url:'./#tadabbur'}}))}catch(e){}}
 function aynSched(){clearTimeout(aynT);if(!AYN.on)return;const [h,m]=AYN.t.split(':').map(Number);const now=new Date(),t=new Date();t.setHours(h,m,0,0);
@@ -4508,7 +4508,7 @@ HELP.push(['🎙️ صحّحني وأنت تقرأ','في المصحف أو صف
 var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
 function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
   return {la:PR.loc[1],lo:PR.loc[2],lb:PR.loc[0],fa:m[1],ia:typeof m[2]==='string'?0:m[2],im:typeof m[2]==='string'?+m[2]:0,as:PR.asr||1,
-    adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(PR.adR||''),fj:ADURL(PR.adF||PR.adR||'')}}
+    adj:PR.adj||{},on:PR.on||{},pre:PR.pre||0,ex,r:ADURL(PR.adR||''),fj:ADURL(PR.adF||PR.adR||''),...(plEN()?{en:1}:{})}}/* the language only in English: with no change in Arabic nobody is asked to send the settings again */
 function twaB64(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أولًا');return}const d=twaB64(o);store.set('twaS',d);
   location.href='intent://sync?d='+d+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end';setTimeout(()=>{const y=scrollY;ptView();scrollTo(0,y)},800)}
@@ -6274,7 +6274,7 @@ if(URL_&&window.MutationObserver){const E=document.documentElement;hello();later
  const T=$('#aCopyT');T.setAttribute('data-noi18n','');T.textContent=L2('نسخ التفسير','Copy meaning');
  T.onclick=()=>put(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${$("#shRef").textContent}]\n\n${EN?'':$('#shKind .on').textContent+':\n'}${clean(read($('#shBody')))}`)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={trS:t=>trS(t),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>

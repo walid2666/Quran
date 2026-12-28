@@ -644,6 +644,23 @@ for (let q = 0; q < 8; q++) test(`language: no Arabic is left in English after p
   must(clicks > 20, 'only ' + clicks + ' buttons were pressed'); must(!left.size, left.size + ' left: ' + [...left].slice(0, 12).map(([t, at]) => `«${t}» in ${at}`).join(' | ')); await ctx.close();
 });
 
+test('verse of the day: opening the app after its time sends the notification, in both languages', async (b, base) => {
+  for (const lang of ['en', 'ar']) {
+    const { ctx } = await L.phone(b, { lang }); await ctx.addInitScript(() => { Object.defineProperty(Notification, 'permission', { get: () => 'granted' }); localStorage.setItem('qa_ayN', '{"on":1,"t":"00:00"}'); window.__n = []; ServiceWorkerRegistration.prototype.showNotification = function (t, o) { __n.push([t, o.body]); return Promise.resolve(); }; });
+    const { p, errs } = await L.open(ctx, base, 'more', 2000); await p.evaluate(() => navigator.serviceWorker.register('sw.js')); await p.waitForFunction(() => __n.length, null, { timeout: 15e3 });
+    const n = await p.evaluate(() => __n[0]); must(lang === 'en' ? !/[\u0621-\u064A]/.test(n.join()) && /Verse of the day/.test(n[0]) && n[1].length > 20 : /آية اليوم/.test(n[0]) && /سورة/.test(n[1]), lang + ': ' + n); noErrs(errs, lang); await ctx.close();
+  }
+});
+
+test('language: the Android app is told the language, and its own texts follow it', async (b, base) => {
+  const got = {};
+  for (const lang of ['en', 'ar']) { const { ctx } = await L.phone(b, { lang }); await ctx.addInitScript(() => localStorage.setItem('qa_pray', JSON.stringify({ meth: 'mwl', asr: 1, loc: ['X', 43.25, 76.95], adh: 0, on: { f: 1 }, night: 0 }))); const { p } = await L.open(ctx, base, 'prayer', 3000); got[lang] = await p.evaluate(() => __t.twa()); await ctx.close(); }
+  must(got.en.en === 1 && !('en' in got.ar), 'language sent to the Android app: ' + JSON.stringify([got.en.en, got.ar.en]));
+  const J = path.join(L.ROOT, 'android/app/src/main/java/io/github/walid2666/quran'), T = fs.readFileSync(path.join(J, 'Texts.java'), 'utf8');
+  for (const f of fs.readdirSync(J).filter(f => f !== 'Texts.java')) fs.readFileSync(path.join(J, f), 'utf8').split('\n').forEach((l, i) => { if (/"[^"]*[\u0621-\u064A][^"]*"/.test(l) && !/Pattern\.compile|contains\(|\uFD3F|﴿/.test(l)) throw new Error(`${f}:${i + 1} has a fixed Arabic text: put it in Texts.java`); });
+  const S = JSON.parse('[' + T.match(/SURAHS = \{([\s\S]*?)\};/)[1] + ']'); must(JSON.stringify(S) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/en.json'), 'utf8')).s), 'surah names differ from the app');
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');
