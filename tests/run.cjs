@@ -1364,12 +1364,13 @@ test('share cards: every design has its pictures, and the longest and shortest a
 });
 
 /* ---------------- premium themes ---------------- */
-const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab'];
-test('premium: every file the ten themes need exists', () => {
+const PXK = ['qadr', 'rawda', 'zellij', 'kiswa', 'hamra', 'shuruq', 'waha', 'qamariya', 'sadaf', 'usturlab', 'zumurrud', 'fayruz', 'billawr', 'yaqut', 'makhtut', 'majarra', 'fidda', 'ward'];
+test('premium: every file the eighteen themes need exists', () => {
   const css = fs.readFileSync(path.join(L.ROOT, 'px/px.css'), 'utf8'), miss = [];
   for (const m of css.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) if (!fs.existsSync(path.join(L.ROOT, 'px', m[1]))) miss.push(m[1]);
   for (const k of PXK) { if (!css.includes(`data-px=${k}]`)) miss.push('css ' + k); for (const e of ['', '-en']) if (!fs.existsSync(path.join(L.ROOT, `px/s/${k}${e}.webp`))) miss.push(k + e); }
   must(!miss.length, miss.join(', '));
+  const seen = {}; for (const k of PXK) for (const e of ['', '-en']) { const h = fs.readFileSync(path.join(L.ROOT, `px/s/${k}${e}.webp`)).toString('base64'); must(!seen[h], `the preview of ${k}${e} is the same picture as ${seen[h]}`); seen[h] = k + e; }
 });
 test('premium: each theme opens every screen, fits narrow and wide phones, and loads its own icons', async (b, base) => {
   const q = PXK.slice(), fails = [];
@@ -1393,7 +1394,7 @@ test('premium: each theme opens every screen, fits narrow and wide phones, and l
 test('premium: unlocked, chosen in the Profile, stays after reopening, goes back; a regular colour turns it off', async (b, base) => {
   const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => localStorage.setItem('qa_pxOwn', '1')); let { p, errs } = await L.open(ctx, base, 'profile', 4000);
   const S = () => p.evaluate(() => { const d = document.documentElement; return { px: d.dataset.px || '', theme: d.dataset.theme, skin: d.dataset.skin, on: [...document.querySelectorAll('.pxC.on')].map(x => x.dataset.px).join(), off: document.querySelector('#pxOff').hidden, n: document.querySelectorAll('.pxC').length }; });
-  let s = await S(); must(s.n === 10 && s.px === '' && s.off, 'start ' + JSON.stringify(s));
+  let s = await S(); must(s.n === 18 && s.px === '' && s.off, 'start ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark' && s.on === 'kiswa' && !s.off, 'chosen ' + JSON.stringify(s));
   await p.reload(); await sleep(4000); s = await S(); must(s.px === 'kiswa' && s.theme === 'dark', 'after reopening ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('#pxOff').click()); await sleep(300); s = await S(); must(s.px === '' && s.theme === 'light' && s.skin === 'madina' && s.on === '', 'back ' + JSON.stringify(s));
@@ -1401,13 +1402,13 @@ test('premium: unlocked, chosen in the Profile, stays after reopening, goes back
   noErrs(errs); await ctx.close();
 });
 
-test('premium: all ten are locked; a tap only previews, and the preview ends by its button or by closing the app', async (b, base) => {
+test('premium: all eighteen are locked; a tap only previews, and the preview ends by its button or by closing the app', async (b, base) => {
   const { ctx } = await L.phone(b, { skin: 'madina' }); await ctx.addInitScript(() => { if (!localStorage.getItem('qa_px')) localStorage.setItem('qa_px', '"sadaf"'); });
   const { p, errs } = await L.open(ctx, base, 'profile', 4000);
   const S = () => p.evaluate(() => ({ px: document.documentElement.dataset.px || '', theme: document.documentElement.dataset.theme, saved: localStorage.getItem('qa_px'), pill: !!document.querySelector('#pxPv'), locks: [...document.querySelectorAll('.pxC .pxK')].filter(x => x.getClientRects().length).length }));
-  let s = await S(); must(s.locks === 10 && s.px === '' && !s.pill, 'a saved theme must not open while locked ' + JSON.stringify(s));
+  let s = await S(); must(s.locks === 18 && s.px === '' && !s.pill, 'a saved theme must not open while locked ' + JSON.stringify(s));
   const tap = k => p.evaluate(k => document.querySelector(`.pxC[data-px=${k}]`).click(), k);
-  await tap('kiswa'); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill && s.locks === 10 && s.saved === '"sadaf"', 'preview ' + JSON.stringify(s));
+  await tap('kiswa'); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill && s.locks === 18 && s.saved === '"sadaf"', 'preview ' + JSON.stringify(s));
   const bar = await p.evaluate(() => document.querySelector('meta[name=theme-color]').content); must(bar === 'rgb(42, 33, 23)', 'the status bar takes the header colour of the theme: ' + bar);
   await p.evaluate(() => { location.hash = '#more'; }); await sleep(500); s = await S(); must(s.px === 'kiswa' && s.pill, 'preview on another screen ' + JSON.stringify(s));
   await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === '' && !s.pill && s.theme === 'light', 'preview ended ' + JSON.stringify(s));
@@ -1416,7 +1417,7 @@ test('premium: all ten are locked; a tap only previews, and the preview ends by 
 });
 
 /* ---------------- premium opening screens and page ornaments ---------------- */
-const PSK = ['haram', 'fajr', 'bab', 'cairo', 'gild', 'qamar'], ORK = ['tazhib', 'mamluk', 'andalus', 'dafira', 'isfahan', 'kiswa'];
+const PSK = ['haram', 'fajr', 'bab', 'cairo', 'gild', 'qamar', 'mihrab', 'fanous', 'sahra', 'aqsa', 'qurtuba', 'bahr', 'nur', 'qubba'], ORK = ['tazhib', 'mamluk', 'andalus', 'dafira', 'isfahan', 'kiswa', 'iznik', 'sadafi', 'zumurrud', 'lulu', 'rukham', 'saljuq', 'mughal', 'fidda'];
 test('premium extras: every picture and ornament file exists', () => {
   const miss = []; for (const k of PSK) for (const f of [`${k}.webp`, `s/${k}.webp`]) if (!fs.existsSync(path.join(L.ROOT, 'px/o', f))) miss.push(f);
   for (const k of ORK) { if (!fs.existsSync(path.join(L.ROOT, `px/o/s/${k}.webp`))) miss.push('s/' + k); const c = fs.readFileSync(path.join(L.ROOT, `px/o/${k}.css`), 'utf8'); for (const v of ['--o1', '--o2', '--o3', '--o4', '--oF', '--oE', '--oG', '--oM']) if (!c.includes(v + ':')) miss.push(k + ' ' + v); }
@@ -1427,7 +1428,7 @@ test('premium extras: locked; a tap only previews, nothing is kept, a saved one 
   const p = await ctx.newPage(); const errs = L.watch(p); await p.goto(base + 'index.html#profile', { waitUntil: 'commit' }); await p.waitForSelector('#splash.zmn img.on'); must(await p.evaluate(() => !document.querySelector('#splash.zpx')), 'a saved premium screen opened while locked');
   await p.waitForFunction(() => !document.querySelector('#splash') && document.querySelector('#pxOrn'), null, { timeout: 12000 });
   const S = () => p.evaluate(() => ({ orn: document.documentElement.dataset.orn || '', pill: !!document.querySelector('#orPv'), locks: document.querySelectorAll('.pxE .pxK').length, saved: localStorage.getItem('qa_orn') + localStorage.getItem('qa_pspl') + localStorage.getItem('qa_splash') }));
-  let s = await S(); must(s.locks === 12 && !s.orn && !s.pill, 'start ' + JSON.stringify(s)); const saved = s.saved;
+  let s = await S(); must(s.locks === 28 && !s.orn && !s.pill, 'start ' + JSON.stringify(s)); const saved = s.saved;
   await p.evaluate(() => document.querySelector('[data-ps=bab]').click()); await p.waitForSelector('#splash.zpx img.on'); must(await p.evaluate(() => /مقفلة/.test(document.querySelector('#splash .zpv').textContent)), 'the preview does not say it is locked');
   await p.evaluate(() => document.querySelector('#splash').click()); await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 4000 });
   await p.evaluate(() => document.querySelector('[data-or=kiswa]').click()); await p.waitForSelector('#mpW .mpl'); s = await S(); must(s.orn === 'kiswa' && s.pill && s.saved === saved, 'preview ' + JSON.stringify(s));
@@ -1447,8 +1448,8 @@ test('premium extras: the frame stays on the screen, off the words and off the b
     const m = r => p.evaluate(r => { const W = document.querySelector(r), L = W.querySelector('#mpL,.mpLx'), B = W.getBoundingClientRect(), T = L.getBoundingClientRect(), c = getComputedStyle(W), px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0, out = px('--ow') - 4, top = px('--oh') - 5, bar = W.parentNode.querySelector('.mpbar'), nav = document.querySelector(r === '#mpW' ? '.mpnav' : '#rNext');
       return { w: T.width, left: B.left - out, right: innerWidth - B.right - out, gap: Math.min(T.left - B.left, B.right - T.right), img: c.borderImageSource.slice(0, 10), wide: document.documentElement.scrollWidth > innerWidth + 1, nav: nav && nav.offsetHeight ? nav.getBoundingClientRect().top - B.bottom - top : 9, bar: bar ? B.top + scrollY - top - bar.getBoundingClientRect().bottom - scrollY : 9 }; }, r);
     for (const r of ['#mpW', '#rPage']) { if (r === '#rPage') { await p.evaluate(() => { __t.orn(''); location.hash = '#mushaf'; }); await p.waitForTimeout(500); await p.evaluate(() => __t.openPage(49)); await p.waitForTimeout(1200); }
-      const a = await m(r); await p.evaluate(k => __t.orn(k), ORK[i]); await p.waitForTimeout(700); const z = await m(r);
-      must(z.img === 'url("data:' && z.left >= -.5 && z.right >= -.5 && z.gap >= 5 && !z.wide && z.nav >= 0 && z.bar >= -.5, `${size} ${r} ${JSON.stringify(z)}`); must(size[0] >= 600 ? z.w > a.w * .95 : z.w >= a.w - 1, `${size} ${r} lines got narrower ${a.w} ${z.w}`); }
+      const a = await m(r); for (const o of [ORK[i], ORK[i + 6], ORK[i + 10]]) { await p.evaluate(k => __t.orn(k), o); await p.waitForTimeout(700); const z = await m(r);
+      must(z.img === 'url("data:' && z.left >= -.5 && z.right >= -.5 && z.gap >= 5 && !z.wide && z.nav >= 0 && z.bar >= -.5, `${size} ${r} ${JSON.stringify(z)}`); must(size[0] >= 600 ? z.w > a.w * .95 : z.w >= a.w - 1, `${size} ${r} ${o} lines got narrower ${a.w} ${z.w}`); } }
     noErrs(errs); await ctx.close(); }));
 });
 
@@ -1616,14 +1617,14 @@ test('ads: watching an ad opens one theme for a day, with its own code only, and
   for (const v of ['mushaf', 'mp', 'adhkar', 'more']) { await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(300); must(!(await S()).offer, 'offered on ' + v); }
   await p.evaluate(() => { location.hash = '#profile'; }); await sleep(400); await p.evaluate(() => document.querySelector('#pxAdB').click());
   const u = await p.evaluate(() => __go[0]), n = (/^intent:\/\/ad\?k=rew&n=([a-z0-9]{6,32})&l=ar#/.exec(u) || [])[1]; must(n, 'address ' + u); must(!(await S()).day, 'opened before the ad was watched');
-  await back('&adr=abcdef123'); s = await S(); must(!s.px && !s.day && s.locks === 10, 'opened with a wrong code');
-  await p.goto(`${base}index.html?twa=1&ads=1&adr=${n}#profile`); await sleep(4500); s = await S(); must(s.px === 'kiswa' && s.day && s.locks === 9 && !s.offer, 'after the ad ' + JSON.stringify(s));
+  await back('&adr=abcdef123'); s = await S(); must(!s.px && !s.day && s.locks === 18, 'opened with a wrong code');
+  await p.goto(`${base}index.html?twa=1&ads=1&adr=${n}#profile`); await sleep(4500); s = await S(); must(s.px === 'kiswa' && s.day && s.locks === 17 && !s.offer, 'after the ad ' + JSON.stringify(s));
   must(!/adr=/.test(p.url()), 'the code stays in the address'); const day = s.day;
   await back('&adr=' + n); s = await S(); must(s.px === 'kiswa' && s.day === day, 'the same code worked twice');
   await p.evaluate(() => document.querySelector('.pxC[data-px=waha]').click()); await sleep(300); await p.evaluate(() => document.querySelector('#pxPv').click()); await sleep(300); s = await S(); must(s.px === 'kiswa', 'the preview does not go back to the theme of the day ' + s.px);
   await p.evaluate(() => document.querySelector('#pxOff').click()); await back(''); s = await S(); must(!s.px, 'came back after the regular look was chosen');
   await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await back(''); s = await S(); must(s.px === 'kiswa', 'cannot be put on again');
-  await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('qa_pxDay')); d.u = Date.now() - 1; localStorage.setItem('qa_pxDay', JSON.stringify(d)); }); await back(''); s = await S(); must(!s.px && s.locks === 10, 'still open after the day');
+  await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('qa_pxDay')); d.u = Date.now() - 1; localStorage.setItem('qa_pxDay', JSON.stringify(d)); }); await back(''); s = await S(); must(!s.px && s.locks === 18, 'still open after the day');
   noErrs(errs); await ctx.close();
 });
 
