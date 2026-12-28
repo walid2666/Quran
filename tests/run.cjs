@@ -1370,6 +1370,7 @@ test('premium: every file the eighteen themes need exists', () => {
   for (const m of css.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) if (!fs.existsSync(path.join(L.ROOT, 'px', m[1]))) miss.push(m[1]);
   for (const k of PXK) { if (!css.includes(`data-px=${k}]`)) miss.push('css ' + k); for (const e of ['', '-en']) if (!fs.existsSync(path.join(L.ROOT, `px/s/${k}${e}.webp`))) miss.push(k + e); }
   must(!miss.length, miss.join(', '));
+  const seen = {}; for (const k of PXK) for (const e of ['', '-en']) { const h = fs.readFileSync(path.join(L.ROOT, `px/s/${k}${e}.webp`)).toString('base64'); must(!seen[h], `the preview of ${k}${e} is the same picture as ${seen[h]}`); seen[h] = k + e; }
 });
 test('premium: each theme opens every screen, fits narrow and wide phones, and loads its own icons', async (b, base) => {
   const q = PXK.slice(), fails = [];
