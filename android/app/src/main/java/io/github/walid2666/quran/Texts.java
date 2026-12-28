@@ -96,6 +96,8 @@ public final class Texts {
     public String nextLabel() { return t("الصلاة القادمة", "Next prayer"); }
     public String setupTitle() { return t("اختر مدينتك لتظهر المواقيت", "Choose your city to see the times"); }
     public String setupText() { return t("اضغط هنا، ثم «فعّل الأذان» في صفحة الصلاة", "Tap here, then “Enable adhan” on the Prayer page"); }
+    /** Shown if the Quran text cannot be read. */
+    public String[] calmAyah() { return new String[]{"أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ", ayahRef(12, "الرعد", 28)}; }
     /** s counts from 0, ayah from 1. */
     public String ayahRef(int s, String arabicName, int ayah) { return en ? "Surah " + SURAHS[s] + ", " + ayah : digits("سورة " + arabicName + "، آية " + ayah); }
 

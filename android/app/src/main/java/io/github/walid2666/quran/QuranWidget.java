@@ -63,6 +63,6 @@ public class QuranWidget extends Widgets.Base {
                 g = (g + 1) % 6236;
             }
         } catch (Exception ignored) { }
-        return new String[]{"\uFD3Fأَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ\uFD3E", Prefs.texts(c).ayahRef(12, "الرعد", 28)};
+        return Prefs.texts(c).calmAyah();
     }
 }
