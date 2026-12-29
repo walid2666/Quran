@@ -529,7 +529,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 #locDlg .lbox{background:var(--paper);color:var(--ink);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 #locDlg h3{margin:0 0 10px}#locDlg label{display:block;margin:10px 0 4px;font-weight:700}
 #locDlg input,#locDlg select{width:100%;min-height:46px;font-size:16px}
-#cityAsk{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:flex-end;justify-content:center}#cityAsk .lbox{background:var(--paper);color:var(--ink);width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}#cityAsk h3{margin:0 0 10px}#cityAsk b{font-size:20px}
+#cityAsk,#updAsk{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:flex-end;justify-content:center}#cityAsk .lbox,#updAsk .lbox{background:var(--paper);color:var(--ink);width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}#cityAsk h3,#updAsk h3{margin:0 0 10px}#cityAsk b{font-size:20px}#updAsk p{margin:0 0 14px;line-height:1.8}#updAsk .btn{flex:1;min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 #locDlg .lrow{display:flex;gap:8px;margin-top:14px}#locDlg .lrow .btn{flex:1}
 .adsel optgroup{font-weight:700}
 
@@ -4556,6 +4556,18 @@ function cityAsk(){if(!PR.loc)return locPick();if($('#cityAsk'))return;
   document.body.insertAdjacentHTML('beforeend',`<div id="cityAsk" class="on" role="dialog" aria-modal="true" aria-label="مدينة الودجت"><div class="lbox"><h3>📍 مدينة الودجت</h3><b>${esc(PR.loc[0])}</b><p class="mute">تظهر مواقيت هذه المدينة في كل الودجتات على شاشتك.</p><div class="row"><button class="btn" id="caOk">✓ استخدم هذه المدينة</button><button class="btn ghost" id="caCh">🗺️ تغيير المكان</button></div></div></div>`);
   const D=$('#cityAsk'),X=()=>D.remove();D.onclick=e=>{if(e.target===D)X()};addEventListener('popstate',X,{once:true});
   $('#caOk').onclick=()=>{X();store.set('twaQ','');twaAuto();toast('📍 '+PR.loc[0])};$('#caCh').onclick=()=>{X();locPick()}}
+/* a newer Android version is on Google Play: one message on the home screen, never over reading. From code 9 the app itself asks Google Play and says so (v: this copy, u: the newer one).
+   Older copies say nothing, so they are compared with data/play.json = the version live on Google Play (raise it only after Google approves one). A copy from outside Google Play shows as a browser page and is left alone.
+   «Later» or a tap on «Update» keeps it quiet for three days */
+if(/[?&]twa=1/.test(location.search))(function(){const q=location.search,n=k=>{const m=new RegExp('[?&]'+k+'=(\\d+)').exec(q);return m?+m[1]:0},v=n('v'),DAY=864e5;let code=0,tm=0;
+  const free=()=>(location.hash===''||location.hash==='#more')&&!document.hidden&&document.querySelector('#v-more.on')&&!document.querySelector('#splash,.sheet.on,.b9sh,dialog[open],#tourO.on,#cityAsk,#locDlg.on,#updAsk');
+  const show=()=>{if(!code)return;if(!free())return;const c=code;code=0;clearInterval(tm);
+    document.body.insertAdjacentHTML('beforeend',`<div id="updAsk" class="on" role="dialog" aria-modal="true" aria-label="${L2('تحديث جديد','New update')}" data-noi18n><div class="lbox"><h3>${L2('🎁 يتوفر تحديث جديد','🎁 A new update is available')}</h3><p>${L2('توجد نسخة أحدث من تطبيق «الذكر الحكيم» على جوجل بلاي، فيها إضافات وتحسينات جديدة. علاماتك وإعداداتك تبقى كما هي بعد التحديث.','A newer version of the app is on Google Play, with new features and improvements. Your bookmarks and settings stay as they are after updating.')}</p><div class="row"><a class="btn" id="upOk" href="intent://details?id=com.nilenation.aldhikr#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.nilenation.aldhikr;end">${L2('⬇️ حدّث الآن','⬇️ Update now')}</a><button class="btn ghost" id="upNo">${L2('لاحقًا','Later')}</button></div></div></div>`);
+    const D=$('#updAsk'),X=()=>{store.set('upd',[c,Date.now()]);D.remove();removeEventListener('popstate',X)};D.onclick=e=>{if(e.target===D)X()};addEventListener('popstate',X);$('#upNo').onclick=X;$('#upOk').addEventListener('click',()=>setTimeout(X,300))};
+  const has=c=>{const o=store.get('upd',null);if(o&&o[0]===c&&Date.now()-o[1]<3*DAY)return;code=c;setTimeout(show,1500);tm=setInterval(show,3000)};
+  if(v){if(n('u')>v)has(n('u'));return}
+  if(matchMedia('(display-mode: browser)').matches)return;
+  fetch('data/play.json').then(r=>r.json()).then(o=>{if(o.code>(n('w')?8:7))has(o.code)}).catch(()=>{})})();
 function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();
