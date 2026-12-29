@@ -246,8 +246,20 @@ public class WidgetsTest {
         show(Widgets.one(c, "board", WidgetData.at(c, at(28, 15, 40)), 344, 164), 344, 164).findViewById(R.id.wRoot).performClick();
         Uri u = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getData();
         assertEquals("prayer", u.getFragment());
-        assertTrue(LauncherActivity.stamp(c, u).toString().matches(".*[?]twa=1&w=1&s=0&t=\\d+&city=1#prayer"));
+        assertTrue(LauncherActivity.stamp(c, u).toString().matches(".*[?]twa=1&w=1&s=0&t=\\d+&v=\\d+&u=0&city=1#prayer"));
         config("");
         assertTrue(!LauncherActivity.stamp(c, u).toString().contains("city"));
+    }
+
+    @Test
+    public void tellsTheSiteOfANewerVersion() {
+        org.robolectric.Shadows.shadowOf(c.getPackageManager()).getInternalMutablePackageInfo(c.getPackageName()).versionCode = 9;
+        assertTrue(opening().contains("&v=9&u=0"));
+        Updates.note(c, 10);
+        assertTrue(opening().contains("&v=9&u=10"));
+        // installed: what was kept no longer counts
+        org.robolectric.Shadows.shadowOf(c.getPackageManager()).getInternalMutablePackageInfo(c.getPackageName()).versionCode = 10;
+        assertTrue(opening().contains("&v=10&u=0"));
+        Updates.check(c); // no Google Play here: nothing happens
     }
 }

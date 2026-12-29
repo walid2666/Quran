@@ -60,8 +60,8 @@ android {
         applicationId "com.nilenation.aldhikr"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode ads ? 9 : 8
-        versionName ads ? "1.6.0" : "1.5.0"
+        versionCode ads ? 10 : 9
+        versionName ads ? "1.6.0" : "1.5.1"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -250,6 +250,7 @@ dependencies {
     
         implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
         implementation 'androidx.core:core:1.13.1'
+        implementation 'com.google.android.play:app-update:2.1.0' // is a newer version on Google Play?
         testImplementation 'junit:junit:4.13.2'
         testImplementation 'org.robolectric:robolectric:4.15.1'
         if (ads) {

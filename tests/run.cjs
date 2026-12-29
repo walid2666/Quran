@@ -727,6 +727,29 @@ test('profile city: one choice with the prayer place, a typed city is found, and
   noErrs(errs.filter(e => !/quranapp|intent/.test(e))); await ctx.close();
 });
 
+test('updates: the Android app is told of a newer version on Google Play, on the home screen only', async (b, base) => {
+  const live = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/play.json'), 'utf8')).code;
+  const run = async (q, o = {}) => {
+    const { ctx } = await L.phone(b, { lang: o.lang });
+    if (!o.browser) await ctx.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = s => /display-mode: browser/.test(s) ? { matches: false, addEventListener() {}, addListener() {} } : m(s); });
+    const p = await ctx.newPage(), errs = L.watch(p); await p.goto(`${base}index.html?${q}#${o.at || 'more'}`); await sleep(o.wait || 9000); return { ctx, p, errs };
+  }, on = p => p.evaluate(() => !!document.querySelector('#updAsk'));
+  /* silent: up to date, a normal browser, an old copy from outside Google Play */
+  for (const [why, q, o] of [['up to date', 'twa=1&w=1&s=0&t=1&v=9&u=0'], ['already installed', 'twa=1&w=1&s=0&t=1&v=10&u=10'], ['a browser', 'x=1'], ['not from Google Play', 'twa=1', { browser: 1 }]]) { const { ctx, p } = await run(q, o); must(!await on(p), 'the message came: ' + why); await ctx.close(); }
+  /* older copies are compared with the version live on Google Play */
+  { const { ctx, p } = await run('twa=1'); must(await on(p) === live > 7, 'version 7'); await ctx.close(); }
+  { const { ctx, p } = await run('twa=1&w=1&s=0&t=1'); must(await on(p) === live > 8, 'version 8'); await ctx.close(); }
+  /* not over another screen; it waits for the home screen, leads to Google Play, and «Later» keeps it away until three days pass or a newer one comes */
+  const { ctx, p, errs } = await run('twa=1&w=1&s=0&t=1&v=9&u=10', { at: 'mushaf' }); must(!await on(p), 'it came over the mushaf');
+  await p.evaluate(() => { location.hash = '#more'; }); await p.waitForSelector('#updAsk', { timeout: 8000 });
+  const h = await p.getAttribute('#upOk', 'href'); must(/^intent:\/\/details\?id=com\.nilenation\.aldhikr#Intent;scheme=market;package=com\.android\.vending;.*;end$/.test(h), 'wrong link ' + h);
+  await p.click('#upNo'); must(!await on(p), 'Later did not close it'); await p.reload(); await sleep(9000); must(!await on(p), 'it came back at once');
+  await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('qa_upd')); o[1] -= 4 * 864e5; localStorage.setItem('qa_upd', JSON.stringify(o)); }); await p.reload(); await p.waitForSelector('#updAsk', { timeout: 15e3 });
+  await p.click('#upNo'); await p.goto(base + 'index.html?twa=1&w=1&s=0&t=2&v=9&u=11#more'); await p.waitForSelector('#updAsk', { timeout: 15e3 });
+  noErrs(errs); await ctx.close();
+  const e = await run('twa=1&w=1&s=0&t=1&v=9&u=10', { lang: 'en' }); must(await on(e.p) && !/[\u0600-\u06ff]/.test(await e.p.evaluate(() => document.querySelector('#updAsk').innerText)), 'Arabic in the English message'); await e.ctx.close();
+});
+
 test('language: English stays after reopening the app', async (b, base) => {
   const { ctx } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'profile');

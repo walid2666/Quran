@@ -33,6 +33,7 @@ public class LauncherActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try { Health.check(this); AdhanScheduler.schedule(this); } catch (Exception ignored) { }
+        Updates.check(this);
         // Setting an orientation crashes the app due to the transparent background on Android 8.0
         // Oreo and below. We only set the orientation on Oreo and above. This only affects the
         // splash screen and Chrome will still respect the orientation.
@@ -55,14 +56,15 @@ public class LauncherActivity
         return stamp(this, super.getLaunchingUrl());
     }
 
-    /** Tells the web app what is stored here (s: 0 nothing, 1 the place for the widgets, 2 the adhan too), and when this opening was. */
+    /** Tells the web app what is stored here (s: 0 nothing, 1 the place for the widgets, 2 the adhan too), when this opening was, the version of this copy (v) and a newer one waiting on Google Play (u, 0 none). */
     static Uri stamp(android.content.Context c, Uri uri) {
         try {
             if ("1".equals(uri.getQueryParameter("twa")) && uri.getQueryParameter("t") == null) {
                 Uri.Builder b = uri.buildUpon().clearQuery();
                 boolean city = uri.getQueryParameter("city") != null && !Prefs.ready(c); // the tap came from a widget that shows a guessed city
                 for (String k : uri.getQueryParameterNames()) if (!k.equals("city")) b.appendQueryParameter(k, uri.getQueryParameter(k));
-                b.appendQueryParameter("w", "1").appendQueryParameter("s", Prefs.adhan(c) ? "2" : Prefs.ready(c) ? "1" : "0").appendQueryParameter("t", String.valueOf(System.currentTimeMillis()));
+                b.appendQueryParameter("w", "1").appendQueryParameter("s", Prefs.adhan(c) ? "2" : Prefs.ready(c) ? "1" : "0").appendQueryParameter("t", String.valueOf(System.currentTimeMillis()))
+                        .appendQueryParameter("v", String.valueOf(Updates.mine(c))).appendQueryParameter("u", String.valueOf(Updates.waiting(c)));
                 if (city) b.appendQueryParameter("city", "1");
                 return b.build();
             }
