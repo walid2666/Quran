@@ -10,7 +10,8 @@ import java.util.TimeZone;
 /** What a widget has to say at one moment: the day's prayers, the next one, the Hijri date and the ayah of the day. */
 final class WidgetData {
     Texts t;
-    boolean ready;
+    /** The city's name while it is only a guess from the time zone, otherwise null. */
+    String guess;
     long now;
     /** Today's six times; tomorrow's once Isha has passed. */
     long[] times;
@@ -33,11 +34,9 @@ final class WidgetData {
 
     static WidgetData at(Context c, long now, boolean en) {
         WidgetData d = base(c, now, en);
-        d.ready = Prefs.ready(c);
-        if (d.ready) {
-            d.south = Prefs.cfg(c).optDouble("la") < 0;
-            d.fill(Prefs.times(c, now, -1), Prefs.times(c, now, 0), Prefs.times(c, now, 1));
-        }
+        if (!Prefs.ready(c)) d.guess = Guess.name(c, en);
+        d.south = Prefs.place(c).optDouble("la") < 0;
+        d.fill(Prefs.times(c, now, -1), Prefs.times(c, now, 0), Prefs.times(c, now, 1));
         return d;
     }
 
@@ -52,7 +51,6 @@ final class WidgetData {
         long[][] x = new long[3][6];
         for (int k = 0; k < 6; k++) for (int d = 0; d < 3; d++) x[d][k] = base + (d - 1) * 86400000L + m[k] * 60000L;
         WidgetData d = base(c, base + (15 * 60 + 39) * 60000L + 37000, en);
-        d.ready = true;
         d.fill(x[0], x[1], x[2]);
         return d;
     }
@@ -117,7 +115,7 @@ final class WidgetData {
     String spoken(String design) {
         StringBuilder b = new StringBuilder(t.weekday(now) + t.comma() + t.hijriDay(hd, hm) + " " + t.era(hy));
         if (design.equals("moon") || design.equals("leaf")) return b.toString();
-        if (!ready) return b + ". " + t.setupTitle();
+        if (guess != null) b.append(". ").append(guess).append(". ").append(t.chooseCity());
         for (int k = 0; k < 6; k++) b.append(". ").append(t.prayer(k)).append(" ").append(t.clock(times[k], true));
         if (design.equals("ayah") || design.equals("all")) b.append(". ").append(ayah()[0]).append(". ").append(ayah()[1]);
         return b.toString();

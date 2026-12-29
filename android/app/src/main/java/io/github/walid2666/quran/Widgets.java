@@ -125,7 +125,7 @@ public final class Widgets {
         mid.add(Calendar.DAY_OF_YEAR, 1);
         mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 0); mid.set(Calendar.MILLISECOND, 0);
         long next = mid.getTimeInMillis();
-        if (Prefs.ready(c)) next = Math.min(next, Prefs.next(c)[1]);
+        next = Math.min(next, Prefs.next(c)[1]);
         // RTC, not RTC_WAKEUP: nobody looks at a widget while the phone sleeps
         if (Health.exactOk(c)) try { am.setExact(AlarmManager.RTC, next + 500, at); } catch (SecurityException e) { am.set(AlarmManager.RTC, next + 500, at); }
         else am.set(AlarmManager.RTC, next + 500, at);
@@ -171,9 +171,9 @@ public final class Widgets {
             v.setChronometerCountDown(R.id.wCount, true);
             v.setChronometer(R.id.wCount, SystemClock.elapsedRealtime() + d.nextAt - System.currentTimeMillis(), null, true);
         }
-        boolean dates = design.equals("moon") || design.equals("leaf");
-        String page = !d.ready && !dates ? "prayer" : design.equals("moon") || design.equals("leaf") || design.equals("week") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
-        Uri u = Uri.parse(c.getString(R.string.launchUrl) + (d.ready || dates ? "#" : "&city=1#") + page);
+        boolean ask = d.guess != null && !design.equals("moon") && !design.equals("leaf"); // the tap opens the choice of a city
+        String page = ask ? "prayer" : design.equals("moon") || design.equals("leaf") || design.equals("week") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
+        Uri u = Uri.parse(c.getString(R.string.launchUrl) + (ask ? "&city=1#" : "#") + page);
         Intent open = new Intent(c, LauncherActivity.class).setAction(Intent.ACTION_VIEW).setData(u);
         v.setOnClickPendingIntent(R.id.wRoot, PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;

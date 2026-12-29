@@ -1,4 +1,5 @@
 Fonts used by the home screen widgets, from github.com/google/fonts, cut down to Arabic and Latin letters.
 SIL Open Font License 1.1 (https://openfontlicense.org): Almarai, Alexandria, Aref Ruqaa, Baloo Bhaijaan 2, Cairo, El Messiri, Markazi Text,
 Reem Kufi (one weight), and play.ttf: Playfair Display (Latin only, one weight), renamed Dhikr Serif because its name is reserved.
+zones.txt: from the public domain time zone database (iana.org/time-zones).
 hafs.ttf: KFGQPC Hafs, King Fahd Complex for the Printing of the Holy Quran, unmodified, free to use and copy.

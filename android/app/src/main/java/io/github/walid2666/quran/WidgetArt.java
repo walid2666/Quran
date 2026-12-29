@@ -64,14 +64,24 @@ final class WidgetArt {
 
     Bitmap draw(String design, float wDp, float hDp, float px) {
         int[] n = size(design);
-        u = Math.min(wDp / n[0], hDp / n[1]);
+        // under the design: the guessed city and how to choose the right one, on two lines when narrow; the two that only show dates need none
+        float name = d.guess == null || design.equals("moon") || design.equals("leaf") ? 0 : n[0] < 200 ? 37 : 23;
+        u = Math.min(wDp / n[0], hDp / (n[1] + name));
         w = wDp / u;
         h = hDp / u;
         Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(wDp * px)), Math.max(1, Math.round(hDp * px)), Bitmap.Config.ARGB_8888);
         g = new Canvas(b);
         g.scale(b.getWidth() / w, b.getHeight() / h);
-        boolean dates = design.equals("moon") || design.equals("leaf") || design.equals("ayah") || design.equals("marble");
-        if (!d.ready && !dates) { setup(); round(26); return b; }
+        if (name > 0) {
+            g.drawRect(0, h - name - 1, w, h, paint(0xFF14171C));
+            if (name > 30) {
+                put(d.guess, w / 2, h - 22, 12.5f, "alexb", 0xFFFFE3A6, 0, w - 30);
+                put(t.chooseCity(), w / 2, h - 8, 11, "alex", Color.WHITE, 0, w - 30);
+            } else put(d.guess + "  \u25CF  " + t.chooseCity(), w / 2, h - 7.5f, 13, "alexb", 0xFFFFE3A6, 0, w - 50);
+            h -= name;
+            g.save();
+            g.clipRect(0, 0, w, h);
+        }
         switch (design) {
             case "kiswa": kiswa(); break;
             case "sky": sky(); break;
@@ -98,6 +108,7 @@ final class WidgetArt {
             case "both": both(); break;
             default: ayah();
         }
+        if (name > 0) { g.restore(); h += name; }
         round(size(design)[1] == 76 ? Math.min(38, h / 2) : 26);
         return b;
     }
@@ -251,13 +262,11 @@ final class WidgetArt {
         g.drawPath(star, paint(0xFF14604A));
         g.drawPath(star, stroke(0xFFC79A45, 1));
         int green = 0xFF14604A;
-        if (d.ready) {
-            text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), 30, h - 24, 14.5f, "almb", green, START, w * .45f);
-            String left = t.left();
-            float cw = width("0:00:00", 16.5f, "almb") + 2;
-            clock(w - 30, h - 29, 16.5f, green, END);
-            text(left, w - 30 - (d.nextAt - d.now >= 3600000L ? cw : cw * .72f) - 6, h - 24, 14.5f, "almb", green, END, w * .2f);
-        } else text(t.setupTitle(), w / 2, h - 24, 14, "almb", green, CENTER, w - 70);
+        text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), 30, h - 24, 14.5f, "almb", green, START, w * .45f);
+        String left = t.left();
+        float cw = width("0:00:00", 16.5f, "almb") + 2;
+        clock(w - 30, h - 29, 16.5f, green, END);
+        text(left, w - 30 - (d.nextAt - d.now >= 3600000L ? cw : cw * .72f) - 6, h - 24, 14.5f, "almb", green, END, w * .2f);
     }
 
     private void ring() {
@@ -648,8 +657,7 @@ final class WidgetArt {
         text(t.number(d.hd), w / 2, h * .5f, 50, f, ink, CENTER, w - 50);
         text(t.hijriMonth(d.hm) + " " + t.hijriYear(d.hy), w / 2, h * .5f + 21, 16, f, ink, CENTER, w - 34);
         g.drawRect(w / 2 - 34, h * .5f + 30, w / 2 + 34, h * .5f + 30.8f, paint(0xFFC9A255));
-        if (d.ready) text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), w / 2, h - 28, 14, "almb", deep, CENTER, w - 36);
-        else text(t.gregorianShort(d.now), w / 2, h - 28, 13, "alm", deep, CENTER, w - 36);
+        text(t.prayer(d.next) + " " + t.clock(d.nextAt, true), w / 2, h - 28, 14, "almb", deep, CENTER, w - 36);
     }
 
     /** A mosque at blue hour and its reflection. */
@@ -728,17 +736,6 @@ final class WidgetArt {
         put(a.hijriDay(d.hd, d.hm) + " " + a.hijriYear(d.hy), w - 20, m + 17, 14, "reem", 0xFFF2CF8A, 1, room);
     }
 
-
-    /** Shown until the person has chosen a city in the app. */
-    private void setup() {
-        fill(linear(0, 0, w * .35f, h, 0xFF1C1A17, 0xFF0B0A09));
-        stars8(0xFFD8AE55, .13f, 26);
-        boolean low = h < 110;
-        if (!low) mosque(w / 2, h / 2 - 8, Math.min(.6f, w / 330), 0xFFD8AE55);
-        float y = low ? h / 2 - 5 : h / 2 + 22;
-        paragraph(t.setupTitle(), y - (low ? 14 : 16), w < 220 ? 14 : 17, 0xFFF3CF82, w - 28);
-        if (w >= 220) text(t.setupText(), w / 2, y + 26, 12.5f, "alm", 0xE0FFFFFF, CENTER, w - 28);
-    }
 
     /* ---------- pieces ---------- */
 
@@ -901,14 +898,6 @@ final class WidgetArt {
     }
 
     private static StaticLayout lines(CharSequence q, TextPaint p, int width) { return new StaticLayout(q, p, width, Layout.Alignment.ALIGN_CENTER, 1, 0, false); }
-
-    private void paragraph(String s, float y, float size, int color, float width) {
-        StaticLayout l = lines(s, font("almb", size, color), (int) width);
-        g.save();
-        g.translate((w - (int) width) / 2, y);
-        l.draw(g);
-        g.restore();
-    }
 
     /** The countdown: a live clock on the phone, or drawn when this is a sample. x from the start, y the middle of the digits. */
     private void clock(float x, float y, float size, int color, int align) {
