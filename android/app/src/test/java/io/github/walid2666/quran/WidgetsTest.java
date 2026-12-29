@@ -94,8 +94,8 @@ public class WidgetsTest {
             View f = show(Widgets.one(c, b.design(), d, w, h), w, h);
             Chronometer k = f.findViewById(R.id.wCount);
             boolean dates = b.design().equals("moon") || b.design().equals("leaf") || b.design().equals("mini") || b.design().equals("marble"); // no countdown on these
-            assertEquals(b.design(), d.ready && !dates, k.getVisibility() == View.VISIBLE);
-            if (d.ready && !dates) {
+            assertEquals(b.design(), !dates, k.getVisibility() == View.VISIBLE);
+            if (!dates) {
                 assertTrue(k.isCountDown());
                 assertTrue(b.design() + " clock inside", k.getLeft() >= 0 && k.getRight() <= f.getWidth() && k.getTop() >= 0 && k.getBottom() <= f.getHeight());
                 // the clock counts from the real time, the picture is of a pretend one: show the pretend one
@@ -129,6 +129,28 @@ public class WidgetsTest {
 
     @Test
     public void beforeTheCityIsChosen() throws Exception { Prefs.sp(c).edit().clear().commit(); each("new", at(28, 15, 40), 1, 1); java.util.Locale.setDefault(new java.util.Locale("ar", "EG")); each("newar", at(28, 15, 40), 1, 1); }
+
+    @Test
+    public void aWidgetNeverAsksForACity() {
+        Prefs.sp(c).edit().clear().commit();
+        String[][] places = {{"Africa/Cairo", "Cairo", "القاهرة", "30.05"}, {"Asia/Riyadh", "Riyadh", "الرياض", "24.633"}, {"Asia/Calcutta", "Kolkata", "كالكتا", "22.533"}, {"America/New_York", "New York", "نيويورك", "40.714"}, {"Asia/Almaty", "Almaty", "ألماتي", "43.25"}};
+        for (String[] p : places) {
+            TimeZone.setDefault(TimeZone.getTimeZone(p[0]));
+            assertEquals(p[1], WidgetData.now(c, true).guess);
+            assertEquals(p[2], WidgetData.now(c, false).guess);
+            assertEquals(Double.parseDouble(p[3]), Prefs.place(c).optDouble("la"), 0);
+            WidgetData d = WidgetData.now(c, true);
+            assertTrue(p[0], d.nextAt > d.now && d.nextAt - d.now < 12 * 3600000L);
+        }
+        // a zone that names no city: the phone's country, or else Cairo
+        TimeZone.setDefault(TimeZone.getTimeZone("GMT+04:00"));
+        java.util.Locale.setDefault(new java.util.Locale("ar", "AE"));
+        assertEquals("Dubai", WidgetData.now(c, true).guess);
+        // it switches nothing on, and ends once the app sends the person's own place
+        assertTrue(!Prefs.ready(c) && !Prefs.adhan(c));
+        config("");
+        assertEquals(null, WidgetData.now(c, true).guess);
+    }
 
     @Test
     public void samplesForTheWidgetList() throws Exception {
@@ -219,5 +241,13 @@ public class WidgetsTest {
         f.findViewById(R.id.wRoot).performClick();
         Intent i = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
         assertEquals("hijri", Uri.parse(i.getDataString()).getFragment());
+        // while the city is a guess, the tap opens the choice of a city, until there is one
+        Prefs.sp(c).edit().clear().commit();
+        show(Widgets.one(c, "board", WidgetData.at(c, at(28, 15, 40)), 344, 164), 344, 164).findViewById(R.id.wRoot).performClick();
+        Uri u = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getData();
+        assertEquals("prayer", u.getFragment());
+        assertTrue(LauncherActivity.stamp(c, u).toString().matches(".*[?]twa=1&w=1&s=0&t=\\d+&city=1#prayer"));
+        config("");
+        assertTrue(!LauncherActivity.stamp(c, u).toString().contains("city"));
     }
 }

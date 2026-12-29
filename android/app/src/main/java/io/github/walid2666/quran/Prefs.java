@@ -18,6 +18,9 @@ public final class Prefs {
 
     public static boolean ready(Context c) { return cfg(c).has("la"); }
 
+    /** What the widgets count from: the person's own place, or a guess until there is one. */
+    static JSONObject place(Context c) { return ready(c) ? cfg(c) : Guess.place(c); }
+
     /** The person switched the adhan on. "wo" (widgets only): the app sent the place by itself, only for the widgets. */
     public static boolean adhan(Context c) { return ready(c) && cfg(c).optInt("wo", 0) != 1; }
 
@@ -43,7 +46,7 @@ public final class Prefs {
 
     /** The same, counted from the local day of the moment now. */
     static long[] times(Context c, long now, int dayOff) {
-        JSONObject o = cfg(c);
+        JSONObject o = place(c);
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(now);
         cal.add(Calendar.DAY_OF_YEAR, dayOff);

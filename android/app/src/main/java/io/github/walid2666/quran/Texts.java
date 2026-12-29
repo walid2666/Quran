@@ -104,9 +104,8 @@ public final class Texts {
     public String prayerIn(int k) { return en ? prayer(k) + " in" : prayer(k) + " بعد"; }
     public String left() { return t("باقي", "Left"); }
     public String leftToAdhan() { return t("باقي على الأذان", "left to the adhan"); }
+    public String chooseCity() { return t("اضغط هنا لاختيار مدينتك", "Tap here to choose your city"); }
     public String nextLabel() { return t("الصلاة القادمة", "Next prayer"); }
-    public String setupTitle() { return t("اختر مدينتك لتظهر المواقيت", "Choose your city to see the times"); }
-    public String setupText() { return t("اضغط هنا واختر الدولة والمدينة، وسيظهر كل شيء وحده", "Tap here and choose your country and city"); }
     /** Shown if the Quran text cannot be read. */
     public String[] calmAyah() { return new String[]{"أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ", ayahRef(12, "الرعد", 28)}; }
     /** s counts from 0, ayah from 1. */

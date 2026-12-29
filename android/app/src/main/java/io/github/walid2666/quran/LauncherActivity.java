@@ -58,8 +58,14 @@ public class LauncherActivity
     /** Tells the web app what is stored here (s: 0 nothing, 1 the place for the widgets, 2 the adhan too), and when this opening was. */
     static Uri stamp(android.content.Context c, Uri uri) {
         try {
-            if ("1".equals(uri.getQueryParameter("twa")) && uri.getQueryParameter("t") == null) return uri.buildUpon().appendQueryParameter("w", "1")
-                    .appendQueryParameter("s", Prefs.adhan(c) ? "2" : Prefs.ready(c) ? "1" : "0").appendQueryParameter("t", String.valueOf(System.currentTimeMillis())).build();
+            if ("1".equals(uri.getQueryParameter("twa")) && uri.getQueryParameter("t") == null) {
+                Uri.Builder b = uri.buildUpon().clearQuery();
+                boolean city = uri.getQueryParameter("city") != null && !Prefs.ready(c); // the tap came from a widget that shows a guessed city
+                for (String k : uri.getQueryParameterNames()) if (!k.equals("city")) b.appendQueryParameter(k, uri.getQueryParameter(k));
+                b.appendQueryParameter("w", "1").appendQueryParameter("s", Prefs.adhan(c) ? "2" : Prefs.ready(c) ? "1" : "0").appendQueryParameter("t", String.valueOf(System.currentTimeMillis()));
+                if (city) b.appendQueryParameter("city", "1");
+                return b.build();
+            }
         } catch (RuntimeException ignored) { }
         return uri;
     }
