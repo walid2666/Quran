@@ -529,6 +529,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 #locDlg .lbox{background:var(--paper);color:var(--ink);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 #locDlg h3{margin:0 0 10px}#locDlg label{display:block;margin:10px 0 4px;font-weight:700}
 #locDlg input,#locDlg select{width:100%;min-height:46px;font-size:16px}
+#cityAsk{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:flex-end;justify-content:center}#cityAsk .lbox{background:var(--paper);color:var(--ink);width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}#cityAsk h3{margin:0 0 10px}#cityAsk b{font-size:20px}
 #locDlg .lrow{display:flex;gap:8px;margin-top:14px}#locDlg .lrow .btn{flex:1}
 .adsel optgroup{font-weight:700}
 
@@ -4537,7 +4538,8 @@ HELP.push(['🎙️ صحّحني وأنت تقرأ','في المصحف أو صف
 var TWA=(function(){try{if(/[?&]twa=1/.test(location.search)||/^android-app:\/\/io\.github\.walid2666\.quran/.test(document.referrer||''))store.set('twa',1)}catch(e){}return !!store.get('twa',0)})();
 /* from Android 1.5 the app says at each opening what it holds (s: 0 nothing, 1 the place for the widgets, 2 the adhan too) and takes the place quietly.
    The site's memory outlives an uninstall, so after a reinstall "already sent" is forgotten. t = the opening, so that a reload does not count twice */
-if(TWA)(function(){const q=location.search,m=/[?&]s=(\d)&t=(\d+)/.exec(q);if(!/[?&]twa=1/.test(q))return;store.set('twaW',m?1:0);if(!m||store.get('twaT','')===m[2])return;store.set('twaT',m[2]);
+if(TWA)(function(){const q=location.search,m=/[?&]s=(\d)&t=(\d+)/.exec(q);if(!/[?&]twa=1/.test(q))return;store.set('twaW',m?1:0);if(m&&/[?&]city=1/.test(q)&&store.get('twaC','')!==m[2])setTimeout(()=>{addEventListener('click',()=>store.set('twaC',m[2]),{once:true});cityAsk()},900);/* asked again after a reload, until the first tap */
+  if(!m||store.get('twaT','')===m[2])return;store.set('twaT',m[2]);
   if(m[1]!=='2')store.set('twaS','');if(m[1]!=='1')store.set('twaQ','')})();
 function twaPayload(){if(!PR.loc)return null;const m=PMETH[PR.meth]||PMETH.egypt,ex=(typeof exOn==='function'&&exOn()&&PR.exMute!==0)?1:0;
   return {la:PR.loc[1],lo:PR.loc[2],lb:PR.loc[0],fa:m[1],ia:typeof m[2]==='string'?0:m[2],im:typeof m[2]==='string'?+m[2]:0,as:PR.asr||1,
@@ -4549,11 +4551,17 @@ function twaSync(){const o=twaPayload();if(!o){toast('اختر موقعك أول
 function twaAuto(){if(!TWA||!store.get('twaW',0))return;const o=twaPayload();if(!o)return;const d=twaB64(o),k=store.get('twaS','')?'twaS':'twaQ';if(store.get(k,'')===d)return;store.set(k,d);
   location.href='intent://sync?d='+twaB64({...o,q:1})+'#Intent;scheme=quranapp;package=com.nilenation.aldhikr;end'}
 {let t;if(TWA)document.addEventListener('click',()=>{clearTimeout(t);t=setTimeout(twaAuto,1200)},true)}
+/* opened from a widget that has no city yet: choose it right here, or hand over the one already chosen */
+function cityAsk(){if(!PR.loc)return locPick();if($('#cityAsk'))return;
+  document.body.insertAdjacentHTML('beforeend',`<div id="cityAsk" class="on" role="dialog" aria-modal="true" aria-label="مدينة الودجت"><div class="lbox"><h3>📍 مدينة الودجت</h3><b>${esc(PR.loc[0])}</b><p class="mute">تظهر مواقيت هذه المدينة في كل الودجتات على شاشتك.</p><div class="row"><button class="btn" id="caOk">✓ استخدم هذه المدينة</button><button class="btn ghost" id="caCh">🗺️ تغيير المكان</button></div></div></div>`);
+  const D=$('#cityAsk'),X=()=>D.remove();D.onclick=e=>{if(e.target===D)X()};addEventListener('popstate',X,{once:true});
+  $('#caOk').onclick=()=>{X();store.set('twaQ','');twaAuto();toast('📍 '+PR.loc[0])};$('#caCh').onclick=()=>{X();locPick()}}
 function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();
   O.insertAdjacentHTML('afterbegin',`<div class="twaC ${done&&!dirty?'ok':''}" id="twaCard"><b>🔔 الأذان والتطبيق مغلق</b>
   <p>${done&&!dirty?'الأذان مفعّل في التطبيق، وسيُرفع في وقته حتى لو كان التطبيق مغلقًا. وأضف «ودجت الذكر الحكيم» إلى الشاشة الرئيسية لترى الصلاة القادمة وآية اليوم.':(done?'غيّرت إعدادات الصلاة، فاضغط الزر لتحديث الأذان في التطبيق.':'اضغط الزر مرة واحدة ليُرفع الأذان في وقته حتى لو كان التطبيق مغلقًا، ثم اسمح بالإشعارات والمنبّهات إن طُلب منك.')}</p>
+  ${store.get('twaW',0)?'':'<p>📍 هل يطلب الودجت اختيار المدينة؟ اضغط هذا الزر مرة واحدة، فتظهر المواقيت في كل الودجتات.</p>'}
   <button class="btn" id="twaBtn">${done&&!dirty?'🔄 تحديث إعدادات الأذان':'🔔 فعّل الأذان والتطبيق مغلق'}</button></div>`);
   $('#twaBtn').onclick=twaSync}}
 /* the native app raises the adhan itself once synced: don't play it twice while open */

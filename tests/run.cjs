@@ -710,6 +710,7 @@ test('profile city: one choice with the prayer place, a typed city is found, and
   await p.click('#lcOk'); await sleep(2500); const l = await pray(p); must(l, 'the city was not saved');
   must(await p.evaluate(() => document.querySelector('#pfnick').value) === 'أبو أحمد', 'choosing the city lost what was typed'); must((await p.evaluate(() => document.querySelector('#pfWhere').textContent)).includes(l[0]), 'the city is not shown');
   let x = await st(); must(x.Q && !x.S, 'the widgets did not get the city ' + JSON.stringify(x)); must(JSON.parse(Buffer.from(x.Q, 'base64url').toString()).la === l[1], 'another place was sent');
+  const x0Q = x.Q;
   /* same opening again (a reload) changes nothing; after a reinstall the app holds nothing and gets it again at the first tap */
   await p.goto(q([1, 2])); await p.reload(); await sleep(4000); must((await st()).Q === x.Q, 'a normal opening forgot what was sent');
   await p.evaluate(() => localStorage.setItem('qa_twaS', '"old"')); await p.goto(q([0, 3])); await p.reload(); await sleep(4000); x = await st(); must(!x.Q && !x.S, 'after a reinstall ' + JSON.stringify(x));
@@ -718,6 +719,11 @@ test('profile city: one choice with the prayer place, a typed city is found, and
   /* the adhan already on: a tap updates it too. An older Android app is never sent anything by itself */
   await p.evaluate(() => localStorage.setItem('qa_twaS', '"old"')); await p.goto(q([2, 4])); await p.reload(); await sleep(4000); await p.click('#pfnick'); await sleep(2000); must((await st()).S.length > 9, 'the adhan was not updated');
   await p.evaluate(() => { localStorage.setItem('qa_twaS', '""'); localStorage.setItem('qa_twaQ', '""'); }); await p.goto(base + 'index.html?twa=1#profile'); await p.reload(); await sleep(4000); await p.click('#pfnick'); await sleep(2000); x = await st(); must(!x.S && !x.Q, 'an older app was sent something');
+  must(/الودجت/.test(await p.evaluate(() => { location.hash = '#prayer'; return new Promise(ok => setTimeout(() => ok(document.querySelector('#twaCard').textContent), 600)); })), 'the older app is not told how the widgets get the city');
+  /* a tap on a widget without a city: the city already chosen is offered, and with none the list opens by itself */
+  const w = n => `${base}index.html?twa=1&w=1&s=0&t=${n}&city=1#prayer`; await p.goto(w(5)); await sleep(3000); await p.reload(); await p.waitForSelector('#cityAsk', { timeout: 15e3 });
+  must((await p.evaluate(() => document.querySelector('#cityAsk').textContent)).includes(l[0]), 'the chosen city is not offered'); await p.click('#caOk'); await sleep(500); must((await st()).Q === x0Q && !await p.$('#cityAsk'), 'the city was not handed over'); await p.reload(); await sleep(4000); must(!await p.$('#cityAsk'), 'asked again after the answer');
+  await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('qa_pray')); o.loc = null; localStorage.setItem('qa_pray', JSON.stringify(o)); }); await p.goto(w(6)); await p.waitForSelector('#locDlg.on', { timeout: 15e3 });
   noErrs(errs.filter(e => !/quranapp|intent/.test(e))); await ctx.close();
 });
 

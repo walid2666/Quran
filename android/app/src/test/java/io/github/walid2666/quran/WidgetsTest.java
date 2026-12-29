@@ -219,5 +219,13 @@ public class WidgetsTest {
         f.findViewById(R.id.wRoot).performClick();
         Intent i = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
         assertEquals("hijri", Uri.parse(i.getDataString()).getFragment());
+        // without a city the tap asks for it, on whichever widget, until there is one
+        Prefs.sp(c).edit().clear().commit();
+        show(Widgets.one(c, "board", WidgetData.at(c, at(28, 15, 40)), 344, 164), 344, 164).findViewById(R.id.wRoot).performClick();
+        Uri u = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getData();
+        assertEquals("prayer", u.getFragment());
+        assertTrue(LauncherActivity.stamp(c, u).toString().matches(".*[?]twa=1&w=1&s=0&t=\\d+&city=1#prayer"));
+        config("");
+        assertTrue(!LauncherActivity.stamp(c, u).toString().contains("city"));
     }
 }

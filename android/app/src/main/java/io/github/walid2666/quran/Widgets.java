@@ -171,8 +171,9 @@ public final class Widgets {
             v.setChronometerCountDown(R.id.wCount, true);
             v.setChronometer(R.id.wCount, SystemClock.elapsedRealtime() + d.nextAt - System.currentTimeMillis(), null, true);
         }
-        String page = !d.ready && design.equals("ayah") ? "prayer" : design.equals("moon") || design.equals("leaf") || design.equals("week") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
-        Uri u = Uri.parse(c.getString(R.string.launchUrl) + "#" + page);
+        boolean dates = design.equals("moon") || design.equals("leaf");
+        String page = !d.ready && !dates ? "prayer" : design.equals("moon") || design.equals("leaf") || design.equals("week") ? "hijri" : design.equals("ayah") ? "tadabbur" : "prayer";
+        Uri u = Uri.parse(c.getString(R.string.launchUrl) + (d.ready || dates ? "#" : "&city=1#") + page);
         Intent open = new Intent(c, LauncherActivity.class).setAction(Intent.ACTION_VIEW).setData(u);
         v.setOnClickPendingIntent(R.id.wRoot, PendingIntent.getActivity(c, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;
