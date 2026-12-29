@@ -1,4 +1,4 @@
-const C='quran-v176';
+const C='quran-v177';
 const DC='quran-data',AC='quran-audio',FC='quran-fonts';
 const CORE=['./','index.html','manifest.json','icon-192.png','splash.webp','splash-exit.js','data/quran.json','data/stats.json','fonts/opening.svg','fonts/qpc1/QPC1BSML.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -18,6 +18,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
     const net=fetch(u.href,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(u.origin+u.pathname,cp))}return r});/* one copy, whatever follows the ? (the Android app adds the opening time) */
     e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')).then(hit=>{if(hit){try{e.waitUntil(net.catch(()=>{}))}catch(_){}return hit}return net.catch(()=>caches.match('./'))}));return}
   if(u.origin===location.origin&&(u.pathname.includes('/fonts/q/')||u.pathname.includes('/fonts/qpc2/'))){e.respondWith(caches.open(FC).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
+  /* the version live on Google Play: never an old saved copy */
+  if(u.origin===location.origin&&u.pathname.endsWith('/data/play.json'))return;
   if(u.origin===location.origin&&u.pathname.includes('/data/')){
     /* the first time each file is asked for after an app update, wait for the new copy (saved copy if offline or slow); after that show the saved copy and refresh behind it */
     e.respondWith((async()=>{const c=await caches.open(DC),v=await caches.open(C),mk=u.origin+'/__fresh'+u.pathname,hit=await c.match(e.request)||await caches.match(e.request);

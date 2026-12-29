@@ -4557,17 +4557,20 @@ function cityAsk(){if(!PR.loc)return locPick();if($('#cityAsk'))return;
   const D=$('#cityAsk'),X=()=>D.remove();D.onclick=e=>{if(e.target===D)X()};addEventListener('popstate',X,{once:true});
   $('#caOk').onclick=()=>{X();store.set('twaQ','');twaAuto();toast('📍 '+PR.loc[0])};$('#caCh').onclick=()=>{X();locPick()}}
 /* a newer Android version is on Google Play: one message on the home screen, never over reading. From code 9 the app itself asks Google Play and says so (v: this copy, u: the newer one).
-   Older copies say nothing, so they are compared with data/play.json = the version live on Google Play (raise it only after Google approves one). A copy from outside Google Play shows as a browser page and is left alone.
+   Every copy is also compared with data/play.json = the version live on Google Play (raise it right after Google approves one, never before). A copy from outside Google Play shows as a browser page and is left alone.
    «Later» or a tap on «Update» keeps it quiet for three days */
 if(/[?&]twa=1/.test(location.search))(function(){const q=location.search,n=k=>{const m=new RegExp('[?&]'+k+'=(\\d+)').exec(q);return m?+m[1]:0},v=n('v'),DAY=864e5;let code=0,tm=0;
   const free=()=>(location.hash===''||location.hash==='#more')&&!document.hidden&&document.querySelector('#v-more.on')&&!document.querySelector('#splash,.sheet.on,.b9sh,dialog[open],#tourO.on,#cityAsk,#locDlg.on,#updAsk');
   const show=()=>{if(!code)return;if(!free())return;const c=code;code=0;clearInterval(tm);
     document.body.insertAdjacentHTML('beforeend',`<div id="updAsk" class="on" role="dialog" aria-modal="true" aria-label="${L2('تحديث جديد','New update')}" data-noi18n><div class="lbox"><h3>${L2('🎁 يتوفر تحديث جديد','🎁 A new update is available')}</h3><p>${L2('توجد نسخة أحدث من تطبيق «الذكر الحكيم» على جوجل بلاي، فيها إضافات وتحسينات جديدة. علاماتك وإعداداتك تبقى كما هي بعد التحديث.','A newer version of the app is on Google Play, with new features and improvements. Your bookmarks and settings stay as they are after updating.')}</p><div class="row"><a class="btn" id="upOk" href="intent://details?id=com.nilenation.aldhikr#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.nilenation.aldhikr;end">${L2('⬇️ حدّث الآن','⬇️ Update now')}</a><button class="btn ghost" id="upNo">${L2('لاحقًا','Later')}</button></div></div></div>`);
     const D=$('#updAsk'),X=()=>{store.set('upd',[c,Date.now()]);D.remove();removeEventListener('popstate',X)};D.onclick=e=>{if(e.target===D)X()};addEventListener('popstate',X);$('#upNo').onclick=X;$('#upOk').addEventListener('click',()=>setTimeout(X,300))};
-  const has=c=>{const o=store.get('upd',null);if(o&&o[0]===c&&Date.now()-o[1]<3*DAY)return;code=c;setTimeout(show,1500);tm=setInterval(show,3000)};
-  if(v){if(n('u')>v)has(n('u'));return}
-  if(matchMedia('(display-mode: browser)').matches)return;
-  fetch('data/play.json').then(r=>r.json()).then(o=>{if(o.code>(n('w')?8:7))has(o.code)}).catch(()=>{})})();
+  const has=c=>{const o=store.get('upd',null);if(o&&o[0]===c&&Date.now()-o[1]<3*DAY)return;code=c;setTimeout(show,1500);clearInterval(tm);tm=setInterval(show,3000)};
+  if(v&&n('u')>v)has(n('u'));
+  /* asked again whenever the person comes back: Android keeps the page open for days, so a check at loading only would miss it. This also tells copies from code 9 at the first opening: what Google Play told them comes only at the next one */
+  const old=v||(n('w')?8:7);let at=0;
+  const ask=()=>{if(document.hidden||code||Date.now()-at<6e4||$('#updAsk'))return;at=Date.now();
+    fetch('data/play.json',{cache:'no-store'}).then(r=>r.json()).then(o=>{if(o.code>old&&!matchMedia('(display-mode: browser)').matches)has(o.code)}).catch(()=>{at=0})};
+  ask();document.addEventListener('visibilitychange',ask)})();
 function twaDirty(){const o=twaPayload();return o&&store.get('twaS','')!==twaB64(o)}
 {const _pv=ptView;ptView=function(){_pv();if(!TWA)return;const O=$('#ptOut');if(!O||!PR.loc)return;
   const done=!!store.get('twaS',''),dirty=twaDirty();

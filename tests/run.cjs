@@ -728,10 +728,12 @@ test('profile city: one choice with the prayer place, a typed city is found, and
 });
 
 test('updates: the Android app is told of a newer version on Google Play, on the home screen only', async (b, base) => {
-  const live = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/play.json'), 'utf8')).code;
+  must(JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/play.json'), 'utf8')).code >= 9, 'data/play.json');
+  const live = 9, fake = (ctx, c) => ctx.route(/data\/play\.json/, r => r.fulfill({ status: 200, contentType: 'application/json', body: `{"code":${c()}}` }));
+  const app = ctx => ctx.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = s => /display-mode: browser/.test(s) ? { matches: false, addEventListener() {}, addListener() {} } : m(s); });
   const run = async (q, o = {}) => {
     const { ctx } = await L.phone(b, { lang: o.lang });
-    if (!o.browser) await ctx.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = s => /display-mode: browser/.test(s) ? { matches: false, addEventListener() {}, addListener() {} } : m(s); });
+    await fake(ctx, () => live); if (!o.browser) await app(ctx);
     const p = await ctx.newPage(), errs = L.watch(p); await p.goto(`${base}index.html?${q}#${o.at || 'more'}`); await sleep(o.wait || 9000); return { ctx, p, errs };
   }, on = p => p.evaluate(() => !!document.querySelector('#updAsk'));
   /* silent: up to date, a normal browser, an old copy from outside Google Play */
@@ -747,6 +749,11 @@ test('updates: the Android app is told of a newer version on Google Play, on the
   await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('qa_upd')); o[1] -= 4 * 864e5; localStorage.setItem('qa_upd', JSON.stringify(o)); }); await p.reload(); await p.waitForSelector('#updAsk', { timeout: 15e3 });
   await p.click('#upNo'); await p.goto(base + 'index.html?twa=1&w=1&s=0&t=2&v=9&u=11#more'); await p.waitForSelector('#updAsk', { timeout: 15e3 });
   noErrs(errs); await ctx.close();
+  /* a version approved later: a phone that already holds the app and the old number is told at the FIRST opening, and one where the app stayed open is told on coming back */
+  await Promise.all([['', 8], ['&v=9&u=0', 9]].flatMap(([q, mine]) => ['opened', 'left open'].map(async how => { const { ctx } = await L.phone(b, {}); let num = mine; await fake(ctx, () => num); await app(ctx); await ctx.addInitScript(() => { window.__swTest = 1; });
+    let p = await ctx.newPage(); const u = `${base}index.html?twa=1&w=1&s=0&t=1${q}#more`; await p.goto(u); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30e3 }); await sleep(3000); await p.reload(); await sleep(8000); must(!await on(p), 'told too early ' + mine);
+    num = mine + 1; if (how === 'opened') { await p.close(); p = await ctx.newPage(); await p.goto(u); } else await p.evaluate(() => { const D = Date.now; Date.now = () => D() + 12e4; document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForSelector('#updAsk', { timeout: 30e3 }); await ctx.close(); })));
   const e = await run('twa=1&w=1&s=0&t=1&v=9&u=10', { lang: 'en' }); must(await on(e.p) && !/[\u0600-\u06ff]/.test(await e.p.evaluate(() => document.querySelector('#updAsk').innerText)), 'Arabic in the English message'); await e.ctx.close();
 });
 
