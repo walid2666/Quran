@@ -1123,7 +1123,7 @@ test('splash: every way out opens the app, and the plain fade is there without W
   try {
     const { ctx } = await L.phone(gpu, { size: [320, 568] }), { p, errs } = await L.open(ctx, base, 'more', 500);
     await p.waitForFunction(() => !document.querySelector('#splash'), null, { timeout: 20000 });
-    const n = await p.evaluate(() => SplashExit.STYLES.length); must(n >= 6, 'ways: ' + n);
+    const n = await p.evaluate(() => SplashExit.STYLES.length); must(n >= 11, 'ways: ' + n);
     for (let i = 0; i < n; i++) {
       const r = await p.evaluate(async i => { const e = document.createElement('div'); e.id = 'splash'; document.body.appendChild(e); splShow(e, -2, true); const m = e.querySelector('img'); if (!m.complete) await new Promise(ok => { m.onload = ok; });
         SplashExit.prepare(i); let half = 0; const ok = await SplashExit.run(e, () => half++); const hid = getComputedStyle(e).display === 'none'; e.remove(); return [SplashExit.STYLES[i].name, ok, half, hid, document.querySelectorAll('body>canvas[aria-hidden]').length].join(); }, i);

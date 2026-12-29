@@ -279,6 +279,165 @@ vec4 fx(vec2 q, float k){
   float seam = exp(-abs(q.x-.5)*70.)*ease((k-.32)/.12)*(1.-ease((k-.48)/.14));
   col.rgb += LIGHT*seam*.95 + GOLD*exp(-abs(q.x-.5)*10.)*.22*ease((k-.32)/.12)*(1.-ease((k-.50)/.2));
   return col;
+}` },
+/* a crescent comes out over a quiet night, and its light falls on the app */
+{ name: 'crescent', end: 2.6, src: `
+vec4 fx(vec2 q, float k){
+  float night = ease(k/.30), come = ease((k-.06)/.34), y = q.y/uTall;
+  vec2 c = vec2(.5, mix(.10,.235,come)*uTall - ease((k-.74)/.26)*.55*uTall), p = q-c; float r = length(p), R = .135;
+  vec3 sky = mix(vec3(.030,.050,.120), vec3(.065,.120,.200), y);
+  sky += stars(q,8.)*.95;
+  /* thin clouds drift past */
+  float cl = noise(vec2(q.x*2.2+uTime*.16,q.y*7.))*.6+noise(vec2(q.x*5.-uTime*.10,q.y*16.))*.4;
+  sky += vec3(.30,.36,.46)*smoothstep(.52,.95,cl)*.50*(.35+exp(-r*2.5));
+  vec4 col = vec4(mix(splashAt(q), sky, night),1.);
+  /* the light opens like a fan from the moon, then takes the whole screen */
+  float fan = ease((k-.36)/.52), a = abs(atan(p.x,p.y)), wide = .10+fan*4., len = ease((k-.32)/.36)*uTall*1.5;
+  float in_ = smoothstep(wide,wide-.10-fan*1.1,a)*smoothstep(len,len-.45*uTall,r)*step(.32,k);
+  in_ *= mix(smoothstep(R*.92,R*1.25,r), 1., ease((k-.58)/.16));            /* it starts below the moon, not inside it */
+  in_ = max(in_, ease((k-.70)/.18));
+  float shaft = in_*(1.-in_)*4.;
+  col *= 1.-in_;
+  col.rgb += vec3(1.,.90,.66)*(in_*.30*(1.-ease((k-.55)/.33)) + shaft*.12*(1.-ease((k-.7)/.2)));
+  /* the moon: a thin crescent, and the faint rest of its disc */
+  float inA = r-R, inB = length(p-vec2(R*.44,-R*.20))-R*.90, d = max(inA,-inB), on = come;
+  col.rgb += vec3(1.,.86,.56)*(exp(-max(d,0.)*13.)*.42+exp(-r*4.)*.30)*on*(1.-ease((k-.74)/.2));
+  col = mix(col, vec4(.115,.150,.215,1.), smoothstep(.002,-.002,inA)*.55*on*(1.-ease((k-.5)/.25)));
+  vec3 moon = mix(vec3(.93,.72,.36), vec3(1.,.95,.78), smoothstep(R*.2,-R*.9,p.x+p.y*.3))*(.93+.10*noise(p/R*5.));
+  return mix(col, vec4(moon,1.), smoothstep(.002,-.002,d)*on);
+}` },
+/* we look up into a painted dome, and the light at its top opens on the app */
+{ name: 'dome', end: 2.6, src: `
+vec4 fx(vec2 q, float k){
+  vec2 c = vec2(.5,.5*uTall), p = q-c; float r = length(p), far = length(c), a = atan(p.x,-p.y);
+  float show = ease((k-.13)/.20), go = pow(clamp((k-.38)/.58,0.,1.),2.1), n = 16.;
+  float eye = .055*ease((k-.16)/.22)+go*far*1.12;                         /* the opening at the top */
+  float up = log(max(r,.004)/max(.06,eye*.92))*2.5;                       /* rings, smaller toward the top */
+  float ring = floor(up), v_ = fract(up), turn = ring*.5+uTime*.03*n/TAU;
+  float s = a/TAU*n+turn, id = floor(s), u = (fract(s)-.5)*2.;
+  /* every niche is a small pointed arch */
+  float arch = 1.-v_-pow(abs(u),1.7)*.80-.08*abs(u);
+  float px = r*TAU/n;
+  vec3 deep = mod(ring,2.) < .5 ? vec3(.030,.130,.205) : vec3(.025,.175,.185);
+  float light = exp(-(r-eye)*2.6);
+  vec3 col3 = deep*(.75+.9*(1.-v_));
+  float in_ = smoothstep(-.02,.02,arch);
+  col3 = mix(mix(vec3(.080,.060,.050), vec3(.42,.29,.13), .35+.4*v_), col3, in_);
+  /* a small flower in each niche */
+  vec2 f = vec2(u*.9,(v_-.36)*1.5); float fa = atan(f.x,f.y), fr = length(f);
+  float leaf = fr-(.27+.10*cos(fa*8.));
+  col3 = mix(col3, GOLD*(.85+.25*cos(fa*8.)), smoothstep(.03,-.02,leaf)*.85*in_); col3 = mix(col3, deep*1.6, smoothstep(.12,.09,fr)*in_);
+  float w = .006/max(px,.02);
+  col3 = mix(col3, GOLD*1.08, max(line(arch,.055+w), line(min(v_,1.-v_),.030+w*.5)));
+  col3 *= .30+1.35*light; col3 += vec3(1.,.84,.55)*light*.20;
+  col3 *= 1.-.45*smoothstep(.2,1.,r/far);
+  vec4 col = vec4(mix(splashAt(q)*(1.-ease(k/.20)), col3, show),1.);
+  /* the opening, with a scalloped golden rim */
+  float rim = r-eye*(1.+.045*cos(a*n)), white = 1.-ease((k-.30)/.30), on = ease((k-.18)/.14);
+  float hole = smoothstep(.003,-.003,rim)*on;
+  col = mix(col, vec4(LIGHT*white,0.)+vec4(0.,0.,0.,white), hole);
+  col = mix(col, vec4(LIGHT,1.), line(rim,.007+.012*go)*on); col = mix(col, vec4(GOLD,1.), line(rim-.018-.03*go,.004+.006*go)*on);
+  col.rgb += LIGHT*exp(-abs(rim)*16.)*.34*on*(1.-go*.6);
+  /* rays come down from it */
+  col.rgb += LIGHT*pow(around(a,8.,uTime*.5),2.)*exp(-max(rim,0.)*4.)*.34*on*(1.-hole)*(1.-go);
+  return col;
+}` },
+/* the beads of a rosary light up one after the other, and their circle opens on the app */
+{ name: 'beads', end: 2.7, src: `
+vec4 fx(vec2 q, float k){
+  float night = ease(k/.28), n = 33.;
+  float go = pow(clamp((k-.60)/.38,0.,1.),2.2), show = ease((k-.16)/.14), lit = ease((k-.22)/.38)*(n+1.);
+  vec2 c = vec2(.5,.47*uTall), p = q-c; float R = .315*(1.+go*5.), z = 1.+go*4., r = length(p);
+  float a = atan(p.x,-p.y); a = a < 0. ? a+TAU : a;
+  vec3 back = mix(NIGHT*1.5, NIGHT*.55, clamp(length(q-c)/uTall*1.5,0.,1.))+stars(q,9.)*.30;
+  vec4 col = vec4(mix(splashAt(q), back, night),1.);
+  col.rgb += GOLD*girih((q-c)*5.5,.012)*.10*night;
+  /* inside the circle: light gathers, then it clears to the app */
+  float in_ = smoothstep(.004,-.004,r-R), glow = ease((k-.22)/.36), clear_ = ease((k-.52)/.26);
+  vec3 lamp = mix(LIGHT, GOLD, clamp(r/R,0.,1.));
+  vec4 pool = mix(vec4(col.rgb,1.), vec4(lamp,1.), glow*(.25+.75*exp(-r/R*1.4)))*(1.-clear_);
+  pool = mix(pool, vec4(0.), clear_);
+  col = mix(col, pool, in_);
+  col.rgb += GOLD*exp(-abs(r-R)*9./z)*.32*glow*(1.-go);
+  /* the thread, the beads, and the long bead with its tassel at the bottom */
+  col = mix(col, vec4(.55,.38,.17,1.), line(r-R,.0045)*show);
+  vec2 low = p-vec2(0.,R); low /= z;
+  float tas = max(abs(low.x)-(.007+.13*max(0.,low.y-.115)), max(.112-low.y, low.y-.205));
+  vec3 silk = mix(vec3(.05,.24,.20), vec3(.16,.50,.40), .5+.5*sin(low.x*900./(1.+max(0.,low.y-.115)*9.)));
+  col = mix(col, vec4(silk,1.), smoothstep(.002,-.002,tas)*show);
+  float s = TAU/n, id = floor(a/s+.5), at = id*s; id = mod(id,n);
+  float b = .0245*z; vec2 m = p-vec2(sin(at),-cos(at))*R;
+  float e = length(m);
+  bool room = id > 15.5 && id < 17.5;                 /* for the long bead */
+  float from = mod(id-17.+n,n);                                          /* they light up from the bottom, clockwise */
+  float on = smoothstep(from, from+1.6, lit);
+  float hi = max(0.,1.-length(m-vec2(-.35,-.38)*b)/(b*1.25));
+  vec3 stone = mix(vec3(.16,.060,.022), vec3(.62,.29,.085), hi) ;
+  stone = mix(stone, mix(vec3(.88,.50,.14), vec3(1.,.90,.60), hi), on)+vec3(1.,.95,.85)*pow(hi,7.)*.8;
+  col.rgb += vec3(1.,.70,.30)*exp(-max(e-b,0.)*42./z)*.38*on*show*(1.-go);
+  col = mix(col, vec4(stone,1.), smoothstep(b+.0015,b-.0015,e)*show*(room ? 0. : 1.));
+  vec2 g = low-vec2(0.,.045); float im = length(g*vec2(1.9,1.))-.052, cap = length(low-vec2(0.,.106))-.013;
+  vec3 brass = mix(vec3(.42,.27,.09), vec3(1.,.88,.55), clamp(.55-g.x*22.-g.y*4.,0.,1.));
+  col = mix(col, vec4(brass,1.), max(smoothstep(.0015,-.0015,im),smoothstep(.0015,-.0015,cap))*show);
+  return col;
+}` },
+/* soft clouds gather, the sun comes through them, and they part */
+{ name: 'clouds', end: 2.6, src: `
+float cloud(vec2 p){
+  float f = 0., w = .5; mat2 m = mat2(1.6,1.2,-1.2,1.6);
+  for (int i = 0; i < 5; i++) { f += w*noise(p); p = m*p+3.7; w *= .5; }
+  return f/.97;
+}
+vec4 fx(vec2 q, float k){
+  vec2 c = vec2(.5,.42*uTall), p = q-c; float r = length(p*vec2(1.,.75)), far = length(vec2(.5,.45*uTall));
+  float t = uTime*.13, part = ease((k-.44)/.54);
+  vec2 w = q*vec2(1.7,2.5); w += p*vec2(-1.1,-.5)*part;                        /* they move away from the sun */
+  float f = cloud(w+vec2(t,0.)+vec2(0.,cloud(w*1.3-t)*.7)), lower = cloud(w+vec2(t+.06,-.10)+vec2(0.,cloud(w*1.3-t)*.7));
+  float cover = clamp(ease(k/.40)*2.05-1.05+f*1.0+.25*(abs(q.x-.5)*2.-.5)*(1.-ease(k/.4)),0.,1.);
+  cover = smoothstep(.10,.75,cover)*ease(k/.10);
+  float edge = part*far*2.1, open = smoothstep(edge, edge-far*.75, r+(f-.5)*.62)*step(.44,k);
+  float shade = clamp(.5+(f-lower)*2.6,0.,1.), sun = ease((k-.20)/.34);
+  vec3 cool = mix(vec3(.30,.41,.54), vec3(.80,.87,.93), clamp(f*1.15-.12+shade*.35,0.,1.));
+  vec3 warm = mix(vec3(.86,.63,.42), vec3(1.,.965,.87), clamp(f*1.05+shade*.42,0.,1.));
+  vec3 cl = mix(cool, warm, sun*clamp(1.25-r/far*.9,.25,1.));
+  float a = atan(p.x,p.y), ray = pow(around(a,5.,uTime*.35)*.65+around(a,13.,4.)*.35,2.);
+  cl += vec3(1.,.90,.66)*(exp(-r*4.5)*.75+ray*exp(-r*1.5)*.45)*sun;
+  vec4 col = vec4(mix(splashAt(q), min(cl,1.), cover),1.)*(1.-open);
+  float lip = open*(1.-open)*4.;
+  col.rgb += vec3(1.,.93,.76)*(lip*.22+ray*exp(-r*1.8)*.26*open)*(1.-ease((k-.66)/.30));
+  return col*(1.-ease((k-.90)/.10));
+}` },
+/* stars come out, golden threads join them into one great star, and it opens on the app */
+{ name: 'stars', end: 2.7, src: `
+float seg(vec2 p, vec2 a, vec2 b, float t){ vec2 d = b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,t)); }
+vec2 tip(float i, float R){ float a = i*TAU/8.; return vec2(sin(a),-cos(a))*R; }
+vec4 fx(vec2 q, float k){
+  float night = ease(k/.28), go = pow(clamp((k-.60)/.38,0.,1.),2.2);
+  vec2 c = vec2(.5,.48*uTall), p = q-c; float r = length(p), far = length(vec2(.5,.52*uTall)), y = q.y/uTall;
+  float turn = -.10*(1.-ease(k/.62)), R = .40*(1.+go*6.);
+  p = mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*p;
+  vec3 sky = mix(vec3(.022,.045,.105), vec3(.045,.115,.165), y)+stars(q,8.)*1.05+stars(q+3.3,17.)*.5;
+  sky += vec3(.10,.17,.22)*smoothstep(.35,.9,noise(q*2.6+vec2(0.,q.x*2.))*.7+noise(q*6.)*.3)*.7;      /* a breath of the milky way */
+  vec4 col = vec4(mix(splashAt(q), sky, night),1.);
+  float d = star8(p,R*.70711), glow = ease((k-.42)/.18), clear_ = ease((k-.54)/.22);
+  vec4 in_ = mix(vec4(col.rgb,1.), vec4(mix(LIGHT,GOLD,clamp(r/R*1.1,0.,1.)),1.), glow*.92)*(1.-clear_);
+  col = mix(col, in_, smoothstep(.003,-.003,d)*glow);
+  col.rgb += GOLD*exp(-max(d,0.)*9.)*.45*glow*(1.-go);
+  float th = .0042*(1.+go*3.), l = 9., s = 9.;
+  for (int i = 0; i < 8; i++) {
+    float f = float(i), t = ease((k-.16-f*.020)/.15);
+    vec2 a = tip(f,R), b = tip(f+2.,R);                                   /* two squares, one turned */
+    if (t > 0.) l = min(l, seg(p,a,b,t));
+    vec2 m = p-a; float e = length(m), tw = ease((k-.06-f*.018)/.10);
+    /* a star on every point: a small bright heart and a soft glow */
+    col.rgb += LIGHT*(exp(-e*(e*900.+34.)/(1.+go*3.))*1.1 + exp(-e*16.)*.20)*tw*(1.-go);
+  }
+  col = mix(col, vec4(mix(GOLD,LIGHT,.45),1.), line(l,th));
+  col.rgb += GOLD*exp(-l*46.)*.38*(1.-go*.7);
+  /* finer threads run out to the edges */
+  float w = 9.; for (int i = 0; i < 8; i++) { float f = float(i); w = min(w, seg(p,tip(f,R),tip(f+.5,R*1.9),ease((k-.30-f*.010)/.16))); }
+  col.rgb += GOLD*line(w,.0022)*.50*step(.30,k)*(1.-ease((k-.56)/.12));
+  return col;
 }` }
 ];
 
