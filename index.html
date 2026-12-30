@@ -1127,6 +1127,15 @@ body.radon{padding-bottom:calc(var(--bnh) + 90px + env(safe-area-inset-bottom))!
 .rdDt>summary{cursor:pointer;min-height:48px;display:list-item;padding:10px 0}.rdSd b{display:block;font-size:19px}.rdSd .btn{width:100%;margin-top:8px}.rdA,.rdSv{margin:0 0 10px}.rdSv small,.rdA summary small{display:block;font-weight:400;color:var(--mute);font-size:13.5px;line-height:1.7}.rdA summary{cursor:pointer;font-weight:700;color:var(--lap);min-height:44px}.rdA label:not(.tgrow){display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700}.rdA label select,.rdA label input[type=time]{width:100%;min-height:46px;font-size:16px}.rdA .row{margin:10px 0}.rdA a.btn{text-decoration:none}
 #raNt{position:fixed;inset:0;z-index:9990;background:#000;color:#8d8061;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}#raNt[hidden]{display:none}#raNt b{font-size:clamp(54px,19vw,120px);font-weight:300;line-height:1.2}#raNt p{font-size:18px;margin:0 0 30px}#raNt .btn{background:#15120b;color:#b7a476;border:1px solid #4a4028}#raNt .btn[hidden]{display:none}html.fsr #radMini,body.lvon #radMini{display:none}body.radon:has(#rbBtn:not([hidden])) #radMini{bottom:calc(var(--bnh,64px) + env(safe-area-inset-bottom) + 64px)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#v-mirath .card,#v-riyad .card,#v-janaza .card{margin-bottom:12px}#v-riyad form.row{margin-bottom:12px}#v-janaza .row .btn{margin-top:4px}
+/* ===== duas by occasion ===== */
+.duG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:12px 0}.duG[hidden],.duG a[hidden]{display:none}
+.duG a{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;box-shadow:inset 0 1px 0 var(--upH),0 3px 0 var(--upE),0 5px 10px var(--upS);transition:transform .09s}
+.duG a:active{transform:translateY(2px)}.duG i{flex:none;width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;font-style:normal}
+.duG span{flex:1;min-width:0}.duG b{display:block;font-size:16.5px;line-height:1.5}.duG small{display:block;color:var(--mute);font-size:13px;line-height:1.5}
+.duG .now{border:2px solid var(--gold)}.duG em{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:9px;background:var(--gold);color:#1b1b1b;font-style:normal;font-size:12.5px;font-weight:700}
+#duQ{width:100%;margin:6px 0 4px}.duT{margin:12px 0 6px}.duN{margin:0 0 10px;padding:10px 14px;border-inline-start:3px solid var(--gold);background:var(--soft);border-radius:10px;font-size:15px;line-height:1.85}
+.duW{display:block;margin-bottom:4px;color:var(--lap);font-size:14.5px;line-height:1.6}#v-duas .dua p[lang=ar],#v-duas .dua .azt{font-size:21px;line-height:2.05}#v-duas .dua .row{margin-top:8px}#v-duas a.chip{text-decoration:none}
+.duIn{display:block;margin:-2px 6px 14px;color:var(--lap);font-size:13.5px}
 /* ===== batch 13: jump to the result after tapping a box + raised boxes ===== */
 html{scroll-padding-top:calc(var(--hh,76px) + 8px)}html.fsr{scroll-padding-top:8px}
 :root{--upB:color-mix(in srgb,var(--paper) 72%,#fff);--upE:color-mix(in srgb,var(--soft) 72%,#000);--upH:#fffc;--upS:#0003}
@@ -1600,7 +1609,7 @@ if(sessionStorage.getItem("qa_spl")){el.remove();barPaint()}else{el.dataset.boot
   <section class="view" id="v-fav"><h1>⭐ المفضلة</h1><div id="favOut"></div></section>
   <section class="view" id="v-mystats"><h1>📊 إحصائياتي</h1><div id="msOut"></div></section>
   <section class="view" id="v-names"><h1>✨ أسماء الله الحسنى</h1><div id="nmOut"></div></section>
-  <section class="view" id="v-duas"><h1>🤲 أدعية من القرآن</h1><div id="duOut"></div></section>
+  <section class="view" id="v-duas"><h1>🤲 الأدعية</h1><div id="duOut"></div></section>
   <section class="view" id="v-mt"><h1>🔁 المتشابهات</h1><div id="mtOut"></div></section>
   <section class="view" id="v-hijri"><h1>🕋 التقويم الهجري</h1><div id="hjOut"></div></section>
   <section class="view" id="v-help"><h1>📘 دليل الاستخدام</h1><div id="helpOut"></div></section>
@@ -2943,11 +2952,57 @@ async function nmView(){const O=$('#nmOut');O.innerHTML='<p class="load">جار�
   const draw=q=>{$('#nmG').innerHTML=d.map((x,i)=>[x,i]).filter(([x])=>!q||nrm(x[0]+' '+x[2]).join(' ').includes(nrm(q).join(' '))||EN&&en(x).join(' ').toLowerCase().includes(q.trim().toLowerCase())).map(([x,i])=>{const [n,m]=en(x),src=x[1],g=x[3];return `<details class="nm"><summary><span class="nmn">${ar(i+1)}</span><b class="nmt">${esc(n)}</b></summary><p>${esc(m)}</p>${g!==null?`<div class="qtext" style="font-size:calc(var(--qs,28px)*.7)">${ayHtml(g)}</div><div class="row" style="gap:6px"><span class="ref">${esc(ref(g))}</span><button class="chip" data-xt="${g}">التفسير</button><button class="chip" data-xo="${g}">افتح في المصحف</button></div>`:'<p class="mute">ثابت في السنة الصحيحة.</p>'}</details>`}).join('')};
   draw('');$('#nmQ').oninput=e=>draw(e.target.value.trim())}
 
-/* ===== Quranic duas ===== */
-async function duView(){const O=$('#duOut');O.innerHTML='<p class="load">جاري التحميل…</p>';let d;try{d=await getX('duas')}catch(e){O.innerHTML=netErr;return}
-  O.innerHTML=`<p class="mute">أدعية من القرآن الكريم، أغلبها أدعية الأنبياء والصالحين. اضغط ▶ لسماعها بصوت القارئ، أو ⭐ لحفظها في المفضلة.</p><div class="chips" id="duC">${d.map(([t],i)=>`<button class="chip ${i?'':'on'}" data-du="${i}">${esc(t)}</button>`).join('')}</div><div id="duL"></div>`;
-  const draw=i=>{$$('#duC .chip').forEach(c=>c.classList.toggle('on',+c.dataset.du===i));$('#duL').innerHTML=d[i][1].map(g=>`<div class="card dua"><div class="qtext" style="font-size:calc(var(--qs,28px)*.8)">${ayHtml(g)}</div><div class="row" style="gap:6px"><span class="ref">${esc(ref(g))}</span><button class="chip" data-xp="${g}">▶ استمع</button><button class="chip" data-xt="${g}">التفسير</button><button class="chip" data-xo="${g}">افتح في المصحف</button></div></div>`).join('')};
-  draw(0);$('#duC').onclick=e=>{const b=e.target.closest('[data-du]');if(b)draw(+b.dataset.du)}}
+/* ===== duas: every dua in the app in one place, by occasion (#duas/<key>). data/x/adiya.json {g:[{k,i,t|x title,d|y line,n|o note,L}]} (second name = English).
+   An item is one of: {h,e} heading, {q:[first,last]} ayat, {a:[chapter,(item)]} from azkar.json, {j} hajj guide, {r} ruqya, {t text,m meaning,w|x when,s|z source}.
+   Hadith texts were copied from data/k by a script, so they match the books word for word. ===== */
+let DUD=null,duIx=null,duBack=0;
+const duAz=t=>azTx(t.replace(/\(\(|\)\)/g,'').replace(/ـ+/g,''));
+const duBtn=g=>`<div class="row" style="gap:6px"><button class="chip" data-xp="${g}">▶ استمع</button><button class="chip" data-xt="${g}">التفسير</button><button class="chip" data-xo="${g}">افتح في المصحف</button></div>`;
+const duQ=(a,b)=>{let h='';for(let g=a;g<=b;g++)h+=ayHtml(g)+' ';return `<div class="card dua"><div class="qtext" style="font-size:calc(var(--qs,28px)*.8)">${h}</div><span class="ref">${esc(ref(a))}${b>a?'–'+ar(FL[b][1]):''}</span>${duBtn(a)}</div>`};
+const duCard=(t,when,src,mean)=>`<div class="card dua">${when?`<b class="duW">${when}</b>`:''}${t}${mean?`<p class="trx" lang="en" dir="ltr" data-noi18n>${esc(mean)}</p>`:''}<small>📚 ${src}</small></div>`;
+const duHis=()=>EN?'Hisn al-Muslim':'حصن المسلم';
+function duItem(x,solo){
+  if(x.h)return `<h3 class="rusec" data-noi18n>${esc(L2(x.h,x.e))}</h3>`;
+  if(x.q)return duQ(x.q[0],x.q[1]);
+  if(x.j){const d=HJD.dua[x.j];return duCard(`<p${arL(d[0])}>${esc(d[0])}</p>`,esc(d[1]),esc(d[2]))}
+  if(x.r!=null){const d=RUD[x.r];return duCard(`<p${arL(d[0])}>${esc(d[0])}</p>`,'',esc(d[1]))}
+  if(x.a){const [c,i]=x.a,C=AZ.c[c],one=k=>{const y=C[1][k],d=AZQR[c+'_'+k];
+      return `<div class="card dua">${i!=null||solo?`<b class="duW">${esc(C[0])}</b>`:''}${d?azQhtml(d,EN&&y[0]):`<div class="azt">${duAz(y[0])}</div>`}${y[3]?`<p class="mute azn">⚠️ ${esc(y[3])}</p>`:''}<small data-noi18n>📚 ${duHis()}${y[1]>1?` · ${L2('التكرار: ','Repeat: ')}${ar(y[1])}`:''}</small></div>`};
+    return i!=null?one(i):(solo?'':`<h3 class="rusec">${esc(C[0])}</h3>`)+C[1].map((y,k)=>one(k)).join('')}
+  return duCard(`<p lang="ar" dir="rtl">${esc(x.t)}</p>`,x.w?`<span data-noi18n>${esc(L2(x.w,x.x))}</span>`:'',`<span data-noi18n>${esc(L2(x.s,x.z))}</span>`,EN&&x.m)}
+/* what today is, to put its box first */
+function duNow(){const [m,d]=hijriMD(),o=[];if(m===12&&d<=9)o.push('arafa');if(m===12&&d>=9&&d<=13||m===10&&d<=3||m===9&&d>=29)o.push('eid');if(m===9||m===8&&d>=29)o.push('ramadan');if(m===12&&d<=13)o.push('hajj');if(new Date().getDay()===5)o.push('jumuah');return o}
+async function duLoad(){if(DUD&&AZ)return;const [d,q]=await Promise.all([getX('adiya'),getX('duas')]);if(!AZ)await azView();/* loads the adhkar in the language of the app */if(!AZ)throw 0;DUD={g:d.g,q}}
+/* one line per dua for the search: [plain text, item, group] */
+function duIndex(){if(duIx)return duIx;duIx=[];const had=new Set(),put=(t,x,g)=>{const n=normA(t),k=n.slice(0,160);if(had.has(k))return;had.add(k);duIx.push([n+' '+(EN?t.toLowerCase():''),x,g])};
+  DUD.g.forEach(g=>{let head='';const T=L2(g.t,g.x);g.L.forEach(x=>{
+    if(x.h){head=L2(x.h,x.e);return}
+    if(x.a){const C=AZ.c[x.a[0]];C[1].forEach((y,k)=>{if(x.a[1]==null||x.a[1]===k)put(y[0].replace(/ـ+/g,'')+' '+C[0],{a:[x.a[0],k]},g)});return}
+    if(x.q){let t='';for(let i=x.q[0];i<=x.q[1];i++)t+=FL[i][2]+' ';put(t+ref(x.q[0]),x,g);return}
+    if(x.j){const d=HJD.dua[x.j];put(d[0]+' '+d[1]+(EN?' '+nn(trS(d[1]),''):''),x,g);return}
+    if(x.r!=null){put(RUD[x.r].join(' ')+' '+T,x,g);return}
+    put([x.t,x.w||'',head,T,EN?x.m+' '+(x.x||''):''].join(' '),x,g)})});
+  const Q=DUD.g.find(g=>g.k==='quran');DUD.q.forEach(([t,l])=>l.forEach(g=>put(FL[g][2]+' '+t+' '+ref(g),{q:[g,g]},Q)));return duIx}
+async function duView(){const O=$('#duOut');if(!DUD||!AZ)O.innerHTML='<p class="load">جاري التحميل…</p>';try{await duLoad()}catch(e){O.innerHTML=netErr;return}
+  if(!/^#duas/.test(location.hash))return;
+  const key=location.hash.split('/')[1],G=DUD.g.find(g=>g.k===key),now=duNow();
+  if(G){
+    const back=`<a class="chip" href="#duas" data-dub data-noi18n>${L2('⬆ كل أبواب الأدعية','⬆ All duas')}</a>`;
+    O.innerHTML=`<div class="row">${back}</div><h2 class="duT" data-noi18n>${G.i} ${esc(L2(G.t,G.x))}</h2>${G.n?`<p class="duN" data-noi18n>${esc(L2(G.n,G.o))}</p>`:''}${key==='quran'?`<p class="mute">أدعية من القرآن الكريم، أغلبها أدعية الأنبياء والصالحين. اضغط ▶ لسماعها بصوت القارئ، أو ⭐ لحفظها في المفضلة.</p><div class="chips" id="duC">${DUD.q.map(([t],i)=>`<button class="chip" data-du="${i}">${esc(t)}</button>`).join('')}</div><div id="duL"></div>`:`<div id="duL">${G.L.map(x=>duItem(x)).join('')}</div>`}<div class="row" style="margin-top:12px">${back}</div>`;
+    if(key==='quran'){const draw=i=>{$$('#duC .chip').forEach(c=>c.classList.toggle('on',+c.dataset.du===i));$('#duL').innerHTML=DUD.q[i][1].map(g=>duQ(g,g)).join('')};draw(0);$('#duC').onclick=e=>{const b=e.target.closest('[data-du]');if(b)draw(+b.dataset.du)}}
+    scrollTo(0,0);return}
+  const L=[...now.map(k=>DUD.g.find(g=>g.k===k)),...DUD.g.filter(g=>!now.includes(g.k))];
+  O.innerHTML=`<p class="mute" data-noi18n>${L2('كل الأدعية مكتوبة ومرتبة بحسب المناسبة، من القرآن والسنة وحصن المسلم، ومع كل دعاء مصدره. اختر الباب، أو ابحث بأي كلمة.','All the duas in writing, arranged by occasion, from the Quran, the Sunnah and Hisn al-Muslim, each with its source. Choose a section or search for any word.')}</p>
+  <input type="search" id="duQ" data-noi18n placeholder="${L2('ابحث عن دعاء…','Search for a dua…')}" aria-label="${L2('ابحث عن دعاء','Search for a dua')}">
+  <div class="duG" id="duG" data-noi18n>${L.map(g=>`<a href="#duas/${g.k}"${now.includes(g.k)?' class="now"':''}><i>${g.i}</i><span><b>${esc(L2(g.t,g.x))}</b><small>${esc(L2(g.d,g.y))}</small>${now.includes(g.k)?`<em>${L2('هذه أيامه','Now')}</em>`:''}</span></a>`).join('')}</div><div id="duR" hidden></div>`;
+  $('#duG').onclick=()=>{duBack=scrollY};
+  if(duBack){scrollTo(0,duBack);duBack=0}
+  $('#duQ').oninput=e=>{const w=e.target.value.trim(),R=$('#duR'),q=normA(w).trim(),l=w.toLowerCase();R.hidden=false;let near=0;const none=q.length<2&&l.length<2;
+    /* boxes whose own name has the word stay, above the duas found */
+    $$('#duG a').forEach(b=>{const s=b.querySelector('span').textContent,on=none||(EN?s.toLowerCase().includes(l):normA(s).includes(q));b.hidden=!on;if(on)near++});$('#duG').hidden=!near;
+    if(none){R.hidden=true;R.innerHTML='';return}
+    const hit=duIndex().filter(x=>EN?x[0].includes(l)||q&&x[0].includes(q):x[0].includes(q)),S=hit.slice(0,40);
+    R.innerHTML=(near&&!S.length?'':S.length?`<p class="mute" data-noi18n>${L2('عدد النتائج: ','Results: ')}${ar(hit.length)}${hit.length>40?L2('، وهذه أول ٤٠. اكتب كلمة أخرى لتضييق البحث.',', showing the first 40. Add a word to narrow the search.'):''}</p>`:`<p class="mute" data-noi18n>${L2('لا يوجد دعاء بهذه الكلمة. جرّب كلمة أخرى.','No dua has this word. Try another one.')}</p>`)+S.map(x=>duItem(x[1],1)+`<a class="duIn" data-noi18n href="#duas/${x[2].k}">${x[2].i} ${esc(L2(x[2].t,x[2].x))}</a>`).join('')}}
 
 /* ===== mutashabihat view ===== */
 async function mtView(){const O=$('#mtOut');O.innerHTML='<p class="load">جاري التحميل…</p>';try{if(!MTD)MTD=await getX('mt')}catch(e){O.innerHTML=netErr;return}
@@ -2992,7 +3047,7 @@ function fastCheck(){const r=fastTomorrow();if(!r.length)return;const now=new Da
   const h=$('#home');if(h&&!$('#fastBn'))h.insertAdjacentHTML('afterbegin',`<div class="card" id="fastBn" style="margin:0 0 10px;border-color:var(--gold)">🌙 ${esc(body)}</div>`)}
 setTimeout(fastCheck,4000);setInterval(fastCheck,15*60*1000);
 
-FEATS.push(['🕋','التقويم الهجري','المناسبات وأيام الصيام المستحب مع تذكير','hijri'],['🤲','أدعية من القرآن','أدعية الأنبياء والصالحين مقسّمة بحسب الموضوع','duas'],['✨','أسماء الله الحسنى','٩٩ اسمًا بمعانيها وآياتها','names'],['🔁','المتشابهات','الآيات المتشابهة حتى لا تخلط بينها في الحفظ','mt']);
+FEATS.push(['🕋','التقويم الهجري','المناسبات وأيام الصيام المستحب مع تذكير','hijri'],['🤲','الأدعية','يوم عرفة ورمضان والعيد وكل المناسبات، من القرآن والسنة','duas'],['✨','أسماء الله الحسنى','٩٩ اسمًا بمعانيها وآياتها','names'],['🔁','المتشابهات','الآيات المتشابهة حتى لا تخلط بينها في الحفظ','mt']);
 views.push('names','duas','mt','hijri');Object.assign(a11y,{names:nmView,duas:duView,mt:mtView,hijri:hjView});
 
 /* ===== in-app guide: tour, tips, help ===== */
@@ -3733,6 +3788,7 @@ function salahView(){if(!SLMEM){SLMEM=store.get('slM',null)||[...SLDEF];SLU=stor
   O.querySelectorAll('[data-slm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.slm;SLMEM=SLMEM.includes(i)?SLMEM.filter(x=>x!==i):[...SLMEM,i].sort((a,b)=>a-b);store.set('slM',SLMEM);if(SLP.some(x=>!SLMEM.includes(x)))SLP=null;salahView()})}
 views.push('kawn','salah');Object.assign(a11y,{kawn:()=>kawnView(),salah:()=>salahView()});
 FEATS.push(['🌦️','السنن الكونية','أدعية المطر والريح والهلال والكسوف والسفر','kawn'],['🕋','سور لصلاتك','تنويع السور في الصلاة من محفوظك','salah']);
+HELP.push(['🤲 الأدعية','كل الأدعية مكتوبة في مكان واحد ومرتبة بحسب المناسبة: يوم عرفة، ورمضان وليلة القدر، والعيدان، والحج، والمرض، والسفر، والوالدان، وغيرها. ومع كل دعاء مصدره، ويمكنك البحث بأي كلمة ونسخ أي دعاء.']);
 HELP.push(['🌦️ السنن الكونية','أدعية المطر والريح ورؤية الهلال والسفر، وصفة صلاة الكسوف، ومواعيد الكسوف والخسوف القادمة. وزر «ما حالة الجو عندي الآن؟» يُظهر في الأعلى ما يناسب الجو عندك.']);
 HELP.push(['🕋 سور لصلاتك','حدّد السور التي تحفظها، وسيقترح عليك التطبيق سورتين لكل صلاة من أقل ما قرأت به مؤخرًا، مع هدي النبي ﷺ في القراءة في الجمعة والعيدين والوتر وسنة الفجر.']);
 HELP.push(['📌 موضوعات السورة','أثناء القراءة يظهر شريط صغير بموضوع الآيات التي أمامك، واضغط عليه لترى كل موضوعات السورة وتنتقل إلى أيٍّ منها. ويمكنك إخفاؤه من الإعدادات.']);
@@ -5210,7 +5266,7 @@ function seaCard(s){
   const h=s.k==='ramadan'?'L9,4,34 L91,12,34':'M9,10,34 S91,14,26',g='var(--gold)';
   const orn=h.split(' ').map((t,n)=>{const v=t.slice(1).split(',');return `<span class="zh" aria-hidden="true" style="left:${v[0]}%;--l:${v[1]}px;--w:${v[2]}px;--dl:-${n}s"><span><u></u>${seaArt(t[0],g)}</span></span>`}).join('');
   const sub=s.k==='ramadan'?`اليوم ${ar(s.d)} من رمضان`:s.k==='adha'||s.d===1?SEATK:'تقبّل الله منا ومنكم';
-  const L=s.k==='ramadan'?[['rmd','ختمة رمضان'],['tarawih','التراويح'],['duas','أدعية من القرآن']]:s.k==='fitr'?[['adhkar','الأذكار'],['hijri','التقويم الهجري']]:[['adhkar','الأذكار'],['hajj','الحج والعمرة']];
+  const L=s.k==='ramadan'?[['rmd','ختمة رمضان'],['tarawih','التراويح'],['duas/ramadan','أدعية رمضان']]:s.k==='fitr'?[['duas/eid','أدعية العيد'],['adhkar','الأذكار'],['hijri','التقويم الهجري']]:[['duas/eid','أدعية العيد'],['adhkar','الأذكار'],['hajj','الحج والعمرة']];
   return `${orn}<b>${SEAT[s.k]}</b><span class="d">${sub}</span>${s.k==='ramadan'&&s.d>=21?'<span class="d">✨ العشر الأواخر، تحرّوا فيها ليلة القدر</span>':''}<div class="row">${L.map(([u,t])=>`<a class="chip" href="#${u}">${t}</a>`).join('')}</div>`}
 let SEAK='';
 function seaRefresh(){const s=seaPaint(),k=s?s.id+s.k+s.d:'';if(k===SEAK)return;SEAK=k;
