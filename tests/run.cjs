@@ -868,14 +868,14 @@ test('jump: tapping a box goes straight to its result, in every screen that has 
   const { ctx } = await L.phone(b, {});
   const cases = [
     ['hadith', '.hroots [data-c="1"], .hroots .chip:nth-child(4)', '#v-hadith .hsubs'], ['hadith', '.hsubs [data-s]:nth-child(3)', '#v-hadith .hsubs'], ['hadith', '.hroots [data-c=""]', '#v-hadith .hout'],
-    ['qudsi', '[data-c="q40"]', '#v-qudsi .hout'], ['akhira', '[data-c="83"]', '#v-akhira .hout'], ['duas', '[data-du="3"]', '#duL'],
+    ['qudsi', '[data-c="q40"]', '#v-qudsi .hout'], ['akhira', '[data-c="83"]', '#v-akhira .hout'], ['duas/quran', '[data-du="3"]', '#duL'],
     ['tafsir', '#tGo', '#tOut'], ['tafsir', '#tKind [data-k="s"]', '#tOut'], ['signs', '[data-sgg="1"]', '#sgOut .sgseg'], ['prophets', '#prTabs [data-t="l"]', '#prTabs'],
     ['pmap', '[data-pm="5"]', '#pmOut .pmw'], ['rmd', '[data-rd="9"]', '#rmOut .rmday+h3'], ['listen', '[data-r]:nth-child(6)', '#recs+.row'], ['sira', '[data-sip="2"]', '#sip2']];
   const fails = [];
   await Promise.all([0, 1, 2].map(async k => { let at = '', p, errs;
-    for (const [v, box, res] of cases.filter((c, i) => ['hadith', 'qudsi', 'akhira', 'duas', 'tafsir', 'signs', 'prophets', 'pmap', 'rmd', 'listen', 'sira'].indexOf(c[0]) % 3 === k)) {
+    for (const [v, box, res] of cases.filter((c, i) => ['hadith', 'qudsi', 'akhira', 'duas/quran', 'tafsir', 'signs', 'prophets', 'pmap', 'rmd', 'listen', 'sira'].indexOf(c[0]) % 3 === k)) {
       if (at !== v) { if (p) await p.close(); ({ p, errs } = await L.open(ctx, base, v, 4000)); at = v; }
-      const ok = await p.evaluate(([v, q]) => { const e = document.querySelector('#v-' + v).querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, [v, box]);
+      const ok = await p.evaluate(([v, q]) => { const e = document.querySelector('#v-' + v.split('/')[0]).querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, [v, box]);
       if (!ok) { fails.push(`${v}: no box ${box}`); continue; }
       const y = await landed(p, res), end = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2), max = v === 'sira' || end ? 200 : 40; // a short page can only scroll to its end
       if (y === null || y < 0 || y >= max) fails.push(`${v} ${box}: result is ${y}px from the header`);
@@ -906,7 +906,7 @@ test('jump: a screen opens at its top; Back returns to the old place; opening an
   const Y = () => p.evaluate(() => Math.round(scrollY)), bad = [];
   for (const v of ['duas', 'signs', 'rmd', 'names', 'mushaf', 'adhkar']) { await p.evaluate(() => scrollTo(0, 500)); await sleep(80); await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(900); if (await Y() > 5) bad.push(v + ' ' + await Y()); }
   must(!bad.length, 'opened in the middle: ' + bad.join(', '));
-  await p.evaluate(() => { location.hash = '#duas'; }); await sleep(900);
+  await p.evaluate(() => { location.hash = '#duas/quran'; }); await sleep(900);
   await p.evaluate(() => document.querySelector('#duL [data-xo]').click()); await sleep(2500);
   const g = await p.evaluate(() => { const e = document.querySelector('#rPage .ay.flash') || document.querySelector('#rPage .ay'), r = e.getBoundingClientRect(); return [location.hash, r.top < innerHeight && r.bottom > 0, !document.querySelector('#reader').hidden]; });
   must(g[0] === '#mushaf' && g[1] && g[2], 'the ayah is not on screen: ' + g);
@@ -1919,7 +1919,7 @@ test('copy: tafsir, adhkar, duas and stories have a copy button that gives the t
   await Promise.all(['ar', 'en'].map(async lang => { const { ctx } = await L.phone(b, { lang });
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__c = t; } } })); const { p, errs } = await L.open(ctx, base, 'more', 4500);
     const word = lang === 'en' ? 'Copy' : 'نسخ';
-    for (const [v, open] of [['tafsir'], ['adhkar'], ['duas'], ['khatm'], ['ruqya'], ['hajj', '.hjtabs .chip:last-child'], ['janaza/2'], ['prophets'], ['kids/q/1'], ['sira'], ['signs', '[data-sg]']]) {
+    for (const [v, open] of [['tafsir'], ['adhkar'], ['duas/arafa'], ['khatm'], ['ruqya'], ['hajj', '.hjtabs .chip:last-child'], ['janaza/2'], ['prophets'], ['kids/q/1'], ['sira'], ['signs', '[data-sg]']]) {
       await p.evaluate(v => { location.hash = '#' + v; }, v); await sleep(1300); if (open) { await p.evaluate(q => document.querySelector(q).click(), open); await sleep(600); }
       const r = await p.evaluate(async () => { const B = [...document.querySelectorAll('.view.on [data-cpx]')].filter(x => x.getClientRects().length); if (!B[0]) return null; window.__c = ''; const n = localStorage.length, l = B[0].textContent; B[0].click(); await new Promise(r => setTimeout(r, 100)); return { t: __c, l, counted: localStorage.length - n, wide: document.documentElement.scrollWidth - innerWidth }; });
       must(r, `${lang} ${v}: no copy button`); must(r.t.length > 30 && !/📋|▶|🔊|undefined/.test(r.t) && r.l.includes(word) && !r.counted && r.wide < 2, `${lang} ${v}: ${JSON.stringify(r).slice(0, 300)}`); }
@@ -1927,6 +1927,44 @@ test('copy: tafsir, adhkar, duas and stories have a copy button that gives the t
     await p.evaluate(() => document.querySelector('#rPage .ay').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }))); await sleep(1300);
     const t = await p.evaluate(() => { document.querySelector('#aCopyT').click(); return __c; }); must(t.startsWith('الٓمٓ ﴿') && t.length > 80, lang + ' tafsir window: ' + t.slice(0, 200));
     noErrs(errs, lang); await ctx.close(); }));
+});
+
+/* ---------------- duas by occasion ---------------- */
+test('duas: every hadith text is in the book it names, word for word, and every chapter of the adhkar is in a section', () => {
+  const J = f => JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data', f), 'utf8')), bad = [], num = s => +s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const N = t => t.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[^\u0621-\u064a]+/g, ' ').trim();
+  const book = {}, load = b => book[b] || (book[b] = fs.readdirSync(path.join(L.ROOT, 'data/k', b)).flatMap(f => J('k/' + b + '/' + f)).map(x => [x[0], ' ' + N(x[1]) + ' ']));
+  const B = { البخاري: 'bukhari', مسلم: 'muslim', 'أبو داود': 'abudawud', الترمذي: 'tirmidhi', النسائي: 'nasai', 'ابن ماجه': 'ibnmajah' };
+  const G = J('x/adiya.json').g, AZ = J('x/azkar.json').c, seen = new Set(); let checked = 0;
+  for (const g of G) { if (!g.t || !g.x || !g.d || !g.y || (g.n && !g.o)) bad.push(g.k + ': a name or note is missing');
+    for (const x of g.L) {
+      if (x.q && !(x.q[0] >= 0 && x.q[1] >= x.q[0] && x.q[1] < 6236)) bad.push(g.k + ': ayah ' + x.q);
+      if (x.a) { if (!AZ[x.a[0]] || (x.a.length > 1 && !AZ[x.a[0]][1][x.a[1]])) bad.push(g.k + ': adhkar ' + x.a); seen.add(x.a[0]); }
+      if (!x.t) continue; if (!x.m || !x.s || !x.z || (x.w && !x.x)) bad.push(g.k + ': no source or English: ' + x.t.slice(0, 40));
+      const m = /^رواه (البخاري|مسلم|أبو داود|الترمذي|النسائي|ابن ماجه)(?: \(([٠-٩]+)\))?/.exec(x.s); if (!m) continue; checked++;
+      if (!load(B[m[1]]).some(([n, t]) => (!m[2] || n === num(m[2])) && t.includes(' ' + N(x.t) + ' '))) bad.push(`${g.k}: not found in ${x.s}: ${x.t.slice(0, 50)}`); } }
+  AZ.forEach((c, i) => { if (!seen.has(i)) bad.push('chapter left out: ' + c[0]); });
+  must(checked > 60, 'only ' + checked + ' texts were checked'); must(!bad.length, bad.length + ': ' + bad.slice(0, 5).join(' | '));
+});
+
+test('duas: every section opens with its duas and sources, search finds duas and sections, and today\'s occasion comes first', async (b, base) => {
+  await Promise.all(['ar', 'en'].map(async lang => { const { ctx } = await L.phone(b, { lang }), { p, errs } = await L.open(ctx, base, 'duas', 3500);
+    const keys = await p.evaluate(() => [...document.querySelectorAll('#duG a')].map(a => a.getAttribute('href'))); must(keys.length === 25, 'sections: ' + keys.length);
+    for (const k of keys) { await p.evaluate(k => { location.hash = k; }, k); await sleep(300);
+      const r = await p.evaluate(() => { const V = document.querySelector('#v-duas'), D = [...V.querySelectorAll('.dua')], left = [], w = document.createTreeWalker(V, 4); let n;
+        while ((n = w.nextNode())) if (/[\u0621-\u064A]{2}/.test(n.data) && !n.parentElement.closest('.qtext,.azq,[lang=ar]')) left.push(n.data.trim().slice(0, 60));
+        return { n: D.length, src: D.filter(d => !d.querySelector('small,.ref')).length, bad: /undefined|NaN|\[object/.test(V.innerText), wide: document.documentElement.scrollWidth - innerWidth, y: scrollY, left }; });
+      must(r.n > 3 && !r.src && !r.bad && r.wide < 2 && r.y === 0 && (lang === 'ar' || !r.left.length), `${lang} ${k}: ${JSON.stringify(r).slice(0, 300)}`); }
+    await p.evaluate(() => { location.hash = '#duas'; }); await sleep(400);
+    const find = async q => { await p.fill('#duQ', q); await sleep(250); return p.evaluate(() => [document.querySelectorAll('#duR .dua').length, [...document.querySelectorAll('#duG a:not([hidden])')].map(a => a.hash)]); };
+    let r = await find(lang === 'en' ? 'debt' : 'الدَّيْن'); must(r[0] > 3 && r[1].includes('#duas/karb'), lang + ' debt: ' + JSON.stringify(r));
+    r = await find(lang === 'en' ? 'exams' : 'امتحان'); must(r[1].join() === '#duas/study', lang + ' exams: ' + JSON.stringify(r));
+    r = await find('qqqq'); must(!r[0] && !r[1].length && (await p.innerText('#duR')).trim(), 'nothing found must say so');
+    r = await find(''); must(!r[0] && r[1].length === 25, 'an empty search must bring all sections back');
+    noErrs(errs, lang); await ctx.close(); }));
+  // 9 Dhul-Hijjah 1448 is 15 May 2027; 1 Ramadan 1448 is 8 February 2027
+  for (const [day, key] of [['2027-05-15T10:00:00Z', 'arafa'], ['2027-02-10T10:00:00Z', 'ramadan']]) { const { ctx } = await L.phone(b, {}), p = await ctx.newPage(); await p.clock.setFixedTime(new Date(day)); await p.goto(base + 'index.html#duas');
+    await p.waitForSelector('#duG .now', { timeout: 15e3 }); must(await p.evaluate(() => document.querySelector('#duG a').hash) === '#duas/' + key, key + ' is not first on its day'); await ctx.close(); }
 });
 
 test('adhkar: the listen button stops the reading, and it also stops for another dhikr, another category, a recitation and on leaving', async (b, base) => {
