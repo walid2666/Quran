@@ -1967,6 +1967,26 @@ test('duas: every section opens with its duas and sources, search finds duas and
     await p.waitForSelector('#duG .now', { timeout: 15e3 }); must(await p.evaluate(() => document.querySelector('#duG a').hash) === '#duas/' + key, key + ' is not first on its day'); await ctx.close(); }
 });
 
+test('adhkar: the listen button stops the reading, and it also stops for another dhikr, another category, a recitation and on leaving', async (b, base) => {
+  await Promise.all(['ar', 'en'].map(async lang => { const { ctx } = await L.phone(b, { lang });
+    // Every player is recorded, and loops so that a reading never ends by itself during the test.
+    await ctx.addInitScript(() => { window.__a = new Set(); const f = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { __a.add(this); this.loop = !window.__once; return f.call(this); }; });
+    const { p, errs } = await L.open(ctx, base, 'adhkar', 4500), stop = lang === 'en' ? 'Stop' : 'إيقاف';
+    const S = () => p.evaluate(() => ({ on: [...__a].filter(a => !a.paused).map(a => a.src.split('/').pop()), lab: [...document.querySelectorAll('#azOut [data-aa]')].map(x => x.textContent), toast: (document.querySelector('#toast') || {}).textContent || '' }));
+    const tap = async (q, i = 0) => { await p.evaluate(([q, i]) => document.querySelectorAll(q)[i].click(), [q, i]); await sleep(700); };
+    const is = async (n, k, w) => { const s = await S(); must(s.on.length === n && s.lab.every((t, i) => t.includes(stop) === (i === k)) && !/الإنترنت|internet/i.test(s.toast), `${lang} ${w}: ${JSON.stringify(s).slice(0, 400)}`); };
+    const B = '#azOut [data-aa]';
+    await is(0, -1, 'at first'); await tap(B); await is(1, 0, 'playing'); await tap(B); await is(0, -1, 'second tap');
+    await p.evaluate(q => { const x = document.querySelector(q); x.click(); document.querySelector(q).click(); }, B); await sleep(700); await is(0, -1, 'two quick taps');
+    await tap(B); await tap(B, 2); await is(1, 2, 'another dhikr');
+    await tap('#azOut .azk .cnt', 1); await is(1, 2, 'counting while it reads'); await tap('#azOut [data-az="1"]'); await is(0, -1, 'another category');
+    await tap(B); await p.evaluate(() => { location.hash = '#more'; }); await sleep(900); must(!(await S()).on.length, lang + ': still reading after leaving');
+    await p.evaluate(() => { location.hash = '#adhkar'; }); await sleep(1200); await is(0, -1, 'back again');
+    await tap(B); await p.evaluate(() => { const a = new Audio('adhan/aaqib-azeez.mp3'); a.play().catch(() => {}); a.pause(); }); await sleep(500); await is(0, -1, 'another sound starts');
+    await p.evaluate(() => { window.__once = 1; }); await tap(B); await sleep(6000); await is(0, -1, 'reached its end');
+    noErrs(errs, lang); await ctx.close(); }));
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
