@@ -2046,6 +2046,29 @@ test('adhkar: the listen button stops the reading, and it also stops for another
     noErrs(errs, lang); await ctx.close(); }));
 });
 
+test('mosque map: the round button and the blue dot zoom to where the phone is, and a search that ends later does not undo it', async (b, base) => {
+  for (const lang of ['ar', 'en']) {
+    const { ctx } = await L.phone(b, { lang }); let hold = null;
+    await ctx.route(/overpass/, async r => { if (hold) await hold; await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ elements: [{ lat: 30.05, lon: 31.24, tags: { name: 'مسجد' } }, { lat: 30.04, lon: 31.23, tags: { name: 'جامع' } }] }) }).catch(() => {}); });
+    const { p, errs } = await L.open(ctx, base, 'mosque', 2500);
+    const S = () => p.evaluate(() => { const m = window.__t.msq.map, c = m.getCenter(); return { z: m.getZoom(), la: c.lat, lo: c.lng, dots: document.querySelectorAll('.msMe:not(.from)').length, from: document.querySelectorAll('.msMe.from').length, busy: !!document.querySelector('.msTo.busy') }; });
+    const at = (s, la, lo, w) => must(s.z >= 17 && Math.abs(s.la - la) < 3e-4 && Math.abs(s.lo - lo) < 3e-4 && !s.busy, `${lang} ${w}: ${JSON.stringify(s)}`);
+    const out = () => p.evaluate(() => window.__t.msq.map.setView([30.2, 31.4], 12, { animate: false }));
+    const btn = await p.evaluate(() => { const a = document.querySelector('.msTo a'), r = a.getBoundingClientRect(); return { w: r.width, h: r.height, l: a.getAttribute('aria-label') }; });
+    must(btn.w >= 44 && btn.h >= 44 && btn.l === (lang === 'en' ? 'My location' : 'موقعي'), 'button ' + JSON.stringify(btn));
+    await p.tap('.msTo a'); await sleep(1200); at(await S(), 30.0444, 31.2357, 'button, nothing searched yet');
+    await p.click('#msGps'); await sleep(2500); let s = await S(); must(s.z < 17 && s.dots === 1 && !s.from, lang + ' search shows all: ' + JSON.stringify(s));
+    await p.tap('.msMe'); await sleep(1200); at(await S(), 30.0444, 31.2357, 'blue dot');
+    await out(); await p.tap('.msTo a'); await sleep(1200); at(await S(), 30.0444, 31.2357, 'button');
+    await ctx.setGeolocation({ latitude: 30.06, longitude: 31.25 }); await sleep(300); await out(); await p.tap('.msTo a'); await sleep(1800);
+    s = await S(); at(s, 30.06, 31.25, 'after walking'); must(s.dots === 1 && s.from === 1, lang + ' dots after walking: ' + JSON.stringify(s));
+    let free; hold = new Promise(ok => { free = ok; }); await p.selectOption('#msR', '5000'); await sleep(500); await p.tap('.msTo a'); await sleep(1200); free(); await sleep(2000); at(await S(), 30.06, 31.25, 'search ends later');
+    if (lang === 'ar') { await ctx.clearPermissions(); await p.evaluate(() => { const q = window.__t.msq; q.here = null; q.me[2] = 'مكاني المحفوظ'; navigator.geolocation.getCurrentPosition = (a, no) => no({ code: 1 }); }); await out(); await p.tap('.msTo a'); await sleep(1000);
+      at(await S(), 30.0444, 31.2357, 'location refused'); must(/اسمح للتطبيق/.test(await p.evaluate(() => document.querySelector('#toast').textContent)), 'no word on the refused location'); }
+    noErrs(errs, lang); await ctx.close();
+  }
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
