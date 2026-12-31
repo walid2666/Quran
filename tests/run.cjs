@@ -1664,6 +1664,33 @@ test('ads: watching an ad opens one theme for a day, with its own code only, and
   noErrs(errs); await ctx.close();
 });
 
+/* ---------------- admin / user switch ---------------- */
+for (const lang of ['ar', 'en']) test(`admin: only the code opens the two buttons; admin opens everything, user locks premium again (${lang})`, async (b, base) => {
+  const CODE = 'test-code-2345', H = require('crypto').pbkdf2Sync('testcode2345', 'quran-admin-v1', 200000, 32, 'sha256').toString('hex');
+  const { ctx } = await L.phone(b, { lang }); await ctx.addInitScript(h => { window.__admh = h; }, H); const { p, errs } = await L.open(ctx, base, 'profile', 4000);
+  const S = () => p.evaluate(() => ({ box: document.querySelectorAll('#admBox button').length, on: (document.querySelector('#admBox .on') || { dataset: {} }).dataset.adm || '', locks: document.querySelectorAll('.pxC .pxK').length, px: document.documentElement.dataset.px || '', own: pxOwn(), paid: pxPaid(), hash: location.hash }));
+  let s = await S(); must(!s.box && !s.own && s.locks === 18, 'a normal user sees ' + JSON.stringify(s));
+  for (let i = 0; i < 7; i++) await p.evaluate(() => document.querySelector('.pfcard h2').click());
+  await p.fill('#admIn input', 'wrong'); await p.click('#admIn button'); await sleep(2500); s = await S(); must(!s.box && !s.own, 'a wrong code opened it');
+  await p.fill('#admIn input', CODE.toUpperCase()); await p.click('#admIn button'); await sleep(6000); s = await S(); must(s.box === 2 && s.on === '1' && s.own && s.paid && !s.locks, 'after the code ' + JSON.stringify(s));
+  const box = await p.evaluate(() => [...document.querySelectorAll('#admBox button')].map(x => { const r = x.getBoundingClientRect(); return [r.top, getComputedStyle(x).backgroundColor]; })); must(box[0][0] === box[1][0] && box[0][1] === 'rgb(245, 197, 24)' && box[1][1] === 'rgb(198, 40, 40)', 'buttons ' + JSON.stringify(box));
+  if (lang === 'en') must(!/[\u0621-\u064a]/.test(await p.innerText('#admBox')), 'Arabic in the English box');
+  await p.evaluate(() => document.querySelector('.pxC[data-px=kiswa]').click()); await sleep(500);
+  await p.click('#admBox [data-adm="0"]'); await sleep(5000); s = await S(); must(s.box === 2 && s.on === '0' && !s.own && !s.paid && s.locks === 18 && !s.px, 'as a user ' + JSON.stringify(s));
+  await p.click('#admBox [data-adm="1"]'); await sleep(5000); s = await S(); must(s.own && s.px === 'kiswa', 'admin again ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+test('admin: the link opens it and does not stay in the address, a wrong link does nothing, a backup never carries it', async (b, base) => {
+  const H = require('crypto').pbkdf2Sync('testcode2345', 'quran-admin-v1', 200000, 32, 'sha256').toString('hex');
+  const { ctx } = await L.phone(b); await ctx.addInitScript(h => { window.__admh = h; }, H); const { p, errs } = await L.open(ctx, base, 'admin=nope', 5000);
+  const S = () => p.evaluate(() => ({ box: !!document.querySelector('#admBox'), own: pxOwn(), hash: location.hash }));
+  let s = await S(); must(!s.box && !s.own && s.hash === '#profile', 'wrong link ' + JSON.stringify(s));
+  await p.evaluate(() => { location.hash = 'admin=test-code-2345'; }); await sleep(7000); s = await S(); must(s.box && s.own && s.hash === '#profile', 'link ' + JSON.stringify(s));
+  const d = await p.evaluate(async () => { let B = null; const o = URL.createObjectURL; URL.createObjectURL = x => { B = x; return o.call(URL, x); }; document.querySelector('#bkSave').click(); return Object.keys(JSON.parse(await B.text()).data); });
+  must(d.length > 3 && !d.includes('qa_adm') && !d.includes('qa_pxOwn'), 'the backup carries it: ' + d.join());
+  noErrs(errs); await ctx.close();
+});
+
 /* ---------------- memorization plan ---------------- */
 test('plan: every ayah is given once and in order, the days are even, rest days stay empty, surah ends are kept', async (b, base) => {
   const { ctx } = await L.phone(b); const { p, errs } = await L.open(ctx, base, 'more', 4000);

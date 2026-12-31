@@ -1208,6 +1208,11 @@ html.enq :is(#shKind,#tKind,#tdKind) [data-k]:not([data-k=t]):not([data-k=x]),ht
 .qeNote{margin-top:10px;padding:8px 14px;border-inline-start:3px solid var(--gold);font-size:14.5px;line-height:1.7;opacity:.9}.qeNote p{margin:4px 0}html.enq :is(.htx,.rsx,.tx),html.enq #v-riyad [data-noi18n]{direction:ltr;text-align:start}html.enq #v-riyad .rst{text-align:center}html.enq .azt{font-family:"Readex Pro",sans-serif;font-size:16.5px;line-height:1.8}.azqi{display:block;margin:6px 0;color:var(--lap)}#v-adhkar .trx{margin:8px 0 0}html.enq :is(.htx,.rsx){font-family:"Readex Pro",sans-serif;font-size:17px;line-height:1.8}
 
 /* premium themes shelf (Profile) */
+/* admin / user switch */
+#admBox{margin:0 0 16px;padding:14px;border-radius:18px;background:var(--soft)}#admBox h3{margin:0 0 10px;font-size:17px}#admBox p{margin:10px 0 0;font-size:14px;line-height:1.8}
+.admB{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admB button{min-height:56px;border:3px solid transparent;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;opacity:.6}
+.admB [data-adm="1"]{background:#f5c518;color:#2a1f00}.admB [data-adm="0"]{background:#c62828;color:#fff}.admB button.on{opacity:1;border-color:var(--ink);box-shadow:0 3px 10px #0003}
+#admIn{display:flex;gap:8px;margin-top:10px}#admIn input{flex:1;min-width:0;direction:ltr}
 #pxBox{margin:18px 0;padding:16px 14px 14px;border-radius:22px;border:1.5px solid #d9ac50;background:radial-gradient(ellipse at 50% 0,#4b3917,transparent 60%),linear-gradient(170deg,#211a12,#0d0a07);color:#f6ead0}
 #pxBox h3{display:flex;align-items:center;gap:8px;margin:0;font-size:21px;color:#f7dc94}#pxBox h3 svg{width:26px;height:26px;fill:#e9bf62;flex:none}#pxBox p{margin:6px 0 12px;font-size:14px;line-height:1.8;color:#d9c9a6}
 .pxG{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px;padding:4px 14px 12px;scrollbar-width:none}.pxG::-webkit-scrollbar{display:none}
@@ -3484,7 +3489,7 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
  const set=on=>{big=on;store.set('big',on);apply(on);toast(on?'👓 تم تكبير كل الخطوط والأزرار. اضغط «خط كبير» مرة أخرى للرجوع إلى الحجم العادي':'تم الرجوع إلى الحجم العادي للخطوط')};
  $('#bigBtn').onclick=()=>set(!big);$('#setBig').onchange=e=>set(e.target.checked)}
 /* ===== backup & restore ===== */
-{const SKIP=/^qa_(spl|swv)/;
+{const SKIP=/^qa_(spl|swv|adm$|pxOwn$)/;/* the admin mode and the premium lock never travel in a backup */
  const collect=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('qa_')&&!SKIP.test(k))d[k]=localStorage.getItem(k)}return d};
  const blob=()=>{const d={app:'quran-walid2666',v:1,at:new Date().toISOString(),data:collect()};return new Blob([JSON.stringify(d)],{type:'application/json'})};
  const fname=()=>'quran-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -3495,7 +3500,7 @@ addEventListener('popstate',e=>{if(location.hash!=='#kutub')return;const st=e.st
  $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){return toast('هذا الملف ليس نسخة احتياطية صالحة')}
    if(!d||d.app!=='quran-walid2666'||!d.data)return toast('هذا الملف ليس نسخة احتياطية من هذا التطبيق');
    const n=Object.keys(d.data).length;if(!confirm('سيتم استبدال بياناتك الحالية ببيانات النسخة المحفوظة بتاريخ '+new Date(d.at).toLocaleDateString('ar-EG')+' ('+n+' عنصرًا). هل تريد المتابعة؟'))return;
-   Object.keys(d.data).forEach(k=>{if(k.startsWith('qa_'))localStorage.setItem(k,d.data[k])});toast('✓ تمت الاستعادة، جارٍ إعادة التشغيل…');setTimeout(()=>location.reload(),900)};
+   Object.keys(d.data).forEach(k=>{if(k.startsWith('qa_')&&!/^qa_(adm|pxOwn)$/.test(k))localStorage.setItem(k,d.data[k])});toast('✓ تمت الاستعادة، جارٍ إعادة التشغيل…');setTimeout(()=>location.reload(),900)};
  const at=store.get('bkAt',0);if(at)info('آخر نسخة: '+new Date(at).toLocaleDateString('ar-EG'))}
 HELP.push(['👓 وضع الخط الكبير','اضغط زر «أ+ خط كبير» أعلى الشاشة لتكبير كل النصوص والأزرار بلمسة واحدة، واضغطه مرة أخرى للرجوع إلى الحجم العادي. ويوجد الخيار نفسه في الإعدادات.'],['💾 النسخ الاحتياطي','من الإعدادات ← «النسخ الاحتياطي والاستعادة»: احفظ بياناتك في ملف، أو شاركه إلى Google Drive أو واتساب. وعلى الجهاز الجديد اختر «استعادة من ملف».']);
 
@@ -6351,6 +6356,28 @@ if(URL_&&window.MutationObserver){const E=document.documentElement;hello();later
 {const f=credView;credView=function(){f();const c=$('#credPriv');if(!c)return;
   c.insertAdjacentHTML('beforeend',`<label class="tgrow" style="margin-top:10px" data-noi18n><span>📊 ${L2('المشاركة في أعداد الاستخدام','Count me in the usage numbers')}<small class="mute" style="display:block;line-height:1.8">${L2('نعدّ الأجهزة التي تفتح التطبيق وكل قسم فيه، بلا اسم ولا رقم للجهاز، ودون معرفة ما تقرؤه.','We count how many devices open the app and each section, with no name or device number, and without knowing what you read.')}</small></span><input type="checkbox" class="sw" id="usSw" ${store.get('usOff',0)?'':'checked'}></label>`);
   $('#usSw').onchange=e=>{const off=!e.target.checked,o=store.get('use',{})||{};store.set('usOff',off?1:0);if(off){delete o.q;store.set('use',o)}else if(URL_)hello()}};Object.assign(a11y,{credits:credView})}}
+
+/* ===== admin / user switch, for the owner of the app only =====
+   qa_adm=1: this phone has entered the admin code, so the two buttons show at the top of the Profile. Nobody else sees them.
+   Admin sets qa_pxOwn=1 (everything premium open, no ads); user removes it, and the app is exactly what everyone gets.
+   The code comes in a link (#admin=CODE) or is typed after seven taps on the name in the Profile. Only its PBKDF2 hash is here.
+   This only hides the switch: the app has no server that checks, so real sales need Google Play Billing. ===== */
+const ADMH=window.__admh||'fce57f28fd23f3b11e1cd086331ee99d23b1317bf590236d2f05469e54e45cea',admOn=()=>!!store.get('adm',0);
+async function admTry(c){c=String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'');let ok=false;
+  try{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(c),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode('quran-admin-v1'),iterations:200000,hash:'SHA-256'},k,256);
+    ok=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===ADMH}catch(e){}
+  if(ok){store.set('adm',1);admSet(1)}else toast(L2('الكود غير صحيح','The code is not correct'))}
+/* opening again paints everything in the chosen mode; what was chosen as admin stays saved for the next time */
+function admSet(on){if(on)store.set('pxOwn',1);else localStorage.removeItem('qa_pxOwn');if(location.hash!=='#profile')history.replaceState(history.state,'','#profile');location.reload()}
+function admLink(){const m=/^#admin=(.+)$/.exec(location.hash);if(!m)return;history.replaceState(history.state,'','#profile');admTry(decodeURIComponent(m[1]))}
+admLink();addEventListener('hashchange',admLink);
+{const f=profView;let n=0,t=0;profView=function(){f();const O=$('#pfOut'),h=O.querySelector('.pfcard h2');
+  if(admOn()){const a=pxOwn(),b=(v,x)=>`<button data-adm="${v}" class="${a===!!v?'on':''}" aria-pressed="${a===!!v}">${a===!!v?'✓ ':''}${x}</button>`;
+    O.insertAdjacentHTML('afterbegin',`<section id="admBox" data-noi18n><h3>${L2('وضع التطبيق','App mode')}</h3><div class="admB">${b(1,L2('الأدمن','Admin'))}${b(0,L2('اليوزر العادي','Normal user'))}</div><p>${a?L2('كل أقسام البريميوم مفتوحة على هذا الجهاز.','Everything premium is open on this device.'):L2('البريميوم مقفل، والتطبيق الآن كما يراه كل المستخدمين.','Premium is locked. This is the app as everyone sees it.')}</p></section>`);
+    $('#admBox').onclick=e=>{const b=e.target.closest('[data-adm]');if(b&&!b.classList.contains('on'))admSet(+b.dataset.adm)}}
+  else if(h)h.onclick=()=>{const w=Date.now();n=w-t<1500?n+1:1;t=w;if(n<7||$('#admIn'))return;
+    h.closest('.pfcard').insertAdjacentHTML('afterend',`<form id="admIn" data-noi18n><input autocomplete="off" autocapitalize="off" aria-label="${L2('الكود','Code')}" placeholder="${L2('الكود','Code')}"><button class="btn">${L2('دخول','Enter')}</button></form>`);
+    $('#admIn').onsubmit=e=>{e.preventDefault();admTry($('#admIn input').value)};$('#admIn input').focus()}};Object.assign(a11y,{profile:profView})}
 
 /* ===== boot ===== */
 (async()=>{splP(.3);try{Q=await load('quran');splP(.8);Q.s.forEach(s=>{s[2]=s[2].map(fixQT)});
