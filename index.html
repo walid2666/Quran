@@ -4458,16 +4458,20 @@ function mfStart(pv,dir,top,vy){const W=pv.W();if(MF.on||!W||!pv.ok(dir))return 
   const w=T.offsetWidth,h=sl?yb:T.offsetHeight,Y0=sl?ya:0,E=mfE(),cy=vy!=null?Math.max(Y0-E,Math.min(h+E,vy)):top?Y0-E:h+E,C=[-E,cy],far=[2*(w+E)+E,cy];
   Object.assign(MF,{on:true,pv,dir,q,W,T,U,other,Sh,Bw,Bi,Bt,w,h,ya:Y0,yb:h,oT,oU,oB,bh,sl,scrT:wr.top+Y0,uw:U.offsetWidth,uh:U.offsetHeight,C,far,F:(dir>0?C:far).slice(),pr:dir>0?0:1});
   mfDraw();return true}
-function mfAnim(to,ms,lift,done){cancelAnimationFrame(MF.raf);const from=MF.F.slice(),t0=performance.now(),e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const st=now=>{const t=Math.min(1,(now-t0)/ms),k=e(t);MF.F=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k-(lift||0)*Math.sin(Math.PI*k)];mfDraw();if(t<1)MF.raf=requestAnimationFrame(st);else done()};MF.raf=requestAnimationFrame(st)}
+/* slow = a hand turning the leaf: the corner is lifted, drawn across at an even pace and laid down, while the screen goes up to the top of the new page */
+function mfAnim(to,ms,lift,done,slow){const y0=slow?scrollY:0;cancelAnimationFrame(MF.raf);const from=MF.F.slice(),t0=performance.now(),e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const st=now=>{const t=Math.min(1,Math.max(0,(now-t0)/ms)),k=slow?.5-.5*Math.cos(Math.PI*t):e(t),h=slow?Math.pow(to[0]>from[0]?k:1-k,.7):k;MF.F=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k-(lift||0)*Math.sin(Math.PI*h)];mfDraw();if(y0>0)scrollTo({top:y0*(1-k),behavior:'instant'});if(t<1)MF.raf=requestAnimationFrame(st);else done()};MF.raf=requestAnimationFrame(st)}
 function mfKill(){const S=MF;if(!S.on&&!S.T)return;cancelAnimationFrame(S.raf);clearTimeout(S.to);[S.other,S.Bw,S.sp&&S.T].forEach(e=>e&&e.remove());if(S.Sh)S.Sh.remove();
   if(S.W){S.W.style.clipPath='';S.W.style.visibility='';S.W.style.backgroundColor='';S.W.style.position='';S.W.style.zIndex=''}if(S.W&&S.W.parentNode)S.W.parentNode.classList.remove('mfOn');
   for(const k of Object.keys(S))delete S[k];S.on=false}
 function mfEnd(ok){const S=MF;if(!ok){const v=S.pv;mfKill();recCatch(v);return}
   const q=S.q;if(S.sp){if(S.dir<0){S.T.style.clipPath='';S.Bw.style.display='none'}}else{S.Bw.style.display='none';S.Sh.remove()}if(S.sp);else if(S.dir>0){S.W.style.visibility='hidden';S.other.style.zIndex='3'}else{S.T.style.clipPath=''}
   S.wait=q;const pv=S.pv,sl=S.sl,scrT=S.scrT,W=S.W;pv.go(S.dir);if(sl){const t=W.getBoundingClientRect().top+scrollY-scrT;scrollTo(0,Math.max(0,t))}const t0=Date.now(),chk=()=>{if(!MF.on||MF.wait!==q)return;if(pv.shown(q)||Date.now()-t0>4000){mfKill();recCatch(pv);return}MF.to=setTimeout(chk,30)};chk()}
-function mfTurn(dir,pv){pv=pv||MFP.mp;if(MF.on)return;
-  if(pv.ok(dir)){const W=pv.W(),r0=W.getBoundingClientRect();if(!mfStart(pv,dir,false,Math.min(r0.height+10,innerHeight-70-r0.top))){pv.go(dir);return}mfAnim(dir>0?MF.far:MF.C,dir>0?880:820,Math.min(MF.h,innerHeight)*.10,()=>mfEnd(true));return}
+function mfTurn(dir,pv,slow){pv=pv||MFP.mp;if(MF.on)return;
+  if(pv.ok(dir)){const W=pv.W(),r0=W.getBoundingClientRect();let cy=Math.min(r0.height+10,innerHeight-70-r0.top);
+    /* by itself: held where it can be seen, above the player, also after the screen went up */
+    if(slow){const p=$('#player').getBoundingClientRect();cy=Math.max(150,Math.min(cy,(p.height?p.top:innerHeight)-24-r0.top-scrollY))}
+    if(!mfStart(pv,dir,false,cy)){pv.go(dir);return}mfAnim(dir>0?MF.far:MF.C,slow?2000:dir>0?880:820,Math.min(MF.h,innerHeight)*(slow?.16:.10),()=>mfEnd(true),slow);return}
   if(pv===MFP.rd){pv.prep(dir).then(()=>{if(!MF.on&&pv.ok(dir))mfTurn(dir,pv)}).catch(()=>{});return}
   if(pv!==MFP.mp)return;const q=mpPg(dir);if(!q)return;pv.prep(dir).then(()=>{if(mpPg(dir)===q&&pv.ok(dir))mfTurn(dir,pv)}).catch(()=>mpGo(q))}
 function mfBind(W,pv){pv=pv||MFP.mp;let g=null,clickBlock=0;
@@ -4522,11 +4526,14 @@ function recTo(p0,g,mp){if(!P.on||P.g<0||PT.on||!(p0>=0&&p0<604))return;if(recIn
   const s=FL[g][0];if(P.full)g=ST[s];P.g=g;P.bas=!P.full&&FL[g][1]===1&&s!==0&&s!==8;P.single=false;P.repDone=0;
   if(au.paused){store.set('lastG',g);updP();mediaMeta();return}
   setTimeout(()=>{if(!P.on||P.g!==g)return;if(P.full&&RECS.find(x=>x.id===rec).sl.includes(s+1))toast(L2('لهذا القارئ سور كاملة فقط، فبدأت السورة من أولها','This reciter has whole surahs only, so the surah starts from its beginning'));playFrom(g)},0)}
-/* the recitation went on to the next page (or back to the one before): turn the leaf with the same paper turn as by hand. The new page holds the verse, so the turn does not move the recitation.
-   false = not handled (page not loaded yet, a farther page, screen off): the page is shown at once */
+/* the recitation went on to the next page (or back to the one before): the leaf is drawn over slowly, as if a finger held its corner. The new page holds the verse, so the turn does not move the recitation.
+   The old page stays until the new one is loaded (6 seconds at most). false = not handled (a farther page, screen off, no internet): the page is shown at once */
+let recW='',recF='';
 function recTurn(pv,mp){if(document.hidden||PT.on){if(MF.on)mfKill();return false}if(MF.on)return true;
-  const d=[1,-1].find(d=>{const q=mp?mpPg(d):mfPg(d);return q!=null&&recIn(mp?q-1:q,mp)});if(!d||!pv.ok(d))return false;
-  mfTurn(d,pv);if(MF.on)MF.auto=1;return true}
+  const d=[1,-1].find(d=>{const q=mp?mpPg(d):mfPg(d);return q!=null&&recIn(mp?q-1:q,mp)});if(!d)return false;
+  if(!pv.ok(d)){const k=(mp?'m':'r')+pv.key(d);if(recF===k){recF=recW='';return false}
+    if(recW!==k){recW=k;recF='';const end=bad=>{if(recW!==k)return;if(bad||!pv.ok(d))recF=k;recCatch(pv)};pv.prep(d).then(()=>end(),()=>end(1));setTimeout(()=>end(1),6000)}return true}
+  recW=recF='';mfTurn(d,pv,1);if(MF.on){MF.auto=1;$$(`.ay[data-g="${P.g}"]`).forEach(e=>e.classList.add('cur'))}return true}
 /* a turn ended or was let go: if the recitation is on another page by now, go there */
 function recCatch(pv){if(!P.on||P.full||P.g<0)return;const mp=pv===MFP.mp;if(mp?!location.hash.startsWith('#mp'):$('#reader').hidden||!R||R.kind!=='p')return;if(!recIn(mp?MPP-1:R.n,mp))markCur()}
 {const _op=openPage;openPage=function(p,focus,mode){if(mode!=='none')recTo(p,focus);return _op(p,focus,mode)}}
