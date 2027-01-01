@@ -496,6 +496,25 @@ test('audio: turning the page with a reciter who has whole surahs only, and choo
   must(full().pop() === '112', 'al-Ikhlas on the same page did not start: ' + full());
   noErrs(errs); await ctx.close();
 });
+test('audio: a reciter with whole surahs: the recited ayah is marked, the page turns with it, and it starts from the page turned to', async (b, base) => {
+  const { ctx, audio } = await L.phone(b), N = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/quran.json'), 'utf8')).s.map(x => x[2].length); let down = false;
+  // each ayah lasts a tenth of a second from the sixth on, so the six seconds of the test sound pass over a page
+  await ctx.route(/ayat_timing/, r => { if (down) return r.abort(); const s = +new URL(r.request().url()).searchParams.get('surah'); return r.fulfill({ json: Array.from({ length: N[s - 1] }, (_, i) => ({ ayah: i + 1, start_time: s === 2 ? [0, 300, 600, 900, 1200, 1500][i] ?? 1e5 + i : i * 300 })), headers: { 'access-control-allow-origin': '*' } }); });
+  await ctx.route(/cdn\.mp3quran\.net/, r => { audio.push(r.request().url()); // the real server sends any part of a file, which is what makes seeking possible
+    const F = fs.readFileSync(path.join(__dirname, 'fixtures', 'gap.mp3')), at = +(/bytes=(\d+)/.exec(r.request().headers().range || '') || [0, 0])[1];
+    return r.fulfill({ status: 206, contentType: 'audio/mpeg', body: F.subarray(at), headers: { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes', 'content-range': `bytes ${at}-${F.length - 1}/${F.length}` } }); });
+  await ctx.addInitScript(() => localStorage.setItem('qa_rec', '"m253"'));
+  const { p, errs } = await L.open(ctx, base, 'mp/2', 4500), st = () => p.evaluate(() => { const a = document.querySelector('#au'); return { v: __t.v(), page: __t.page, t: a.currentTime, m: a.muted, on: __t.hf.on, cur: [...new Set([...document.querySelectorAll('#mpW .ay.cur')].map(e => +e.dataset.g))].join() }; });
+  await p.evaluate(() => { __t.play(7); }); await p.waitForFunction(() => __t.v() === 12 && __t.page === 3 && !__t.mf.on, null, { timeout: 8e3 }); let s = await st(); must(s.cur === '12' && !s.m && s.on, 'did not follow the ayat: ' + JSON.stringify(s));
+  // back by hand: the sound goes back to the first ayah of that page, without loading the surah again
+  const n = audio.length; await p.evaluate(() => { location.hash = '#mp/2'; }); await p.waitForFunction(() => __t.page === 2 && document.querySelector('#mpW .ay.cur'), null, { timeout: 5e3 }); s = await st(); must(s.page === 2 && s.v <= 11 && s.t < 1.6 && audio.length === n && s.cur === String(s.v), 'turned back: ' + JSON.stringify(s));
+  // another surah: starts from the page, not from its beginning
+  await p.evaluate(() => document.querySelector('#au').pause()); await p.evaluate(() => { location.hash = '#mp/51'; }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#pPlay').click()); await p.waitForTimeout(500);
+  s = await st(); must(s.v >= 302 && s.v <= 305 && s.page === 51 && s.t >= 2.6 && !s.m && /003\.mp3$/.test(audio[audio.length - 1]), 'did not start from the page: ' + JSON.stringify(s));
+  // no ayah times: the surah still plays aloud, and nothing pulls the page back
+  down = true; await p.evaluate(() => { location.hash = '#mp/106'; }); await p.waitForTimeout(1200); s = await st(); must(s.on && !s.m && s.v === null && s.page === 106 && /00[45]\.mp3$/.test(audio[audio.length - 1]), 'without ayah times: ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
 test('audio: next ayah is ready early, long silence is left out, voice is whole', async (b, base) => {
   // gap.mp3 = 2 s silence + 2 s tone + 2 s silence
   const gap = fs.readFileSync(path.join(__dirname, 'fixtures', 'gap.mp3'));
