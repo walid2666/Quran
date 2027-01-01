@@ -1351,6 +1351,27 @@ test('radio: the playing station stands out above the page, the rest lie flat, a
   noErrs(errs); await ctx.close();
 });
 
+test('radio: taps on the same spot of a station pause, then stop, then play; a pause it did not ask for plays again', async (b, base) => {
+  const { ctx } = await radioPhone(b); const { p, errs } = await L.open(ctx, base, 'radio', 4000); await noSplash(p);
+  const S = () => p.evaluate(() => { const e = document.querySelector('#rdL .rdP[data-rdp="t-mix"]'), r = e.getBoundingClientRect(); return { l: e.getAttribute('aria-label').split(' ')[0] + (/مؤقتًا/.test(e.getAttribute('aria-label')) ? '~' : ''), st: document.querySelector('#radMini').hidden ? 'off' : document.querySelector('#rdmT .rdD').className.replace('rdD ', ''), bar: !document.querySelector('#radMini').hidden, y: r.top + r.height / 2, x: r.left + r.width / 2 }; });
+  await p.evaluate(() => document.querySelector('#rdL .rdP[data-rdp="t-mix"]').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(1500);
+  for (let i = 0; i < 2; i++) { await p.evaluate(() => scrollBy({ top: document.querySelector('#rdL .rdP[data-rdp="t-mix"]').getBoundingClientRect().top - 400, behavior: 'instant' })); await sleep(800); }
+  let s = await S(); const at = [s.x, s.y], tap = async () => { await p.touchscreen.tap(...at); await sleep(1500); s = await S(); must(Math.abs(s.y - at[1]) < 20, 'the button moved from under the finger: ' + at[1] + ' ' + JSON.stringify(s)); };
+  must(s.l === 'شغّل', 'before: ' + JSON.stringify(s));
+  for (let i = 0; i < 2; i++) {
+    await tap(); must(s.l === 'أوقف~' && /on|wait/.test(s.st) && s.bar, 'play: ' + JSON.stringify(s));
+    await tap(); must(s.l === 'أوقف' && s.st === 'pause' && s.bar, 'pause: ' + JSON.stringify(s));
+    await tap(); must(s.l === 'شغّل' && s.st === 'off' && !s.bar, 'stop: ' + JSON.stringify(s));
+  }
+  await tap(); await p.evaluate(() => document.querySelector('#rdmP').click()); await p.evaluate(() => document.querySelector('#rdmP').click()); await sleep(800); s = await S(); must(/on|wait/.test(s.st), 'the bar must pause and go on: ' + JSON.stringify(s));
+  await p.evaluate(() => { new Audio('https://everyayah.com/data/x/001001.mp3').play().catch(() => {}); }); await sleep(500); s = await S(); must(s.st === 'pause' && s.l === 'شغّل', 'paused by recitation: ' + JSON.stringify(s));
+  await tap(); must(/on|wait/.test(s.st), 'did not play again: ' + JSON.stringify(s));
+  await p.evaluate(() => document.querySelector('#rdmX').click()); await sleep(300); await p.evaluate(() => scrollBy({ top: document.querySelector('#rdL .rdP[data-rdp="t-mix"]').getBoundingClientRect().top - 690, behavior: 'instant' })); await sleep(900);
+  s = await S(); await p.touchscreen.tap(s.x, s.y); await sleep(1500); s = await S();
+  must(await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y).closest('.rdP[data-rdp="t-mix"]'), [s.x, s.y]), 'the bar covers the button: ' + JSON.stringify(s));
+  noErrs(errs); await ctx.close();
+});
+
 for (const [lang, big] of [['ar', 0], ['en', 1]]) test(`radio: a station held with the finger is dragged up or down, the order is kept, and plain taps and scrolling still work (${lang})`, async (b, base) => {
   const { ctx } = await L.phone(b, { lang }); if (big) await ctx.addInitScript(() => localStorage.setItem('qa_big', '1'));
   const { p, errs } = await L.open(ctx, base, 'radio', 4000), at = lang + ': '; await noSplash(p); const cdp = await ctx.newCDPSession(p);
