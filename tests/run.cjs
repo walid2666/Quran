@@ -723,6 +723,12 @@ for (let q = 0; q < 8; q++) test(`language: no Arabic is left in English after p
   must(clicks > 20, 'only ' + clicks + ' buttons were pressed'); must(!left.size, left.size + ' left: ' + [...left].slice(0, 12).map(([t, at]) => `«${t}» in ${at}`).join(' | ')); await ctx.close();
 });
 
+test('language: the topic line above the reader has no Arabic letters in English, whatever the topic', async () => {
+  const src = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8').match(/const thClean=.*/)[0], clean = new Function('EN', src + ';return thClean')(true), m = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/enx.json'), 'utf8'));
+  const T = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/x/topics.json'), 'utf8')).n.map(t => m.x[t[0]]).filter(Boolean), bad = T.map(t => clean(t)).filter(t => !t || /[\u0621-\u064A]/.test(t));
+  must(T.length > 500 && !bad.length, `${T.length} topics, ${bad.length} bad: ` + bad.slice(0, 5).join(' | '));
+});
+
 test('verse of the day: opening the app after its time sends the notification, in both languages', async (b, base) => {
   for (const lang of ['en', 'ar']) {
     const { ctx } = await L.phone(b, { lang }); await ctx.addInitScript(() => { Object.defineProperty(Notification, 'permission', { get: () => 'granted' }); localStorage.setItem('qa_ayN', '{"on":1,"t":"00:00"}'); window.__n = []; ServiceWorkerRegistration.prototype.showNotification = function (t, o) { __n.push([t, o.body]); return Promise.resolve(); }; });
