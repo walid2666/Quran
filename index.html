@@ -1814,7 +1814,7 @@ $('#sFilter').oninput=renderIdx;
 $('#idx').onclick=e=>{const b=e.target.closest('.sitem');if(!b)return;if(b.dataset.s)openSurah(+b.dataset.s);else if(b.dataset.j)openJuz(+b.dataset.j);else if(b.dataset.p)openPage(+b.dataset.p)};
 function renderResume(){const b=store.get('mark',null);
   $('#resume').innerHTML=b!=null&&FL[b]?`<div class="resume"><div><span style="font-size:13px;opacity:.8">آخر مكان وقفت عنده</span><br><b>${esc(ref(b))}</b></div><button class="btn" id="resBtn">أكمل القراءة</button></div>`:'';
-  const r=$('#resBtn');if(r)r.onclick=()=>openAt(b);}
+  const r=$('#resBtn');if(r)r.onclick=()=>openAt(P.on&&!P.full?P.g:b);}
 /* ===== reader ===== */
 let R={kind:'s',n:0};
 /* illuminated frame of the two opening pages (Al-Fatiha, start of Al-Baqarah); L = the text block.
@@ -2895,7 +2895,7 @@ function msView(){const d=todayK(),o=ACT[d]||{r:0,l:0,p:[]},days=Object.keys(ACT
 /* ---------- resume listening + media session + sleep timer ---------- */
 {const _rr=renderResume;renderResume=function(){_rr();const lg=store.get('lastG',-1);if(lg>=0&&FL[lg]&&!$('#lisRes')){$('#resume').insertAdjacentHTML('beforeend',`<div class="resume" id="lisRes" style="margin-top:10px"><div><span style="font-size:13px;opacity:.8">آخر آية سمعتها</span><br><b>${esc(ref(lg))}</b></div><button class="btn" id="lisBtn">▶ أكمل الاستماع</button></div>`);$('#lisBtn').onclick=()=>playG(lg,false)}}}
 function mediaMeta(){if(!('mediaSession'in navigator)||P.g<0)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:ref(P.g),artist:RECS.find(x=>x.id===rec).n,album:'القرآن الكريم',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
-if('mediaSession'in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>$('#pNext').click());ms.setActionHandler('previoustrack',()=>$('#pPrev').click())}catch(e){}}
+if('mediaSession'in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('play',()=>{if(au.paused)$('#pPlay').click()});ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>$('#pNext').click());ms.setActionHandler('previoustrack',()=>$('#pPrev').click())}catch(e){}}
 {const _pg2=playG;playG=function(g,b){_pg2(g,b);mediaMeta()}}
 let slT=0,slEnd=0,slMode=0;const SLM=[0,15,30,45,60,-1];
 $('#pStop').insertAdjacentHTML('beforebegin','<button id="pSl" aria-label="مؤقت النوم">⏲</button>');
@@ -3768,7 +3768,7 @@ setTimeout(schedRem,2500);
 /* ===== batch 6b ===== */
 /* --- surah topics strip --- */
 var THD=null,THI={},thOn=store.get('thOn',1),thLast=-1;
-const thClean=t=>t.replace(/^[\s\d٠-٩()]+[ـ\-.)]\s*/,'').replace(/^[\u0621-\u064A]{1,2}\s*[ـ\-.)]\s*/,'').replace(/^(أولاً|ثانيًا|ثانياً|ثالثًا|ثالثاً|رابعًا|رابعاً|خامسًا|خامساً|سادسًا|سادساً|سابعًا|سابعاً|ثامنًا|ثامناً|تاسعًا|تاسعاً|عاشرًا|عاشراً)\s*[ـ\-:]\s*/,'').trim();
+const thClean=t=>t.replace(/^[\s\d٠-٩()]+[ـ\-.)]\s*/,'').replace(/^[a-z]{1,2}\s*ـ\s*/,'').replace(/^[\u0621-\u064A]{1,2}\s*[ـ\-.)]\s*/,'').replace(/^(أولاً|ثانيًا|ثانياً|ثالثًا|ثالثاً|رابعًا|رابعاً|خامسًا|خامساً|سادسًا|سادساً|سابعًا|سابعاً|ثامنًا|ثامناً|تاسعًا|تاسعاً|عاشرًا|عاشراً)\s*[ـ\-:]\s*/,'').trim().replace(/\s*ـ\s*/g,m=>EN?'. ':m);
 function thIndex(si){if(THI[si])return THI[si];const a=ST[si],n=Q.s[si][2].length,b=a+n-1,best=new Array(n).fill(-1),bs=new Array(n).fill(1e9);
   THD.n.forEach((t,ti)=>{const r=t[2];if(!r||!r.length)return;
     for(let k=0;k<r.length;k+=2){if(r[k+1]<a||r[k]>b)continue;const len=r[k+1]-r[k]+1,sc=len>=3?len:1e6+len;for(let g=Math.max(a,r[k]);g<=Math.min(b,r[k+1]);g++){const i=g-a;if(sc<bs[i]){bs[i]=sc;best[i]=ti}}}});
@@ -4279,7 +4279,7 @@ addEventListener('hashchange',()=>{if(!location.hash.startsWith('#kids'))kdStop(
 /* --- follow the recitation in full-screen reading --- */
 var WKL=null;async function wkSet(on){try{if(on&&!WKL&&navigator.wakeLock){WKL=await navigator.wakeLock.request('screen');WKL.addEventListener('release',()=>WKL=null)}if(!on&&WKL){WKL.release();WKL=null}}catch(e){}}
 {const _mc=markCur;markCur=function(){_mc();if(!P.on||P.full)return;const inR=location.hash==='#mushaf'&&!$('#reader').hidden;if(!inR)return;
-  const el=$(`#rPage .ay[data-g="${P.g}"]`);if(!el&&R&&P.g!=null){try{openSurah(FL[P.g][0],P.g,'replace')}catch(e){}return}
+  const el=$(`#rPage .ay[data-g="${P.g}"]`);if(!el&&R&&P.g!=null){if(R.kind==='p'&&recIn(R.n))return;try{openSurah(FL[P.g][0],P.g,'replace')}catch(e){}return}
   if(el&&document.documentElement.classList.contains('fsr')){const r=el.getBoundingClientRect();window.scrollBy({top:r.top-innerHeight*.3,behavior:'smooth'})}}
  setInterval(()=>wkSet(P.on&&location.hash==='#mushaf'&&document.documentElement.classList.contains('fsr')),3000)}
 views.push('khatm','ruqya','kids');Object.assign(a11y,{khatm:()=>khatmView(),ruqya:()=>ruqyaView(),kids:()=>kidsView()});
@@ -4322,7 +4322,7 @@ async function mpView(){const O=$('#mpOut');const m=location.hash.match(/^#mp\/(
   if(!$('#mpW')){O.innerHTML=`<div class="mpbar"><a class="btn ghost" href="#mushaf" style="text-decoration:none">→ الفهرس</a><select id="mpSel" aria-label="اذهب إلى صفحة"></select><select id="mpSur" aria-label="اذهب إلى سورة"><option value="">السورة…</option>${SN.map((n,i)=>`<option value="${i}">${ar(i+1)}. ${esc(n)}</option>`).join('')}</select><button class="btn ghost" id="mpPlay">▶ استمع</button><button class="btn ghost" id="mpRb">🎀 فاصل</button><button class="btn ghost" id="mpLv">🎙️ صحّحني</button><button class="btn ghost" data-wsopen>🖋️ شكل الكتابة</button><button class="btn ghost spB" data-spt></button><button class="btn ghost" id="mpWm" aria-pressed="false">💬 معاني الكلمات</button><button class="btn ghost" id="mpRd">📜 عرض متصل</button></div>
     <div class="mpw" id="mpW"></div><div class="mpnav"><button class="btn ghost" id="mpPv">→ السابقة</button><button class="btn ghost" id="mpN">التالية ←</button></div>`;
     $('#mpSel').innerHTML=Array.from({length:604},(_,i)=>`<option value="${i+1}">صفحة ${ar(i+1)}</option>`).join('');
-    $('#mpSel').onchange=e=>mpGo(+e.target.value);$('#mpSur').onchange=e=>{if(e.target.value==='')return;mpGo(PGof[ST[+e.target.value]]+1);e.target.value=''};
+    $('#mpSel').onchange=e=>mpGo(+e.target.value);$('#mpSur').onchange=e=>{if(e.target.value==='')return;{const g=ST[+e.target.value];recTo(PGof[g],g,1);mpGo(PGof[g]+1);markCur()}e.target.value=''};
     $('#mpN').onclick=()=>mfTurn(1);$('#mpPv').onclick=()=>mfTurn(-1);
     $('#mpPlay').onclick=()=>{const g=Q.pg[MPP-1]-1;if(P.on){try{pauseP()}catch(e){}}playFrom(g)};
     $('#mpRb').onclick=()=>{const g=MPI!=null?MPI:Q.pg[MPP-1]-1;RBN={g,t:Date.now()};store.set('rbn',RBN);toast('🎀 وُضع الفاصل عند '+rbWhere(g))};
@@ -4512,8 +4512,21 @@ let qpcT=0;
 /* a finger on a surah, a juz or «continue» starts getting its page before it lifts */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#idx .sitem,#resBtn');if(!b||TJON)return;const D=b.dataset,m=store.get('mark',null),p=D.s?PGof[ST[+D.s]]:D.j?PGof[Q.jz[+D.j]-1]:D.p?+D.p:m!=null?PGof[m]:null;if(p!=null)(spOn()?[spF(p+1),spF(p+1)+1]:[p+1]).forEach(q=>mfPrep(q).catch(()=>{}))},{passive:true});
 {const _sr=showReader;showReader=function(...a){const r=_sr.apply(this,a);const W=$('#rPage');if(W){let L=$('#rTjLeg');if(!L){L=document.createElement('div');L.id='rTjLeg';L.className='tjleg';W.parentNode.insertBefore(L,W)}L.innerHTML=TJON?'<b>🎨 ألوان أحكام التجويد:</b> '+tjLegend():'';L.hidden=!TJON}if(R&&R.kind==='p'&&!TJON)qpcRender(R.n,a[6]);else if(W){spSync();if(R&&R.kind==='p')W.classList.add('rq');else W.classList.remove('rq')}return r}}
-openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];openPage(PGof[g],focus!=null?focus:null,mode)};
-openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;openPage(PGof[g],focus!=null?focus:null,mode)};
+/* turning the page moves the recitation: when the person goes to a page that does not hold the verse being recited, the recitation goes on from there
+   (p0 = page from 0, g = the verse asked for, if any). While paused only the place changes, and the play button starts from it.
+   Pages opened by the recitation itself always hold its verse, so they change nothing. A reciter with whole surahs only starts the surah of that page. */
+function recIn(p0,mp){const two=(mp||!TJON)&&spOn(),f=two?spF(p0+1)-1:p0,e=Q.pg[f+(two?2:1)],a=Q.pg[f]-1,b=e?e-1:6236;
+  if(!P.full)return P.g>=a&&P.g<b;const s=FL[P.g][0];return ST[s]<b&&ST[s]+Q.s[s][2].length>a}
+function recTo(p0,g,mp){if(!P.on||P.g<0||PT.on||!(p0>=0&&p0<604))return;if(recIn(p0,mp)&&(g==null||FL[g][0]===FL[P.g][0]))return;
+  if(g==null){const a=Q.pg[p0]-1,b=Q.pg[p0+1]?Q.pg[p0+1]-1:6236;g=a;if(P.full)for(let k=a;k<b;k++)if(FL[k][1]===1){g=k;break}}
+  const s=FL[g][0];if(P.full)g=ST[s];P.g=g;P.bas=!P.full&&FL[g][1]===1&&s!==0&&s!==8;P.single=false;P.repDone=0;
+  if(au.paused){store.set('lastG',g);updP();mediaMeta();return}
+  setTimeout(()=>{if(!P.on||P.g!==g)return;if(P.full&&RECS.find(x=>x.id===rec).sl.includes(s+1))toast(L2('لهذا القارئ سور كاملة فقط، فبدأت السورة من أولها','This reciter has whole surahs only, so the surah starts from its beginning'));playFrom(g)},0)}
+{const _op=openPage;openPage=function(p,focus,mode){if(mode!=='none')recTo(p,focus);return _op(p,focus,mode)}}
+/* in the Madina mushaf every turn, by finger, button, list or Back, changes the address from one page to another; following the recitation does not */
+addEventListener('hashchange',e=>{const n=/#mp\/(\d+)/.exec(e.newURL);if(n&&/#mp\/\d/.test(e.oldURL))recTo(n[1]-1,null,1)},true);
+openSurah=function(s,focus,mode){const g=focus!=null?focus:ST[s];if(mode!=='none')recTo(PGof[g],g);openPage(PGof[g],focus!=null?focus:null,mode)};
+openJuz=function(j,focus,mode){const g=focus!=null?focus:Q.jz[j]-1;if(mode!=='none')recTo(PGof[g],g);openPage(PGof[g],focus!=null?focus:null,mode)};
 function rbMarkMp(){const r=rbS();$$('#mpW .mpa.rbn').forEach(x=>x.classList.remove('rbn'));if(!r)return;const e=$(`#mpW .mpa[data-g="${r.g}"]`);if(e)e.insertAdjacentHTML('beforebegin','<span class="ribbon" style="width:10px;height:16px;margin:0 2px"></span>')}
 addEventListener('resize',()=>{if(MF.on&&MF.sp)mfKill();if(spCheck())return;if(location.hash.startsWith('#mp')){const W=$('#mpW');if(spIn(W))spFit(W);else mpFit()}else if(!$('#reader').hidden){const W=$('#rPage');if(spIn(W))spFit(W);else $$('#rPage .mpLx').forEach(x=>mpFit(x))}});
 setTimeout(spSync,0);
@@ -5817,7 +5830,7 @@ addEventListener('online',()=>{if(RAD.st==='err'){RAD.tr=0;radPlay(RAD.id)}});
 function radMs(s){if(!('mediaSession'in navigator))return;const m=navigator.mediaSession,set=(k,f)=>{try{m.setActionHandler(k,f)}catch(e){}};
  if(s){try{m.metadata=new MediaMetadata({title:radN(s),artist:RAD.np||radC(s)+L2(' · بث مباشر',' · Live'),artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]})}catch(e){}
   set('play',()=>radPlay(RAD.id));set('pause',radPause);set('stop',radStop);set('nexttrack',()=>radStep(1));set('previoustrack',()=>radStep(-1))}
- else{set('play',()=>au.play());set('pause',()=>au.pause());set('stop',null);set('nexttrack',()=>$('#pNext').click());set('previoustrack',()=>$('#pPrev').click());try{m.metadata=null}catch(e){}}}
+ else{set('play',()=>{if(au.paused)$('#pPlay').click()});set('pause',()=>au.pause());set('stop',null);set('nexttrack',()=>$('#pNext').click());set('previoustrack',()=>$('#pPrev').click());try{m.metadata=null}catch(e){}}}
 au.addEventListener('play',()=>radMs(null));
 /* what is on now, for the stations whose own server announces it */
 const RNPQ={qr:a=>rnJ(RDS.rl+a).then(j=>j.t),rc:a=>rnJ('https://public.radio.co/stations/'+a+'/status').then(j=>j.current_track&&j.current_track.title),cc:a=>rnJ(a).then(j=>j.data[0].song),az:a=>rnJ(a).then(j=>j.now_playing.song.text),rj:a=>rnJ('https://proxy.radiojar.com/api/stations/'+a+'/now_playing/').then(j=>[j.artist,j.title].filter(Boolean).join(' - ')),
