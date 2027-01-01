@@ -1814,7 +1814,7 @@ $('#sFilter').oninput=renderIdx;
 $('#idx').onclick=e=>{const b=e.target.closest('.sitem');if(!b)return;if(b.dataset.s)openSurah(+b.dataset.s);else if(b.dataset.j)openJuz(+b.dataset.j);else if(b.dataset.p)openPage(+b.dataset.p)};
 function renderResume(){const b=store.get('mark',null);
   $('#resume').innerHTML=b!=null&&FL[b]?`<div class="resume"><div><span style="font-size:13px;opacity:.8">آخر مكان وقفت عنده</span><br><b>${esc(ref(b))}</b></div><button class="btn" id="resBtn">أكمل القراءة</button></div>`:'';
-  const r=$('#resBtn');if(r)r.onclick=()=>openAt(P.on&&!P.full?P.g:b);}
+  const r=$('#resBtn');if(r)r.onclick=()=>openAt(P.on&&curV()!=null?curV():b);}
 /* ===== reader ===== */
 let R={kind:'s',n:0};
 /* illuminated frame of the two opening pages (Al-Fatiha, start of Al-Baqarah); L = the text block.
@@ -2398,7 +2398,7 @@ const CTA={"EG":["مصر","Egypt"],"SA":["السعودية","Saudi Arabia"],"KW"
 const RIW={w:['ورش عن نافع',"Warsh from Nafi'"],q:['قالون عن نافع',"Qalun from Nafi'"],k:['الدوري عن الكسائي',"Al-Duri from Al-Kisa'i"],d:['الدوري عن أبي عمرو','Al-Duri from Abu Amr'],u:['السوسي عن أبي عمرو','Al-Susi from Abu Amr'],b:['البزي عن ابن كثير','Al-Bazzi from Ibn Kathir'],n:['قنبل عن ابن كثير','Qunbul from Ibn Kathir'],bq:['البزي وقنبل عن ابن كثير','Al-Bazzi and Qunbul from Ibn Kathir'],z:['ابن ذكوان عن ابن عامر','Ibn Dhakwan from Ibn Amir'],h:['هشام عن ابن عامر','Hisham from Ibn Amir'],s:['شعبة عن عاصم',"Shu'bah from Asim"],x:['خلف عن حمزة','Khalaf from Hamzah'],jz:['ابن جماز عن أبي جعفر',"Ibn Jammaz from Abu Ja'far"],y:['رويس وروح عن يعقوب',"Ruways and Rawh from Ya'qub"],'?':['الرواية غير محددة','narration not stated'],J:['مجوّد','Mujawwad'],T:['المصحف المعلّم','Teaching recitation'],R:['تسجيل ١٣٨٧هـ','1387 AH recording']};
 const TOPR=RECS.slice(0,25).map(r=>r.id);
 XR.forEach(x=>{const k=x[4].replace(/[JTR]$/,''),m=x[4].slice(k.length),sl=[];(x[6]||'1-114').split(',').forEach(p=>{const q=p.split('-');for(let i=+q[0];i<=+(q[1]||q[0]);i++)sl.push(i)});
-  RECS.push({id:x[0],n:x[1],e:x[2],c:x[3],w:[k,m].filter(Boolean).map(z=>RIW[z][REN?1:0]).join(rT('، ',', ')),t:'@'+x[0],full:(x[5][0]==='m'?'https://cdn.mp3quran.net/audio/':'https://archive.org/download/')+x[5].slice(2)+(/[\/_]$/.test(x[5])?'':'/'),sl})});
+  RECS.push({id:x[0],n:x[1],e:x[2],c:x[3],w:[k,m].filter(Boolean).map(z=>RIW[z][REN?1:0]).join(rT('، ',', ')),t:'@'+x[0],full:(x[5][0]==='m'?'https://cdn.mp3quran.net/audio/':'https://archive.org/download/')+x[5].slice(2)+(/[\/_]$/.test(x[5])?'':'/'),sl,tm:/^m\d/.test(x[0])&&/^[skx]?$/.test(k)&&!/^m(185|327)$/.test(x[0])?+x[0].slice(1):0})});
 if(REN)RECS.forEach(r=>{r.n=(/^القارئة/.test(r.n)?'Reciter ':'Sheikh ')+r.e});
 const recName=r=>r.n.replace(/^(الشيخ|القارئة) /,''),recSty=(r,s)=>r.w||(s==='j'?rT('مجوّد','Mujawwad'):rT('مرتّل','Murattal')),recLbl=(r,s)=>recName(r)+' ('+recSty(r,s)+')';
 const flagOf=c=>String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1)),recCty=r=>r.c?flagOf(r.c)+' '+CTY[r.c][REN?1:0]:'';
@@ -2441,10 +2441,27 @@ const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-
 const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ أكمل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
 $('#lPlay').onclick=()=>{const r=resumeG();if(r>=0)playG(r,false);else playFrom(ST[+$('#lSurah').value])};
 function playFrom(g,single){P.single=!!single;const a=FL[g][1],s=FL[g][0];playG(g,a===1&&s!==0&&s!==8&&!single)}
-function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';P.u=url(g,bas);clearTimeout(apT);apN++;{const o=AP.get(P.u);P.off=o&&o.b?o.off:0;au.src=o&&o.b||P.u}au.playbackRate=P.spd;
+function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}P.w=g;g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';P.u=url(g,bas);clearTimeout(apT);apN++;{const o=AP.get(P.u);P.off=o&&o.b?o.off:0;au.src=o&&o.b||P.u}au.playbackRate=P.spd;if(P.full)tmStart(P.w);else if(P.tmN){P.tmN++;au.muted=false}
   au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});$('#player').classList.add('on');updP();markCur()}
 function updP(){$('#pNow').textContent=P.full&&P.g>=0?`سورة ${SN[FL[P.g][0]]} كاملة`:P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=(r=>r.n+' ('+recSty(r,style)+')')(RECS.find(x=>x.id===rec));$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
-function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on||P.full)return;$$(`.ay[data-g="${P.g}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
+function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on||curV()==null)return;$$(`.ay[data-g="${curV()}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
+/* whole-surah recitations: mp3quran.net publishes when each ayah starts, for most of them. With it the recited ayah is known (P.v), so it is marked, the page turns with it, and it can start from any ayah.
+   Only for recitations that number the ayat as this mushaf does (x.tm = the number of the recitation there). P.tm = start of each ayah of this surah in ms. Without it only the surah is known */
+const TMC={};
+const tmId=()=>{const x=RECS.find(x=>x.id===rec);return x.tm||0};
+function tmGet(id,sn){const k=id+'/'+sn;return TMC[k]||(TMC[k]=fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+sn+'&read='+id).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  const n=Q.s[sn-1][2].length,T=[];j.forEach(x=>{if(x.ayah>=1&&x.ayah<=n)T[x.ayah-1]=+x.start_time});for(let i=0;i<n;i++)if(!(T[i]>=0)||i&&T[i]<T[i-1])throw 0;return T}).catch(e=>{delete TMC[k];throw e}))}
+/* the ayah being recited, or null when only the surah is known */
+const curV=()=>P.full?P.v:P.g;
+function tmSeek(v){au.currentTime=Math.max(0,(FL[v][1]===1?0:P.tm[FL[v][1]-1])/1000)}
+/* called when a whole surah starts: v = the ayah asked for. Until its place is known the sound is held back, 5 seconds at most */
+function tmStart(v){const id=tmId(),g=P.g,n=P.tmN=(P.tmN||0)+1,from=v>g;P.tm=null;P.v=null;au.muted=false;if(!id)return;if(from){P.v=v;au.muted=true}
+  const end=T=>{if(n!==P.tmN||!P.full||P.g!==g)return;P.tmN++;const go=()=>{au.muted=false;if(T)tmTick();else markCur()};if(!T){P.v=null;return go()}
+    /* a place can be set only once the file has begun to arrive */
+    const k=P.tmN,at=()=>{if(k!==P.tmN||P.g!==g)return;P.tm=T;if(from)tmSeek(P.v!=null?P.v:v);go()};if(from&&au.readyState<2)au.addEventListener('canplay',at,{once:true});else at()};
+  tmGet(id,FL[g][0]+1).then(end,()=>end(null));setTimeout(()=>end(null),5000)}
+function tmTick(){if(!P.on||!P.full||!P.tm||au.seeking)return;const t=au.currentTime*1000+60,T=P.tm;let a=0;while(a+1<T.length&&T[a+1]<=t)a++;const v=P.g+a;if(v===P.v)return;P.v=v;store.set('lastG',v);markCur()}
+au.addEventListener('timeupdate',tmTick);
 /* the recitation goes on, surah after surah, until the person stops it; only the sleep timer's «end of the surah», or the end of what there is to recite, ends it */
 function surNext(){const s=FL[P.g][0];if(slMode===-1)return -1;if(!P.full)return s<113?s+1:-1;const n=RECS.find(x=>x.id===rec).sl.find(x=>x>s+1);return n?n-1:-1}
 function surEnd(){const n=surNext();if(n<0){if(slMode===-1){slMode=0;slLabel()}P.on=false;updP();markCur();toast('انتهت السورة');return}
@@ -2454,7 +2471,7 @@ au.onended=()=>{if(P.full){if(P.rep)return playG(P.g,false);return surEnd()}if(P
 au.onplay=au.onpause=updP;
 au.onerror=()=>{if(P.on)audioFail()};
 function audioFail(){const e=$('#aerr');e.style.display='block';e.innerHTML=`تعذّر تشغيل الصوت. تحقق من اتصالك بالإنترنت وحاول مرة أخرى، أو <a href="${esc(P.u||au.src)}" target="_blank" rel="noopener">استمع إلى هذه الآية في صفحة جديدة</a>.`}
-$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&P.u!==url(P.g,P.bas))playG(P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
+$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&P.u!==url(P.g,P.bas))playG(P.full&&P.v!=null?P.v:P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
 $('#pNext').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=R.sl.find(x=>x>c);if(n)playG(ST[n-1],false);return}const n=P.g+1;if(n<6236)playG(n,false)};$('#pPrev').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=[...R.sl].reverse().find(x=>x<c);if(n)playG(ST[n-1],false);return}if(P.g>0)playG(P.g-1,false)};
 $('#pRep').onclick=()=>{P.rep=!P.rep;updP();toast(P.rep?'تكرار الآية مفعّل':'أُلغي التكرار')};
 $('#pSpd').onclick=()=>{P.spd=P.spd===1?1.25:P.spd===1.25?.75:1;au.playbackRate=P.spd;$('#pSpd').textContent=ar(P.spd)+'×'};
@@ -3302,7 +3319,7 @@ HELP.push(['📄 تقليب الصفحات','اختر «الصفحات» أعل�
   const pp=()=>{$('#pPlay').setAttribute('aria-label',au.paused?'تشغيل':'إيقاف مؤقت')};au.addEventListener('play',pp);au.addEventListener('pause',pp);
   $('#pTl').onclick=goPlaying;
 })();
-function goPlaying(){if(P.g<0)return;const g=P.g;if(location.hash!=='#mushaf')location.hash='#mushaf';setTimeout(()=>{openAt(g);setTimeout(markCur,450)},60)}
+function goPlaying(){if(P.g<0)return;const g=nn(curV(),P.g);if(location.hash!=='#mushaf')location.hash='#mushaf';setTimeout(()=>{openAt(g);setTimeout(markCur,450)},60)}
 document.addEventListener('click',e=>{if(e.target.closest('#lisBtn'))setTimeout(goPlaying,80)});
 HELP.push(['🎧 شريط التلاوة','عند تشغيل التلاوة يظهر شريط واحد في الأسفل: ⏮ السابقة، ⏯ تشغيل وإيقاف مؤقت، ⏭ التالية، ⟲ من بداية السورة، ⏹ إيقاف. وزر ⋯ يفتح: القارئ، والتكرار، والسرعة، ومؤقت النوم. واضغط على اسم السورة في الشريط لعرض الآية التي تُتلى في المصحف، وستُظلَّل الآية وتتابعها الصفحة تلقائيًا.']);
 
@@ -4281,8 +4298,8 @@ function kmConfetti(){let c=$('#kmConf');if(c)c.remove();c=document.createElemen
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#kids'))kdStop()});
 /* --- follow the recitation in full-screen reading --- */
 var WKL=null;async function wkSet(on){try{if(on&&!WKL&&navigator.wakeLock){WKL=await navigator.wakeLock.request('screen');WKL.addEventListener('release',()=>WKL=null)}if(!on&&WKL){WKL.release();WKL=null}}catch(e){}}
-{const _mc=markCur;markCur=function(){_mc();if(!P.on||P.full)return;const inR=location.hash==='#mushaf'&&!$('#reader').hidden;if(!inR)return;
-  const el=$(`#rPage .ay[data-g="${P.g}"]`);if(!el&&R&&P.g!=null){if(R.kind==='p'&&(recIn(R.n)||recTurn(MFP.rd)))return;try{openSurah(FL[P.g][0],P.g,'replace')}catch(e){}return}
+{const _mc=markCur;markCur=function(){_mc();const v=curV();if(!P.on||v==null)return;const inR=location.hash==='#mushaf'&&!$('#reader').hidden;if(!inR)return;
+  const el=$(`#rPage .ay[data-g="${v}"]`);if(!el&&R){if(R.kind==='p'&&(recIn(R.n)||recTurn(MFP.rd)))return;try{openSurah(FL[v][0],v,'replace')}catch(e){}return}
   if(el&&document.documentElement.classList.contains('fsr')){const r=el.getBoundingClientRect();window.scrollBy({top:r.top-innerHeight*.3,behavior:'smooth'})}}
  setInterval(()=>wkSet(P.on&&location.hash==='#mushaf'&&document.documentElement.classList.contains('fsr')),3000)}
 views.push('khatm','ruqya','kids');Object.assign(a11y,{khatm:()=>khatmView(),ruqya:()=>ruqyaView(),kids:()=>kidsView()});
@@ -4384,7 +4401,7 @@ function spFit(W){const A=[...W.querySelectorAll('.spp .mpLx,.spp #mpL')],F=A.ma
 function spSync(){const H=document.documentElement,rd=!$('#reader').hidden&&!location.hash.startsWith('#mp');H.classList.toggle('spw',spWide());H.classList.toggle('sp2m',rd?spRd():spOn());
   $$('[data-spt]').forEach(b=>{const t=SP2?L2('📄 صفحة واحدة','📄 One page'):L2('📖 صفحتان','📖 Two pages');if(b.textContent!==t)b.textContent=t;b.hidden=!!TJON&&!!b.closest('#reader')})}
 /* the phone was opened or closed (or the choice changed): show the same place in one page or two */
-function spCheck(){spSync();const cur=(p,a,b)=>{const g=LV.on&&LV.seq.length?(LV.seq[Math.max(0,LV.last)]||LV.seq[0]).g:P.on&&!P.full?P.g:null,q=g==null?p:PGof[g]+1;return q>=a&&q<=b?q:p};
+function spCheck(){spSync();const cur=(p,a,b)=>{const g=LV.on&&LV.seq.length?(LV.seq[Math.max(0,LV.last)]||LV.seq[0]).g:P.on?curV():null,q=g==null?p:PGof[g]+1;return q>=a&&q<=b?q:p};
   if(/^#mp\//.test(location.hash)){const W=$('#mpW');if(!W||!W.querySelector('.mpl')||spIn(W)===spOn())return false;mfKill();const f=spF(MPP);mpGo(cur(MPP,f,f+1),'replace');return true}
   if($('#reader').hidden||!R||R.kind!=='p'||TJON)return false;const W=$('#rPage');if(!W.querySelector('.mpl')||spIn(W)===spOn())return false;
   mfKill();const f=spF(R.n+1);openPage(cur(R.n+1,f,f+1)-1,null,'none');return true}
@@ -4523,12 +4540,15 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('#idx .site
    (p0 = page from 0, g = the verse asked for, if any). While paused only the place changes, and the play button starts from it.
    Pages opened by the recitation itself always hold its verse, so they change nothing. A reciter with whole surahs only starts the surah of that page. */
 function recIn(p0,mp){const two=(mp||!TJON)&&spOn(),f=two?spF(p0+1)-1:p0,e=Q.pg[f+(two?2:1)],a=Q.pg[f]-1,b=e?e-1:6236;
-  if(!P.full)return P.g>=a&&P.g<b;const s=FL[P.g][0];return ST[s]<b&&ST[s]+Q.s[s][2].length>a}
+  const v=curV();if(v!=null)return v>=a&&v<b;const s=FL[P.g][0];return ST[s]<b&&ST[s]+Q.s[s][2].length>a}
 function recTo(p0,g,mp){if(!P.on||P.g<0||PT.on||!(p0>=0&&p0<604))return;if(recIn(p0,mp)&&(g==null||FL[g][0]===FL[P.g][0]))return;
-  if(g==null){const a=Q.pg[p0]-1,b=Q.pg[p0+1]?Q.pg[p0+1]-1:6236;g=a;if(P.full)for(let k=a;k<b;k++)if(FL[k][1]===1){g=k;break}}
-  const s=FL[g][0];if(P.full)g=ST[s];P.g=g;P.bas=!P.full&&FL[g][1]===1&&s!==0&&s!==8;P.single=false;P.repDone=0;
+  if(g==null){const a=Q.pg[p0]-1,b=Q.pg[p0+1]?Q.pg[p0+1]-1:6236;g=a;if(P.full&&!tmId())for(let k=a;k<b;k++)if(FL[k][1]===1){g=k;break}}
+  const s=FL[g][0];
+  if(P.full){const v=g,own=s===FL[P.g][0]&&P.tm;if(tmId()){P.v=v;store.set('lastG',v);if(own){tmSeek(v);updP();return}}else P.v=null;P.tm=null;P.tmN++;g=ST[s];P.g=g;P.bas=false;P.single=false;P.repDone=0;if(au.paused){updP();mediaMeta();return}
+    setTimeout(()=>{if(!P.on||P.g!==g)return;if(!tmId()&&RECS.find(x=>x.id===rec).sl.includes(s+1))toast(L2('لهذا القارئ سور كاملة فقط، فبدأت السورة من أولها','This reciter has whole surahs only, so the surah starts from its beginning'));playFrom(tmId()?v:g)},0);return}
+  P.g=g;P.bas=!P.full&&FL[g][1]===1&&s!==0&&s!==8;P.single=false;P.repDone=0;
   if(au.paused){store.set('lastG',g);updP();mediaMeta();return}
-  setTimeout(()=>{if(!P.on||P.g!==g)return;if(P.full&&RECS.find(x=>x.id===rec).sl.includes(s+1))toast(L2('لهذا القارئ سور كاملة فقط، فبدأت السورة من أولها','This reciter has whole surahs only, so the surah starts from its beginning'));playFrom(g)},0)}
+  setTimeout(()=>{if(P.on&&P.g===g)playFrom(g)},0)}
 /* the recitation went on to the next page (or back to the one before): the leaf is drawn over slowly, as if a finger held its corner. The new page holds the verse, so the turn does not move the recitation.
    The old page stays until the new one is loaded (6 seconds at most). false = not handled (a farther page, screen off, no internet): the page is shown at once */
 let recW='',recF='';
@@ -4536,12 +4556,12 @@ function recTurn(pv,mp){if(document.hidden||PT.on){if(MF.on)mfKill();return fals
   const d=[1,-1].find(d=>{const q=mp?mpPg(d):mfPg(d);return q!=null&&recIn(mp?q-1:q,mp)});if(!d)return false;
   if(!pv.ok(d)){const k=(mp?'m':'r')+pv.key(d);if(recF===k){recF=recW='';return false}
     if(recW!==k){recW=k;recF='';const end=bad=>{if(recW!==k)return;if(bad||!pv.ok(d))recF=k;recCatch(pv)};pv.prep(d).then(()=>end(),()=>end(1));setTimeout(()=>end(1),6000)}return true}
-  recW=recF='';mfTurn(d,pv,1);if(MF.on){MF.auto=1;$$(`.ay[data-g="${P.g}"]`).forEach(e=>e.classList.add('cur'))}return true}
+  recW=recF='';mfTurn(d,pv,1);if(MF.on){MF.auto=1;if(curV()!=null)$$(`.ay[data-g="${curV()}"]`).forEach(e=>e.classList.add('cur'))}return true}
 /* a whole-surah recitation went on to the next surah by itself: show its first page */
 function recShow(){const mp=location.hash.startsWith('#mp');if(P.g<0||!mp&&(location.hash!=='#mushaf'||$('#reader').hidden||!R||R.kind!=='p'))return;const p=PGof[P.g];if(recIn(mp?MPP-1:R.n,mp))return;
   const pv=mp?MFP.mp:MFP.rd;if(pv.ok(1)&&recTurn(pv,mp))return;if(mp)mpGo(p+1,'replace');else openPage(p,null,'replace')}
 /* a turn ended or was let go: if the recitation is on another page by now, go there */
-function recCatch(pv){if(!P.on||P.full||P.g<0)return;const mp=pv===MFP.mp;if(mp?!location.hash.startsWith('#mp'):$('#reader').hidden||!R||R.kind!=='p')return;if(!recIn(mp?MPP-1:R.n,mp))markCur()}
+function recCatch(pv){if(!P.on||P.g<0||curV()==null)return;const mp=pv===MFP.mp;if(mp?!location.hash.startsWith('#mp'):$('#reader').hidden||!R||R.kind!=='p')return;if(!recIn(mp?MPP-1:R.n,mp))markCur()}
 {const _op=openPage;openPage=function(p,focus,mode){if(mode!=='none')recTo(p,focus);return _op(p,focus,mode)}}
 /* in the Madina mushaf every turn, by finger, button, list or Back, changes the address from one page to another; following the recitation does not */
 addEventListener('hashchange',e=>{const n=/#mp\/(\d+)/.exec(e.newURL);if(n&&/#mp\/\d/.test(e.oldURL))recTo(n[1]-1,null,1)},true);
@@ -4560,7 +4580,7 @@ setTimeout(spSync,0);
  const back=()=>{if(!A||!A.e.isConnected||!A.e.getClientRects().length)return;const r=A.e.getBoundingClientRect(),m=r.top+A.k*r.height-(line()+A.d);if(Math.abs(m)>3)scrollTo({top:scrollY+m,behavior:'instant'})};
  addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(pick,120)},{passive:true});addEventListener('hashchange',()=>{A=null});
  addEventListener('resize',()=>{if(innerWidth===W)return;W=innerWidth;clearTimeout(t);clearTimeout(hold);hold=setTimeout(()=>{back();hold=0;pick()},450);requestAnimationFrame(back)})}
-{const _mc2=markCur;markCur=function(){_mc2();if(!P.on||P.full||!location.hash.startsWith('#mp'))return;const pg=PGof[P.g]+1;if(pg!==MPP&&!(spIn($('#mpW'))&&spF(pg)===spF(MPP))&&!recTurn(MFP.mp,1))mpGo(pg,'replace')}}
+{const _mc2=markCur;markCur=function(){_mc2();if(!P.on||curV()==null||!location.hash.startsWith('#mp'))return;const pg=PGof[curV()]+1;if(pg!==MPP&&!(spIn($('#mpW'))&&spF(pg)===spF(MPP))&&!recTurn(MFP.mp,1))mpGo(pg,'replace')}}
 {const b=$('#mpFromR');if(b)b.onclick=()=>{const g=firstVisible();mpGo(g!=null?PGof[g]+1:1)}}
 views.push('mp');Object.assign(a11y,{mp:()=>mpView()});
 FEATS.push(['📄','مصحف المدينة','٦٠٤ صفحات كالمصحف المطبوع تمامًا','mp']);
@@ -6605,7 +6625,7 @@ admLink();addEventListener('hashchange',admLink);
  T.onclick=()=>put(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${$("#shRef").textContent}]\n\n${EN?'':$('#shKind .on').textContent+':\n'}${clean(read($('#shBody')))}`)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
 window.__t={ap:{cut:b=>apCut(b),get m(){return AP},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
-window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
+window.__t.v=()=>curV();window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>
 <script>/* updates: a new version takes over by itself. If the person already touched the page it waits, then opens the next time they come back to the app or to the home screen,
