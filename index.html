@@ -2441,7 +2441,7 @@ const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-
 const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ أكمل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
 $('#lPlay').onclick=()=>{const r=resumeG();if(r>=0)playG(r,false);else playFrom(ST[+$('#lSurah').value])};
 function playFrom(g,single){P.single=!!single;const a=FL[g][1],s=FL[g][0];playG(g,a===1&&s!==0&&s!==8&&!single)}
-function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';au.src=url(g,bas);au.playbackRate=P.spd;
+function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';P.u=url(g,bas);clearTimeout(apT);apN++;{const o=AP.get(P.u);P.off=o&&o.b?o.off:0;au.src=o&&o.b||P.u}au.playbackRate=P.spd;
   au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});$('#player').classList.add('on');updP();markCur()}
 function updP(){$('#pNow').textContent=P.full&&P.g>=0?`سورة ${SN[FL[P.g][0]]} كاملة`:P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=(r=>r.n+' ('+recSty(r,style)+')')(RECS.find(x=>x.id===rec));$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
 function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on||P.full)return;$$(`.ay[data-g="${P.g}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
@@ -2449,8 +2449,8 @@ au.onended=()=>{if(P.full){if(P.rep)return playG(P.g,false);P.on=false;updP();ma
   const n=P.g+1;if(n<6236&&FL[n][0]===FL[P.g][0])playG(n,false);else{P.on=false;updP();markCur();toast('انتهت السورة')}};
 au.onplay=au.onpause=updP;
 au.onerror=()=>{if(P.on)audioFail()};
-function audioFail(){const e=$('#aerr');e.style.display='block';e.innerHTML=`تعذّر تشغيل الصوت. تحقق من اتصالك بالإنترنت وحاول مرة أخرى، أو <a href="${esc(au.src)}" target="_blank" rel="noopener">استمع إلى هذه الآية في صفحة جديدة</a>.`}
-$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&au.src!==url(P.g,P.bas))playG(P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
+function audioFail(){const e=$('#aerr');e.style.display='block';e.innerHTML=`تعذّر تشغيل الصوت. تحقق من اتصالك بالإنترنت وحاول مرة أخرى، أو <a href="${esc(P.u||au.src)}" target="_blank" rel="noopener">استمع إلى هذه الآية في صفحة جديدة</a>.`}
+$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&P.u!==url(P.g,P.bas))playG(P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
 $('#pNext').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=R.sl.find(x=>x>c);if(n)playG(ST[n-1],false);return}const n=P.g+1;if(n<6236)playG(n,false)};$('#pPrev').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=[...R.sl].reverse().find(x=>x<c);if(n)playG(ST[n-1],false);return}if(P.g>0)playG(P.g-1,false)};
 $('#pRep').onclick=()=>{P.rep=!P.rep;updP();toast(P.rep?'تكرار الآية مفعّل':'أُلغي التكرار')};
 $('#pSpd').onclick=()=>{P.spd=P.spd===1?1.25:P.spd===1.25?.75:1;au.playbackRate=P.spd;$('#pSpd').textContent=ar(P.spd)+'×'};
@@ -2640,7 +2640,7 @@ function wtGet(s){if(!WSET.has(wtFolder()))return Promise.resolve(null);const k=
 function wClear(){$$('.w.wcur').forEach(e=>e.classList.remove('wcur'))}
 async function wPrep(){wSeg=null;wClear();if(!wsync||P.bas||P.g<0)return;const g=P.g,d=await wtGet(FL[g][0]+1);if(g!==P.g)return;const v=d&&d[FL[g][1]-1];wSeg=v&&v.length?v:null;wLoop()}
 let wLastK=-2;
-function wTick(){if(!wSeg||P.bas){return}const t=au.currentTime*1000;let k=-1;for(let j=0;j<wSeg.length;j+=4){if(wSeg[j+2]<=t)k=j;else break}if(k===wLastK)return;wLastK=k;wClear();if(k<0)return;
+function wTick(){if(!wSeg||P.bas){return}const t=au.currentTime*1000+(P.off||0);let k=-1;for(let j=0;j<wSeg.length;j+=4){if(wSeg[j+2]<=t)k=j;else break}if(k===wLastK)return;wLastK=k;wClear();if(k<0)return;
   $$(`.ay.cur[data-g="${P.g}"]`).forEach(el=>{const ws=el.querySelectorAll('.w');for(let q=wSeg[k];q<wSeg[k+1]&&q<ws.length;q++)ws[q].classList.add('wcur')})}
 function wLoop(){cancelAnimationFrame(wRaf);const f=()=>{wTick();if(!au.paused&&wSeg)wRaf=requestAnimationFrame(f)};wRaf=requestAnimationFrame(f)}
 au.addEventListener('play',wLoop);au.addEventListener('seeked',()=>{wLastK=-2;wTick()});
@@ -2648,6 +2648,41 @@ au.addEventListener('play',wLoop);au.addEventListener('seeked',()=>{wLastK=-2;wT
 {const _mc=markCur;markCur=function(){_mc();wLastK=-2;if(!P.on)wClear()}}
 P.repN=0;P.repDone=0;
 {const _oe=au.onended;au.onended=()=>{if(!P.bas&&P.repN&&(P.repN===Infinity||P.repDone<P.repN-1)){P.repDone++;toast('تكرار '+ar(P.repDone+1)+(P.repN===Infinity?'':' من '+ar(P.repN)));return playG(P.g,false)}P.repDone=0;const r=P.rep;P.rep=false;_oe();P.rep=r}}
+/* ===== no long silence between the ayat =====
+   Each ayah is its own mp3. The next two are fetched while this one plays, and whole SILENT mp3 frames at the
+   two ends are left out, so the voice itself is never re-encoded or cut. Files are kept by address: playG only
+   uses one when it is the address it needs. AP[address] = {b: blob address, off: ms left out at the start, tail: seconds of extra silence at the end of the original}.
+   The teaching Mushaf (Husary_Muallim) keeps its silence: the learner repeats in it */
+const AP=new Map(),AP_IN=.15,AP_OUT=.35;let apC=null,apT=0,apN=0;
+function apFrames(d){let i=0;const F=[],n=d.length;if(d[0]===73&&d[1]===68&&d[2]===51)i=10+((d[6]&127)<<21|(d[7]&127)<<14|(d[8]&127)<<7|d[9]&127);
+  const at=i=>{if(i+4>n||d[i]!==255||(d[i+1]&224)!==224||(d[i+1]>>1&3)!==1)return null;const v=d[i+1]>>3&3,b=d[i+2]>>4,s=d[i+2]>>2&3;if(v===1||s===3||!b||b===15)return null;
+    const r=[44100,48000,32000][s]/(v===3?1:v===2?2:4),k=(v===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[b];return[i,Math.floor((v===3?144e3:72e3)*k/r)+(d[i+2]>>1&1),(v===3?1152:576)/r]};
+  let miss=0;while(i<n-4){const f=at(i);if(f&&(F.length&&!miss||at(i+f[1]))){if(i+f[1]>n)break;F.push(f);i+=f[1];miss=0}else{if(++miss>4096)break;i++}}
+  if(F.length){const s=String.fromCharCode.apply(null,d.subarray(F[0][0],F[0][0]+44));if(/Xing|Info/.test(s))F.shift()}return F}
+function apRms(d,F){const a=F[0][0],l=F[F.length-1],cut=d.slice(a,l[0]+l[1]).buffer;
+  if(!apC)apC=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+  return new Promise((ok,no)=>{const p=apC.decodeAudioData(cut,ok,no);if(p&&p.catch)p.catch(no)}).then(b=>{const x=b.getChannelData(0),w=441,R=[];for(let i=0;i+w<=x.length;i+=w){let s=0;for(let j=i;j<i+w;j++)s+=x[j]*x[j];R.push(Math.sqrt(s/w))}return R})}
+async function apCut(buf){const d=new Uint8Array(buf),F=apFrames(d),raw={parts:[buf],off:0,tail:0};if(F.length<20)return raw;
+  const h=[],t=[];let s=0;for(let i=0;i<F.length&&s<5;i++){h.push(F[i]);s+=F[i][2]}s=0;for(let i=F.length-1;i>=0&&s<5;i--){t.unshift(F[i]);s+=F[i][2]}
+  const H=await apRms(d,h),T=await apRms(d,t),q=H.concat(T).reduce((a,b)=>Math.max(a,b),0)*.01;if(!q)return raw;
+  let a=H.findIndex(v=>v>q),z=T.length-1;while(z>=0&&T[z]<=q)z--;if(a<0||z<0)return raw;
+  const lead=Math.max(0,a/100-AP_IN),tail=Math.max(0,(T.length-1-z)/100-AP_OUT);let i=0,j=F.length,off=0,c=0;
+  while(off+F[i][2]<=lead)off+=F[i++][2];while(c+F[j-1][2]<=tail)c+=F[--j][2];
+  if(!i&&j===F.length)return raw;const e=F[j-1];return{parts:[d.subarray(F[i][0],e[0]+e[1])],off:off*1000,tail:c}}
+function apGet(u){if(AP.has(u))return AP.get(u).p;const o={};AP.set(u,o);
+  o.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>(/_Muallim_/.test(u)?Promise.reject():apCut(b)).catch(()=>({parts:[b],off:0,tail:0}))).then(c=>{if(AP.get(u)!==o)return;o.off=c.off;o.tail=c.tail;o.b=URL.createObjectURL(new Blob(c.parts,{type:'audio/mpeg'}))}).catch(()=>{if(AP.get(u)===o)AP.delete(u)});
+  for(const[k,v]of AP){if(AP.size<=6)break;if(k===u||v.b&&v.b===au.src)continue;AP.delete(k);if(v.b)URL.revokeObjectURL(v.b)}return o.p}
+/* what plays after this ayah, or null when nothing does */
+function apNext(){if(!P.on||P.full||P.g<0)return null;if(P.bas||P.rep)return P.g;if(P.single)return null;const n=P.g+1;return n<FL.length&&FL[n][0]===FL[P.g][0]?n:null}
+async function apAhead(){const k=++apN;if(!P.on||P.full||!window.fetch)return;const u=P.u,n=apNext();if(n==null)return;
+  await apGet(url(n,false));if(k!==apN)return;
+  if(au.src===u){await apGet(u);if(k!==apN)return;apEnd()}
+  const m=n+1;if(m<FL.length&&FL[m][0]===FL[n][0]&&!P.single)apGet(url(m,false))}
+/* the first ayah played straight from the net still has its silence: move on when only silence is left */
+function apEnd(){clearTimeout(apT);const u=P.u,o=AP.get(u);if(!o||!o.tail||au.src!==u||au.paused||!isFinite(au.duration)||HFX||apNext()==null)return;
+  const s=(au.duration-o.tail-au.currentTime)/au.playbackRate;if(s>1.2)return;
+  apT=setTimeout(()=>{if(P.u===u&&au.src===u&&!au.paused&&!au.ended&&au.currentTime>=au.duration-o.tail-.05&&!HFX&&apNext()!=null)au.onended()},Math.max(0,s*1000))}
+au.addEventListener('timeupdate',apEnd);au.addEventListener('canplaythrough',apAhead);
 const REPS=[0,3,5,7,10,Infinity];
 $('#pRep').onclick=()=>{P.repN=REPS[(REPS.indexOf(P.repN)+1)%REPS.length];P.rep=!!P.repN;P.repDone=0;updP();toast(P.repN?'ستتكرر الآية '+(P.repN===Infinity?'باستمرار':ar(P.repN)+' مرات'):'أُلغي التكرار')};
 {const _u=updP;updP=function(){_u();$('#pRep').textContent=P.repN?'🔁'+(P.repN===Infinity?'∞':ar(P.repN)):'🔁'}}
@@ -6536,7 +6571,7 @@ admLink();addEventListener('hashchange',admLink);
  const T=$('#aCopyT');T.setAttribute('data-noi18n','');T.textContent=L2('نسخ التفسير','Copy meaning');
  T.onclick=()=>put(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${$("#shRef").textContent}]\n\n${EN?'':$('#shKind .on').textContent+':\n'}${clean(read($('#shBody')))}`)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={ap:{cut:b=>apCut(b),get m(){return AP},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>
