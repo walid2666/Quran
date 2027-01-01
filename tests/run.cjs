@@ -418,7 +418,15 @@ test('reciters: search by name, countries, whole surahs, missing surahs, English
   const { ctx, audio } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'listen');
   const names = () => p.evaluate(() => [...document.querySelectorAll('#recs .rec b')].map(x => x.textContent));
-  must((await names()).length === 24, 'the best known reciters should show first');
+  const top = await names(); must(top.length === 25, 'the best known reciters should show first');
+  // the three Walid asked for: in the first list, in the small list of the mushaf page, and verse by verse
+  for (const [id, n, dir] of [['jaber', 'علي جابر', 'Ali_Jaber_64kbps'], ['ayyoub', 'محمد أيوب', 'Muhammad_Ayyoub_128kbps'], ['shuraim', 'سعود الشريم', 'Saood_ash-Shuraym_128kbps']]) {
+    must(top.some(x => x.includes(n)), n + ' is not in the first list');
+    must(await p.evaluate(id => { const o = [...document.querySelectorAll('select.recSel')]; return o.length > 0 && o.every(s => [...s.options].some(x => x.value === id + '|t')); }, id), n + ' is not in the small reciter list');
+    const at = audio.length; await p.click(`#recs .rec[data-r="${id}"]`); await p.click('#lPlay'); await p.waitForTimeout(1500);
+    must(audio.slice(at).some(u => u.includes('everyayah.com/data/' + dir + '/')), n + ' does not play verse by verse: ' + audio.slice(at));
+    await p.evaluate(() => document.querySelector('#pStop').click());
+  }
   const type = q => p.evaluate(q => { const i = document.querySelector('#recBar .rkQ'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }, q);
   await type('عبدالرشيد صوفى'); must((await names()).length === 3, 'search should ignore spaces and letter forms: ' + await names());
   await type('turkey'); must((await names()).length === 7, 'search by country in English: ' + await names());
