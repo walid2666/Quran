@@ -455,6 +455,24 @@ test('audio: when the next page is still loading, the recited page stays and the
     const S = await p.evaluate(() => __s.filter((x, i) => x !== __s[i - 1]).join()); must(off ? /^50,(t,)?51$/.test(S) : S === '50,t,51', `${root}${off ? ' without internet' : ''}: ${S}`); await ctx.close(); };
   await Promise.all([go(false), go(true), go(false, true)]);
 });
+test('audio: the recitation goes on into the next surah until it is stopped, and the page turns with it', async (b, base) => {
+  const go = async mp => {
+    const { ctx, audio } = await L.phone(b), { p, errs } = await L.open(ctx, base, mp ? 'mp/1' : 'mushaf', 4500); if (!mp) { await p.evaluate(() => __t.openPage(0)); await p.waitForTimeout(1500); }
+    const files = () => audio.map(u => u.split('/').pop()), root = mp ? '#mpW' : '#rPage';
+    // the last verses of al-Fatiha from the listen button of a verse, left alone
+    await p.evaluate(() => { const w = document.querySelector('#au'); w.addEventListener('play', () => { (window.__seq = window.__seq || []).push(__t.hf.g); }); let was = false; window.__turn = 0; const f = () => { if (__t.mf.on && !was) __turn++; was = __t.mf.on; requestAnimationFrame(f); }; f(); });
+    await p.dblclick(root + ' .ay[data-g="5"]'); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#aListen').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => { const x = [...document.querySelectorAll('#rqDlg button')].find(b => b.textContent.includes('شغّل')); if (x && x.getClientRects().length) x.click(); });
+    await p.waitForFunction(() => __t.hf.g >= 8 && !__t.mf.on, null, { timeout: 20e3 });
+    const a = await p.evaluate(r => ({ page: __t.page, on: __t.hf.on, turn: __turn, seq: __seq.filter((x, i, A) => x !== A[i - 1]).join(), cur: !!document.querySelector(r + ' .ay.cur') }), root);
+    must(a.page === 2 && a.on && a.turn === 1 && a.cur && /^5,6,7,8/.test(a.seq) && files().includes('002002.mp3'), root + ': ' + JSON.stringify(a));
+    // at-Tawbah has no basmala, and the sleep timer's end of surah still stops
+    await p.evaluate(() => { __t.play(1234); __t.hf.ended(); }); must(await p.evaluate(() => __t.hf.g === 1235 && /009001/.test(__t.ap.P.u)), root + ': at-Tawbah');
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) document.querySelector('#pSl').click(); __t.play(1234); __t.hf.ended(); }); must(await p.evaluate(() => !__t.hf.on), root + ': the sleep timer did not stop at the end of the surah');
+    await p.evaluate(() => { __t.play(6235); __t.hf.ended(); }); must(await p.evaluate(() => !__t.hf.on), root + ': after an-Nas');
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go(false), go(true)]);
+});
 test('audio: turning the page with a reciter who has whole surahs only, and choosing a surah while another is recited', async (b, base) => {
   const { ctx, audio } = await L.phone(b);
   const { p, errs } = await L.open(ctx, base, 'listen', 3500);
@@ -467,6 +485,10 @@ test('audio: turning the page with a reciter who has whole surahs only, and choo
   must(full().join() === '002' && await g() === '7,4,true', 'a turn inside the surah started it again: ' + full() + ' ' + await g());
   await p.evaluate(() => { location.hash = '#mp/50'; }); await p.waitForTimeout(900);
   must(full().join() === '002,003' && await g() === '293,50,true', 'another surah did not start: ' + full() + ' ' + await g());
+  // the surah ends: the next one starts and its page is shown
+  await p.evaluate(() => { location.hash = '#mp/1'; }); await p.waitForFunction(() => { if (__t.hf.g !== 7) return false; document.querySelector('#au').pause(); return true; }, null, { timeout: 8e3 }); await p.waitForFunction(() => __t.page === 2 && !__t.mf.on, null, { timeout: 8e3 });
+  must(/001,002/.test(full().join()), 'al-Baqarah did not follow al-Fatiha: ' + full() + ' ' + await g());
+  await p.evaluate(() => document.querySelector('#pPlay').click()); await p.waitForTimeout(200);
   // three surahs share page 604: choosing one there moves to it
   await p.evaluate(() => { const s = document.querySelector('#mpSur'); s.value = '113'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(900);
   must(full().pop() === '114' && /^\d+,604,true$/.test(await g()), 'an-Nas did not start: ' + full());
@@ -497,8 +519,9 @@ test('audio: next ayah is ready early, long silence is left out, voice is whole'
   // pause stops everything; an ayah that cannot be fetched early still plays the old way
   await p.evaluate(() => document.querySelector('#au').pause()); const g = (await st()).g; await p.waitForTimeout(3000); must((await st()).g === g, 'moved on while paused');
   fail = '004003'; await p.evaluate(() => __t.ap.go(494, false)); s = await until(s => s.g === 495 && s.d > 0, 8000, 'did not move to the ayah that failed early'); must(s.u === '004003.mp3' && !s.blob, 'fallback: ' + JSON.stringify(s));
-  // the end of a surah stops once
-  await p.evaluate(() => __t.ap.go(6, false)); await until(s => !s.on, 8000, 'did not stop at the end of the surah'); await p.waitForTimeout(1500); must((await st()).g === 6, 'went past the end of the surah');
+  // the end of a surah goes on with the next one, its basmala and first ayah ready early
+  await p.evaluate(() => __t.ap.go(6, false)); s = await until(s => s.g === 7, 8000, 'did not go on into the next surah'); must(s.on && s.u === '001001.mp3' && s.blob, 'the basmala of the next surah was not ready: ' + JSON.stringify(s));
+  s = await until(s => s.g === 7 && s.u === '002001.mp3', 8000, 'no first ayah after the basmala'); must(s.blob, 'the first ayah of the next surah was not ready');
   noErrs(errs); await ctx.close();
 });
 
