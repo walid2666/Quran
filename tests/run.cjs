@@ -1351,6 +1351,47 @@ test('radio: the playing station stands out above the page, the rest lie flat, a
   noErrs(errs); await ctx.close();
 });
 
+for (const [lang, big] of [['ar', 0], ['en', 1]]) test(`radio: a station held with the finger is dragged up or down, the order is kept, and plain taps and scrolling still work (${lang})`, async (b, base) => {
+  const { ctx } = await L.phone(b, { lang }); if (big) await ctx.addInitScript(() => localStorage.setItem('qa_big', '1'));
+  const { p, errs } = await L.open(ctx, base, 'radio', 4000), at = lang + ': '; await noSplash(p); const cdp = await ctx.newCDPSession(p);
+  const ids = (g = 0) => p.evaluate(g => [...document.querySelectorAll('#rdL .rdG')[g].children].map(e => e.dataset.rid), g);
+  const show = id => p.evaluate(async id => { const e = document.querySelector(`#rdL [data-rid="${id}"]`); for (let i = 0; i < 3; i++) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => setTimeout(r, 200)); } const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, id);
+  const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const move = async (x, a, z, n = 8) => { for (let k = 1; k <= n; k++) { await T('touchMove', x, a + (z - a) * k / n); await sleep(25); } };
+  const state = () => p.evaluate(() => document.querySelector('#radMini').hidden), shot = n => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/${lang}-${n}.png` });
+  const o = await ids(), swap = (l, i, j) => { l = l.slice(); l.splice(j, 0, l.splice(i, 1)[0]); return l.join(); };
+  let c = await show(o[3]), y0 = await p.evaluate(() => scrollY);
+  await T('touchStart', c.x, c.y); await move(c.x, c.y, c.y - 200, 5); await T('touchEnd'); await sleep(500);
+  must((await ids()).join() === o.join() && await p.evaluate(() => scrollY) > y0 + 60, at + 'a quick swipe did not just scroll');
+  c = await show(o[3]); y0 = await p.evaluate(() => scrollY);
+  await T('touchStart', c.x, c.y); await sleep(600); await move(c.x, c.y, c.y - c.h * 1.2); await shot('drag');
+  await p.evaluate(() => window.dispatchEvent(new Event('online'))); await T('touchEnd'); await sleep(400);
+  let n = await ids(); must(n.join() === swap(o, 3, 2) || n.join() === swap(o, 3, 1), at + 'dragged up: ' + n.slice(0, 6)); must(await state(), at + 'dragging started the station');
+  must(!await p.evaluate(() => document.querySelector('.sorting,.drg,.rdMv')), at + 'the row stayed lifted');
+  c = await show(n[0]); await T('touchStart', c.x, c.y); await sleep(600); await move(c.x, c.y, 835); await sleep(1500); await T('touchEnd'); await sleep(400);
+  let m = await ids(); must(m.indexOf(n[0]) >= 5 && m.length === n.length, at + 'the list did not run at the edge, it went to place ' + m.indexOf(n[0]));
+  await p.reload(); await p.waitForSelector('#rdL .rdR', { state: 'attached', timeout: 20000 }); await noSplash(p); must((await ids()).join() === m.join(), at + 'the order was lost');
+  const R = await ids(3), q = R[20]; c = await show(q); await T('touchStart', c.x, c.y); await sleep(600); await T('touchEnd'); await sleep(300); must(await state(), at + 'holding started the station');
+  await shot('buttons'); const bt = await p.evaluate(() => [...document.querySelectorAll('.rdMv button')].map(e => ({ t: e.textContent, ok: e.scrollWidth <= e.clientWidth && e.offsetHeight >= 44 })));
+  must(bt.length === 4 && bt.every(x => x.ok && (lang === 'ar' || !/[\u0600-\u06ff]/.test(x.t))), at + 'move buttons: ' + JSON.stringify(bt));
+  const press = async k => { const r = await p.evaluate(async k => { let r, y; do { y = r && r.top; await new Promise(f => setTimeout(f, 150)); r = document.querySelector(`[data-rdu=${k}]`).getBoundingClientRect(); } while (r.top !== y); return [r.left + r.width / 2, r.top + r.height / 2]; }, k); await p.touchscreen.tap(...r); await sleep(250); };
+  await press('up'); must((await ids(3)).indexOf(q) === 19, at + 'up button'); await press('dn'); await press('dn'); must((await ids(3)).indexOf(q) === 21, at + 'down button');
+  await press('top'); must((await ids(3))[0] === q, at + 'first button'); await shot('top'); await press('ok'); await shot('ok'); must(!await p.evaluate(() => document.querySelector('.rdMv')), at + 'done button');
+  must((await ids()).join() === m.join(), at + 'another list changed');
+  c = await show(q); await p.touchscreen.tap(c.x - 20, c.y); await sleep(500); must(!await state(), at + 'a plain tap does not play'); await p.evaluate(() => document.querySelector('#rdmX').click());
+  await p.evaluate(() => document.querySelector('[data-rdo]').click()); must((await ids()).join() === o.join() && !await p.evaluate(() => document.querySelector('[data-rdo]')), at + 'the original order did not come back');
+  await p.evaluate(i => i.forEach(x => document.querySelector(`#rdL [data-rdf="${x}"]`).click()), [o[1], o[4], R[2]]); await p.evaluate(() => document.querySelector('[data-rdg=fav]').click()); await sleep(900);
+  c = await show(R[2]); await T('touchStart', c.x, c.y); await sleep(600); await move(c.x, c.y, c.y - 500, 12); await T('touchEnd'); await sleep(300);
+  must((await ids()).join() === [R[2], o[1], o[4]].join(), at + 'favourites: ' + await ids());
+  noErrs(errs); await ctx.close();
+});
+test('radio: a station added to the app later finds its place in an order the user made before', async (b, base) => {
+  const s = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data/radio.json'), 'utf8')).s.map(x => x.id), ord = s.slice().reverse().filter(x => x !== s[1]); ord.push('gone');
+  const { ctx } = await radioPhone(b, { radOrd: ord }); const { p, errs } = await L.open(ctx, base, 'radio', 4000);
+  const g = await p.evaluate(() => [...document.querySelectorAll('#rdL [data-rid]')].map(e => e.dataset.rid));
+  must(g.length === s.length && g.indexOf(s[1]) === g.indexOf(s[0]) + 1 && !g.includes('gone'), `${g.length} of ${s.length}, new one at ${g.indexOf(s[1])}, its neighbour at ${g.indexOf(s[0])}`); noErrs(errs); await ctx.close();
+});
+
 test('home: the greeting is the salam at every hour, in both languages, with and without a name', async (b, base) => {
   for (const lang of ['ar', 'en']) for (const hour of ['08', '21']) for (const name of ['', 'وليد', 'Walid']) {
     const at = `${lang} ${hour}:00 "${name}": `; const { ctx } = await L.phone(b, { lang });
