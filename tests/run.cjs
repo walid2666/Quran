@@ -433,8 +433,8 @@ test('audio: turning the page moves the recitation to the new page, in both mush
     // the recitation turns the page by itself, and does not start the page again
     await p.evaluate(() => __t.play(11)); await p.waitForTimeout(300); const h0 = await p.evaluate(() => { window.__ls = 0; document.querySelector('#au').addEventListener('loadstart', () => __ls++); return history.length; }); await p.evaluate(() => __t.hf.ended()); await p.waitForTimeout(350);
     // the same paper turn as by hand, while the verse is already recited
-    const mid = await p.evaluate(() => ({ on: __t.mf.on, pr: __t.mf.pr, leaf: !!document.querySelector('.mfBw'), g: __t.hf.g, page: __t.page })); must(mid.on && mid.leaf && mid.pr > 0 && mid.pr < 1 && mid.g === 12 && mid.page === 2, `${root}: the leaf did not turn by itself: ${JSON.stringify(mid)}`);
-    await p.waitForTimeout(900); const starts = await p.evaluate(() => __ls); await is(3, 12, 13, 'reached the next page by itself'); must(await p.evaluate(h => !__t.mf.on && !document.querySelector('.mfBw,.mfOn') && history.length === h, h0), root + ': the turn by itself left something behind');
+    const mid = await p.evaluate(() => ({ on: __t.mf.on, pr: __t.mf.pr, leaf: !!document.querySelector('.mfBw'), g: __t.hf.g, page: __t.page, cur: !!document.querySelector('.ay.cur[data-g="12"]') })); must(mid.on && mid.cur && mid.leaf && mid.pr > 0 && mid.pr < 1 && mid.g === 12 && mid.page === 2, `${root}: the leaf did not turn by itself: ${JSON.stringify(mid)}`);
+    must(await p.evaluate(() => new Promise(ok => setTimeout(() => ok(__t.mf.on && __t.mf.pr > .2 && __t.mf.pr < .95), 700))), root + ': the leaf is not drawn over slowly'); const starts = await p.evaluate(() => __ls); await p.waitForTimeout(1500); await is(3, 12, 14, 'reached the next page by itself'); must(await p.evaluate(h => !__t.mf.on && !document.querySelector('.mfBw,.mfOn') && history.length === h, h0), root + ': the turn by itself left something behind');
     must(starts === 1, root + ': the first verse of the page was started again');
     // while the screen is off the page is shown without the turn
     await p.evaluate(() => { __t.play(22); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); __t.hf.ended(); }); await p.waitForTimeout(500); must(await p.evaluate(() => !__t.mf.on), root + ': a turn started while the screen is off'); await is(4, 23, 24, 'screen off'); await p.evaluate(() => { delete document.hidden; });
@@ -445,6 +445,15 @@ test('audio: turning the page moves the recitation to the new page, in both mush
     await tap('#pStop'); await open(2); await p.waitForTimeout(1500); const n1 = audio.length; await p.waitForTimeout(600); a = await at(); must(a.page === 2 && !a.on && audio.length === n1, root + ': a turn after Stop started the recitation');
     noErrs(errs); await ctx.close(); };
   await Promise.all([go(false), go(true)]);
+});
+test('audio: when the next page is still loading, the recited page stays and then turns; without internet it still moves on', async (b, base) => {
+  const go = async (mp, off) => {
+    const { ctx } = await L.phone(b), root = mp ? '#mpW' : '#rPage'; await ctx.route(/qpc2\/p051|data\/mq\/51\.json/, async r => { if (off) return r.abort(); await sleep(6000); await r.continue().catch(() => {}); });
+    const { p } = await L.open(ctx, base, mp ? 'mp/50' : 'mushaf', 2500); if (!mp) await p.evaluate(() => __t.openPage(49)); await p.waitForSelector(root + ' .mpa'); await p.waitForTimeout(500);
+    const g = await p.evaluate(r => Math.max(...[...document.querySelectorAll(r + ' .mpa')].map(e => +e.dataset.g)), root);
+    await p.evaluate(g => { __t.play(g); window.__s = []; const f = () => { __s.push(__t.mf.on ? 't' : __t.page); requestAnimationFrame(f); }; f(); setTimeout(() => __t.hf.ended(), 200); }, g); await p.waitForFunction(() => __t.page === 51 && !__t.mf.on, null, { timeout: 15e3 });
+    const S = await p.evaluate(() => __s.filter((x, i) => x !== __s[i - 1]).join()); must(off ? /^50,(t,)?51$/.test(S) : S === '50,t,51', `${root}${off ? ' without internet' : ''}: ${S}`); await ctx.close(); };
+  await Promise.all([go(false), go(true), go(false, true)]);
 });
 test('audio: turning the page with a reciter who has whole surahs only, and choosing a surah while another is recited', async (b, base) => {
   const { ctx, audio } = await L.phone(b);
