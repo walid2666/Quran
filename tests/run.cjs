@@ -414,6 +414,51 @@ test('audio: reciter question, recitation plays and moves ayah by ayah', async (
   noErrs(errs); await ctx.close();
 });
 
+test('audio: turning the page moves the recitation to the new page, in both mushaf views', async (b, base) => {
+  const go = async mp => {
+    const { ctx, audio } = await L.phone(b), { p, errs } = await L.open(ctx, base, mp ? 'mp/1' : 'mushaf', 4500), root = mp ? '#mpW' : '#rPage';
+    const at = () => p.evaluate(() => ({ page: __t.page, g: __t.hf.g, on: __t.hf.on, paused: document.querySelector('#au').paused }));
+    const shown = g => p.evaluate(([r, g]) => !!document.querySelector(`${r} .ay.cur[data-g="${g}"]`), [root, g]);
+    const tap = q => p.evaluate(q => document.querySelector(q).click(), q), next = mp ? '#mpN' : '#rNext', prev = mp ? '#mpPv' : '#rPrev';
+    const open = n => p.evaluate(([mp, n]) => { mp ? location.hash = '#mp/' + n : __t.openPage(n - 1); }, [mp, n]);
+    const is = async (page, lo, hi, why) => { const a = await at(); must(a.page === page && a.g >= lo && a.g <= hi && a.on && !a.paused, `${root}: ${why}: ${JSON.stringify(a)}, wanted page ${page}, verse ${lo}-${hi}`); must(await shown(a.g), `${root}: ${why}: the recited verse is not marked`); };
+    if (!mp) { await open(1); await p.waitForTimeout(1500); }
+    await p.evaluate(() => { __t.play(0); }); await p.waitForTimeout(700); await is(1, 0, 3, 'start');
+    await tap(next); await p.waitForTimeout(3200); await is(2, 7, 11, 'next page'); // al-Baqarah begins at verse 7 (from 0)
+    must(audio.some(u => u.endsWith('/001001.mp3')) && audio.some(u => /\/002001\.mp3$/.test(u)), root + ': al-Baqarah was not recited after the turn');
+    // by finger
+    await p.mouse.move(60, 500); await p.mouse.down(); for (let i = 1; i <= 10; i++) { await p.mouse.move(60 + i * 25, 500); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(1500);
+    await is(3, 12, 23, 'turned by finger');
+    await tap(prev); await p.waitForTimeout(1900); await is(2, 7, 11, 'previous page');
+    // the recitation turns the page by itself, and does not start the page again
+    await p.evaluate(() => __t.play(11)); await p.waitForTimeout(300); await p.evaluate(() => __t.hf.ended()); await p.waitForTimeout(1200); await is(3, 12, 14, 'reached the next page by itself');
+    // paused: the turn stays quiet, and play starts from the new page
+    await tap('#pPlay'); await p.waitForTimeout(300); const n0 = audio.length; await open(50); await p.waitForTimeout(1800);
+    let a = await at(); must(a.page === 50 && a.paused && a.on && a.g === 293 && audio.length === n0, `${root}: turned while paused: ${JSON.stringify(a)}, ${audio.length - n0} files`);
+    await tap('#pPlay'); await p.waitForTimeout(600); await is(50, 293, 296, 'play after a paused turn');
+    await tap('#pStop'); await open(2); await p.waitForTimeout(1500); const n1 = audio.length; await p.waitForTimeout(600); a = await at(); must(a.page === 2 && !a.on && audio.length === n1, root + ': a turn after Stop started the recitation');
+    noErrs(errs); await ctx.close(); };
+  await Promise.all([go(false), go(true)]);
+});
+test('audio: turning the page with a reciter who has whole surahs only, and choosing a surah while another is recited', async (b, base) => {
+  const { ctx, audio } = await L.phone(b);
+  const { p, errs } = await L.open(ctx, base, 'listen', 3500);
+  await p.evaluate(() => document.querySelector('#recBar [data-rf="all"]').click()); await p.waitForTimeout(600);
+  must(await p.evaluate(() => { const r = [...document.querySelectorAll('#recs .rec')].find(x => /السورة كاملة/.test(x.textContent)); if (r) r.click(); return !!r; }), 'no whole-surah reciter');
+  await p.evaluate(() => { location.hash = '#mp/3'; }); await p.waitForTimeout(2500);
+  const full = () => audio.filter(u => /\/\d{3}\.mp3$/.test(u)).map(u => u.slice(-7, -4)), g = () => p.evaluate(() => [__t.hf.g, __t.page, __t.hf.on].join());
+  await p.evaluate(() => __t.play(12)); await p.waitForTimeout(500);
+  await p.evaluate(() => { location.hash = '#mp/4'; }); await p.waitForTimeout(900);
+  must(full().join() === '002' && await g() === '7,4,true', 'a turn inside the surah started it again: ' + full() + ' ' + await g());
+  await p.evaluate(() => { location.hash = '#mp/50'; }); await p.waitForTimeout(900);
+  must(full().join() === '002,003' && await g() === '293,50,true', 'another surah did not start: ' + full() + ' ' + await g());
+  // three surahs share page 604: choosing one there moves to it
+  await p.evaluate(() => { const s = document.querySelector('#mpSur'); s.value = '113'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(900);
+  must(full().pop() === '114' && /^\d+,604,true$/.test(await g()), 'an-Nas did not start: ' + full());
+  await p.evaluate(() => { const s = document.querySelector('#mpSur'); s.value = '111'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(900);
+  must(full().pop() === '112', 'al-Ikhlas on the same page did not start: ' + full());
+  noErrs(errs); await ctx.close();
+});
 test('reciters: search by name, countries, whole surahs, missing surahs, English', async (b, base) => {
   const { ctx, audio } = await L.phone(b, {});
   const { p, errs } = await L.open(ctx, base, 'listen');
