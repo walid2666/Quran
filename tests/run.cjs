@@ -431,7 +431,13 @@ test('audio: turning the page moves the recitation to the new page, in both mush
     await is(3, 12, 23, 'turned by finger');
     await tap(prev); await p.waitForTimeout(1900); await is(2, 7, 11, 'previous page');
     // the recitation turns the page by itself, and does not start the page again
-    await p.evaluate(() => __t.play(11)); await p.waitForTimeout(300); await p.evaluate(() => __t.hf.ended()); await p.waitForTimeout(1200); await is(3, 12, 14, 'reached the next page by itself');
+    await p.evaluate(() => __t.play(11)); await p.waitForTimeout(300); const h0 = await p.evaluate(() => { window.__ls = 0; document.querySelector('#au').addEventListener('loadstart', () => __ls++); return history.length; }); await p.evaluate(() => __t.hf.ended()); await p.waitForTimeout(350);
+    // the same paper turn as by hand, while the verse is already recited
+    const mid = await p.evaluate(() => ({ on: __t.mf.on, pr: __t.mf.pr, leaf: !!document.querySelector('.mfBw'), g: __t.hf.g, page: __t.page })); must(mid.on && mid.leaf && mid.pr > 0 && mid.pr < 1 && mid.g === 12 && mid.page === 2, `${root}: the leaf did not turn by itself: ${JSON.stringify(mid)}`);
+    await p.waitForTimeout(900); const starts = await p.evaluate(() => __ls); await is(3, 12, 13, 'reached the next page by itself'); must(await p.evaluate(h => !__t.mf.on && !document.querySelector('.mfBw,.mfOn') && history.length === h, h0), root + ': the turn by itself left something behind');
+    must(starts === 1, root + ': the first verse of the page was started again');
+    // while the screen is off the page is shown without the turn
+    await p.evaluate(() => { __t.play(22); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); __t.hf.ended(); }); await p.waitForTimeout(500); must(await p.evaluate(() => !__t.mf.on), root + ': a turn started while the screen is off'); await is(4, 23, 24, 'screen off'); await p.evaluate(() => { delete document.hidden; });
     // paused: the turn stays quiet, and play starts from the new page
     await tap('#pPlay'); await p.waitForTimeout(300); const n0 = audio.length; await open(50); await p.waitForTimeout(1800);
     let a = await at(); must(a.page === 50 && a.paused && a.on && a.g === 293 && audio.length === n0, `${root}: turned while paused: ${JSON.stringify(a)}, ${audio.length - n0} files`);
