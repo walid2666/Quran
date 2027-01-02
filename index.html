@@ -652,7 +652,7 @@ html[data-theme=dark] .exbox{background:#3a2430;color:#f6d4e0;border-color:#6b3a
 .tlp{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
 .tlh{background:var(--soft);border-radius:12px;padding:8px 12px;margin:10px 0 6px;font-weight:700;color:var(--lap);text-align:center}
 .whd{border-inline-start:3px solid var(--gold);background:var(--paper);border-radius:10px;padding:8px 12px;margin:8px 0;font-family:"Amiri",serif;line-height:1.9}
-.whd mark{background:#f6e3a6;color:inherit;border-radius:4px;padding:0 2px}.whd small{display:block;font-family:inherit;color:var(--mute);font-size:12.5px;margin-top:2px}
+.whd mark{background:rgba(214,164,46,.3);background:color-mix(in srgb,var(--gold) 38%,transparent);color:inherit;border-radius:4px;padding:0 2px}.whd small{display:block;font-family:inherit;color:var(--mute);font-size:12.5px;margin-top:2px}
 .ckr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--paper)}
 .ckr.ok{border-color:#7cc59a;background:#eef8f1}.ckr.bad{border-color:#e39a9a;background:#fbeeee}.ckr.warn{border-color:#e0b85a;background:#fff7e3}
 html[data-theme=dark] .ckr.ok,html[data-theme=dark] .ckr.bad,html[data-theme=dark] .ckr.warn{background:var(--paper)}
@@ -1167,7 +1167,7 @@ input[type=checkbox]:not(.sw),input[type=radio]{width:22px;height:22px;flex:none
 #sForm{gap:6px}#sForm .btn{padding-inline:12px}#sForm #q{padding-inline:12px}.rdK{white-space:nowrap}#setAyT{flex:none;min-width:8.2em}
 .mpnav{direction:rtl}html[dir=ltr] .mpnav{direction:ltr}
 /* English: long reciter names show in full, on two lines, over the closed list */
-.rsw{position:relative;display:inline-flex;min-width:0}.rsw .recSel{flex:1 1 auto;width:100%!important;max-width:none!important;min-width:0;color:transparent!important;text-shadow:none}.rsw .recSel option{color:#231a10;background:#fff}
+.rsw{position:relative;display:inline-flex;min-width:0}.rsw .recSel{flex:1 1 auto;width:100%!important;max-width:none!important;min-width:0;color:transparent!important;text-shadow:none}#sheet .shact .rsw .recSel{color:transparent!important}.rsw .recSel option{color:#231a10;background:#fff}
 .rsw span{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:2px 8px 2px 10px;pointer-events:none;font-size:12px;line-height:1.2;white-space:normal;text-align:start;color:var(--ink)}.rsw span b{flex:1;min-width:0;font-weight:500}.rsw span i{font-style:normal;opacity:.7}
 #reader .rbar .rsw{width:158px;margin:0!important}.rsw.wide{flex:none;width:200px}.pmore .rsw{flex:1 1 150px}.pmore .rsw span{color:var(--hink)}
 #reader .rbar::after,.mpbar::after,#sheet .shact::after{content:"";position:sticky;inset-inline-end:-10px;flex:0 0 28px;align-self:stretch;pointer-events:none;background:linear-gradient(to right,var(--bg),transparent)}html[dir=ltr] :is(#reader .rbar,.mpbar,#sheet .shact)::after{background:linear-gradient(to left,var(--bg),transparent)}
@@ -4077,7 +4077,7 @@ async function ckLoadHE(){if(!HE){const j=await (await fetch('data/h/index.json'
 async function ckLoadBooks(prog){if(HSH)return;const parts=await Promise.all([...Array(32).keys()].map(i=>fetch('data/x/hsh/'+i+'.json').then(r=>{if(!r.ok)throw 0;if(prog)prog();return r.json()})));HSH={};parts.forEach(p=>Object.assign(HSH,p));HSI=await (await fetch('data/x/hsh/ids.json')).json()}
 function ckShingles(n){const w=n.replace(/[0-9]/g,' ').replace(/\s+/g,' ').trim().split(' '),out=[];for(let k=0;k+3<w.length;k++){const g=w.slice(k,k+4);if(g.filter(t=>CKS.includes(t)).length>=2)continue;const h=fnv(g.join(' '));if(h%4===0)out.push(h.toString(16))}return out}
 const KBN=['صحيح البخاري','صحيح مسلم','سنن أبي داود','جامع الترمذي','سنن النسائي','سنن ابن ماجه'];
-function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.replace(/([.!؟?])\s+/g,'$1\n').split(/\n+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if(ckN(x).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
+function ckSegs(t){const segs=[];const q=t.match(/[«"“][^»"”]{12,}[»"”]/g)||[];q.forEach(x=>segs.push(x.slice(1,-1)));t.replace(/([.!؟?])\s+/g,'$1\n').split(/\n+/).forEach(x=>{if(/[«"“][^»"”]{12,}[»"”]/.test(x))return;if((ckLat(x)?ckL(x):ckN(x)).split(' ').length>=6)segs.push(x)});return [...new Set(segs.map(x=>x.trim()))].slice(0,12)}
 function checkView(){const O=$('#ckOut');O.innerHTML=`<p class="mute" style="margin:0 0 8px">الصق الرسالة التي وصلتك، وسيبحث التطبيق عن الأحاديث التي فيها في المصادر الموجودة فيه، ويُنبّهك إلى الأحاديث المكذوبة المشهورة وإلى رسائل «انشرها ولك أجر».</p>
   <textarea id="ckT" dir="${EN?'auto':'rtl'}" rows="7" placeholder="الصق الرسالة هنا…" style="width:100%"></textarea>
   <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="ckGo">🔍 افحص الرسالة</button><button class="btn ghost" id="ckPaste">📋 لصق</button></div>
@@ -4088,23 +4088,76 @@ function checkView(){const O=$('#ckOut');O.innerHTML=`<p class="mute" style="mar
   $('#ckDeep').onchange=e=>store.set('ckDeep',e.target.checked?1:0);
   $('#ckPaste').onclick=async()=>{try{$('#ckT').value=await navigator.clipboard.readText()}catch(e){toast('اضغط مطولًا داخل المربع واختر «لصق»')}};
   $('#ckGo').onclick=ckRun}
-async function ckRun(){const t=$('#ckT').value.trim(),R=$('#ckRes');if(ckN(t).length<8)return toast('الصق نص الرسالة أولًا');R.innerHTML='<p class="load">جارٍ الفحص…</p>';const N=ckN(t),out=[];
-  FAKE.forEach(f=>{if(N.includes(f[0]))out.push(`<div class="ckr bad"><b>⛔ حديث لا يصح</b><q data-noi18n>«${esc(FAKED[f[0]]||f[0])}»</q><span>${esc(f[1])}</span>${f[2]?`<p style="margin:6px 0 0">${esc(f[2])}</p>`:''}</div>`)});
-  if(CHAIN.some(c=>N.includes(ckN(c))))out.push(`<div class="ckr warn"><b>⚠️ رسالة من نوع «انشرها ولك أجر»</b><span>ربطُ الثواب أو المصيبة بإرسال الرسالة إلى عدد من الناس، أو جعلها «أمانة في رقبتك»، لا أصل له في الشرع. انشر الخير إن تحققت من صحته، ولا تُلزم نفسك بما لم يلزمك الله به.</span></div>`);
-  let he=null;try{he=await ckLoadHE()}catch(e){}
-  if(store.get('ckDeep',0)){try{let n=0;await ckLoadBooks(()=>{n++;R.innerHTML=`<p class="load">جارٍ تحميل فهرس الكتب الستة… ${ar(Math.round(n/32*100))}٪</p>`})}catch(e){out.push('<div class="ckr warn"><b>تعذّر تحميل فهرس الكتب الستة</b><span>تحقق من الإنترنت، والفحص في الموسوعة يعمل.</span></div>')}}
-  const segs=ckSegs(t);let found=0;
-  for(const sg of segs){const n=ckN(sg),w=n.split(' ');if(w.length<5)continue;if(FAKE.some(f=>n.includes(f[0])))continue;
+/* English messages: the same lists in English, and the English text of HadeethEnc (data/en/h). [index in FAKE, usual English wording, pattern over ckL text] */
+const FAKEN=[
+[0,'Seek knowledge even if you have to go to China',/\bknowledge\b.{0,60}\bchina\b/],
+[1,'Love of one’s homeland is part of faith',/\blove (of|for) (ones |your |the |his )?(own )?(homeland|country|nation|motherland|land) is (a )?(part of|from|of) (the )?(faith|iman|belief)\b/],
+[2,'Cleanliness is part of faith',/\bclean(li)?ness is (a )?(part of|from) (the )?(faith|iman|belief)\b/],
+[3,'The differences of my nation are a mercy',/\b(differences?|disagreements?|differing|ikhtilaf)( of opinion)? (among|amongst|in|within|of|between) (the )?(scholars of )?my (ummah|umma|nation|community|people|followers) (is|are) (a )?(mercy|blessing)\b/],
+[4,'Paradise lies under the feet of mothers',/\b(paradise|heaven|jannah?) (is |lies |lays )?(under|beneath|underneath|at) (the )?(feet|foot) of (your |the |our )?mothers?\b/],
+[5,'Religion is how you treat others',/\b(religion|deen|din) is (all )?(about |in )?(the way |how )?(you |we )?(your |good |ones )?(deal|treat|dealings?|treatment|conduct|interactions?)\b/],
+[6,'Be optimistic and you will find good',/\b(be optimistic|expect good|hope for (the )?good).{0,25}\bfind (it|good|goodness)\b/],
+[7,'Whoever tells others that the month has begun is saved from the Fire',/\b(whoever|who|anyone|first)\b.{0,30}\b(tells?|informs?|gives?|wish\w*|announces?|reminds?|shares?|spreads?|notif\w+|congratulates?)\b.{0,70}\b(month|ramad\w+|rajab|sha ?ban|rabi|muharram|dhul?)\b.{0,90}\b(hell ?fire|hell|fire|jahannam)\b/],
+[8,'I am the city of knowledge and Ali is its gate',/\bcity of knowledge\b.{0,12}\bali\b.{0,12}\b(gate|door)\b/],
+[9,'Work for your worldly life as if you will live forever',/\bfor (your |this |the )?(world|worldly|dunya|life).{0,20}\b(as if|as though)\b.{0,25}\blive forever\b/],
+[10,'The best names are those of praise and servitude',/\bbest (of )?(the )?names\b.{0,50}\b(hamd|hummida|hamida|humida|praise)\b.{0,50}\b(abd|ubbida|abbada|ubida|servitude|worship)\b/],
+[11,'He who is silent about the truth is a mute devil',/\bsilen(t|ce)\b.{0,60}\b(mute|dumb|silent|speechless) (devil|satan|shay?tan|shaitan)\b/],
+[12,'Fast and you will be healthy',/\bfast (and )?(so that )?(you (will|ll|shall|may) )?(be|become|get|stay|find|gain) (good )?(healthy|health)\b/],
+[13,'The stomach is the home of disease',/\bstomach is (the )?(house|home|abode|origin|source|root|seat) of (all |every |the )?(diseases?|illness(es)?|sickness(es)?|ailments?)\b/],
+[14,'We are a people who do not eat until we are hungry',/\bwe are (a )?(people|nation) (who|that) (do not|dont|never) eat (until|unless|except)\b/],
+[15,'My Lord disciplined me and perfected my manners',/\b(lord|allah|god) (has )?((educated|disciplined|refined|cultivated) me|taught me (good )?manners)\b/],
+[16,'The best of matters is the middle course',/\bbest (of )?(the |all |your )?(matters|affairs|things|issues) (is|are|lies?) (in )?(the |those )?(that are )?(middle|moderat\w+|most moderate)\b/]];
+const CHAINEN=[/\b(forward|send|share|pass|spread|repost)\b.{0,40}\b(\d+|five|seven|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty) (\w+ )?(people|persons|friends|contacts|muslims|brothers|others|groups)\b/,
+/\b(do not|dont|never) (break (the|this) chain|ignore this|delete this|(let|make) (it|this)( message)? (stop|end)|stop (it|this)( message)? (with|at) you|keep (it|this)( message)? (to|with) you)/,
+/\byou (will|ll|shall) (hear|receive|get) (some |very )?(good|great|happy) news\b/,
+/\bif you (do not|dont|ignore|fail to|didnt)\b.{0,20}\b(forward|send|share|pass|spread)\b/,/\b(trust|amanah?|responsibility) (on|in|around|upon) your neck\b/];
+const ckL=t=>t.normalize('NFD').replace(/[\u0300-\u036f‘’'`ʿʾ´]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const ckLat=t=>(t.match(/[a-z]/gi)||[]).length>(t.match(/[ء-ي]/g)||[]).length;
+/* words every narration shares say nothing about which hadith it is */
+const CKB=/\b(may allahs? (peace and blessings|blessings and peace|peace|blessings) be upon him|(may )?(peace|blessings)( and (blessings|peace))?( of allah)? be upon him|may allah be pleased with (him|her|them|both of them)|sallallahu? ?alayhi wa ?sallam|pbuh|saws?|swt|the (holy )?(prophet|messenger of allah|messenger of god)( muhammad)?( said| says)?|(prophet )?muhammad said|reported( that)?|narrated( by| that)?|abu hurayrah?|abu hurairah?)\b/g;
+const ckC=t=>ckL(t).replace(CKB,' ').replace(/\s+/g,' ').trim();
+const CKW=new Set('a an the and or of to in on at for from by with as is are was were be been being am do does did not no he she it they we you i him her them us me his hers its their your our my this that these those who whom whose which what when where if then so but than there has have had will shall would should may can could let any all one said says say allah god o also into upon about dont please dear'.split(' '));
+/* words translators use for the same thing */
+const CKY={};['deed action act work','like love wish want desire','believer believe faith iman','person man people each every everyone human','reward recompense','judge consider','sin wrongdoing','good kind','speak talk','keep remain stay','silent quiet','honor honour generous','neighbor neighbour','anger angry','paradise heaven jannah','hell hellfire jahannam','pray prayer salah salat','fast fasting sawm','charity sadaqah alms','purity purification cleanliness','muslim muslims'].forEach(l=>l.split(' ').forEach(w=>CKY[ckS0(w)]=ckS0(l.split(' ')[0])));
+function ckS0(w){return w.length>4?w.replace(/(ions?|ings?|ed|es|s|e|y|ies)$/,''):w.length>3?w.replace(/s$/,''):w}
+const ckS=w=>{w=ckS0(w);return CKY.hasOwnProperty(w)?CKY[w]:w};
+const ckT=t=>ckC(t).split(' ').filter(w=>w&&!CKW.has(w)).map(ckS);
+var HEN=null;
+async function ckLoadEN(){if(!HEN){const r=await fetch('data/en/h/index.json');if(!r.ok)throw 0;const j=await r.json(),df={},h=j.h.map(x=>{const t=ckT(x[2]);new Set(t).forEach(w=>df[w]=(df[w]||0)+1);return[x[0],' '+ckC(x[2])+' ',x[2],x[3],t]});HEN={h,w:w=>Math.log(1+h.length/(df[w]||1))}}return HEN}
+/* the same words in the same order = found; most of its words close together = only the nearest hadith, for the reader to compare */
+function ckFindEN(E,sg){const w=ckC(sg).split(' '),parts=[];if(w.length<4)return null;for(let k=0;k+4<=w.length;k++)parts.push(' '+w.slice(k,k+4).join(' ')+' ');
+  let best=null,bs=0;for(const h of E.h){let sc=0;for(const p of parts)if(h[1].includes(p))sc++;if(sc>bs){bs=sc;best=h}}
+  if(best&&bs>=Math.max(1,parts.length*.7))return{h:best,same:true};
+  const S=[...new Set(ckT(sg))],tot=S.reduce((a,x)=>a+E.w(x),0);if(S.length<3)return null;
+  const W=new Map(S.map(x=>[x,E.w(x)])),win=Math.max(8,Math.ceil(ckT(sg).length*1.8));let nb=null,ns=0;
+  for(const h of E.h){const t=h[4],c={};let sum=0,n=0;for(let i=0;i<t.length;i++){const a=t[i];if(W.has(a)&&!(c[a]=(c[a]||0)+1,c[a]>1)){sum+=W.get(a);n++}const z=t[i-win];if(i>=win&&W.has(z)&&--c[z]===0){sum-=W.get(z);n--}if(n>=3&&sum>ns){ns=sum;nb=h}}}
+  return nb&&ns>=tot*.55?{h:nb,same:false}:null}
+async function ckRun(){const t=$('#ckT').value.trim(),R=$('#ckRes');if(ckN(t).length+ckL(t).length<8)return toast('الصق نص الرسالة أولًا');R.innerHTML='<p class="load">جارٍ الفحص…</p>';const N=ckN(t),NL=ckL(t),out=[];
+  FAKE.forEach((f,fi)=>{const fe=FAKEN.find(x=>x[0]===fi&&x[2].test(NL)),fa=N.includes(f[0]);if(fa||fe)out.push(`<div class="ckr bad"><b>⛔ حديث لا يصح</b><q dir="auto" data-noi18n>${fa?'«'+esc(FAKED[f[0]]||f[0])+'»':'“'+esc(fe[1])+'”'}</q><span>${esc(f[1])}</span>${f[2]?`<p style="margin:6px 0 0">${esc(f[2])}</p>`:''}</div>`)});
+  if(CHAIN.some(c=>N.includes(ckN(c)))||CHAINEN.some(x=>x.test(NL)))out.push(`<div class="ckr warn"><b>⚠️ رسالة من نوع «انشرها ولك أجر»</b><span>ربطُ الثواب أو المصيبة بإرسال الرسالة إلى عدد من الناس، أو جعلها «أمانة في رقبتك»، لا أصل له في الشرع. انشر الخير إن تحققت من صحته، ولا تُلزم نفسك بما لم يلزمك الله به.</span></div>`);
+  const segs=ckSegs(t),anyAr=segs.some(x=>!ckLat(x)),anyEn=segs.some(ckLat);let he=null,hen=null;if(anyAr)try{he=await ckLoadHE()}catch(e){}if(anyEn)try{hen=await ckLoadEN()}catch(e){}try{await hLoad()}catch(e){}
+  if((anyAr&&!he)||(anyEn&&!hen))out.push(`<div class="ckr warn" data-noi18n><b>${L2('تعذّر تحميل موسوعة الأحاديث','Could not load the Encyclopedia of Hadith')}</b><span>${L2('تحقق من الإنترنت ثم أعد الفحص.','Check your connection, then check the message again.')}</span></div>`);
+  const ckOpen=id=>HD&&HD.byId[id]!==undefined?` <button class="chip" data-hid="${esc(id)}">افتحه مع شرحه</button>`:'',seen=new Set();
+  if(store.get('ckDeep',0)&&anyAr){try{let n=0;await ckLoadBooks(()=>{n++;R.innerHTML=`<p class="load">جارٍ تحميل فهرس الكتب الستة… ${ar(Math.round(n/32*100))}٪</p>`})}catch(e){out.push('<div class="ckr warn"><b>تعذّر تحميل فهرس الكتب الستة</b><span>تحقق من الإنترنت، والفحص في الموسوعة يعمل.</span></div>')}}
+  for(const sg of segs){
+    if(ckLat(sg)){const nl=ckL(sg);if(nl.split(' ').length<5||FAKEN.some(x=>x[2].test(nl))||CHAINEN.some(x=>x.test(nl)))continue;
+      const m=hen&&ckFindEN(hen,sg);
+      if(m){if(seen.has(m.h[0]))continue;seen.add(m.h[0]);const q=`<q dir="auto" data-noi18n>${esc(m.h[2])}</q><small>${m.same?'':esc((m.h[3]||'').replace(/^\[|\]$/g,''))+' · '}${hSrc()}</small>${ckOpen(m.h[0])}`,gr=esc((m.h[3]||'').replace(/^\[|\]$/g,''));
+        out.push(m.same?`<div class="ckr ok"><b data-noi18n>${L2('✅ وجدناه في موسوعة الأحاديث النبوية: ','✅ Found in the Encyclopedia of Hadith: ')}${gr}</b>${q}</div>`
+          :`<div class="ckr"><b data-noi18n>${L2('🔎 لم نجده بهذا اللفظ، وهذا أقرب حديث إليه في الموسوعة','🔎 Not found in this wording. This is the nearest hadith in the Encyclopedia')}</b><span class="mute" data-noi18n style="font-size:13px">${L2('قارن النص بنفسك، فقد تختلف الترجمة وقد يختلف الحديث.','Compare the wording yourself: it may be another translation, or a different hadith.')}</span>${q}</div>`)}
+      else if(hen)out.push(`<div class="ckr"><b>❔ لم نجده في المصادر المتاحة في التطبيق</b><q dir="auto" data-noi18n>${esc(sg.length>220?sg.slice(0,220)+'…':sg)}</q><span class="mute" style="font-size:13px">لا يعني هذا أنه مكذوب. تحقق منه قبل نشره.</span>${store.get('ckDeep',0)?`<span class="mute" data-noi18n style="display:block;font-size:13px">${L2('البحث في الكتب الستة يعمل مع النص العربي فقط.','The Six Books are searched for Arabic text only.')}</span>`:''}</div>`);
+      continue}
+    const n=ckN(sg),w=n.split(' ');if(w.length<5)continue;if(FAKE.some(f=>n.includes(f[0])))continue;
     let hit=null;
     if(he){const parts=[];for(let k=0;k+4<=w.length;k+=2)parts.push(w.slice(k,k+5).join(' '));let best=null,bs=0;for(const h of he){let sc=0;for(const p of parts)if(h[1].includes(p))sc++;if(sc>bs){bs=sc;best=h}}
-      if(best&&bs>=Math.max(1,Math.ceil(parts.length*.3)))hit=`<div class="ckr ok"><b>✅ وجدناه في موسوعة الأحاديث النبوية: ${esc(best[3]||'')}</b><q data-noi18n>${esc(best[2])}</q><small>${hSrc()}</small> <a class="chip" href="#hadith" data-heq="${esc(best[2].slice(0,40))}">افتحه مع شرحه</a></div>`}
+      if(best&&bs>=Math.max(1,Math.ceil(parts.length*.3)))hit=`<div class="ckr ok"><b>✅ وجدناه في موسوعة الأحاديث النبوية: ${esc(best[3]||'')}</b><q data-noi18n>${esc(best[2])}</q><small>${hSrc()}</small> ${ckOpen(best[0])}</div>`}
     if(!hit&&HSH){const sh=ckShingles(n),cnt={};sh.forEach(h=>(HSH[h]||[]).forEach(id=>cnt[id]=(cnt[id]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
       if(top&&top[1]>=Math.max(2,Math.ceil(sh.length*.4))){const x=HSI[+top[0]];let txt='';try{const L=await kLoad(['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah'][x[0]],x[1]);txt=L[x[2]][1]}catch(e){}
         hit=`<div class="ckr ok"><b>✅ وجدناه في ${KBN[x[0]]}${x[3]?' · '+esc(x[3])+' (الألباني)':' · صحيح'}</b>${txt?`<q data-noi18n>${esc(txt.length>600?txt.slice(0,600)+'…':txt)}</q>`:''}</div>`}}
-    if(hit){found++;out.push(hit)}else out.push(`<div class="ckr"><b>❔ لم نجده في المصادر المتاحة في التطبيق</b><q data-noi18n>${esc(sg.length>220?sg.slice(0,220)+'…':sg)}</q><span class="mute" style="font-size:13px">لا يعني هذا أنه مكذوب. تحقق منه قبل نشره.</span></div>`)}
+    if(hit)out.push(hit);else out.push(`<div class="ckr"><b>❔ لم نجده في المصادر المتاحة في التطبيق</b><q data-noi18n>${esc(sg.length>220?sg.slice(0,220)+'…':sg)}</q><span class="mute" style="font-size:13px">لا يعني هذا أنه مكذوب. تحقق منه قبل نشره.</span></div>`)}
   if(!out.length)out.push('<div class="ckr"><b>لم نجد في الرسالة أحاديث أو عبارات تحتاج إلى تنبيه.</b></div>');
   R.innerHTML=`<h3 style="margin:14px 0 4px">النتيجة</h3>`+out.join('');
-  R.querySelectorAll('[data-heq]').forEach(a=>a.onclick=()=>{setTimeout(()=>{const i=$('#v-hadith .hq');if(i){i.value=a.dataset.heq;i.dispatchEvent(new Event('input'))}},500)})}
+  R.querySelectorAll('[data-hid]').forEach(a=>a.onclick=()=>openHadith(a.dataset.hid))}
 /* --- prophets journeys map --- */
 const PLC={mecca:['مكة',39.83,21.42],madina:['المدينة',39.61,24.47],quds:['القدس',35.23,31.78],khalil:['الخليل',35.10,31.53],babil:['بابل',44.42,32.54],harran:['حرّان',39.03,36.86],misr:['مصر',31.25,30.05],madyan:['مدين',34.95,28.40],tur:['طور سيناء',33.97,28.54],tih:['أرض التيه (سيناء)',33.8,29.6],ninawa:['نينوى',43.15,36.36],hijr:['الحِجر',37.95,26.79],ahqaf:['الأحقاف',49.0,17.0],sadum:['قرى قوم لوط',35.45,31.10],taif:['الطائف',40.41,21.27],lahm:['بيت لحم',35.20,31.70],nasira:['الناصرة',35.30,32.70],tabuk:['تبوك',36.57,28.38],badr:['بدر',38.77,23.78],khaybar:['خيبر',39.29,25.70],hawran:['حوران',36.1,32.75],balbak:['بعلبك',36.2,34.0]};
 const PJ=[
@@ -6650,7 +6703,7 @@ admLink();addEventListener('hashchange',admLink);
  const T=$('#aCopyT');T.setAttribute('data-noi18n','');T.textContent=L2('نسخ التفسير','Copy meaning');
  T.onclick=()=>put(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${$("#shRef").textContent}]\n\n${EN?'':$('#shKind .on').textContent+':\n'}${clean(read($('#shBody')))}`)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={ap:{cut:b=>apCut(b),get m(){return AP},get G(){return AG},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={showWord:(g,i)=>showWord(g,i),ap:{cut:b=>apCut(b),get m(){return AP},get G(){return AG},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.v=()=>curV();window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>

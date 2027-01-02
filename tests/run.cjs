@@ -2307,6 +2307,49 @@ test('mosque map: the round button and the blue dot zoom to where the phone is, 
   }
 });
 
+/* ---------------- Jan 2: three faults seen while taking pictures of the app ---------------- */
+test('sheet: in English the reciter name beside Listen is drawn once, and the choice still works', async (b, base) => {
+  await Promise.all(['', 'kaaba'].map(async skin => {
+    const { ctx } = await L.phone(b, { lang: 'en', skin }), { p, errs } = await L.open(ctx, base, 'mushaf', 3500);
+    await p.evaluate(() => document.querySelector('#v-mushaf [data-s="0"]').click()); await sleep(2500);
+    const xy = await p.evaluate(() => { const r = document.querySelector('#reader [data-g]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.mouse.move(...xy); await p.mouse.down(); await sleep(900); await p.mouse.up(); await sleep(1500);
+    const R = () => p.evaluate(() => { const s = document.querySelector('#sheet .recSel'), l = s.nextElementSibling; return { on: document.querySelector('#sheet').classList.contains('on'), sel: getComputedStyle(s).color, name: l.textContent, lab: getComputedStyle(l.firstChild).color }; });
+    let r = await R(); must(r.on && /, 0\)$/.test(r.sel) && r.name.length > 5 && !/, 0\)$/.test(r.lab), 'name drawn twice or not at all: ' + JSON.stringify(r));
+    await p.evaluate(() => { const s = document.querySelector('#sheet .recSel'); s.value = [...s.options].find(o => o.value !== s.value && o.value !== '*' && !o.disabled).value; s.dispatchEvent(new Event('change', { bubbles: true })); }); await sleep(500);
+    const n = (await R()).name; must(n !== r.name && n.length > 5, 'the name did not follow the choice: ' + n); noErrs(errs); await ctx.close();
+  }));
+});
+
+test('word journey: the word is readable inside the hadith lines in every colour set, day and night', async (b, base) => {
+  const all = [...new Set([...fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8').matchAll(/data-skin=["']?(\w+)/g)].map(m => m[1]))]; must(all.length > 10 && all.includes('night'), 'colour sets: ' + all);
+  const { ctx } = await L.phone(b, { skin: 'night' }), { p, errs } = await L.open(ctx, base, 'word', 3000);
+  await p.evaluate(() => window.__t.showWord(1, 0)); await p.waitForSelector('.whd mark', { timeout: 15000 });
+  const C = await p.evaluate(async all => { const out = [], m = document.querySelector('.whd mark'), R = document.documentElement, was = R.outerHTML.slice(0, 200), cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d', { willReadFrequently: true });
+    const st = document.createElement('style'); st.textContent = '*{transition:none!important}'; document.head.append(st);
+    const px = () => [...x.getImageData(0, 0, 1, 1).data].slice(0, 3), put = s => { x.fillStyle = s; x.fillRect(0, 0, 1, 1); }, lum = a => { const [r, g, b] = a.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const one = n => { const ch = []; for (let e = m; e; e = e.parentElement) ch.unshift(getComputedStyle(e).backgroundColor); put('#fff'); ch.forEach(put); const bg = lum(px()); put(getComputedStyle(m).color); const ink = lum(px()); out.push([n, (Math.max(bg, ink) + .05) / (Math.min(bg, ink) + .05), bg]); };
+    one('night as opened'); for (const s of all) { R.dataset.skin = s; one(s); } return out; }, all);
+  must(C[0][2] < .2, 'the night look is not dark: ' + C[0]); const bad = C.filter(c => c[1] < 4.5); must(!bad.length, 'hard to read: ' + bad.map(c => c[0] + ' ' + c[1].toFixed(2))); noErrs(errs); await ctx.close();
+});
+
+test('message checker: English messages are checked too, and a changed hadith is never called found', async (b, base) => {
+  await Promise.all(['en', 'ar'].map(async lang => {
+    const { ctx } = await L.phone(b, { lang }), { p, errs } = await L.open(ctx, base, 'check', 3000);
+    const ask = async m => { await p.evaluate(() => { document.querySelector('#ckRes').innerHTML = ''; }); await p.fill('#ckT', m); await p.click('#ckGo'); await p.waitForSelector('#ckRes .ckr', { timeout: 15000 });
+      return p.evaluate(() => [...document.querySelectorAll('#ckRes .ckr')].map(x => ({ k: x.className.replace('ckr', '').trim(), t: x.innerText, open: !!x.querySelector('[data-hid]') }))); };
+    let r = await ask('The Prophet said: Seek knowledge even if you have to go as far as China. Forward this to 10 people.');
+    must(r.length === 2 && r[0].k === 'bad' && r[1].k === 'warn', 'false hadith + chain: ' + JSON.stringify(r)); if (lang === 'en') must(!/[\u0621-\u064a]{2}/.test(r[0].t + r[1].t), 'Arabic left in English');
+    r = await ask('The Prophet (peace be upon him) said: "Whoever believes in Allah and the Last Day should honor his neighbor."'); must(r.length === 1 && r[0].k === 'ok' && r[0].open, 'true hadith: ' + JSON.stringify(r));
+    r = await ask('The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.'); must(r.length === 1 && !r[0].k && r[0].open && /Umar/.test(r[0].t), 'another translation: ' + JSON.stringify(r));
+    r = await ask('Whoever fasts Ramadan out of faith will own seven golden palaces and will never fall ill again in his life'); must(r.every(x => x.k !== 'ok'), 'changed hadith called found: ' + JSON.stringify(r));
+    for (const m of ['Cleanliness is half of faith and prayer is a light for you', 'Please join us for dinner tomorrow evening at the community centre near the big park']) { r = await ask(m); must(r.every(x => !x.k && !(/park/.test(m) && x.open)), m + ': ' + JSON.stringify(r)); }
+    r = await ask('قال رسول الله ﷺ: «إنما الأعمال بالنيات وإنما لكل امرئ ما نوى»'); must(r.length === 1 && r[0].k === 'ok' && r[0].open, 'Arabic message: ' + JSON.stringify(r));
+    await p.click('#ckRes [data-hid]'); await sleep(1500); must(/نوى|intended/.test(await p.evaluate(() => document.querySelector('#hsheet.on') ? document.querySelector('#hsheet').innerText : '')), 'the hadith did not open');
+    noErrs(errs, lang); await ctx.close();
+  }));
+});
+
 /* ---------------- runner ---------------- */
 (async () => {
   const { srv, base } = await L.serve();
