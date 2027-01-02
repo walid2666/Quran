@@ -5319,8 +5319,9 @@ moreView=function(){
     res.innerHTML=u.length?`<div class="hmG"><div class="hmGb">${u.map(r=>r.outerHTML).join('')}</div></div>`:`<p id="hmNo">لا يوجد قسم بهذا الاسم</p>`;res.hidden=false;mn.hidden=true}};
 Object.assign(a11y,{more:moreView});
 
-/* ===== b11: «استمع» asks which sheikh first ===== */
+/* ===== b11: «استمع» asks which sheikh only until one is chosen (qa_rec), or when the chosen one did not record this surah ===== */
 let RQ=null;
+function rqKnown(g){const r=RECS.find(x=>x.id===rec);return !!r&&store.get('rec',null)===rec&&rqOk(r,g)}
 const DK={f:'top',q:''};
 function rqOk(r,g){return !r.full||g==null||r.sl.includes(FL[g][0]+1)}
 function rqRow(r,g){const ok=rqOk(r,g),on=r.id===rec;
@@ -5333,7 +5334,7 @@ function rqRender(){const g=RQ.g,cur=RECS.find(x=>x.id===rec),ok=!RQ.pick&&rqOk(
   $('#rqBody').innerHTML=(ok?`<div class="rqLast"><div class="rqN"><small>آخر قارئ اخترته</small><b data-noi18n>${esc(recName(cur))}</b> <span class="mute" data-noi18n>(${recSty(cur,style)})</span></div><button class="btn rqGo" data-rq="${rec}|${style}">▶ شغّل</button></div><div class="rqH">أو اختر قارئًا آخر</div>`:'')
     +'<div class="rkB" id="rqBar" data-noi18n></div><div class="rqL" id="rqList" data-noi18n></div>';DK.f='top';DK.q='';recBar($('#rqBar'),DK,rqDraw);rqDraw()}
 function pickRec(){askRec(P.on?P.g:null,()=>{if(P.on)playG(P.g,P.bas);else toast('القارئ: '+RECS.find(x=>x.id===rec).n)},1)}
-function askRec(g,go,pick){if(!pick&&(g==null||!FL[g])){go();return}RQ={g,go,pick};
+function askRec(g,go,pick){if(!pick&&(g==null||!FL[g]||rqKnown(g))){if($('.sheet.on'))closeUI(go);else go();return}RQ={g,go,pick};
   $$('.sheet').forEach(x=>x.classList.remove('on'));const st=history.state||{};
   if(st.sheet||st.dlg)history.replaceState({...st,sheet:1,dlg:0},'');else history.pushState({...st,sheet:1,dlg:0},'');
   rqRender();$('#veil').classList.add('on');$('#rqDlg').classList.add('on');$('#rqBody').scrollTop=0}
