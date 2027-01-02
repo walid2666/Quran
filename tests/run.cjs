@@ -482,10 +482,10 @@ test('audio: the recitation goes on into the next surah until it is stopped, and
     const { ctx, audio } = await L.phone(b), { p, errs } = await L.open(ctx, base, mp ? 'mp/1' : 'mushaf', 4500); if (!mp) { await p.evaluate(() => __t.openPage(0)); await p.waitForTimeout(1500); }
     const files = () => audio.map(u => u.split('/').pop()), root = mp ? '#mpW' : '#rPage';
     // the last verses of al-Fatiha from the listen button of a verse, left alone
-    await p.evaluate(() => { const w = document.querySelector('#au'); w.addEventListener('play', () => { (window.__seq = window.__seq || []).push(__t.hf.g); }); let was = false; window.__turn = 0; const f = () => { if (__t.mf.on && !was) __turn++; was = __t.mf.on; requestAnimationFrame(f); }; f(); });
+    await p.evaluate(() => { const w = document.querySelector('#au'); window.__seq = []; w.addEventListener('timeupdate', () => { __seq.push(__t.hf.g); }); let was = false; window.__turn = 0; const f = () => { if (__t.mf.on && !was) __turn++; was = __t.mf.on; requestAnimationFrame(f); }; f(); });
     await p.dblclick(root + ' .ay[data-g="5"]'); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#aListen').click()); await p.waitForTimeout(500);
     await p.evaluate(() => { const x = [...document.querySelectorAll('#rqDlg button')].find(b => b.textContent.includes('شغّل')); if (x && x.getClientRects().length) x.click(); });
-    await p.waitForFunction(() => __t.hf.g >= 8 && !__t.mf.on, null, { timeout: 20e3 });
+    await p.waitForFunction(() => __t.hf.g >= 8 && __seq.includes(8) && !__t.mf.on, null, { timeout: 20e3 });
     const a = await p.evaluate(r => ({ page: __t.page, on: __t.hf.on, turn: __turn, seq: __seq.filter((x, i, A) => x !== A[i - 1]).join(), cur: !!document.querySelector(r + ' .ay.cur') }), root);
     must(a.page === 2 && a.on && a.turn === 1 && a.cur && /^5,6,7,8/.test(a.seq) && files().includes('002002.mp3'), root + ': ' + JSON.stringify(a));
     // at-Tawbah has no basmala, and the sleep timer's end of surah still stops
@@ -537,32 +537,42 @@ test('audio: a reciter with whole surahs: the recited ayah is marked, the page t
   down = true; await p.evaluate(() => { location.hash = '#mp/106'; }); await p.waitForTimeout(1200); s = await st(); must(s.on && !s.m && s.v === null && s.page === 106 && /00[45]\.mp3$/.test(audio[audio.length - 1]), 'without ayah times: ' + JSON.stringify(s));
   noErrs(errs); await ctx.close();
 });
-test('audio: next ayah is ready early, long silence is left out, voice is whole', async (b, base) => {
+test('audio: a page is fetched whole and recited as one sound, the next page is ready, the voice is whole', async (b, base) => {
   // gap.mp3 = 2 s silence + 2 s tone + 2 s silence
   const gap = fs.readFileSync(path.join(__dirname, 'fixtures', 'gap.mp3'));
-  const { ctx } = await L.phone(b, {}); const asked = []; let fail = '';
-  await ctx.route(/everyayah\.com/, r => { const u = r.request().url(); asked.push(u.split('/').pop());
-    return fail && u.includes(fail) && r.request().resourceType() === 'fetch' ? r.abort() : r.fulfill({ status: 200, contentType: 'audio/mpeg', body: gap, headers: { 'access-control-allow-origin': '*' } }); });
+  const { ctx } = await L.phone(b, {}); const asked = []; let fail = '', slow = 0;
+  await ctx.route(/everyayah\.com/, async r => { const u = r.request().url(); asked.push(u.split('/').pop()); if (slow) await sleep(slow);
+    return (fail && u.includes(fail) && r.request().resourceType() === 'fetch' ? r.abort() : r.fulfill({ status: 200, contentType: 'audio/mpeg', body: gap, headers: { 'access-control-allow-origin': '*' } })).catch(() => {}); });
   const { p, errs } = await L.open(ctx, base, 'listen', 3000);
-  const st = () => p.evaluate(() => { const a = document.querySelector('#au'), P = __t.ap.P; return { g: P.g, on: P.on, off: P.off, blob: a.src.startsWith('blob:'), right: !a.src.startsWith('blob:') || (__t.ap.m.get(P.u) || {}).b === a.src, u: P.u.split('/').pop(), d: a.duration }; });
-  const until = async (f, ms, what) => { for (const e = Date.now() + ms; Date.now() < e; await p.waitForTimeout(60)) { const s = await st(); if (f(s)) return s; } throw new Error(what + ': ' + JSON.stringify(await st())); };
-  // the cut itself: silence goes, the 2 s of sound stay
-  const c = await p.evaluate(async x => { const r = await __t.ap.cut(Uint8Array.from(atob(x), c => c.charCodeAt(0)).buffer), C = new OfflineAudioContext(1, 1, 44100);
-    const d = (await C.decodeAudioData(await new Blob(r.parts).arrayBuffer())).getChannelData(0); let n = 0; for (let i = 0; i + 441 <= d.length; i += 441) { let m = 0; for (let j = i; j < i + 441; j++) m = Math.max(m, Math.abs(d[j])); if (m > .05) n++; } return { off: r.off, tail: r.tail, len: d.length / 44100, voice: n / 100 }; }, gap.toString('base64'));
-  must(c.off > 1700 && c.off < 1900 && c.tail > 1.5 && c.tail < 1.75, 'wrong cut: ' + JSON.stringify(c)); must(Math.abs(c.voice - 2) < .05, 'the voice was cut: ' + JSON.stringify(c));
-  // 2:5 comes straight from the net, its long end is skipped; 2:6 was ready and is short
-  const t0 = Date.now(); await p.evaluate(() => __t.ap.go(11, false));
-  await until(s => s.g === 12, 5600, 'the silent end of the first ayah was not skipped'); must(Date.now() - t0 > 3900, 'the first ayah was cut short');
-  let s = await until(s => s.g === 12 && s.d > 0, 2000, 'no second ayah'); must(s.blob && s.off > 1700 && s.d < 3, 'second ayah was not ready: ' + JSON.stringify(s));
-  // a jump while the next ayat are ready plays the ayah asked for, then goes on from there
-  await p.evaluate(() => __t.ap.go(300, false)); s = await st(); must(s.g === 300 && s.right && s.u === '003008.mp3', 'jump plays another ayah: ' + JSON.stringify(s));
-  await until(s => s.g === 301 && s.blob && s.right, 6500, 'did not go on after the jump');
-  // pause stops everything; an ayah that cannot be fetched early still plays the old way
-  await p.evaluate(() => document.querySelector('#au').pause()); const g = (await st()).g; await p.waitForTimeout(3000); must((await st()).g === g, 'moved on while paused');
-  fail = '004003'; await p.evaluate(() => __t.ap.go(494, false)); s = await until(s => s.g === 495 && s.d > 0, 8000, 'did not move to the ayah that failed early'); must(s.u === '004003.mp3' && !s.blob, 'fallback: ' + JSON.stringify(s));
-  // the end of a surah goes on with the next one, its basmala and first ayah ready early
-  await p.evaluate(() => __t.ap.go(6, false)); s = await until(s => s.g === 7, 8000, 'did not go on into the next surah'); must(s.on && s.u === '001001.mp3' && s.blob, 'the basmala of the next surah was not ready: ' + JSON.stringify(s));
-  s = await until(s => s.g === 7 && s.u === '002001.mp3', 8000, 'no first ayah after the basmala'); must(s.blob, 'the first ayah of the next surah was not ready');
+  await p.evaluate(() => { window.__ls = 0; document.querySelector('#au').addEventListener('loadstart', () => __ls++); });
+  const st = () => p.evaluate(() => { const a = document.querySelector('#au'), P = __t.ap.P, G = __t.ap.G; return { g: P.g, on: P.on, ld: P.ld || 0, paused: a.paused, blob: a.src.startsWith('blob:'), k: G && a.src === G.b ? G.k.map(x => x.u.split('/').pop()) : [], i: G && G.i, t: a.currentTime, at: G && G.k.map(x => x.s), u: P.u.split('/').pop(), ls: __ls, now: document.querySelector('#pNow').textContent }; });
+  const until = async (f, ms, what) => { for (const e = Date.now() + ms; Date.now() < e; await p.waitForTimeout(40)) { const s = await st(); if (f(s)) return s; } throw new Error(what + ': ' + JSON.stringify(await st())); };
+  const go = (g, x) => p.evaluate(([g, x]) => x ? __t.play(g) : __t.ap.go(g, false), [g, x]), tap = q => p.evaluate(q => document.querySelector(q).click(), q);
+  // two ayat joined: 2 s + 2 s of sound, and next to nothing between them
+  const c = await p.evaluate(async x => { const b = () => Uint8Array.from(atob(x), c => c.charCodeAt(0)).buffer, r = await __t.ap.cut(b()), C = new OfflineAudioContext(1, 1, 44100);
+    const loud = d => { const v = []; for (let i = 0; i + 441 <= d.length; i += 441) { let m = 0; for (let j = i; j < i + 441; j++) m = Math.max(m, Math.abs(d[j])); v.push(m > .05); } return v; };
+    const d = (await C.decodeAudioData(await new Blob([r.d, r.d]).arrayBuffer())).getChannelData(0), v = loud(d), one = loud((await C.decodeAudioData(b())).getChannelData(0)).filter(x => x).length / 100;
+    return { one, off: r.off, t: r.t, len: d.length / 44100, voice: v.filter(x => x).length / 100, gap: v.slice(v.indexOf(true), v.lastIndexOf(true)).filter(x => !x).length / 100 }; }, gap.toString('base64'));
+  must(Math.abs(c.voice - 2 * c.one) < .05 && Math.abs(c.len - 2 * c.t) < .01, 'the voice was cut: ' + JSON.stringify(c)); must(c.gap < .36, 'a pause was left: ' + JSON.stringify(c));
+  // page 3 is verses 12 to 22 (from 0): nothing sounds before all of it is here, then it is one sound
+  slow = 400; await go(12); let s = await st(); must(s.ld && s.paused && s.on && /تحميل/.test(s.now), 'the wait is not shown: ' + JSON.stringify(s));
+  s = await until(s => !s.paused && s.ls, 6000, 'the page did not start'); slow = 0; must(s.k.length === 11 && s.k[0] === '002006.mp3' && s.k[10] === '002016.mp3', 'not the whole page: ' + JSON.stringify(s)); const ls = s.ls;
+  for (let g = 13; g < 16; g++) { s = await until(s => s.g === g, 3500, 'did not reach verse ' + g); must(s.t - s.at[g - 12] < .2 && s.t >= s.at[g - 12] - .03, 'moved on at the wrong moment: ' + JSON.stringify(s)); }
+  must(s.ls === ls && !s.paused && s.u === '002009.mp3', 'something was loaded between two ayat: ' + JSON.stringify(s)); must(asked.includes('002017.mp3') && asked.includes('002024.mp3'), 'the next page was not fetched: ' + asked.slice(-4));
+  // the next page: one new sound, already here
+  const n = asked.length; await p.evaluate(() => { const a = document.querySelector('#au'); a.currentTime = __t.ap.G.k[10].s + .2; }); await until(s => s.g === 22, 1500, 'last verse of the page');
+  s = await until(s => s.g === 23 && !s.paused, 3200, 'did not go on to the next page'); must(s.ls === ls + 1 && !s.ld && s.k[0] === '002017.mp3', 'next page: ' + JSON.stringify(s)); must(!asked.slice(n).includes('002017.mp3'), 'the next page was fetched again');
+  // another place plays the ayah asked for; stop while it is being fetched stays silent
+  await go(300); s = await until(s => !s.paused, 4000, 'jump'); must(s.g === 300 && s.k[0] === '003008.mp3' && s.u === s.k[0], 'jump plays another ayah: ' + JSON.stringify(s));
+  slow = 500; await go(1000); await tap('#pPlay'); await p.waitForTimeout(3000); s = await st(); must(s.paused && !s.ld && s.g === 1000, 'started after it was held: ' + JSON.stringify(s)); slow = 0;
+  await tap('#pPlay'); await until(s => !s.paused && s.g === 1000, 4000, 'play after holding'); slow = 500; await go(2000); await tap('#pStop'); await p.waitForTimeout(2500); s = await st(); must(s.paused && !s.on && !s.ld, 'started after Stop: ' + JSON.stringify(s)); slow = 0;
+  // repeat: the same ayah again, not the next one
+  await tap('#pRep'); await go(12); s = await until(s => !s.paused, 4000, 'repeat'); must(s.k.length === 1, 'repeat: ' + JSON.stringify(s)); await p.waitForTimeout(3000); s = await st(); must(s.g === 12 && !s.paused, 'not repeated: ' + JSON.stringify(s)); for (let i = 0; i < 5; i++) await tap('#pRep');
+  // an ayah that cannot be fetched plays the old way, and the recitation goes on after it
+  fail = '004003'; await go(494); await until(s => s.g === 495 && !s.blob && !s.paused, 9000, 'did not move to the ayah that failed'); await until(s => s.g === 496 && s.blob && !s.paused, 9000, 'did not go on after it'); fail = '';
+  // the last ayah of al-Fatiha, then the basmala and the first ayah of al-Baqarah
+  await go(6); s = await until(s => s.g === 7 && !s.paused, 6000, 'did not go on into the next surah'); must(s.u === '001001.mp3' && s.k.slice(0, 2).join() === '001001.mp3,002001.mp3', 'the basmala: ' + JSON.stringify(s));
+  await until(s => s.g === 7 && s.u === '002001.mp3' && s.i === 1, 4000, 'no first ayah after the basmala');
   noErrs(errs); await ctx.close();
 });
 
