@@ -2441,8 +2441,8 @@ const resumeG=()=>{const s=+$('#lSurah').value,lg=P.g>=0?P.g:store.get('lastG',-
 const lLabel=()=>{const r=resumeG();$('#lPlay').textContent=r>=0?'▶ أكمل من آية '+ar(FL[r][1]):'▶ ابدأ التلاوة'};
 $('#lPlay').onclick=()=>{const r=resumeG();if(r>=0)playG(r,false);else playFrom(ST[+$('#lSurah').value])};
 function playFrom(g,single){P.single=!!single;const a=FL[g][1],s=FL[g][0];playG(g,a===1&&s!==0&&s!==8&&!single)}
-function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}P.w=g;g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';P.u=url(g,bas);clearTimeout(apT);apN++;{const o=AP.get(P.u);P.off=o&&o.b?o.off:0;au.src=o&&o.b||P.u}au.playbackRate=P.spd;if(P.full)tmStart(P.w);else if(P.tmN){P.tmN++;au.muted=false}
-  au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});$('#player').classList.add('on');updP();markCur()}
+function playG(g,bas){{const R=RECS.find(x=>x.id===rec);P.full=!!R.full;if(R.full){const sn=FL[g][0]+1;if(!R.sl.includes(sn)){au.pause();P.on=false;$('#player').classList.remove('on');markCur();toast('تلاوة '+recName(R)+' غير متاحة لسورة '+SN[sn-1]+'. المتاح له '+ar(R.sl.length)+' سورة فقط، فاختر قارئًا آخر لهذه السورة.');return}P.w=g;g=ST[sn-1];bas=false}}P.g=g;P.bas=bas;P.on=true;store.set('lastG',g);if(+$('#lSurah').value!==FL[g][0]){$('#lSurah').value=FL[g][0];store.set('lSurah',FL[g][0]);if($('#v-listen').classList.contains('on'))renderListen()}lLabel();$('#aerr').style.display='none';P.u=url(g,bas);if(P.full){agOff();P.off=0;agStart(P.u);tmStart(P.w)}else{if(P.tmN){P.tmN++;au.muted=false}agPlay(g,bas)}
+  $('#player').classList.add('on');updP();markCur()}
 function updP(){$('#pNow').textContent=P.full&&P.g>=0?`سورة ${SN[FL[P.g][0]]} كاملة`:P.bas?`البسملة · سورة ${SN[FL[P.g][0]]}`:ref(P.g);$('#pRec').textContent=(r=>r.n+' ('+recSty(r,style)+')')(RECS.find(x=>x.id===rec));$('#pPlay').textContent=au.paused?'▶':'⏸';$('#pRep').classList.toggle('on',P.rep)}
 function markCur(){$$('.ay.cur').forEach(e=>e.classList.remove('cur'));if(!P.on||curV()==null)return;$$(`.ay[data-g="${curV()}"]`).forEach(e=>{e.classList.add('cur');if(e.closest('.view.on'))e.scrollIntoView({block:'center',behavior:'smooth'})})}
 /* whole-surah recitations: mp3quran.net publishes when each ayah starts, for most of them. With it the recited ayah is known (P.v), so it is marked, the page turns with it, and it can start from any ayah.
@@ -2471,11 +2471,11 @@ au.onended=()=>{if(P.full){if(P.rep)return playG(P.g,false);return surEnd()}if(P
 au.onplay=au.onpause=updP;
 au.onerror=()=>{if(P.on)audioFail()};
 function audioFail(){const e=$('#aerr');e.style.display='block';e.innerHTML=`تعذّر تشغيل الصوت. تحقق من اتصالك بالإنترنت وحاول مرة أخرى، أو <a href="${esc(P.u||au.src)}" target="_blank" rel="noopener">استمع إلى هذه الآية في صفحة جديدة</a>.`}
-$('#pPlay').onclick=()=>{if(au.paused){if(P.g>=0&&P.u!==url(P.g,P.bas))playG(P.full&&P.v!=null?P.v:P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
+$('#pPlay').onclick=()=>{if(P.ld){agOff();P.u='';updP()}else if(au.paused){if(P.g>=0&&P.u!==url(P.g,P.bas))playG(P.full&&P.v!=null?P.v:P.g,P.bas);else au.play().catch(()=>audioFail())}else au.pause()};
 $('#pNext').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=R.sl.find(x=>x>c);if(n)playG(ST[n-1],false);return}const n=P.g+1;if(n<6236)playG(n,false)};$('#pPrev').onclick=()=>{if(P.full){const R=RECS.find(x=>x.id===rec),c=FL[P.g][0]+1,n=[...R.sl].reverse().find(x=>x<c);if(n)playG(ST[n-1],false);return}if(P.g>0)playG(P.g-1,false)};
 $('#pRep').onclick=()=>{P.rep=!P.rep;updP();toast(P.rep?'تكرار الآية مفعّل':'أُلغي التكرار')};
 $('#pSpd').onclick=()=>{P.spd=P.spd===1?1.25:P.spd===1.25?.75:1;au.playbackRate=P.spd;$('#pSpd').textContent=ar(P.spd)+'×'};
-$('#pStop').onclick=()=>{au.pause();P.on=false;$('#player').classList.remove('on');markCur()};
+$('#pStop').onclick=()=>{agOff();au.pause();P.on=false;$('#player').classList.remove('on');markCur()};
 /* ===== batch 1 features ===== */
 function splOrnU(o,gc,suf){return splOrn(o,gc).replace(/id="(sg|cp|hc)"/g,'id="$1'+suf+'"').replace(/url\(#(sg|hc)\)/g,'url(#$1'+suf+')').replace(/#cp"/g,'#cp'+suf+'"')}
 const XD={};const getX=n=>XD[n]||(XD[n]=fetch('data/x/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete XD[n];throw e}));
@@ -2669,12 +2669,16 @@ au.addEventListener('play',wLoop);au.addEventListener('seeked',()=>{wLastK=-2;wT
 {const _mc=markCur;markCur=function(){_mc();wLastK=-2;if(!P.on)wClear()}}
 P.repN=0;P.repDone=0;
 {const _oe=au.onended;au.onended=()=>{if(!P.bas&&P.repN&&(P.repN===Infinity||P.repDone<P.repN-1)){P.repDone++;toast('تكرار '+ar(P.repDone+1)+(P.repN===Infinity?'':' من '+ar(P.repN)));return playG(P.g,false)}P.repDone=0;const r=P.rep;P.rep=false;_oe();P.rep=r}}
-/* ===== no long silence between the ayat =====
-   Each ayah is its own mp3. The next two are fetched while this one plays, and whole SILENT mp3 frames at the
-   two ends are left out, so the voice itself is never re-encoded or cut. Files are kept by address: playG only
-   uses one when it is the address it needs. AP[address] = {b: blob address, off: ms left out at the start, tail: seconds of extra silence at the end of the original}.
+/* ===== the recitation has no pause between the ayat =====
+   Each ayah is its own mp3. The ayat of a page are fetched, the SILENT mp3 frames at the two ends of each are left
+   out, and the rest is joined into one sound (AG), so nothing is loaded or started between two ayat. While a page is
+   recited the next one is fetched. The voice is never re-encoded or cut. AP[address] = {d: the kept frames, t: seconds,
+   off: ms left out at the start, f: format}. Only sounds of one format are joined.
+   AG = {b: blob address, k: [{g,bas,u,s: where it starts, off}], i: the one being recited}.
+   When one ayah ends inside AG, agTick calls au.onended() as if its file had ended, so repeat, the plan and the sleep timer work as before; playG then
+   finds that the ayah it wants is the one already coming, and leaves the sound alone.
    The teaching Mushaf (Husary_Muallim) keeps its silence: the learner repeats in it */
-const AP=new Map(),AP_IN=.15,AP_OUT=.35;let apC=null,apT=0,apN=0;
+const AP=new Map(),AP_IN=.03,AP_OUT=.02,AP_END=.036;let apC=null,AG=null,AGN=0,agT=0,agX=0;
 function apFrames(d){let i=0;const F=[],n=d.length;if(d[0]===73&&d[1]===68&&d[2]===51)i=10+((d[6]&127)<<21|(d[7]&127)<<14|(d[8]&127)<<7|d[9]&127);
   const at=i=>{if(i+4>n||d[i]!==255||(d[i+1]&224)!==224||(d[i+1]>>1&3)!==1)return null;const v=d[i+1]>>3&3,b=d[i+2]>>4,s=d[i+2]>>2&3;if(v===1||s===3||!b||b===15)return null;
     const r=[44100,48000,32000][s]/(v===3?1:v===2?2:4),k=(v===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[b];return[i,Math.floor((v===3?144e3:72e3)*k/r)+(d[i+2]>>1&1),(v===3?1152:576)/r]};
@@ -2682,28 +2686,49 @@ function apFrames(d){let i=0;const F=[],n=d.length;if(d[0]===73&&d[1]===68&&d[2]
   if(F.length){const s=String.fromCharCode.apply(null,d.subarray(F[0][0],F[0][0]+44));if(/Xing|Info/.test(s))F.shift()}return F}
 function apRms(d,F){const a=F[0][0],l=F[F.length-1],cut=d.slice(a,l[0]+l[1]).buffer;
   if(!apC)apC=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
-  return new Promise((ok,no)=>{const p=apC.decodeAudioData(cut,ok,no);if(p&&p.catch)p.catch(no)}).then(b=>{const x=b.getChannelData(0),w=441,R=[];for(let i=0;i+w<=x.length;i+=w){let s=0;for(let j=i;j<i+w;j++)s+=x[j]*x[j];R.push(Math.sqrt(s/w))}return R})}
-async function apCut(buf){const d=new Uint8Array(buf),F=apFrames(d),raw={parts:[buf],off:0,tail:0};if(F.length<20)return raw;
-  const h=[],t=[];let s=0;for(let i=0;i<F.length&&s<5;i++){h.push(F[i]);s+=F[i][2]}s=0;for(let i=F.length-1;i>=0&&s<5;i--){t.unshift(F[i]);s+=F[i][2]}
-  const H=await apRms(d,h),T=await apRms(d,t),q=H.concat(T).reduce((a,b)=>Math.max(a,b),0)*.01;if(!q)return raw;
-  let a=H.findIndex(v=>v>q),z=T.length-1;while(z>=0&&T[z]<=q)z--;if(a<0||z<0)return raw;
-  const lead=Math.max(0,a/100-AP_IN),tail=Math.max(0,(T.length-1-z)/100-AP_OUT);let i=0,j=F.length,off=0,c=0;
-  while(off+F[i][2]<=lead)off+=F[i++][2];while(c+F[j-1][2]<=tail)c+=F[--j][2];
-  if(!i&&j===F.length)return raw;const e=F[j-1];return{parts:[d.subarray(F[i][0],e[0]+e[1])],off:off*1000,tail:c}}
-function apGet(u){if(AP.has(u))return AP.get(u).p;const o={};AP.set(u,o);
-  o.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>(/_Muallim_/.test(u)?Promise.reject():apCut(b)).catch(()=>({parts:[b],off:0,tail:0}))).then(c=>{if(AP.get(u)!==o)return;o.off=c.off;o.tail=c.tail;o.b=URL.createObjectURL(new Blob(c.parts,{type:'audio/mpeg'}))}).catch(()=>{if(AP.get(u)===o)AP.delete(u)});
-  for(const[k,v]of AP){if(AP.size<=6)break;if(k===u||v.b&&v.b===au.src)continue;AP.delete(k);if(v.b)URL.revokeObjectURL(v.b)}return o.p}
-/* what plays after this ayah, or null when nothing does */
-function apNext(){if(!P.on||P.full||P.g<0)return null;if(P.bas||P.rep)return P.g;if(P.single)return null;const n=P.g+1;return n<FL.length&&FL[n][0]===FL[P.g][0]?n:null}
-async function apAhead(){const k=++apN;if(!P.on||P.full||!window.fetch)return;const u=P.u,n=apNext();if(n==null){const m=P.g+1,t=m<FL.length?surNext():-1;if(!P.single&&t>0&&FL[m][0]===t){if(t!==8)apGet(url(m,true));apGet(url(m,false))}return}
-  await apGet(url(n,false));if(k!==apN)return;
-  if(au.src===u){await apGet(u);if(k!==apN)return;apEnd()}
-  const m=n+1;if(m<FL.length&&FL[m][0]===FL[n][0]&&!P.single)apGet(url(m,false))}
-/* the first ayah played straight from the net still has its silence: move on when only silence is left */
-function apEnd(){clearTimeout(apT);const u=P.u,o=AP.get(u);if(!o||!o.tail||au.src!==u||au.paused||!isFinite(au.duration)||HFX||apNext()==null)return;
-  const s=(au.duration-o.tail-au.currentTime)/au.playbackRate;if(s>1.2)return;
-  apT=setTimeout(()=>{if(P.u===u&&au.src===u&&!au.paused&&!au.ended&&au.currentTime>=au.duration-o.tail-.05&&!HFX&&apNext()!=null)au.onended()},Math.max(0,s*1000))}
-au.addEventListener('timeupdate',apEnd);au.addEventListener('canplaythrough',apAhead);
+  return new Promise((ok,no)=>{const p=apC.decodeAudioData(cut,ok,no);if(p&&p.catch)p.catch(no)}).then(b=>{const x=b.getChannelData(0),w=441,R=[],E=[];for(let i=1;i+w<=x.length;i+=w){let s=0,e=0;for(let j=i;j<i+w;j++){const v=x[j],y=v-x[j-1];s+=v*v;e+=y*y}R.push(Math.sqrt(s/w));E.push(Math.sqrt(e/w))}return[R,E]})}
+/* how many frames to leave out at the start and at the end. Start: up to the first sound (35 dB below the voice). End: after the last letter only its echo is left, which fades for up to a second
+   and is heard as a pause: it ends 29 dB below the voice. Whispered last letters (س ه ح) are weak but sharp, so the sharp part of the sound (E) is looked at as well */
+async function apEdges(d,F,max){max=max||5;const h=[],t=[],top=(A,B)=>A.concat(B).reduce((a,b)=>Math.max(a,b),0);let s=0;for(let i=0;i<F.length&&s<max;i++){h.push(F[i]);s+=F[i][2]}s=0;for(let i=F.length-1;i>=0&&s<max;i--){t.unshift(F[i]);s+=F[i][2]}
+  const[H,HE]=await apRms(d,h),[T,TE]=await apRms(d,t),q=top(H,T),e=top(HE,TE);let a=H.findIndex((v,i)=>v>q*.018||HE[i]>e*.018),z=T.length-1;while(z>=0&&T[z]<=q*AP_END&&TE[z]<=e*AP_END)z--;
+  /* some old recordings have more than 5 seconds of silence */
+  if(!q||a<0||z<0)return max<20&&F.length>h.length?apEdges(d,F,max*4):[0,0];
+  const lead=a/100-AP_IN,tail=(T.length-1-z)/100-AP_OUT;let i=0,j=0,o=0;while(o+F[i][2]<=lead)o+=F[i++][2];o=0;while(o+F[F.length-1-j][2]<=tail)o+=F[F.length-1-j++][2];return[i,j]}
+/* an mp3 frame may keep part of its sound in the frames before it: back = how many bytes, size = the bytes of sound it carries, c and n = where its side information is */
+function apSide(d,f){const p=f[0],v1=(d[p+1]>>3&3)===3,mono=d[p+3]>>6===3,c=p+(d[p+1]&1?4:6),n=v1?(mono?17:32):(mono?9:17);return{c,n,size:p+f[1]-c-n,back:v1?d[c]<<1|d[c+1]>>7:d[c]}}
+async function apCut(buf,keep){const d=new Uint8Array(buf),F=apFrames(d);if(F.length<20)throw 0;
+  let[i,j]=keep?[0,0]:await apEdges(d,F).catch(()=>[0,0]);const first=i,z=F.length-j;
+  /* start early enough for every frame from `first` on to find its bytes. The silent ones before it that do not find theirs are made silent, or they would read the end of the ayah joined before them */
+  const ok=i=>{let have=0;for(let k=i;k<z&&have<512;k++){const s=apSide(d,F[k]);if(k>=first&&s.back>have)return false;have+=s.size}return true};while(i>0&&!ok(i))i--;
+  const e=F[z-1],x=F[i][0],o=d.slice(x,e[0]+e[1]);let have=0;for(let k=i;k<z&&have<512;k++){const s=apSide(d,F[k]);if(s.back>have){const c=s.c-x;o.fill(0,c,c+s.n);/* still says how many bytes are before it, so that the decoder keeps them for the next frame */if((o[1]>>3&3)===3){o[c]=have>>1;o[c+1]=(have&1)<<7}else o[c]=Math.min(255,have)}have+=s.size}
+  const len=L=>L.reduce((a,f)=>a+f[2],0);return{d:o,t:len(F.slice(i,z)),off:len(F.slice(0,i))*1000,f:(o[1]>>3&3)+'/'+(o[2]>>2&3)+'/'+(o[3]>>6===3)}}
+function apGet(u){const h=AP.get(u);if(h&&!h.bad)return h.p;const o={};AP.set(u,o);return o.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>apCut(b,/_Muallim_/.test(u))).then(c=>{Object.assign(o,c)}).catch(()=>{o.bad=1})}
+/* what is recited after [g,bas], or null */
+function agNxt(g,bas){if(bas)return[g,false];const n=g+1;if(n>=FL.length)return null;if(FL[n][0]===FL[g][0])return[n,false];return slMode===-1?null:[n,n!==ST[8]]}
+/* from here to the end of the page; one ayah when it is recited alone or repeated */
+function agList(x){const L=[];for(let p=PGof[x[0]];x&&PGof[x[0]]===p;x=agNxt(x[0],x[1])){L.push({g:x[0],bas:!!x[1],u:url(x[0],x[1])});if(P.single||P.rep||P.repN||HFX&&HFX.q[HFX.i]&&HFX.q[HFX.i][1]===x[0]&&!x[1])break}return L}
+/* fetches a list in its order, four at a time; step is called after each */
+function agFetch(L,t,step){let i=0;const w=()=>{if(t!==agT||i>=L.length)return Promise.resolve();return apGet(L[i++].u).then(()=>{if(t===agT&&step)step();return w()})};return Promise.all([w(),w(),w(),w()])}
+function agBuild(L){const k=[],B=[];let s=0,f='';for(const x of L){const o=AP.get(x.u);if(!o||!o.d||f&&o.f!==f)break;f=o.f;k.push(Object.assign({s,off:o.off},x));B.push(o.d);s+=o.t}return k.length?{k,B,s,i:0}:null}
+/* returns true when nothing has to be started: the ayah is the one already coming in AG */
+function agPlay(g,bas){const n=AGN&&AG&&AG.k[AG.i+1];if(n&&n.u===P.u&&n.g===g){AG.i++;P.off=n.off-n.s*1000;return}
+  const t=++agT,L=agList([g,bas]),on=au.ended,t0=Date.now();P.off=0;let done=0;
+  const go=force=>{if(done||t!==agT)return;if(!P.on){done=1;P.ld=0;return}let r=0;while(r<L.length&&(AP.get(L[r].u)||{}).d)r++;const bad=r<L.length&&(AP.get(L[r].u)||{}).bad;
+    if(!(r===L.length||bad||force&&r)){P.ld=Math.round(r/L.length*100)||1;updP();return}
+    done=1;P.ld=0;const old=AG&&AG.b;AG=agBuild(L);if(AG){AG.b=URL.createObjectURL(new Blob(AG.B,{type:'audio/mpeg'}));delete AG.B;P.off=AG.k[0].off}
+    agStart(AG?AG.b:P.u);if(old)URL.revokeObjectURL(old);agAhead(t,L)};
+  go();if(done)return;if(!on)au.pause();P.ld=1;agFetch(L,t,go);setTimeout(()=>{go(1);const w=setInterval(()=>{if(done||t!==agT)clearInterval(w);else go(1)},500)},on?2500:8000)}
+function agStart(u){au.src=u;au.playbackRate=P.spd;au.play().catch(err=>{if(err.name!=='AbortError')audioFail()});updP()}
+/* the rest of this page if it was not all here, and the next page */
+function agAhead(t,L){const z=AG?AG.k[AG.k.length-1]:L[0],keep=new Set(L.map(x=>x.u));let x=agNxt(z.g,z.bas),N=[];for(let i=0;i<2&&x;i++){const M=agList(x);N=N.concat(M);const e=M[M.length-1];if(PGof[x[0]]!==PGof[z.g])break;x=agNxt(e.g,e.bas)}
+  N.forEach(x=>keep.add(x.u));for(const k of AP.keys()){if(AP.size<=40)break;if(!keep.has(k))AP.delete(k)}agFetch(N,t)}
+function agTick(){clearTimeout(agX);if(!AG||!P.on||P.full||au.src!==AG.b)return;
+  for(let n;(n=AG.k[AG.i+1])&&au.currentTime>=n.s-.015;){const A=AG,i=A.i;AGN=1;try{au.onended()}finally{AGN=0}if(!P.on){au.pause();return}if(AG!==A||A.i===i||au.src!==A.b)return}
+  const n=AG.k[AG.i+1];if(n&&!au.paused){const w=(n.s-au.currentTime)/au.playbackRate;if(w<1)agX=setTimeout(agTick,Math.max(5,w*1000))}}
+/* the person stopped or let go while a page was being fetched */
+function agOff(){agT++;P.ld=0}
+au.addEventListener('timeupdate',agTick);
+{const _u=updP;updP=function(){_u();if(P.ld){$('#pNow').textContent=L2('جارٍ تحميل الصفحة… ','Loading the page… ')+ar(P.ld)+'٪';$('#pPlay').textContent='⏳'}}}
 const REPS=[0,3,5,7,10,Infinity];
 $('#pRep').onclick=()=>{P.repN=REPS[(REPS.indexOf(P.repN)+1)%REPS.length];P.rep=!!P.repN;P.repDone=0;updP();toast(P.repN?'ستتكرر الآية '+(P.repN===Infinity?'باستمرار':ar(P.repN)+' مرات'):'أُلغي التكرار')};
 {const _u=updP;updP=function(){_u();$('#pRep').textContent=P.repN?'🔁'+(P.repN===Infinity?'∞':ar(P.repN)):'🔁'}}
@@ -2924,7 +2949,7 @@ function slLabel(){$('#pSl').textContent=slMode===0?'⏲':slMode===-1?'⏲ آخ�
 $('#pSl').onclick=()=>{const i=(SLM.indexOf(slMode)+1)%SLM.length;slMode=SLM[i];clearInterval(slT);
   if(slMode>0){slEnd=Date.now()+slMode*60000;slT=setInterval(()=>{if(Date.now()>=slEnd){slFade();clearInterval(slT);slMode=0}slLabel()},10000)}
   toast(slMode===0?'أُلغي مؤقت النوم':slMode===-1?'ستتوقف التلاوة في آخر السورة':'ستتوقف التلاوة بعد '+ar(slMode)+' دقيقة');slLabel()};
-function slFade(){let v=1;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);au.pause();au.volume=1;toast('تصبح على خير 🌙')}else au.volume=v},300)}
+function slFade(){let v=1;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);if(P.ld)$('#pPlay').click();au.pause();au.volume=1;toast('تصبح على خير 🌙')}else au.volume=v},300)}
 /* ---------- sheet buttons ---------- */
 $('#aMark').insertAdjacentHTML('afterend','<button id="aFav">⭐ مفضلة</button>');$('#aFav').onclick=()=>favEdit(curG);
 /* ---------- register ---------- */
@@ -4544,10 +4569,10 @@ function recIn(p0,mp){const two=(mp||!TJON)&&spOn(),f=two?spF(p0+1)-1:p0,e=Q.pg[
 function recTo(p0,g,mp){if(!P.on||P.g<0||PT.on||!(p0>=0&&p0<604))return;if(recIn(p0,mp)&&(g==null||FL[g][0]===FL[P.g][0]))return;
   if(g==null){const a=Q.pg[p0]-1,b=Q.pg[p0+1]?Q.pg[p0+1]-1:6236;g=a;if(P.full&&!tmId())for(let k=a;k<b;k++)if(FL[k][1]===1){g=k;break}}
   const s=FL[g][0];
-  if(P.full){const v=g,own=s===FL[P.g][0]&&P.tm;if(tmId()){P.v=v;store.set('lastG',v);if(own){tmSeek(v);updP();return}}else P.v=null;P.tm=null;P.tmN++;g=ST[s];P.g=g;P.bas=false;P.single=false;P.repDone=0;if(au.paused){updP();mediaMeta();return}
+  if(P.full){const v=g,own=s===FL[P.g][0]&&P.tm;if(tmId()){P.v=v;store.set('lastG',v);if(own){tmSeek(v);updP();return}}else P.v=null;P.tm=null;P.tmN++;g=ST[s];P.g=g;P.bas=false;P.single=false;P.repDone=0;if(au.paused&&!P.ld){updP();mediaMeta();return}
     setTimeout(()=>{if(!P.on||P.g!==g)return;if(!tmId()&&RECS.find(x=>x.id===rec).sl.includes(s+1))toast(L2('لهذا القارئ سور كاملة فقط، فبدأت السورة من أولها','This reciter has whole surahs only, so the surah starts from its beginning'));playFrom(tmId()?v:g)},0);return}
   P.g=g;P.bas=!P.full&&FL[g][1]===1&&s!==0&&s!==8;P.single=false;P.repDone=0;
-  if(au.paused){store.set('lastG',g);updP();mediaMeta();return}
+  if(au.paused&&!P.ld){store.set('lastG',g);updP();mediaMeta();return}
   setTimeout(()=>{if(P.on&&P.g===g)playFrom(g)},0)}
 /* the recitation went on to the next page (or back to the one before): the leaf is drawn over slowly, as if a finger held its corner. The new page holds the verse, so the turn does not move the recitation.
    The old page stays until the new one is loaded (6 seconds at most). false = not handled (a farther page, screen off, no internet): the page is shown at once */
@@ -6624,7 +6649,7 @@ admLink();addEventListener('hashchange',admLink);
  const T=$('#aCopyT');T.setAttribute('data-noi18n','');T.textContent=L2('نسخ التفسير','Copy meaning');
  T.onclick=()=>put(`${FL[curG][2]} ﴿${ar(FL[curG][1])}﴾\n[${$("#shRef").textContent}]\n\n${EN?'':$('#shKind .on').textContent+':\n'}${clean(read($('#shBody')))}`)}
 /* for tests/run.cjs: names inside this function are not reachable from outside */
-window.__t={ap:{cut:b=>apCut(b),get m(){return AP},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
+window.__t={ap:{cut:b=>apCut(b),get m(){return AP},get G(){return AG},go:(g,b)=>playG(g,b),get P(){return P}},get msq(){return MSQ},trS:t=>trS(t),twa:()=>twaPayload(),get LV(){return LV},pc:{keys:PCL.map(c=>c[0]),draw:(...a)=>drawPc(...a),fit:(k,z,g)=>pcLay(document.createElement('canvas').getContext('2d'),PCL.find(c=>c[0]===k),z,g),font:()=>pcFont()},ek:{get d(){return EKD},due:()=>ekDue()},ct:{get d(){return CTD},draw:(r,c,l)=>ctDraw(r,c,l)},ws:{lines:l=>wsLines(l),num:g=>wsNum(g),text:g=>toAm(FL[g][2]),pick:id=>wsPick(id)},openPage:(...a)=>openPage(...a),renderSpl:()=>renderSpl(),orn:(k,pv)=>orSet(k,pv),play:g=>playFrom(g),get mf(){return MF},get page(){return location.hash.startsWith('#mp')?MPP:R&&R.n+1}};
 window.__t.v=()=>curV();window.__t.hf={get p(){return hfGet()},get m(){return HFM},make:F=>hfMake(F),next:(P,a,p,k)=>hfNext(P,a,p,k),ord:P=>hfOrd(P),ended:()=>au.onended(),get g(){return P.g},get on(){return P.on}};
 })();
 </script>
