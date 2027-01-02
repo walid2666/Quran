@@ -414,6 +414,28 @@ test('audio: reciter question, recitation plays and moves ayah by ayah', async (
   noErrs(errs); await ctx.close();
 });
 
+test('audio: a reciter already chosen plays at once, without the list of reciters', async (b, base) => {
+  const { ctx, audio } = await L.phone(b), { p, errs } = await L.open(ctx, base, 'mushaf', 3000);
+  const asked = () => p.evaluate(() => document.querySelector('#rqDlg').classList.contains('on')), last = () => audio.filter(u => /\.mp3/.test(u)).pop() || '';
+  const choose = v => p.evaluate(v => { const s = document.querySelector('#reader .recSel'); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  const plays = async (what, click) => { await p.evaluate(() => { const w = document.querySelector('#au'); w.pause(); window.__pl = 0; w.addEventListener('play', () => __pl++, { once: true }); }); audio.length = 0; await click(); await p.waitForTimeout(1500);
+    must(!(await asked()), what + ': asked for the reciter again'); must(await p.evaluate(() => __pl > 0 && __t.hf.on), what + ': did not play'); must(!(await p.evaluate(() => document.querySelector('.sheet.on'))), what + ': a sheet stayed open'); };
+  await p.evaluate(() => document.querySelector('#v-mushaf [data-s="111"]').click()); await p.waitForTimeout(1500);
+  await choose('alafasy|t');
+  await plays('top bar', () => p.click('#playHere')); must(/Alafasy/i.test(last()), 'not the chosen reciter: ' + last());
+  await p.evaluate(() => __t.openPage(0)); await p.waitForTimeout(1500);
+  await p.dblclick('#rPage .ay[data-g="5"]'); await p.waitForTimeout(700);
+  await plays('verse sheet', () => p.click('#aListen'));
+  await p.evaluate(() => { location.hash = 'mp/3'; }); await p.waitForTimeout(3000);
+  await plays('page view', () => p.click('#mpPlay'));
+  // a reciter who did not record this surah: the list opens, so the button is never silent
+  await p.evaluate(() => { location.hash = 'listen'; }); await p.waitForTimeout(800);
+  await p.evaluate(() => { const s = document.querySelector('#recBar .rkS'); s.value = 'MY'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#recs .rec').click(); document.querySelector('#au').pause(); });
+  await p.evaluate(() => { location.hash = 'mp/3'; }); await p.waitForTimeout(2500); await p.click('#mpPlay'); await p.waitForTimeout(700);
+  must(await asked(), 'the list should open when the chosen reciter did not record the surah');
+  noErrs(errs); await ctx.close();
+});
+
 test('audio: turning the page moves the recitation to the new page, in both mushaf views', async (b, base) => {
   const go = async mp => {
     const { ctx, audio } = await L.phone(b), { p, errs } = await L.open(ctx, base, mp ? 'mp/1' : 'mushaf', 4500), root = mp ? '#mpW' : '#rPage';
